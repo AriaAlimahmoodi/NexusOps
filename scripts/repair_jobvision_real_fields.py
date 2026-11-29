@@ -51,6 +51,17 @@ class Elasticsearch:
             raise ValueError(f"Shard failures while counting {target}")
         return result["count"]
 
+    def present_count(self, target, field):
+        result = self.request("POST", target + "/_search", {
+            "size": 0,
+            "track_total_hits": True,
+            "aggs": {"present": {"filter": {"exists": {"field": field}}}},
+            "query": {"match_all": {}},
+        })
+        if result.get("timed_out") or result.get("_shards", {}).get("failed"):
+            raise ValueError(f"Field coverage query failed for {target}.{field}")
+        return result["aggregations"]["present"]["doc_count"]
+
 
 def fetch_existing_ids(es, alias, expected_count):
     response = es.request("POST", alias + "/_search?scroll=2m", {
@@ -220,6 +231,7 @@ def publish(es, source_path):
     updates, source_stats = read_source(source_path, existing_ids)
     mapping = check_mapping(es, old_index)
     settings = create_settings(es, old_index)
+    normalized_skill_count = es.present_count(ALIAS, "skills")
     print(json.dumps({"preflight": source_stats, "active_documents": old_count}, indent=2), flush=True)
 
     new_index = ALIAS + "__v_" + uuid.uuid4().hex[:16]
@@ -247,6 +259,26 @@ def publish(es, source_path):
 
     if es.count(new_index) != old_count:
         raise ValueError(f"Staged count mismatch; expected {old_count}; index retained: {new_index}")
+    expected_titles = old_count if mapping["properties"]["posting_title"].get("type") == "keyword" \
+        else old_count - source_stats["blank_source_titles"]
+    expected_dates = old_count - source_stats["blank_source_activation_months"]
+    expected_raw_labels = old_count - source_stats["blank_source_software_skill_lists"]
+    observed = {
+        "posting_title": es.present_count(new_index, "posting_title"),
+        "valid_from": es.present_count(new_index, "valid_from"),
+        "time_granularity": es.present_count(new_index, "time_granularity"),
+        "raw_skill_labels": es.present_count(new_index, "raw_skill_labels"),
+        "skills": es.present_count(new_index, "skills"),
+    }
+    expected = {
+        "posting_title": expected_titles,
+        "valid_from": expected_dates,
+        "time_granularity": expected_dates,
+        "raw_skill_labels": expected_raw_labels,
+        "skills": normalized_skill_count,
+    }
+    if observed != expected:
+        raise ValueError(f"Staged field coverage mismatch; expected={expected}; observed={observed}; index retained: {new_index}")
     old_alias_settings = alias_settings
     new_alias_settings = {}
     if "is_write_index" in old_alias_settings:
