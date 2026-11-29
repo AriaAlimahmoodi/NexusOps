@@ -85,7 +85,9 @@ def load_sharif_rows(path):
         source_sha = row.get("source_sha256")
         record_id = row.get("record_id")
 
-        if not program_id or not course_id.isdigit() or not (title_fa or title_en):
+        code_parts = course_id.split(".")
+        valid_course_code = len(code_parts) in (1, 2) and all(part.isdigit() for part in code_parts)
+        if not program_id or not valid_course_code or not (title_fa or title_en):
             raise ValueError(f"Missing program/course identity or title in record {record_id}")
         if not isinstance(credit, (int, float)) or isinstance(credit, bool) or credit <= 0:
             raise ValueError(f"Invalid credits in record {record_id}: {credit!r}")
