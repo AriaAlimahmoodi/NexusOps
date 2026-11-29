@@ -129,7 +129,7 @@ def canonical_fields(doc):
     )}
 
 
-def verify_sharif_evidence(es):
+def repair_sharif_evidence(es, pdf_sha256):
     aliases = es.request("GET", "_alias/" + EVIDENCE_ALIAS)
     if len(aliases) != 1:
         raise ValueError(f"Expected one concrete index behind {EVIDENCE_ALIAS}; found {len(aliases)}")
@@ -153,23 +153,89 @@ def verify_sharif_evidence(es):
         key = (doc.get("course_id"), doc.get("skill_id"))
         found[key] = doc
     expected = {
-        ("40642", "graph_theory"): "Graph Theory; course 40642; PDF page 8",
-        ("40647", "parallel_algorithms"): "Parallel Algorithms; course 40647; PDF page 10",
+        ("40642", "graph_theory"): "\u0628\u0639\u0636\u06cc \u0645\u0642\u062f\u0645\u0627\u062a \u0627\u0632 \u062a\u0626\u0648\u0631\u06cc \u06af\u0631\u0627\u0641",
+        ("40647", "parallel_algorithms"): "\u0622\u0634\u0646\u0627\u06cc\u06cc \u0628\u0627 \u0627\u0644\u06af\u0648\u0631\u06cc\u062a\u0645\u200c\u0647\u0627\u06cc \u0645\u0648\u0627\u0632\u06cc",
     }
     if set(found) != set(expected):
         raise ValueError(f"Sharif evidence course/skill pairs differ from the reviewed sources: {sorted(found)}")
+    correct = True
     for key, phrase in expected.items():
         doc = found[key]
         source = str(doc.get("source", ""))
         if (doc.get("data_classification") != "real" or doc.get("source_phrase") != phrase
                 or "ms-sw-syllabi-93.pdf" not in source or SYLLABI_SHA256 not in source):
-            raise ValueError(f"Live evidence provenance or phrase is not verified for {key}")
-    print(f"Sharif course-skill evidence verified through {EVIDENCE_ALIAS}: 2 records")
+            correct = False
+    if correct:
+        print(f"Sharif course-skill evidence verified through {EVIDENCE_ALIAS}: 2 records")
+        return
+
+    mapping_result = es.request("GET", concrete + "/_mapping")
+    mapping = copy.deepcopy(mapping_result[concrete]["mappings"])
+    mapping["dynamic"] = "strict"
+    properties = mapping.get("properties", {})
+    records = []
+    observed_at = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+    batch = "d1-sharif-syllabus-" + pdf_sha256[:16]
+    for (course_id, skill_id), phrase in expected.items():
+        doc = {
+            "collection_batch": batch,
+            "course_id": course_id,
+            "data_classification": "real",
+            "observed_at": observed_at,
+            "program_id": SOFTWARE_PROGRAM,
+            "skill_id": skill_id,
+            "source": f"ms-sw-syllabi-93.pdf; SHA-256={pdf_sha256}; PDF page {8 if course_id == '40642' else 10}",
+            "source_phrase": phrase,
+        }
+        unknown = set(doc) - properties.keys()
+        if unknown:
+            raise ValueError(f"Live evidence mapping lacks compatible fields: {sorted(unknown)}")
+        records.append((f"{SOFTWARE_PROGRAM}::{course_id}::{skill_id}", doc))
+
+    new_index = EVIDENCE_ALIAS + "__v_" + uuid.uuid4().hex[:16]
+    es.request("PUT", new_index, {"mappings": mapping})
+    lines = []
+    for doc_id, doc in records:
+        lines.append(json.dumps({"create": {"_id": doc_id}}))
+        lines.append(json.dumps(doc, ensure_ascii=False, allow_nan=False))
+    bulk = es.request("POST", new_index + "/_bulk?refresh=wait_for", ("\n".join(lines) + "\n").encode())
+    if bulk.get("errors") or es.count(new_index) != 2:
+        failures = [item["create"].get("error") for item in bulk.get("items", []) if item["create"].get("error")]
+        raise ValueError(f"Could not stage corrected Sharif evidence; index retained: {new_index}; errors={failures[:3]}")
+    receipt = es.request("POST", "_aliases", {"actions": [
+        {"remove": {"index": concrete, "alias": EVIDENCE_ALIAS, "must_exist": True}},
+        {"add": {"index": new_index, "alias": EVIDENCE_ALIAS}},
+    ]})
+    if not receipt.get("acknowledged") or receipt.get("errors"):
+        raise ValueError(f"Evidence alias publication needs inspection; old={concrete}; new={new_index}")
+    active = es.request("GET", "_alias/" + EVIDENCE_ALIAS)
+    if set(active) != {new_index} or es.count(EVIDENCE_ALIAS) != 2:
+        raise ValueError(f"Corrected evidence alias check failed; old={concrete}; new={new_index}")
+    check = es.request("POST", EVIDENCE_ALIAS + "/_search", {
+        "size": 10,
+        "track_total_hits": True,
+        "_source": ["course_id", "skill_id", "source", "source_phrase", "data_classification"],
+        "query": {"term": {"program_id": SOFTWARE_PROGRAM}},
+    })
+    for hit in check["hits"]["hits"]:
+        doc = hit.get("_source", {})
+        key = (doc.get("course_id"), doc.get("skill_id"))
+        expected_phrase = expected.get(key)
+        if (expected_phrase is None or doc.get("source_phrase") != expected_phrase
+                or doc.get("data_classification") != "real"
+                or SYLLABI_SHA256 not in str(doc.get("source", ""))):
+            raise ValueError(f"Corrected live evidence failed field verification for {key}")
+    print(f"Repaired Sharif evidence provenance: 2 records; active={new_index}; previous={concrete}")
 
 
 def publish(es, path):
-    verify_sharif_evidence(es)
     source_hash, rows = load_sharif_rows(path)
+    pdf_path = path.parent / "ms-sw-syllabi-93.pdf"
+    if not pdf_path.is_file():
+        raise ValueError(f"Missing source PDF beside the extracted JSON: {pdf_path.name}")
+    pdf_sha256 = hashlib.sha256(pdf_path.read_bytes()).hexdigest()
+    if pdf_sha256 != SYLLABI_SHA256:
+        raise ValueError(f"Syllabus PDF SHA-256 mismatch: {pdf_sha256}")
     alias_info = es.request("GET", "_alias/" + ALIAS)
     if len(alias_info) != 1:
         raise ValueError(f"Expected one concrete index behind {ALIAS}; found {len(alias_info)}")
@@ -220,6 +286,7 @@ def publish(es, path):
             raise ValueError(f"Conflicting live course already exists for {key}; refusing overwrite")
     print(f"Sharif source records: {len(rows)}; already identical: {len(rows)-len(additions)}; new: {len(additions)}")
     print(f"Active catalog before publication: {old_count}")
+    repair_sharif_evidence(es, pdf_sha256)
     if not additions:
         print("All Sharif records already exist and match; no alias change made.")
         return
