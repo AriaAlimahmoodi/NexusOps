@@ -64,10 +64,12 @@ class Elasticsearch:
 
 
 def fetch_existing_ids(es, alias, expected_count):
+    """Separate JobVision rows from hardware candidates that must be preserved."""
+    preserved_source = "JobVision hardware role candidates"
     response = es.request("POST", alias + "/_search?scroll=2m", {
         "size": 1000,
         "track_total_hits": True,
-        "_source": ["source"],
+        "_source": ["source", "time_granularity", "raw_skill_labels"],
         "sort": ["_doc"],
         "query": {"match_all": {}},
     })
@@ -77,24 +79,48 @@ def fetch_existing_ids(es, alias, expected_count):
         raise ValueError(f"Could not enumerate {alias}: count={expected_count}, returned={total}")
 
     by_row = {}
+    preserved_rows = set()
+    seen_target_rows = set()
+    seen_preserved_rows = set()
+    preserved_counts = {"time_granularity": 0, "raw_skill_labels": 0}
     scroll_id = response.get("_scroll_id")
     try:
         while True:
             for hit in response["hits"]["hits"]:
                 doc_id = hit["_id"]
-                prefix, sep, suffix = doc_id.rpartition("::")
+                _, sep, suffix = doc_id.rpartition("::")
                 if not sep or not suffix.isdigit():
                     raise ValueError(f"Unexpected JobVision document ID: {doc_id}")
                 row_number = str(int(suffix))
-                if row_number in by_row:
-                    raise ValueError(f"Duplicate JobVision row suffix in Elasticsearch: {row_number}")
                 source = hit.get("_source", {}).get("source")
-                if source != SOURCE_NAME:
+                document = hit.get("_source", {})
+                if source == SOURCE_NAME:
+                    if row_number in seen_target_rows:
+                        raise ValueError(
+                            f"Duplicate target-source row suffix: {row_number}"
+                        )
+                    seen_target_rows.add(row_number)
+                    by_row[row_number] = doc_id
+                elif source == preserved_source:
+                    if row_number in seen_preserved_rows:
+                        raise ValueError(
+                            f"Duplicate preserved-source row suffix: {row_number}"
+                        )
+                    seen_preserved_rows.add(row_number)
+                    preserved_rows.add(row_number)
+                    if document.get("time_granularity") is not None:
+                        preserved_counts["time_granularity"] += 1
+                    if document.get("raw_skill_labels"):
+                        preserved_counts["raw_skill_labels"] += 1
+                else:
                     raise ValueError(f"Unexpected source for document {doc_id}: {source!r}")
-                by_row[row_number] = doc_id
+
             if not response["hits"]["hits"]:
                 break
-            response = es.request("POST", "_search/scroll", {"scroll": "2m", "scroll_id": scroll_id})
+            response = es.request(
+                "POST", "_search/scroll",
+                {"scroll": "2m", "scroll_id": scroll_id},
+            )
             scroll_id = response.get("_scroll_id", scroll_id)
             if not response["hits"]["hits"]:
                 break
@@ -104,9 +130,13 @@ def fetch_existing_ids(es, alias, expected_count):
                 es.request("DELETE", "_search/scroll", {"scroll_id": [scroll_id]})
             except Exception:
                 pass
-    if len(by_row) != expected_count:
-        raise ValueError(f"Expected {expected_count} row IDs; enumerated {len(by_row)}")
-    return by_row
+
+    enumerated_documents = len(seen_target_rows) + len(seen_preserved_rows)
+    if enumerated_documents != expected_count:
+        raise ValueError(
+            f"Expected {expected_count} documents; enumerated {enumerated_documents}"
+        )
+    return by_row, preserved_rows, preserved_counts
 
 
 def parse_software_skills(raw_value, row_number):
@@ -130,12 +160,14 @@ def parse_software_skills(raw_value, row_number):
     return labels
 
 
-def read_source(path, existing_ids):
+def read_source(path, existing_ids, preserved_rows):
     updates = []
     seen = set()
+    seen_preserved = set()
     empty_titles = 0
     empty_months = 0
     empty_skill_rows = 0
+    unmatched_source_rows = 0
     with path.open("r", encoding="utf-8-sig", newline="") as stream:
         reader = csv.DictReader(stream)
         missing = REQUIRED_COLUMNS - set(reader.fieldnames or [])
@@ -149,41 +181,58 @@ def read_source(path, existing_ids):
             if row_key in seen:
                 raise ValueError(f"Duplicate RowNumber in JobVision CSV: {row_key}")
             seen.add(row_key)
+
+            if row_key in preserved_rows:
+                seen_preserved.add(row_key)
+
             doc_id = existing_ids.get(row_key)
             if not doc_id:
-                raise ValueError(f"JobVision RowNumber={row_key} has no matching live document")
+                unmatched_source_rows += 1
+                continue
 
             title = str(row.get("Jobpost_RawTitle") or "").strip()
             if not title:
                 empty_titles += 1
             month = str(row.get("Jobpost_ActivationTime_YEAR_MONTH") or "").strip()
-            valid_from = None
             granularity = None
             if month:
                 if not MONTH_PATTERN.fullmatch(month):
-                    raise ValueError(f"Invalid activation month at RowNumber={row_key}: {month!r}")
-                valid_from = month + "-01"
+                    raise ValueError(
+                        f"Invalid activation month at RowNumber={row_key}: {month!r}"
+                    )
                 granularity = "month"
             else:
                 empty_months += 1
 
-            labels = parse_software_skills(row.get("Jobpost_SoftwareSkills"), row_key)
+            labels = parse_software_skills(
+                row.get("Jobpost_SoftwareSkills"), row_key
+            )
             if not labels:
                 empty_skill_rows += 1
             updates.append((doc_id, {
                 "posting_title": title,
                 "raw_skill_labels": labels,
-                "valid_from": valid_from,
+                "valid_from": None,
                 "time_granularity": granularity,
             }))
 
-    missing_rows = set(existing_ids) - seen
-    if missing_rows:
-        raise ValueError(f"CSV is missing {len(missing_rows)} live RowNumbers; first={sorted(missing_rows)[:10]}")
+    missing_target = set(existing_ids) - seen
+    missing_preserved = preserved_rows - seen_preserved
+    if missing_target or missing_preserved:
+        raise ValueError(
+            "CSV/live row mismatch: "
+            f"missing source rows={len(missing_target)}, "
+            f"missing preserved rows={len(missing_preserved)}"
+        )
     if len(updates) != len(existing_ids):
-        raise ValueError(f"Source/live document count mismatch: source={len(updates)}, live={len(existing_ids)}")
+        raise ValueError(
+            f"Source/live target count mismatch: source={len(updates)}, "
+            f"live={len(existing_ids)}"
+        )
     return updates, {
         "source_rows": len(updates),
+        "preserved_source_rows": len(preserved_rows),
+        "unmatched_source_rows": unmatched_source_rows,
         "blank_source_titles": empty_titles,
         "blank_source_activation_months": empty_months,
         "blank_source_software_skill_lists": empty_skill_rows,
@@ -217,7 +266,7 @@ def create_settings(es, old_index):
     return result
 
 
-def publish(es, source_path):
+def publish(es, source_path, *, preflight_only=False):
     aliases = es.request("GET", "_alias/" + ALIAS)
     if len(aliases) != 1:
         raise ValueError(f"Expected one concrete index behind {ALIAS}; found {len(aliases)}")
@@ -227,12 +276,28 @@ def publish(es, source_path):
         raise ValueError("Refusing to replace a filtered or routed JobVision alias")
 
     old_count = es.count(ALIAS)
-    existing_ids = fetch_existing_ids(es, ALIAS, old_count)
-    updates, source_stats = read_source(source_path, existing_ids)
+    existing_ids, preserved_rows, preserved_counts = fetch_existing_ids(
+        es, ALIAS, old_count
+    )
+    updates, source_stats = read_source(
+        source_path, existing_ids, preserved_rows
+    )
     mapping = check_mapping(es, old_index)
     settings = create_settings(es, old_index)
     normalized_skill_count = es.present_count(ALIAS, "skills")
-    print(json.dumps({"preflight": source_stats, "active_documents": old_count}, indent=2), flush=True)
+    print(json.dumps({
+        "preflight": source_stats,
+        "preserved_field_counts": preserved_counts,
+        "active_documents": old_count,
+    }, indent=2), flush=True)
+    if preflight_only:
+        print(json.dumps({
+            "status": "preflight_passed",
+            "source_rows_to_update": len(updates),
+            "preserved_hardware_rows": len(preserved_rows),
+            "elasticsearch_written": False,
+        }, indent=2), flush=True)
+        return
 
     new_index = ALIAS + "__v_" + uuid.uuid4().hex[:16]
     create_body = {"mappings": mapping}
@@ -261,8 +326,16 @@ def publish(es, source_path):
         raise ValueError(f"Staged count mismatch; expected {old_count}; index retained: {new_index}")
     expected_titles = old_count if mapping["properties"]["posting_title"].get("type") == "keyword" \
         else old_count - source_stats["blank_source_titles"]
-    expected_dates = old_count - source_stats["blank_source_activation_months"]
-    expected_raw_labels = old_count - source_stats["blank_source_software_skill_lists"]
+    expected_dates = (
+        preserved_counts["time_granularity"]
+        + source_stats["source_rows"]
+        - source_stats["blank_source_activation_months"]
+    )
+    expected_raw_labels = (
+        preserved_counts["raw_skill_labels"]
+        + source_stats["source_rows"]
+        - source_stats["blank_source_software_skill_lists"]
+    )
     observed = {
         "posting_title": es.present_count(new_index, "posting_title"),
         "valid_from": es.present_count(new_index, "valid_from"),
@@ -272,7 +345,7 @@ def publish(es, source_path):
     }
     expected = {
         "posting_title": expected_titles,
-        "valid_from": expected_dates,
+        "valid_from": 0,
         "time_granularity": expected_dates,
         "raw_skill_labels": expected_raw_labels,
         "skills": normalized_skill_count,
@@ -296,7 +369,7 @@ def publish(es, source_path):
     print(f"Published source-backed field repairs for {len(updates)} JobVision documents.")
     print(f"Active alias: {ALIAS}; active index: {new_index}; documents: {active_count}")
     print(f"Previous index retained for rollback: {old_index}")
-    print("published_at was left unchanged; source provides activation month, stored as valid_from with month granularity.")
+    print("Activation month remains in activation_month; no validity window was inferred.")
 
 
 def main():
@@ -304,11 +377,13 @@ def main():
     parser.add_argument("input", type=Path, help="JobVision_Jobposts_Dataset.csv")
     parser.add_argument("--username", default="elastic")
     parser.add_argument("--ca")
+    parser.add_argument("--preflight", action="store_true",
+                        help="Validate without writing to Elasticsearch")
     args = parser.parse_args()
     if not args.input.is_file():
         raise SystemExit(f"Source CSV not found: {args.input}")
     es = Elasticsearch(args.username, args.ca)
-    publish(es, args.input)
+    publish(es, args.input, preflight_only=args.preflight)
 
 
 if __name__ == "__main__":

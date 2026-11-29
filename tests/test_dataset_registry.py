@@ -24,9 +24,12 @@ EXPECTED_DATASETS = {
 
 def test_all_primary_indexes_are_registered_for_single_dataset_analytics():
     assert set(DATASET_PROFILES) == EXPECTED_DATASETS
+    expected_indexes = {
+        profile["index"] for profile in DATASET_PROFILES.values()
+    }
     assert {
         item["index"] for item in list_registered_datasets()
-    } == EXPECTED_DATASETS
+    } == expected_indexes
 
 
 @pytest.mark.parametrize(
@@ -65,7 +68,17 @@ def test_registered_profiles_separate_synthetic_and_real_indexes():
     for dataset_id, profile in DATASET_PROFILES.items():
         assert profile["data_classification"] == "synthetic"
         assert profile["real_index"] == f"{dataset_id}_real"
-        assert get_dataset_index(dataset_id, "synthetic") == dataset_id
+        expected_index = (
+            f"{dataset_id}_synthetic"
+            if dataset_id in {
+                "university_graduates",
+                "university_courses",
+                "course_graduate_records",
+                "skill_mapping",
+            }
+            else dataset_id
+        )
+        assert get_dataset_index(dataset_id, "synthetic") == expected_index
         assert get_dataset_index(dataset_id, "real") == f"{dataset_id}_real"
 
 def test_provenance_contract_is_separate_from_analytical_schema():
@@ -88,3 +101,39 @@ def test_provenance_contract_is_separate_from_analytical_schema():
             "time_granularity",
         }
 
+
+def test_education_v2_schema_keeps_real_contract_separate():
+    from tools.dataset_registry import canonical_mapping, get_dataset_profile
+
+    courses = get_dataset_profile("university_courses")
+    assert courses["schema_version"] == "2.0.0"
+    assert "course_category" in courses["validation"]["required_fields"]
+    assert "course_category" not in courses["synthetic_validation"]["required_fields"]
+    source_reference = canonical_mapping("university_courses")["properties"]["source_reference"]
+    assert source_reference["type"] == "object"
+    assert source_reference["properties"]["pdf_page"]["type"] == "integer"
+
+    links = get_dataset_profile("course_graduate_records")
+    assert links["document_id_fields"] == ["course_id", "graduate_id"]
+    assert links["synthetic_document_id_fields"] == ["record_id"]
+    assert "job_field" in links["validation"]["required_fields"]
+    assert "job_field" not in links["synthetic_validation"]["required_fields"]
+
+    mappings = get_dataset_profile("skill_mapping")
+    assert mappings["document_id_fields"] == ["skill", "course_id"]
+    assert mappings["synthetic_document_id_fields"] == ["mapping_id"]
+    assert "market_gap" in mappings["validation"]["required_fields"]
+    assert "market_gap" not in mappings["synthetic_validation"]["required_fields"]
+
+
+def test_education_v2_registry_resolves_published_synthetic_aliases():
+    from tools.dataset_registry import get_dataset_index
+
+    datasets = (
+        "university_graduates",
+        "university_courses",
+        "course_graduate_records",
+        "skill_mapping",
+    )
+    for dataset in datasets:
+        assert get_dataset_index(dataset, "synthetic") == dataset + "_synthetic"

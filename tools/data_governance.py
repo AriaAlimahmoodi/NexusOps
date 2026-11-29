@@ -177,8 +177,12 @@ def audit_skill_mapping(
                 str(course_name).strip() if course_name is not None else ""
             )
 
+    def _skill_key(value):
+        # Treat hyphens and spaces as equivalent separators; do not infer synonyms.
+        return " ".join(str(value).strip().casefold().replace("-", " ").split())
+
     market_skills = {
-        str(item.get("skill")).strip().casefold()
+        _skill_key(item.get("skill"))
         for item in market_records
         if isinstance(item.get("skill"), str) and item.get("skill").strip()
     }
@@ -197,7 +201,7 @@ def audit_skill_mapping(
 
         if not isinstance(skill, str) or not skill.strip():
             row_issues.append(_issue("MISSING_SKILL", "Mapping skill is missing.", field="skill", record_id=record_id))
-        elif skill.strip().casefold() not in market_skills:
+        elif _skill_key(skill) not in market_skills:
             row_issues.append(_issue("UNKNOWN_MARKET_SKILL", "Mapped skill has no matching labor-market reference record.", field="skill", record_id=record_id))
 
         if not isinstance(course_id, str) or not course_id.strip():
@@ -217,20 +221,62 @@ def audit_skill_mapping(
         numeric = {}
         for field in numeric_fields:
             value = mapping.get(field)
+            # Synthetic records may lack source-backed metrics; real mappings
+            # must still provide every registered metric.
+            if value is None:
+                if mapping.get("data_classification") != "synthetic":
+                    row_issues.append(_issue(
+                        "INVALID_MAPPING_METRIC",
+                        f"'{field}' is required for non-synthetic mappings.",
+                        field=field,
+                        record_id=record_id,
+                    ))
+                continue
             if not _number(value):
-                row_issues.append(_issue("INVALID_MAPPING_METRIC", f"'{field}' must be a finite number.", field=field, record_id=record_id))
+                row_issues.append(_issue(
+                    "INVALID_MAPPING_METRIC",
+                    f"'{field}' must be a finite number when supplied.",
+                    field=field,
+                    record_id=record_id,
+                ))
             else:
                 numeric[field] = float(value)
 
-        if len(numeric) == len(numeric_fields):
-            expected_gap = numeric["market_demand"] - numeric["course_coverage"]
-            if not math.isclose(numeric["market_gap"], expected_gap, rel_tol=0.0, abs_tol=gap_tolerance):
+        metric_ranges = {
+            "course_coverage": (0.0, 5.0),
+            "market_demand": (0.0, 5.0),
+            "market_gap": (-5.0, 5.0),
+        }
+        for field, value in numeric.items():
+            minimum, maximum = metric_ranges[field]
+            if value < minimum or value > maximum:
                 row_issues.append(_issue(
-                    "MARKET_GAP_FORMULA_MISMATCH",
-                    "market_gap must equal market_demand - course_coverage within the configured tolerance.",
+                    "INVALID_MAPPING_METRIC_RANGE",
+                    f"'{field}' must be in the range {minimum}..{maximum}.",
+                    field=field,
+                    record_id=record_id,
+                ))
+
+        if "market_gap" in numeric:
+            if not {"market_demand", "course_coverage"} <= numeric.keys():
+                row_issues.append(_issue(
+                    "INCOMPLETE_MAPPING_METRICS",
+                    "market_gap requires both market_demand and course_coverage.",
                     field="market_gap",
                     record_id=record_id,
                 ))
+            else:
+                expected_gap = numeric["market_demand"] - numeric["course_coverage"]
+                if not math.isclose(
+                    numeric["market_gap"], expected_gap,
+                    rel_tol=0.0, abs_tol=gap_tolerance,
+                ):
+                    row_issues.append(_issue(
+                        "MARKET_GAP_FORMULA_MISMATCH",
+                        "market_gap must equal market_demand - course_coverage within the configured tolerance.",
+                        field="market_gap",
+                        record_id=record_id,
+                    ))
 
         if row_issues:
             issues.extend(row_issues)

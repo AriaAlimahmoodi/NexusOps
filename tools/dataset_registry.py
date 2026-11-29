@@ -30,6 +30,12 @@ DATASET_PROFILES = {
 }
 
 
+from tools.datasets.synthetic_education_v2 import apply_synthetic_education_v2
+
+for _profile in DATASET_PROFILES.values():
+    apply_synthetic_education_v2(_profile)
+
+
 def get_dataset_profile(dataset_id: str) -> dict:
     """Return an isolated copy of a registered dataset profile."""
     profile = DATASET_PROFILES.get(dataset_id)
@@ -97,11 +103,14 @@ def get_dataset_query_fields(profile: dict, classification: str) -> dict:
 
 def canonical_mapping(dataset_id: str) -> dict:
     profile = get_dataset_profile(dataset_id)
-    properties = {
-        field: {"type": config["type"]}
-        for field, config in profile.get("fields", {}).items()
-        if config.get("type")
-    }
+    properties = {}
+    for field, config in profile.get("fields", {}).items():
+        if not config.get("type"):
+            continue
+        field_mapping = {"type": config["type"]}
+        if config.get("properties"):
+            field_mapping["properties"] = deepcopy(config["properties"])
+        properties[field] = field_mapping
 
     provenance_contract = profile.get("provenance_contract", {})
     timestamp_fields = {"observed_at", "published_at", "valid_from", "valid_until"}

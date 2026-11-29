@@ -23,6 +23,14 @@ FORMULAS = {
 }
 
 
+def mapped_type(definition):
+    """Infer Elasticsearch's implicit object type from a properties mapping."""
+    field_type = definition.get("type")
+    if field_type is None and isinstance(definition.get("properties"), dict):
+        return "object"
+    return field_type
+
+
 def audit_index(dataset, classification, mappings, hits):
     profile = get_dataset_profile(dataset)
     expected = canonical_mapping(dataset)["properties"]
@@ -33,10 +41,9 @@ def audit_index(dataset, classification, mappings, hits):
         required.update(profile["provenance_contract"]["required_fields"])
     mapping_issues = {
         index: {
-            field: {"expected": spec["type"], "actual": actual.get("type")}
+            field: {"expected": spec["type"], "actual": mapped_type(actual)}
             for field, spec in expected.items()
-            if (actual := mapping["mappings"].get("properties", {}).get(field, {})).get("type")
-            != spec["type"] and (actual or field in required)
+            if mapped_type(actual := mapping["mappings"].get("properties", {}).get(field, {})) != spec["type"] and (actual or field in required)
         }
         for index, mapping in mappings.items()
     }
@@ -61,7 +68,17 @@ def audit_index(dataset, classification, mappings, hits):
         coverage.update(field for field in expected if row.get(field) is not None)
         _, errors = normalize_real_record(dataset, row, record_id=hit["_id"])
         if classification == "synthetic":
-            errors = [error for error in errors if error.get("field") in profile["fields"]]
+            synthetic_required = set(
+                profile.get("synthetic_validation", {}).get("required_fields", [])
+            )
+            errors = [
+                error for error in errors
+                if error["code"] != "CLASSIFICATION_CONFLICT"
+                and (
+                    error["code"] != "MISSING_DATA_FIELD"
+                    or error.get("field") in synthetic_required
+                )
+            ]
         issues.update(error["code"] for error in errors)
         for field, (inputs, compute) in formulas.items():
             values = [row.get(key) for key in inputs]

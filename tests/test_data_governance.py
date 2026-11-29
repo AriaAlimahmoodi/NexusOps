@@ -206,3 +206,34 @@ def test_provenance_rejects_incomplete_or_reversed_validity_window():
         "valid_until": "2026-10-01T00:00:00Z",
     })
     assert any(item["code"] == "INVALID_VALIDITY_WINDOW" for item in reversed)
+
+
+def test_synthetic_skill_mapping_allows_unavailable_metrics_but_real_does_not():
+    from tools.data_governance import audit_skill_mapping
+
+    base = {
+        "skill": "data-analysis",
+        "course_id": "C001",
+        "course_name": "Data Analysis",
+    }
+    courses = [{"course_id": "C001", "course_name": "Data Analysis"}]
+    market = [{"skill": "Data Analysis"}]
+
+    synthetic = audit_skill_mapping(
+        mappings=[{**base, "data_classification": "synthetic"}],
+        courses=courses,
+        market_records=market,
+    )
+    assert synthetic["valid_records"] == 1
+    assert synthetic["invalid_records"] == 0
+
+    real = audit_skill_mapping(
+        mappings=[{**base, "data_classification": "real"}],
+        courses=courses,
+        market_records=market,
+    )
+    assert real["invalid_records"] == 1
+    assert sum(
+        issue["code"] == "INVALID_MAPPING_METRIC"
+        for issue in real["issues"]
+    ) == 3

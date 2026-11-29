@@ -131,11 +131,17 @@ def canonical_fields(doc):
     )}
 
 
-def repair_sharif_evidence(es, pdf_sha256):
+def repair_sharif_evidence(es, pdf_sha256, *, preflight_only=False):
     aliases = es.request("GET", "_alias/" + EVIDENCE_ALIAS)
     if len(aliases) != 1:
         raise ValueError(f"Expected one concrete index behind {EVIDENCE_ALIAS}; found {len(aliases)}")
     concrete = next(iter(aliases))
+    total_evidence_documents = es.count(EVIDENCE_ALIAS)
+    if total_evidence_documents != 2:
+        raise ValueError(
+            f"Expected exactly two total evidence documents before replacement; "
+            f"found {total_evidence_documents}. Refusing to drop unrelated evidence."
+        )
     settings = aliases[concrete].get("aliases", {}).get(EVIDENCE_ALIAS, {})
     if settings:
         raise ValueError("Refusing filtered or routed Sharif evidence alias")
@@ -164,12 +170,18 @@ def repair_sharif_evidence(es, pdf_sha256):
     for key, phrase in expected.items():
         doc = found[key]
         source = str(doc.get("source", ""))
-        if (doc.get("data_classification") != "real" or doc.get("source_phrase") != phrase
-                or "ms-sw-syllabi-93.pdf" not in source or SYLLABI_SHA256 not in source):
+        if (
+            doc.get("data_classification") != "real"
+            or doc.get("source_phrase") != phrase
+            or "ms-sw-syllabi-93.pdf" not in source
+            or SYLLABI_SHA256 not in source
+            or doc.get("term_status") != "undated"
+            or doc.get("time_granularity") != "snapshot"
+        ):
             correct = False
     if correct:
         print(f"Sharif course-skill evidence verified through {EVIDENCE_ALIAS}: 2 records")
-        return
+        return False
 
     mapping_result = es.request("GET", concrete + "/_mapping")
     mapping = copy.deepcopy(mapping_result[concrete]["mappings"])
@@ -186,6 +198,8 @@ def repair_sharif_evidence(es, pdf_sha256):
             "observed_at": observed_at,
             "program_id": SOFTWARE_PROGRAM,
             "skill_id": skill_id,
+            "term_status": "undated",
+            "time_granularity": "snapshot",
             "source": f"ms-sw-syllabi-93.pdf; SHA-256={pdf_sha256}; PDF page {8 if course_id == '40642' else 10}",
             "source_phrase": phrase,
         }
@@ -193,6 +207,16 @@ def repair_sharif_evidence(es, pdf_sha256):
         if unknown:
             raise ValueError(f"Live evidence mapping lacks compatible fields: {sorted(unknown)}")
         records.append((f"{SOFTWARE_PROGRAM}::{course_id}::{skill_id}", doc))
+
+    if preflight_only:
+        print(json.dumps({
+            "status": "preflight_passed",
+            "mode": "sharif_evidence",
+            "records_to_publish": len(records),
+            "source_pdf_sha256": pdf_sha256,
+            "elasticsearch_written": False,
+        }, indent=2), flush=True)
+        return True
 
     new_index = EVIDENCE_ALIAS + "__v_" + uuid.uuid4().hex[:16]
     es.request("PUT", new_index, {"mappings": mapping})
@@ -228,9 +252,10 @@ def repair_sharif_evidence(es, pdf_sha256):
                 or SYLLABI_SHA256 not in str(doc.get("source", ""))):
             raise ValueError(f"Corrected live evidence failed field verification for {key}")
     print(f"Repaired Sharif evidence provenance: 2 records; active={new_index}; previous={concrete}")
+    return True
 
 
-def publish(es, path):
+def publish(es, path, *, preflight_only=False):
     source_hash, rows = load_sharif_rows(path)
     pdf_path = path.parent / "ms-sw-syllabi-93.pdf"
     if not pdf_path.is_file():
@@ -288,7 +313,22 @@ def publish(es, path):
             raise ValueError(f"Conflicting live course already exists for {key}; refusing overwrite")
     print(f"Sharif source records: {len(rows)}; already identical: {len(rows)-len(additions)}; new: {len(additions)}")
     print(f"Active catalog before publication: {old_count}")
-    repair_sharif_evidence(es, pdf_sha256)
+    evidence_needs_repair = repair_sharif_evidence(
+        es, pdf_sha256, preflight_only=True
+    )
+    if preflight_only:
+        print(json.dumps({
+            "status": "preflight_passed",
+            "mode": "sharif_catalog_and_evidence",
+            "catalog_additions": len(additions),
+            "evidence_repair_needed": evidence_needs_repair,
+            "active_catalog_documents": old_count,
+            "elasticsearch_written": False,
+        }, indent=2), flush=True)
+        return
+
+    if evidence_needs_repair:
+        repair_sharif_evidence(es, pdf_sha256)
     if not additions:
         print("All Sharif records already exist and match; no alias change made.")
         return
@@ -334,12 +374,21 @@ def publish(es, path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("input", type=Path, help="NexusOps-university_courses-phase-D1-extracted.json")
+    parser.add_argument("input", nargs="?", type=Path, help="NexusOps-university_courses-phase-D1-extracted.json")
+    parser.add_argument("--repair-evidence-only", action="store_true")
+    parser.add_argument("--preflight", action="store_true")
     parser.add_argument("--username", default="elastic")
     parser.add_argument("--ca")
     args = parser.parse_args()
     es = Elasticsearch(args.username, args.ca)
-    publish(es, args.input)
+    if args.repair_evidence_only:
+        repair_sharif_evidence(
+            es, SYLLABI_SHA256, preflight_only=args.preflight
+        )
+    else:
+        if args.input is None:
+            parser.error("input is required unless --repair-evidence-only is used")
+        publish(es, args.input, preflight_only=args.preflight)
 
 
 if __name__ == "__main__":

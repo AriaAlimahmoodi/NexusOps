@@ -20,7 +20,7 @@ CURRICULUM_CATALOG_PROFILE = {
         for name in ("program_id", "major", "study_level", "course_id", "course_name", "course_type", "skills")
     } | {"credits": {"type": "double", "roles": ["metric", "filter"]}},
     "validation": {
-        "required_fields": ["program_id", "major", "study_level", "course_id", "course_name", "course_type"],
+        "required_fields": ["program_id", "major", "study_level", "course_id", "course_name"],
         "expected_numeric_ranges": {"credits": {"min": 0}},
     },
 }
@@ -32,8 +32,8 @@ COURSE_EVIDENCE_PROFILE = {
     "dataset_id": "course_skill_evidence",
     "index": "course_skill_evidence",
     "real_index": "course_skill_evidence_real",
-    "description": "Reviewed course-skill statements with original phrase, term and source URL.",
-    "document_id_fields": ["collection_batch", "program_id", "course_id", "skill_id", "source_url", "source_phrase"],
+    "description": "Reviewed course-skill statements with source phrase and available source reference; term and URL may be unavailable.",
+    "document_id_fields": ["program_id", "course_id", "skill_id"],
     "fields": {name: {"type": "keyword", "roles": ["dimension", "filter", "group_by"]} for name in EVIDENCE_FIELDS},
-    "validation": {"required_fields": list(EVIDENCE_FIELDS)},
+    "validation": {"required_fields": ["program_id", "course_id", "term_status", "skill_id", "source_phrase"]},
 }
