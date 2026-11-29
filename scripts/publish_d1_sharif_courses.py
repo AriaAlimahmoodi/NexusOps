@@ -18,7 +18,12 @@ EVIDENCE_ALIAS = "course_skill_evidence_real"
 EXPECTED_SHARIF_ROWS = 330
 SOFTWARE_PROGRAM = "sharif-ms-computer-engineering-software-entry-1393-revision-1398-04-05"
 SYLLABI_SHA256 = "a9762f73336c6b4fb0a17d35974fd3fc7e6b89573ea1a01dfbbe24ab49c3b298"
-PERSIAN_DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+PERSIAN_DIGITS = {
+    ord(chr(start + digit)): str(digit)
+    for start in (0x06F0, 0x0660)
+    for digit in range(10)
+}
+SHARIF_INSTITUTION = "\u062F\u0627\u0646\u0634\u06af\u0627\u0647 \u0635\u0646\u0639\u062A\u06CC \u0634\u0631\u06CC\u0641"
 
 
 class Elasticsearch:
@@ -61,7 +66,7 @@ def load_sharif_rows(path):
         raise ValueError("Unexpected dataset identity or country")
     source_files = {item["file_name"]: item["sha256"] for item in data.get("source_documents", [])}
 
-    selected = [row for row in data.get("records", []) if row.get("institution") == "دانشگاه صنعتی شریف"]
+    selected = [row for row in data.get("records", []) if row.get("institution") == SHARIF_INSTITUTION]
     if len(selected) != EXPECTED_SHARIF_ROWS:
         raise ValueError(f"Expected {EXPECTED_SHARIF_ROWS} Sharif rows; found {len(selected)}")
 
@@ -95,7 +100,7 @@ def load_sharif_rows(path):
         keys.add(key)
         record_ids.add(record_id)
 
-        name = " — ".join(title for title in (title_fa, title_en) if title)
+        name = " \u2014 ".join(title for title in (title_fa, title_en) if title)
         doc = {
             "collection_batch": batch,
             "course_id": course_id,
@@ -106,7 +111,7 @@ def load_sharif_rows(path):
             "observed_at": observed_at,
             "program_id": program_id,
             "source": (
-                f"دانشگاه صنعتی شریف | {source_file} | SHA-256={source_sha} | "
+                f"Sharif University of Technology | {source_file} | SHA-256={source_sha} | "
                 f"record_id={record_id} | review={row.get('review_status', 'unspecified')}"
             ),
             "study_level": str(row.get("degree_level") or ""),
