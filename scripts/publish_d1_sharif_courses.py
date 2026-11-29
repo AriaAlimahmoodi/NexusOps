@@ -14,7 +14,10 @@ from urllib.request import Request, urlopen
 
 
 ALIAS = "curriculum_catalog_real"
+EVIDENCE_ALIAS = "course_skill_evidence_real"
 EXPECTED_SHARIF_ROWS = 330
+SOFTWARE_PROGRAM = "sharif-ms-computer-engineering-software-entry-1393-revision-1398-04-05"
+SYLLABI_SHA256 = "a9762f73336c6b4fb0a17d35974fd3fc7e6b89573ea1a01dfbbe24ab49c3b298"
 PERSIAN_DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
 
 
@@ -121,7 +124,46 @@ def canonical_fields(doc):
     )}
 
 
+def verify_sharif_evidence(es):
+    aliases = es.request("GET", "_alias/" + EVIDENCE_ALIAS)
+    if len(aliases) != 1:
+        raise ValueError(f"Expected one concrete index behind {EVIDENCE_ALIAS}; found {len(aliases)}")
+    concrete = next(iter(aliases))
+    settings = aliases[concrete].get("aliases", {}).get(EVIDENCE_ALIAS, {})
+    if settings:
+        raise ValueError("Refusing filtered or routed Sharif evidence alias")
+    result = es.request("POST", EVIDENCE_ALIAS + "/_search", {
+        "size": 100,
+        "track_total_hits": True,
+        "_source": ["program_id", "course_id", "skill_id", "source", "source_phrase", "data_classification"],
+        "query": {"term": {"program_id": SOFTWARE_PROGRAM}},
+    })
+    total_info = result["hits"]["total"]
+    total = total_info["value"] if isinstance(total_info, dict) else total_info
+    if result["_shards"]["failed"] or total != 2:
+        raise ValueError(f"Expected exactly two live Sharif syllabus evidence rows; found {total}")
+    found = {}
+    for hit in result["hits"]["hits"]:
+        doc = hit.get("_source", {})
+        key = (doc.get("course_id"), doc.get("skill_id"))
+        found[key] = doc
+    expected = {
+        ("40642", "graph_theory"): "Graph Theory; course 40642; PDF page 8",
+        ("40647", "parallel_algorithms"): "Parallel Algorithms; course 40647; PDF page 10",
+    }
+    if set(found) != set(expected):
+        raise ValueError(f"Sharif evidence course/skill pairs differ from the reviewed sources: {sorted(found)}")
+    for key, phrase in expected.items():
+        doc = found[key]
+        source = str(doc.get("source", ""))
+        if (doc.get("data_classification") != "real" or doc.get("source_phrase") != phrase
+                or "ms-sw-syllabi-93.pdf" not in source or SYLLABI_SHA256 not in source):
+            raise ValueError(f"Live evidence provenance or phrase is not verified for {key}")
+    print(f"Sharif course-skill evidence verified through {EVIDENCE_ALIAS}: 2 records")
+
+
 def publish(es, path):
+    verify_sharif_evidence(es)
     source_hash, rows = load_sharif_rows(path)
     alias_info = es.request("GET", "_alias/" + ALIAS)
     if len(alias_info) != 1:
