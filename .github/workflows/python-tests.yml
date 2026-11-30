@@ -15,6 +15,7 @@ on:
     paths:
       - "**.py"
       - "workflows/**"
+      - "docs/**"
       - "configs/evidence/**"
       - "tests/**"
       - "requirements*.txt"
