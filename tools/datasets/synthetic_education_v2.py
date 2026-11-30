@@ -5,7 +5,9 @@ SCHEMA_VERSION = "2.0.0"
 
 SOURCE_REFERENCE = {
     "type": "object",
-    "roles": ["filter"],
+    # Nested object metadata is retained for traceability, not exposed as a
+    # scalar analytics filter because Elasticsearch does not index the object.
+    "roles": [],
     "properties": {
         "record_id": {"type": "keyword"},
         "program_id": {"type": "keyword"},
@@ -159,6 +161,12 @@ def apply_synthetic_education_v2(profile):
     profile["schema_version"] = SCHEMA_VERSION
     profile["index"] = profile["dataset_id"] + "_synthetic"
     profile["fields"].update(deepcopy(contract["fields"]))
+    optional_provenance = profile["provenance_contract"].setdefault(
+        "optional_fields", []
+    )
+    for field in ("generation_version", "generator"):
+        if field not in optional_provenance:
+            optional_provenance.append(field)
 
     # Synthetic archive requirements are classification-specific. Keep the
     # established real validation fields and document identity unchanged.

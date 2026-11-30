@@ -25,18 +25,14 @@ def _success(dataset_id, rows):
     }
 
 
-def test_skill_demand_uses_labor_market_and_returns_multiple_market_metrics(monkeypatch):
+def test_skill_demand_counts_synthetic_job_postings_by_skill(monkeypatch):
     calls = []
 
     def fake(arguments):
         calls.append(deepcopy(arguments))
-        return _success("labor_market", [{
-            "group": {"skill": "Python"},
-            "metrics": {
-                "average_demand_score": 4.6,
-                "total_frequency": 120,
-                "market_record_count": 8,
-            },
+        return _success("job_postings", [{
+            "group": {"skills": "Python"},
+            "metrics": {"synthetic_posting_count": 8},
         }])
 
     monkeypatch.setattr(domain, "run_analytics_query", fake)
@@ -45,12 +41,16 @@ def test_skill_demand_uses_labor_market_and_returns_multiple_market_metrics(monk
     assert result["status"] == "success"
     assert result["analysis_type"] == "skill_demand"
     assert result["rows"][0]["skill"] == "Python"
-    assert calls[0]["dataset_id"] == "labor_market"
-    assert calls[0]["group_by"] == ["skill"]
+    assert calls[0]["dataset_id"] == "job_postings"
+    assert calls[0]["group_by"] == ["skills"]
     assert calls[0]["limit"] == 7
-    assert {metric["alias"] for metric in calls[0]["metrics"]} == {
-        "average_demand_score", "total_frequency", "market_record_count",
+    assert calls[0]["metrics"] == [
+        {"function": "count_documents", "alias": "synthetic_posting_count"}
+    ]
+    assert result["data_source"] == {
+        "classification": "synthetic", "index": "job_postings_synthetic",
     }
+    assert "not an estimate" in result["interpretation"]
 
 
 def test_skill_gaps_preserve_associated_course_evidence(monkeypatch):
@@ -174,7 +174,7 @@ def test_skill_trends_refuses_to_invent_temporal_trend(monkeypatch):
     monkeypatch.setattr(
         domain,
         "run_analytics_query",
-        lambda arguments: _success("labor_market", [{
+        lambda arguments: _success("job_postings", [{
             "group": {"skill": "Python"},
             "metrics": {"average_demand_score": 4.5, "total_frequency": 50},
         }]),
@@ -193,7 +193,7 @@ def test_management_report_combines_independent_sections_without_joining(monkeyp
     def fake(arguments):
         dataset_id = arguments["dataset_id"]
         datasets.append(dataset_id)
-        if dataset_id == "labor_market":
+        if dataset_id == "job_postings":
             return _success(dataset_id, [{
                 "group": {"skill": "Python"},
                 "metrics": {"average_demand_score": 4.5, "total_frequency": 50},
@@ -225,7 +225,7 @@ def test_management_report_combines_independent_sections_without_joining(monkeyp
         "skill_demand", "skill_gaps", "major_comparison", "course_effectiveness",
     }
     assert set(datasets) == {
-        "labor_market", "skill_mapping", "university_graduates", "course_graduate_records",
+        "job_postings", "skill_mapping", "university_graduates", "course_graduate_records",
     }
     assert any("JOIN" in item for item in result["limitations"])
     assert result["recommendations"][0]["associated_course_id"] == "C001"
@@ -271,7 +271,7 @@ def test_domain_tool_results_are_compatible_with_python_mcp_evidence_validation(
 
 def test_aggregate_domain_sections_expose_results_alias_for_mcp_client(monkeypatch):
     monkeypatch.setattr(domain, "run_analytics_query", lambda arguments: _success(
-        "labor_market", [{
+        "job_postings", [{
             "group": {"skill": "Python"},
             "metrics": {"average_demand_score": 4.5, "total_frequency": 20},
         }]
@@ -287,7 +287,7 @@ def test_management_report_counts_each_failed_section_once_and_ignores_warnings(
         if dataset_id in {"skill_mapping", "course_graduate_records"}:
             return {"status": "error", "dataset_id": dataset_id,
                     "error": {"code": "BACKEND_FAILURE", "message": "query failed"}}
-        if dataset_id == "labor_market":
+        if dataset_id == "job_postings":
             response = _success(dataset_id, [{
                 "group": {"skill": "Python"}, "metrics": {"average_demand_score": 4.5},
             }])
@@ -454,16 +454,13 @@ def test_course_effectiveness_metadata_matches_displayed_domain_rows(monkeypatch
     assert result["metadata"]["aggregation_returned_records"] == 19
 
 
-def test_skill_demand_exposes_terms_aggregation_truncation(monkeypatch):
-    def fake(arguments):
-        response = _success("labor_market", [{"group": {"skill": "Python"}, "metrics": {"average_demand_score": 4.5}}])
-        response["warnings"] = ["sum_other_doc_count=42"]
-        return response
-    monkeypatch.setattr(domain, "run_analytics_query", fake)
-    result = domain.analyze_university_market("skill_demand")
-    assert result["metadata"]["aggregation_coverage"]["omitted_document_count"] == 42
-    assert result["metadata"]["aggregation_coverage"]["truncated"] is True
-    assert any("not exhaustive" in warning for warning in result["warnings"])
+def test_skill_demand_does_not_describe_scenario_periods_as_a_real_trend(monkeypatch):
+    monkeypatch.setattr(domain, "run_analytics_query", lambda arguments: _success(
+        "job_postings", [{"group": {"skill": "algorithms"}, "metrics": {"synthetic_posting_count": 5}}]
+    ))
+    result = domain.analyze_university_market("skill_trends")
+    assert result["status"] == "limited"
+    assert result["trend_status"] == "unavailable"
 
 
 def test_major_comparison_warns_when_only_one_group_is_returned(monkeypatch):

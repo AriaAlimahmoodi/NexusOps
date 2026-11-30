@@ -71,6 +71,7 @@ def test_registered_profiles_separate_synthetic_and_real_indexes():
         expected_index = (
             f"{dataset_id}_synthetic"
             if dataset_id in {
+                "job_postings",
                 "university_graduates",
                 "university_courses",
                 "course_graduate_records",
@@ -88,6 +89,8 @@ def test_provenance_contract_is_separate_from_analytical_schema():
         "published_at",
         "collection_batch",
         "time_granularity",
+        "generation_version",
+        "generator",
         "valid_from",
         "valid_until",
     }
@@ -112,6 +115,8 @@ def test_education_v2_schema_keeps_real_contract_separate():
     source_reference = canonical_mapping("university_courses")["properties"]["source_reference"]
     assert source_reference["type"] == "object"
     assert source_reference["properties"]["pdf_page"]["type"] == "integer"
+    from tools.datasets.synthetic_education_v2 import SOURCE_REFERENCE
+    assert "filter" not in SOURCE_REFERENCE.get("roles", [])
 
     links = get_dataset_profile("course_graduate_records")
     assert links["document_id_fields"] == ["course_id", "graduate_id"]
@@ -124,6 +129,12 @@ def test_education_v2_schema_keeps_real_contract_separate():
     assert mappings["synthetic_document_id_fields"] == ["mapping_id"]
     assert "market_gap" in mappings["validation"]["required_fields"]
     assert "market_gap" not in mappings["synthetic_validation"]["required_fields"]
+
+    postings = get_dataset_profile("job_postings")
+    assert postings["index"] == "job_postings_synthetic"
+    assert {"generation_version", "generator"} <= set(
+        postings["provenance_contract"]["optional_fields"]
+    )
 
 
 def test_education_v2_registry_resolves_published_synthetic_aliases():

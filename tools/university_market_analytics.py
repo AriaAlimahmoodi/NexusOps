@@ -8,6 +8,7 @@ from __future__ import annotations
 from typing import Any
 
 from tools.analytics_tool import run_analytics_query
+from tools.dataset_registry import get_dataset_profile
 
 
 ANALYSIS_TYPES = {
@@ -96,6 +97,10 @@ def _run_aggregate(
     return {
         "status": "success",
         "dataset_id": dataset_id,
+        "data_source": {
+            "classification": "synthetic",
+            "index": get_dataset_profile(dataset_id)["index"],
+        },
         "rows": rows,
         "results": rows,
         "metadata": response.get("metadata") or {},
@@ -105,50 +110,26 @@ def _run_aggregate(
 
 def _skill_demand(limit: int) -> dict[str, Any]:
     result = _run_aggregate(
-        "labor_market",
-        ["skill"],
-        [
-            {"function": "avg", "field": "demand_score", "alias": "average_demand_score"},
-            {"function": "sum", "field": "frequency", "alias": "total_frequency"},
-            {"function": "count_documents", "alias": "market_record_count"},
-        ],
+        "job_postings",
+        ["skills"],
+        [{"function": "count_documents", "alias": "synthetic_posting_count"}],
         limit=limit,
-        sort=[{"field": "average_demand_score", "order": "desc"}],
+        sort=[{"field": "synthetic_posting_count", "order": "desc"}],
     )
     result["analysis_type"] = "skill_demand"
-    warnings = result.get("warnings") or []
-    omitted = None
-    import re
-    for warning in warnings:
-        match = re.search(r"sum_other_doc_count\s*[=:]\s*(\d+)", str(warning))
-        if match:
-            omitted = int(match.group(1))
-            break
-    result["metadata"] = {
-        **(result.get("metadata") or {}),
-        "aggregation_coverage": {
-            "returned_skill_buckets": len(result.get("rows", [])),
-            "omitted_document_count": omitted,
-            "truncated": omitted is not None and omitted > 0,
-            "scope": "Elasticsearch terms aggregation; omitted count is not a count of omitted skill buckets",
-        },
-    }
-    if omitted:
-        result.setdefault("warnings", []).append(
-            f"Skill-demand terms aggregation reports {omitted} documents in sum_other_doc_count; returned skill buckets are not exhaustive."
-        )
+    if result.get("status") == "success":
+        for row in result.get("rows", []):
+            if "skills" in row and "skill" not in row:
+                row["skill"] = row.pop("skills")
+        result["results"] = result.get("rows", [])
     result["interpretation"] = (
-        "مقایسه مقطعی مهارت‌ها بر اساس میانگین امتیاز تقاضا و مجموع فراوانی ثبت‌شده؛ "
-        "این خروجی به‌تنهایی روند زمانی را نشان نمی‌دهد."
+        "This count summarizes skill mentions in explicitly synthetic scenario postings. "
+        "It is not an estimate or sample of Iran's labor market."
     )
     return result
 
 
 def _skill_gaps(limit: int) -> dict[str, Any]:
-    # Elasticsearch cannot order an outer terms aggregation by a metric that
-    # lives below another multi-bucket terms aggregation. Fetch the bounded
-    # skill/course combinations first, then apply the requested global ranking
-    # to the flattened rows in this domain layer.
     result = _run_aggregate(
         "skill_mapping",
         ["skill", "course_id", "course_name"],
@@ -190,9 +171,8 @@ def _skill_gaps(limit: int) -> dict[str, Any]:
                 f"Global skill-gap ranking returned the top {limit} of {len(rows)} fetched skill/course combinations."
             )
     result["interpretation"] = (
-        "رتبه‌بندی سراسری ترکیب مهارت و درس بر اساس میانگین market_gap ثبت‌شده؛ "
-        "ابتدا گروه‌ها بدون مرتب‌سازی تو‌در‌تو از Elasticsearch دریافت و سپس در لایه دامنه مرتب می‌شوند. "
-        "مقادیر به‌عنوان شاخص از پیش محاسبه‌شده گزارش می‌شوند و در این لایه بازتعریف نمی‌شوند."
+        "Gap scores compare synthetic posting demand with coverage in the synthetic course catalog. "
+        "They describe a reproducible demo scenario, not Iranian labor demand."
     )
     return result
 
@@ -312,6 +292,7 @@ def _course_effectiveness(limit: int, course_id: str | None = None) -> dict[str,
         "rows": displayed_rows,
         "results": displayed_rows,
         "metadata": metadata,
+        "data_source": totals.get("data_source"),
         "warnings": totals.get("warnings", []) + breakdown.get("warnings", []),
         "interpretation": (
             "این تحلیل یک نمایه پوشش/ارتباط درس با سوابق فارغ‌التحصیلان و حوزه‌های شغلی است. "
@@ -366,6 +347,7 @@ def _curriculum_recommendations(limit: int) -> dict[str, Any]:
         "title": "پیشنهادهای اولویت‌بندی‌شده برای بازبینی برنامه درسی",
         "sections": {"skill_gaps": gaps},
         "recommendations": recommendations,
+        "data_source": gaps.get("data_source"),
         "results": recommendations,
         "methodology": (
             "اولویت‌ها بر اساس ترتیب نزولی average_market_gap در داده‌های skill_mapping تعیین شده‌اند؛ "
