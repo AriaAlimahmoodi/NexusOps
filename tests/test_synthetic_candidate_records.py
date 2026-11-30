@@ -111,7 +111,7 @@ def test_synthetic_graduation_year_sentinel_is_rejected_from_filters(monkeypatch
     monkeypatch.setattr(
         query_validator,
         "discover_dataset_schema",
-        lambda dataset_id: {
+        lambda dataset_id, classification: {
             "schema_consistent": True,
             "actual_fields": {
                 "graduation_year": {
@@ -151,7 +151,7 @@ def test_synthetic_graduation_year_range_filter_and_grouping_remain_valid(monkey
     monkeypatch.setattr(
         query_validator,
         "discover_dataset_schema",
-        lambda dataset_id: {
+        lambda dataset_id, classification: {
             "schema_consistent": True,
             "actual_fields": {
                 "graduation_year": {

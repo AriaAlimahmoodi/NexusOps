@@ -475,7 +475,7 @@ class AnalyticsRequest:
                 )
 
     @property
-    def classification(self) -> str:
+    def classification(self) -> str | None:
         return self.options.get("data_classification", "synthetic")
 
     @classmethod

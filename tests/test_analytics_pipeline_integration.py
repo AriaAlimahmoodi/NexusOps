@@ -68,11 +68,30 @@ class RecordingAdapter:
 def pipeline_environment(monkeypatch):
     import tools.analytics_engine.field_resolver as field_resolver
     import tools.analytics_engine.query_validator as query_validator
+    import tools.adapters.elasticsearch_adapter as elasticsearch_adapter
 
     monkeypatch.setattr(field_resolver, "get_dataset_profile", lambda dataset_id: deepcopy(PROFILE))
-    monkeypatch.setattr(field_resolver, "discover_dataset_schema", lambda dataset_id: deepcopy(SCHEMA))
+    monkeypatch.setattr(
+        field_resolver,
+        "get_dataset_index",
+        lambda dataset_id, classification: "pipeline-fixture-index",
+    )
+    monkeypatch.setattr(
+        field_resolver,
+        "discover_dataset_schema",
+        lambda dataset_id, **_kwargs: deepcopy(SCHEMA),
+    )
     monkeypatch.setattr(query_validator, "get_dataset_profile", lambda dataset_id: deepcopy(PROFILE))
-    monkeypatch.setattr(query_validator, "discover_dataset_schema", lambda dataset_id: deepcopy(SCHEMA))
+    monkeypatch.setattr(
+        query_validator,
+        "discover_dataset_schema",
+        lambda dataset_id, **_kwargs: deepcopy(SCHEMA),
+    )
+    monkeypatch.setattr(
+        elasticsearch_adapter,
+        "get_dataset_index",
+        lambda dataset_id, classification: "pipeline-fixture-index",
+    )
 
 
 def test_analytics_pipeline_executes_nested_filters_and_formats_aggregate(pipeline_environment):
@@ -257,11 +276,11 @@ def test_analytics_pipeline_rejects_profile_schema_drift_before_adapter_executio
     inconsistent_schema["schema_consistent"] = False
     monkeypatch.setattr(
         field_resolver, "discover_dataset_schema",
-        lambda dataset_id: deepcopy(inconsistent_schema),
+        lambda dataset_id, **_kwargs: deepcopy(inconsistent_schema),
     )
     monkeypatch.setattr(
         query_validator, "discover_dataset_schema",
-        lambda dataset_id: deepcopy(inconsistent_schema),
+        lambda dataset_id, **_kwargs: deepcopy(inconsistent_schema),
     )
     adapter = RecordingAdapter({
         "operation": "count", "count": 0,
@@ -353,14 +372,21 @@ def test_real_elasticsearch_adapter_translates_nested_aggregate_plan_and_normali
     assert call["query"] == {
         "bool": {
             "filter": [
-                {"range": {"career_relevance": {"gte": 4}}},
+                {"term": {"data_classification": "synthetic"}},
                 {
                     "bool": {
-                        "should": [
-                            {"range": {"employment_months": {"gt": 6}}},
-                            {"term": {"major": "Computer Engineering"}},
+                        "filter": [
+                            {"range": {"career_relevance": {"gte": 4}}},
+                            {
+                                "bool": {
+                                    "should": [
+                                        {"range": {"employment_months": {"gt": 6}}},
+                                        {"term": {"major": "Computer Engineering"}},
+                                    ],
+                                    "minimum_should_match": 1,
+                                },
+                            },
                         ],
-                        "minimum_should_match": 1,
                     },
                 },
             ],
@@ -402,7 +428,14 @@ def test_real_elasticsearch_adapter_count_uses_filtered_count_api(pipeline_envir
         "query": {
             "bool": {
                 "filter": [
-                    {"range": {"career_relevance": {"gte": 4}}},
+                    {"term": {"data_classification": "synthetic"}},
+                    {
+                        "bool": {
+                            "filter": [
+                                {"range": {"career_relevance": {"gte": 4}}},
+                            ],
+                        },
+                    },
                 ],
             },
         },
@@ -537,7 +570,14 @@ def test_real_elasticsearch_adapter_preserves_bad_request_body_and_aggregation_d
 
     details = captured.value.details
     assert details["request"]["index"] == "pipeline-fixture-index"
-    assert details["request"]["query"] == {"match_all": {}}
+    assert details["request"]["query"] == {
+        "bool": {
+            "filter": [
+                {"term": {"data_classification": "synthetic"}},
+                {"match_all": {}},
+            ]
+        }
+    }
     assert details["request"]["aggregations"]["group_0"]["terms"]["field"] == "major"
     assert details["backend_exception"]["status_code"] == 400
     assert details["backend_exception"]["body"]["error"]["reason"] == "fielddata disabled"
@@ -640,7 +680,14 @@ def test_elasticsearch_bad_request_preserves_backend_body_and_query_details(
     assert error.__class__.__name__ == "AnalyticsServiceError"
     assert error.details["request"]["index"] == "pipeline-fixture-index"
     assert error.details["request"]["operation"] == "aggregate"
-    assert error.details["request"]["query"] == {"match_all": {}}
+    assert error.details["request"]["query"] == {
+        "bool": {
+            "filter": [
+                {"term": {"data_classification": "synthetic"}},
+                {"match_all": {}},
+            ]
+        }
+    }
     assert error.details["request"]["aggregation_plan"]["group_by"][0]["name"] == "major"
     assert error.details["elasticsearch"]["exception_type"] == "FakeBadRequestError"
     assert error.details["elasticsearch"]["status_code"] == 400

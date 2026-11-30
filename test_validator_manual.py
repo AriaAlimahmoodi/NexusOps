@@ -300,7 +300,7 @@ request_8 = AnalyticsRequest(
 )
 
 modified_schema = deepcopy(
-    discover_dataset_schema("labor_market")
+    discover_dataset_schema("labor_market", classification="synthetic")
 )
 
 modified_schema["actual_fields"]["skill"]["aggregatable"] = False

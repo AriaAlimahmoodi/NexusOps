@@ -4,7 +4,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from tools.dataset_registry import get_dataset_profile, get_dataset_query_fields
+from tools.dataset_registry import (
+    get_dataset_index,
+    get_dataset_profile,
+    get_dataset_query_fields,
+)
 from tools.datasets.schema_discovery import discover_dataset_schema
 
 from tools.analytics_engine.models import (
@@ -81,8 +85,10 @@ class FieldResolver:
             ) from None
 
         try:
-            options = {"classification": classification} if classification == "real" else {}
-            self.schema = discover_dataset_schema(self.dataset_id, **options)
+            self.schema = discover_dataset_schema(
+                self.dataset_id,
+                classification=classification,
+            )
         except Exception as exc:
             raise FieldResolutionError(
                 "Unable to discover dataset schema. "
@@ -365,7 +371,8 @@ class FieldResolver:
         return {
             "dataset": {
                 "dataset_id": self.dataset_id,
-                "index": self.schema["index"] if self.classification == "real" else self.profile.get("index"),
+                "index": get_dataset_index(self.dataset_id, self.classification),
+                "classification": self.classification,
                 "source_type": self.profile.get("source_type"),
                 "schema_consistent": self.schema.get(
                     "schema_consistent",

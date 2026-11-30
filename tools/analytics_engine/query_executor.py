@@ -65,6 +65,7 @@ class QueryExecutor:
 
         dataset_id = dataset.get("dataset_id")
         index = dataset.get("index")
+        classification = dataset.get("classification")
         source_type = dataset.get("source_type")
 
         if not isinstance(dataset_id, str) or not dataset_id.strip():
@@ -75,6 +76,11 @@ class QueryExecutor:
         if not isinstance(index, str) or not index.strip():
             raise QueryExecutionError(
                 "Dataset index is missing or invalid."
+            )
+
+        if classification not in {"synthetic", "real"}:
+            raise QueryExecutionError(
+                "Dataset classification must be explicitly 'synthetic' or 'real'."
             )
 
         if not isinstance(source_type, str) or not source_type.strip():
@@ -108,6 +114,7 @@ class QueryExecutor:
         "dataset": {
         "dataset_id": dataset["dataset_id"],
         "index": dataset["index"],
+        "classification": classification,
         "source_type": dataset["source_type"],
         "schema_consistent": dataset["schema_consistent"],
         },

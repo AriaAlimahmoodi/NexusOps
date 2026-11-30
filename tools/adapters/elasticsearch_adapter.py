@@ -5,6 +5,7 @@ from time import perf_counter
 from typing import Any
 
 from config import get_elasticsearch_client
+from tools.dataset_registry import get_dataset_index
 
 logger = logging.getLogger("nexusops.analytics.elasticsearch")
 
@@ -97,9 +98,33 @@ class ElasticsearchAdapter:
 
         dataset = query_plan["dataset"]
         index = dataset["index"]
+        dataset_id = dataset["dataset_id"]
+        classification = dataset.get("classification")
+        if classification not in {"synthetic", "real"}:
+            raise ElasticsearchAdapterError(
+                "Dataset classification must be explicitly 'synthetic' or 'real'."
+            )
+        try:
+            expected_index = get_dataset_index(dataset_id, classification)
+        except (KeyError, ValueError) as exc:
+            raise ElasticsearchAdapterError(
+                f"Dataset target could not be resolved: {exc}"
+            ) from exc
+        if index != expected_index:
+            raise ElasticsearchAdapterError(
+                "Resolved index does not match the explicitly classified dataset target."
+            )
         operation = query_plan["operation"]
 
         query = self._build_query(query_plan.get("filters"))
+        query = {
+            "bool": {
+                "filter": [
+                    {"term": {"data_classification": classification}},
+                    query,
+                ]
+            }
+        }
 
         started_at = perf_counter()
 

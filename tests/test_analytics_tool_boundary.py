@@ -8,6 +8,7 @@ def test_nested_filter_groups_are_preserved_recursively():
     request = build_analytics_request({
         "dataset_id": "labor_market",
         "operation": "select",
+        "options": {"data_classification": "synthetic"},
         "filters": {
             "logic": "and",
             "conditions": [
@@ -63,10 +64,29 @@ def test_client_initialization_failure_returns_structured_error(monkeypatch):
 
     result = run_analytics_query({
         "dataset_id": "labor_market",
-        "operation": "count"
+        "operation": "count",
+        "options": {"data_classification": "synthetic"},
     })
 
     assert result["status"] == "error"
     assert result["error"]["code"] == "ANALYTICS_CLIENT_INITIALIZATION_FAILED"
     assert result["error"]["stage"] == "client_initialization"
     assert result["error"]["exception_type"] == "ConnectionError"
+
+
+def test_missing_classification_fails_before_client_initialization(monkeypatch):
+    import tools.analytics_tool as analytics_tool
+
+    def unexpected_connection():
+        raise AssertionError("Elasticsearch must not be initialized without classification")
+
+    monkeypatch.setattr(analytics_tool, "get_elasticsearch_client", unexpected_connection)
+
+    result = run_analytics_query({
+        "dataset_id": "skill_mapping",
+        "operation": "count",
+    })
+
+    assert result["status"] == "error"
+    assert result["error"]["stage"] == "request_validation"
+    assert "explicitly" in result["error"]["message"]

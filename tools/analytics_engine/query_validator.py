@@ -184,8 +184,10 @@ class AnalyticsQueryValidator:
         # ----------------------------------------------------
 
         try:
-            options = {"classification": request.classification} if request.classification == "real" else {}
-            schema = discover_dataset_schema(request.dataset_id, **options)
+            schema = discover_dataset_schema(
+                request.dataset_id,
+                classification=request.classification,
+            )
         except Exception as exc:
             raise AnalyticsValidationError(
                 [

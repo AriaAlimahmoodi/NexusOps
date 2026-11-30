@@ -1,13 +1,14 @@
 # Synthetic live end-to-end verification status
 
-## Status: partial live pass; synthetic-only scope was not maintained for every request
+## Status: synthetic-only guard added; live proof remains unverified
 
-The local chat workflow, n8n, Ollama, MCP, and Elasticsearch were exercised. The
-intended demand, skill-gap, curriculum-recommendation, and post-publication
-freshness paths produced live responses. However, two extra requests were routed
-through generic/unscoped tools and cannot be certified as synthetic-only. Their
-results are excluded below and are not reproduced. This report does not claim
-that every live request stayed within synthetic data.
+Earlier live requests `nx-3` and `nx-5` cannot be certified as synthetic-only.
+Their route metadata is audited below; neither response is reproduced. A
+follow-up sent four explicitly synthetic-only requests through the local chat
+webhook. Each webhook returned HTTP 200 and a trace ID, but the response did not
+include tool, index, or classification metadata. Therefore none is counted as a
+verified synthetic-only query, and HTTP 200 is not treated as proof that the
+downstream tool completed.
 
 The verification used the local n8n 2.45.6 instance, local Ollama model
 `qwen3:4b`, local MCP service, and the published synthetic Elasticsearch
@@ -21,9 +22,9 @@ HTTP 401, and no credentials were used to access it.
 | Trace | Request | Result and evidence | Elapsed |
 | --- | --- | --- | ---: |
 | `nx-2` | Synthetic skill-demand analysis | Live response returned. Its `job_postings_count` label did not establish that the values represented individual postings, so no count is treated as verified evidence. | approximately 62 s |
-| `nx-3` | Generic course lookup | The request was not explicitly scoped to a synthetic dataset. The returned course identity was not found in the synthetic alias; this response is excluded and no result details are repeated. | not recorded |
+| `nx-3` | Generic course lookup | Routed to `search_elasticsearch` without classification. Exact indexes searched are not recorded; excluded as unverified. | not recorded |
 | `nx-4` | Query after publishing a synthetic freshness probe | The post-start request returned the new synthetic probe. A direct read of `university_courses_synthetic` independently confirmed the document with ID `SYN-IR-SUT-BSC-CE-C002`, its updated synthetic name, and `data_classification=synthetic`. No service restart occurred between publication and query. | approximately 84 s |
-| `nx-5` | Top skill-gap request | The request was routed to `get_top_skill_gaps`, whose implementation uses the unqualified Elasticsearch index `skill_mapping`. This is not a synthetic-only route. The response is excluded and no result details are repeated. This was an unintended non-synthetic-scope read; no further requests used this tool. | 69.144 s |
+| `nx-5` | Top skill-gap request | Routed to `get_top_skill_gaps` without classification; the historical implementation targeted unqualified `skill_mapping`. Exact backing target is unknown; excluded as unverified. | 69.144 s |
 | `nx-6` | Synthetic curriculum recommendations | Live response returned ten recommendations and included the freshness-probe course `SYN-IR-SUT-BSC-CE-C002` with the updated name. The domain-analysis implementation obtains skill gaps through the registered `skill_mapping` dataset, whose default analytics classification resolves to its synthetic index. | 60.250 s |
 | `nx-7` | Synthetic skill-gap analysis | Live response returned five aggregated synthetic skill/course combinations. The request explicitly selected `analyze_university_market` with `analysis_type=skill_gaps`; the analytics dataset resolver defaults to the synthetic index. | 66.361 s |
 
@@ -33,15 +34,71 @@ For `nx-5`, the local request took 69.144 s and the workflow-reported total was
 (35.007 s; 25.094 s). For `nx-7`, they were 66.361 s and 66.063 s (47.729 s;
 18.334 s). The webhook supplied trace IDs but no n8n execution IDs.
 
-The code path explains the scope distinction:
+Historical code-path notes:
 
-- `tools.university_market_analytics._skill_gaps` requests the registered
-  `skill_mapping` dataset through `run_analytics_query`; the registry resolves
-  it to the synthetic index by default. This is the path used by `nx-6` and
-  `nx-7`.
-- `tools.analytics.get_top_skill_gaps` directly searches `index="skill_mapping"`
-  and does not resolve a classification. This is the path that invalidates
-  `nx-5` as synthetic-only evidence.
+- The prior `nx-3` request supplied only a `query` argument. The historical
+  `search_elasticsearch` implementation iterated the unqualified targets
+  `university_graduates`, `university_courses`, `course_graduate_records`,
+  `labor_market`, and `skill_mapping`, without a classification filter. The
+  execution metadata does not say which targets existed or were searched, so
+  its actual index/alias cannot be determined.
+- The prior `nx-5` request supplied only `limit`. Its historical
+  `get_top_skill_gaps` implementation searched unqualified `skill_mapping`
+  with an `exists market_gap` query and no classification filter. The actual
+  alias/backing target cannot be determined from the trace metadata.
+
+Both traces are **unverified**, not successful synthetic-only evidence. No
+document contents or response text were inspected for this audit.
+
+## Synthetic-only routing guard
+
+The current code requires explicit classification at the MCP boundary.
+Specialized market-skill tools and generic document search resolve indexes
+through the classified dataset registry and add a mandatory
+`data_classification=synthetic` filter for synthetic requests. Analytics
+requests require `options.data_classification`, the Elasticsearch adapter
+checks the resolved target against the registry, and the workflow's
+deterministic routes supply the synthetic classification. The workflow and
+`skill_evidence` tool reject synthetic-only requests that would select the
+unscoped evidence route. Missing or unavailable synthetic indexes fail closed;
+there is no fallback to a generic or real index.
+
+## Follow-up synthetic-only chat attempts
+
+| Trace | Requested path | Webhook result | Source metadata |
+| --- | --- | --- | --- |
+| `nx-910` | Skill demand | HTTP 200; 101.417 s | Tool, alias, and classification not present; answer-generation timing was 0 ms; unverified |
+| `nx-911` | Skill gaps | HTTP 200; 37.584 s | Tool, alias, and classification not present; answer-generation timing was 0 ms; unverified |
+| `nx-912` | Curriculum recommendation | HTTP 200; 94.062 s | Tool, alias, and classification not present; answer-generation timing was 0 ms; unverified |
+| `nx-913` | Freshness lookup | HTTP 200; 38.392 s | Tool, alias, and classification not present; answer-generation timing was 0 ms; unverified |
+
+These are chat trace IDs, not n8n execution IDs. The configured local
+executions endpoint previously returned HTTP 401; no alternate credential was
+tried and no execution ID is inferred. The webhook response did not expose the
+MCP request metadata needed to certify the actual tool/index/filter for these
+four attempts.
+
+The earlier `nx-906`–`nx-909` batch was sent before the updated MCP process was
+reloaded and is excluded as well. Its route cannot be certified from the
+available webhook metadata.
+
+Separate live MCP calls, made after the updated server was loaded, returned
+source metadata without displaying or storing document contents:
+
+| Purpose | Tool | Classification | Reported target |
+| --- | --- | --- | --- |
+| Skill demand | `get_top_market_skills` | `synthetic` | `labor_market` |
+| Skill gaps | `get_top_skill_gaps` | `synthetic` | `skill_mapping_synthetic` |
+| Curriculum recommendations | `analyze_university_market` | `synthetic` | `skill_mapping_synthetic` |
+| Freshness lookup for `C002` | `search_elasticsearch` | `synthetic` | `university_courses_synthetic`, `course_graduate_records_synthetic`, `skill_mapping_synthetic` |
+
+The registry defines `labor_market` as a synthetic target distinct from
+`labor_market_real`; Elasticsearch metadata shows it is a concrete index
+rather than a suffixed synthetic alias. The skill-demand request also requires
+the `data_classification=synthetic` filter. Regression tests verify that each
+synthetic search/aggregation query includes that filter. These direct MCP
+checks validate backend source metadata, but are not correlated to the four
+chat traces and do not replace the missing n8n execution evidence.
 
 ## Synthetic publication and audit
 
@@ -65,16 +122,18 @@ the documented 2015–2024 range. See `synthetic-domain-coverage.json` and
 
 ## Interpretation and limitations
 
-- The demand, gap, recommendation, and freshness responses are live synthetic
-  scenario evidence only, not labor-market measurements or claims about Iran.
+- The historical demand, gap, recommendation, and freshness responses are
+  synthetic-scenario reports only, not labor-market measurements or claims
+  about Iran. The four follow-up attempts above are not counted as verified
+  synthetic-only results.
 - `nx-3` and `nx-5` are excluded because synthetic-only scope was not
   established. The `nx-5` implementation is demonstrably unqualified; no
   contents from either excluded response are recorded here.
-- Because unscoped routes were invoked, this run cannot certify that no
-  non-synthetic index was read. The live workflow should be changed or
-  constrained before repeating the full suite of live questions.
+- The earlier unscoped routes prevent certifying that no non-synthetic index
+  was read in that run. The code now fails closed, but the follow-up webhook
+  did not expose enough metadata to prove each live request used the guard.
 - n8n execution IDs remain unavailable; only workflow trace IDs and elapsed
   times are recorded. No ID is inferred.
-- Final local validation after the report update: 754 tests passed;
+- Final local validation after the report update: 770 tests passed;
   `compileall` passed; `git diff --check` passed.
 - GitHub Actions has not yet been triggered for the final changes.

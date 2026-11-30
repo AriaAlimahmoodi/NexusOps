@@ -47,7 +47,11 @@ def test_schema_and_elasticsearch_count_use_the_same_registered_target(
     monkeypatch.setattr(schema_discovery, "get_elasticsearch_client", lambda: object())
     monkeypatch.setattr(schema_discovery, "_discover_mappings", mapping)
     monkeypatch.setattr(schema_discovery, "_discover_field_capabilities", caps)
-    args = {"dataset_id": dataset_id, "operation": "count"}
+    args = {
+        "dataset_id": dataset_id,
+        "operation": "count",
+        "options": {"data_classification": "synthetic"},
+    }
     if classification == "real":
         args["options"] = {"data_classification": "real"}
         args["filters"] = {

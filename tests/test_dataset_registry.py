@@ -149,3 +149,24 @@ def test_education_v2_registry_resolves_published_synthetic_aliases():
     )
     for dataset in datasets:
         assert get_dataset_index(dataset, "synthetic") == dataset + "_synthetic"
+
+
+def test_dataset_index_resolution_requires_classification_and_isolated_target(
+    monkeypatch,
+):
+    import pytest
+    import tools.dataset_registry as registry
+
+    with pytest.raises(TypeError):
+        registry.get_dataset_index("skill_mapping")
+
+    monkeypatch.setitem(
+        registry.DATASET_PROFILES,
+        "missing_synthetic",
+        {
+            "dataset_id": "missing_synthetic",
+            "real_index": "missing_synthetic_real",
+        },
+    )
+    with pytest.raises(ValueError, match="no isolated synthetic index"):
+        registry.get_dataset_index("missing_synthetic", "synthetic")

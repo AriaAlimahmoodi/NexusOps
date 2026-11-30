@@ -26,7 +26,7 @@ def test_independent_graduate_count_and_skill_gap_are_both_planned():
     assert multi_route < single_count_route
     assert 'dataset_id:"university_graduates",operation:"count"' in code
     assert 'tool:"get_top_skill_gaps"' in code
-    assert "arguments:{limit:5}" in code
+    assert 'arguments:{limit:5,data_classification:"synthetic"}' in code
     assert "رتبه‌بندی پنج مهارت با بیشترین شکاف مهارتی بازار" in code
 
 

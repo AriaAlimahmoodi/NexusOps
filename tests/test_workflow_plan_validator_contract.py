@@ -51,7 +51,7 @@ def test_workflow_has_deterministic_routes_for_full_system_acceptance_intents():
     assert 'return domainPlan("skill_trends")' in code
     assert 'return domainPlan("major_comparison")' in code
     assert 'return domainPlan("curriculum_recommendations")' in code
-    assert 'arguments:{skills:["Python","SQL"]}' in code
+    assert 'arguments:{skills:["Python","SQL"],data_classification:"synthetic"}' in code
     assert 'group_by:["job_field"]' in code
 
 

@@ -95,15 +95,21 @@ def test_mcp_sync_tool_is_offloaded_from_the_event_loop(monkeypatch):
     event_loop_thread = threading.get_ident()
     worker_threads = []
 
-    def fake_search(query):
+    def fake_search(query, data_classification):
         worker_threads.append(threading.get_ident())
-        return json.dumps({"query": query})
+        return json.dumps({
+            "query": query,
+            "data_classification": data_classification,
+        })
 
     monkeypatch.setattr(server, "search_elasticsearch", fake_search)
 
-    result = asyncio.run(server.search_tool("sample"))
+    result = asyncio.run(server.search_tool("sample", "synthetic"))
 
-    assert json.loads(result) == {"query": "sample"}
+    assert json.loads(result) == {
+        "query": "sample",
+        "data_classification": "synthetic",
+    }
     assert len(worker_threads) == 1
     assert worker_threads[0] != event_loop_thread
 
@@ -124,6 +130,7 @@ def test_analytics_failure_uses_the_canonical_response_envelope(monkeypatch):
         server.analytics_query_tool(
             dataset_id="missing",
             operation="count",
+            data_classification="synthetic",
         )
     )
     response = json.loads(raw)
@@ -165,6 +172,7 @@ def test_analytics_success_runs_off_loop_and_attaches_trace_id(monkeypatch):
         server.analytics_query_tool(
             dataset_id="university_graduates",
             operation="count",
+            data_classification="synthetic",
         )
     ))
 
@@ -244,6 +252,7 @@ def test_analytics_tool_error_payload_is_normalized_to_full_contract(monkeypatch
         server.analytics_query_tool(
             dataset_id="university_courses",
             operation="count",
+            data_classification="synthetic",
         )
     ))
 
@@ -288,6 +297,7 @@ def test_analytics_tool_closes_client_when_service_fails(monkeypatch):
     result = analytics_tool.run_analytics_query({
         "dataset_id": "university_graduates",
         "operation": "count",
+        "options": {"data_classification": "synthetic"},
     })
 
     assert result["status"] == "error"
@@ -311,7 +321,10 @@ def test_market_skill_tool_closes_client_when_search_fails(monkeypatch):
     monkeypatch.setattr(market_skills, "get_elasticsearch_client", lambda: fake_client)
 
     with pytest.raises(RuntimeError, match="simulated Elasticsearch failure"):
-        market_skills.get_market_skill_details(["DevOps"])
+        market_skills.get_market_skill_details(
+            ["DevOps"],
+            data_classification="synthetic",
+        )
 
     assert fake_client.closed is True
 

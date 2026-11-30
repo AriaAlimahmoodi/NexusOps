@@ -39,7 +39,7 @@ def _run_aggregate(
         "metrics": metrics,
         "sort": sort or [],
         "limit": limit,
-        "options": {},
+        "options": {"data_classification": "synthetic"},
     }
     if filters:
         arguments["filters"] = filters

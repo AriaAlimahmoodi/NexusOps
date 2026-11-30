@@ -124,6 +124,14 @@ def _build_sort(
 
 
 def build_analytics_request(arguments: dict[str, Any]) -> AnalyticsRequest:
+    options = arguments.get("options")
+    if not isinstance(options, dict) or options.get("data_classification") not in {
+        "synthetic",
+        "real",
+    }:
+        raise ValueError(
+            "options.data_classification must be explicitly 'synthetic' or 'real'."
+        )
     return AnalyticsRequest(
         dataset_id=arguments["dataset_id"],
         operation=AnalyticsOperation(arguments["operation"]),
@@ -132,7 +140,7 @@ def build_analytics_request(arguments: dict[str, Any]) -> AnalyticsRequest:
         filters=_build_filters(arguments.get("filters")),
         sort=_build_sort(arguments.get("sort", [])),
         limit=arguments.get("limit", 10),
-        options=arguments.get("options", {}),
+        options=options,
     )
 
 

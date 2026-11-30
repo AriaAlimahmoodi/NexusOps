@@ -111,6 +111,100 @@ def test_course_identifier_lookup_bypasses_an_unsupported_llm_plan():
     assert validated["valid"] is True
     assert validated["plan"]["tool"] == "search_elasticsearch"
     assert validated["plan"]["arguments"]["query"] == "C002"
+    assert validated["plan"]["arguments"]["data_classification"] == "synthetic"
+
+
+def test_top_skill_gap_fallback_requires_synthetic_classification():
+    question = "پنج مهارت با بیشترین شکاف مهارتی بازار را رتبه‌بندی کن."
+    unsupported_plan = {
+        "tool": "unsupported",
+        "arguments": {},
+        "unsupported_reason": "The local planner could not resolve this request.",
+    }
+    validated = _run_node_code(
+        "Validate Plan",
+        [{"json": {"text": json.dumps(unsupported_plan)}}],
+        {"Prepare Input": [{"json": _prepare(question)}]},
+    )[0]["json"]
+
+    assert validated["valid"] is True
+    assert validated["plan"]["tool"] == "get_top_skill_gaps"
+    assert validated["plan"]["arguments"]["data_classification"] == "synthetic"
+
+
+def test_analytics_fallback_uses_top_level_mcp_classification_argument():
+    question = "تعداد فارغ‌التحصیلان دانشگاه چقدر است؟"
+    unsupported_plan = {
+        "tool": "unsupported",
+        "arguments": {},
+        "unsupported_reason": "The local planner could not resolve this request.",
+    }
+    validated = _run_node_code(
+        "Validate Plan",
+        [{"json": {"text": json.dumps(unsupported_plan)}}],
+        {"Prepare Input": [{"json": _prepare(question)}]},
+    )[0]["json"]
+
+    assert validated["valid"] is True
+    assert validated["plan"]["tool"] == "analytics_query"
+    assert validated["plan"]["arguments"]["data_classification"] == "synthetic"
+
+
+def test_analytics_plan_rejects_classification_only_nested_in_options():
+    raw_plan = {
+        "tool": "analytics_query",
+        "arguments": {
+            "dataset_id": "university_graduates",
+            "operation": "count",
+            "options": {"data_classification": "synthetic"},
+        },
+        "unsupported_reason": None,
+    }
+    validated = _run_node_code(
+        "Validate Plan",
+        [{"json": {"text": json.dumps(raw_plan)}}],
+        {"Prepare Input": [{"json": _prepare("Count university graduates.")}]},
+    )[0]["json"]
+
+    assert validated["valid"] is False
+    assert any("data_classification must be synthetic or real" in error for error in validated["errors"])
+
+
+def test_synthetic_only_request_cannot_route_to_unscoped_skill_evidence():
+    validated = _run_node_code(
+        "Validate Plan",
+        [{"json": {"text": "unsupported"}}],
+        {"Prepare Input": [{"json": _prepare(
+            "synthetic-only: show FPGA skill indicators"
+        )}]},
+    )[0]["json"]
+
+    assert validated["valid"] is False
+    assert "skill_evidence cannot serve synthetic-only requests." in validated["errors"]
+
+
+def test_search_plan_requires_explicit_classification_and_preserves_real_scope():
+    question = "Search course records."
+    raw_plan = {
+        "tool": "search_elasticsearch",
+        "arguments": {"query": "course"},
+        "unsupported_reason": None,
+    }
+    missing = _run_node_code(
+        "Validate Plan",
+        [{"json": {"text": json.dumps(raw_plan)}}],
+        {"Prepare Input": [{"json": _prepare(question)}]},
+    )[0]["json"]
+    assert missing["valid"] is False
+
+    raw_plan["arguments"]["data_classification"] = "real"
+    real = _run_node_code(
+        "Validate Plan",
+        [{"json": {"text": json.dumps(raw_plan)}}],
+        {"Prepare Input": [{"json": _prepare(question)}]},
+    )[0]["json"]
+    assert real["valid"] is True
+    assert real["plan"]["arguments"]["data_classification"] == "real"
 
 
 def test_combined_count_and_skill_gap_ranking_reaches_a_localized_final_table():
@@ -122,6 +216,7 @@ def test_combined_count_and_skill_gap_ranking_reaches_a_localized_final_table():
     count_arguments = {
         "dataset_id": "university_graduates",
         "operation": "count",
+        "data_classification": "synthetic",
     }
     gaps = {
         "analysis": "top_skill_gaps",
@@ -188,7 +283,10 @@ def test_combined_count_and_skill_gap_ranking_reaches_a_localized_final_table():
             "json": {
                 "rpcId": 2,
                 "selectedTool": "get_top_skill_gaps",
-                "rpcBody": {"params": {"arguments": {"limit": 5}}},
+                "rpcBody": {"params": {"arguments": {
+                    "limit": 5,
+                    "data_classification": "synthetic",
+                }}},
                 "question": question,
                 "responseMode": "ranking",
                 "planIndex": 1,
@@ -223,7 +321,10 @@ def test_combined_count_and_skill_gap_ranking_reaches_a_localized_final_table():
                 "ok": True,
                 "data": {"result": gaps},
                 "selectedTool": "get_top_skill_gaps",
-                "requestArguments": {"limit": 5},
+                "requestArguments": {
+                    "limit": 5,
+                    "data_classification": "synthetic",
+                },
                 "rpcId": 2,
                 "planIndex": 1,
                 "planCount": 2,
@@ -261,7 +362,10 @@ def test_course_lookup_result_keeps_the_exact_course_id_and_name():
         "json": {
             "rpcId": 1,
             "selectedTool": "search_elasticsearch",
-            "rpcBody": {"params": {"arguments": {"query": "C002"}}},
+            "rpcBody": {"params": {"arguments": {
+                "query": "C002",
+                "data_classification": "synthetic",
+            }}},
             "question": question,
             "responseMode": "combined",
             "planIndex": 0,
@@ -291,7 +395,10 @@ def test_course_lookup_result_keeps_the_exact_course_id_and_name():
                 ],
             },
             "selectedTool": "search_elasticsearch",
-            "requestArguments": {"query": "C002"},
+            "requestArguments": {
+                "query": "C002",
+                "data_classification": "synthetic",
+            },
             "rpcId": 1,
             "planIndex": 0,
             "planCount": 1,
@@ -365,7 +472,10 @@ def test_english_course_lookup_preserves_request_language():
         "json": {
             "rpcId": 1,
             "selectedTool": "search_elasticsearch",
-            "rpcBody": {"params": {"arguments": {"query": "C002"}}},
+            "rpcBody": {"params": {"arguments": {
+                "query": "C002",
+                "data_classification": "synthetic",
+            }}},
             "question": question,
             "responseMode": "combined",
             "planIndex": 0,
@@ -395,7 +505,10 @@ def test_english_course_lookup_preserves_request_language():
                 ],
             },
             "selectedTool": "search_elasticsearch",
-            "requestArguments": {"query": "C002"},
+            "requestArguments": {
+                "query": "C002",
+                "data_classification": "synthetic",
+            },
             "rpcId": 1,
             "planIndex": 0,
             "planCount": 1,

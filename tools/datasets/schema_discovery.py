@@ -277,7 +277,7 @@ def _compare_profile_with_schema(
 
 
 def discover_dataset_schema(
-    dataset_id: str, *, classification: str = "synthetic",
+    dataset_id: str, *, classification: str,
 ) -> dict:
     """
     Discover and validate the schema of a registered dataset.
@@ -298,7 +298,7 @@ def discover_dataset_schema(
             f"'{source_type}' has not been implemented."
         )
 
-    index = get_dataset_index(dataset_id, classification) if classification != "synthetic" else profile["index"]
+    index = get_dataset_index(dataset_id, classification)
     profile_fields = get_dataset_query_fields(profile, classification)
 
     client = get_elasticsearch_client()

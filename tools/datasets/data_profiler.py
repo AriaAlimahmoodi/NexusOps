@@ -374,6 +374,8 @@ def _build_quality_report(
 
 def profile_dataset(
     dataset_id: str,
+    *,
+    classification: str,
     include_distributions: bool = True,
     terms_size: int = 10,
 ) -> dict:
@@ -391,7 +393,10 @@ def profile_dataset(
 
     profile = get_dataset_profile(dataset_id)
 
-    schema_result = discover_dataset_schema(dataset_id)
+    schema_result = discover_dataset_schema(
+        dataset_id,
+        classification=classification,
+    )
 
     if not schema_result["schema_consistent"]:
         raise ValueError(
@@ -416,6 +421,7 @@ def profile_dataset(
             index=index,
             size=0,
             track_total_hits=True,
+            query={"term": {"data_classification": classification}},
             aggs=aggregations,
         )
     )

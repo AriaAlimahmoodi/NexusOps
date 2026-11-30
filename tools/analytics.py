@@ -1,7 +1,19 @@
 from config import get_elasticsearch_client
+from tools.dataset_registry import get_dataset_index
 
 
-def get_top_market_skills(limit: int = 10) -> dict:
+def _require_synthetic_classification(data_classification: str | None) -> str:
+    if data_classification != "synthetic":
+        raise ValueError(
+            "data_classification must be explicitly 'synthetic' for this tool."
+        )
+    return get_dataset_index("skill_mapping", data_classification)
+
+
+def get_top_market_skills(
+    limit: int = 10,
+    data_classification: str | None = None,
+) -> dict:
     """
 LABOR MARKET ANALYTICS TOOL.
 
@@ -38,12 +50,18 @@ or guaranteed retrieval of every skill.
     if limit > 50:
         limit = 50
 
+    if data_classification != "synthetic":
+        raise ValueError(
+            "data_classification must be explicitly 'synthetic' for this tool."
+        )
+    index = get_dataset_index("labor_market", data_classification)
     es = get_elasticsearch_client()
 
     try:
         response = es.search(
-            index="labor_market",
+            index=index,
             size=0,
+            query={"term": {"data_classification": data_classification}},
             aggs={
                 "top_skills": {
                     "terms": {
@@ -84,6 +102,10 @@ or guaranteed retrieval of every skill.
         return {
             "analysis": "top_market_skills",
             "limit": limit,
+            "data_source": {
+                "classification": data_classification,
+                "index": index,
+            },
             "results": results,
         }
 
@@ -91,7 +113,10 @@ or guaranteed retrieval of every skill.
         es.close()
 
 
-def get_top_skill_gaps(limit: int = 10) -> dict:
+def get_top_skill_gaps(
+    limit: int = 10,
+    data_classification: str | None = None,
+) -> dict:
     """
 UNIVERSITY-MARKET SKILL GAP ANALYTICS TOOL.
 
@@ -130,15 +155,19 @@ that a skill is absent from the dataset.
     if limit > 50:
         limit = 50
 
+    index = _require_synthetic_classification(data_classification)
     es = get_elasticsearch_client()
 
     try:
         response = es.search(
-            index="skill_mapping",
+            index=index,
             size=limit,
             query={
-                "exists": {
-                    "field": "market_gap"
+                "bool": {
+                    "filter": [
+                        {"term": {"data_classification": data_classification}},
+                        {"exists": {"field": "market_gap"}},
+                    ]
                 }
             },
             sort=[
@@ -175,6 +204,10 @@ that a skill is absent from the dataset.
         return {
                 "analysis": "top_skill_gaps",
                 "ranking_unit": "skill",
+                "data_source": {
+                    "classification": data_classification,
+                    "index": index,
+                },
                 "description": (
                     "Each result is a skill ranked by university-market gap. "
                     "The associated course is the university course related to that skill."

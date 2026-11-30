@@ -179,6 +179,7 @@ AnalyticsFilterGroupInput.model_rebuild()
     name="get_market_skill_details",
     description=(
         "Analyze explicitly requested labor-market skills. "
+        "This synthetic-data tool requires data_classification='synthetic'. "
         "Use this tool when the user asks about specific skills, "
         "such as comparing DevOps and Cloud Computing, "
         "or asks for the demand score and frequency of named skills. "
@@ -192,13 +193,24 @@ AnalyticsFilterGroupInput.model_rebuild()
         "metrics, or custom sorting."
     ),
 )
-async def market_skill_details_tool(skills: list[str], ctx: Context) -> str:
-    return await run_sync_tool("get_market_skill_details", get_market_skill_details, skills, context=ctx)
+async def market_skill_details_tool(
+    skills: list[str],
+    data_classification: Literal["synthetic"],
+    ctx: Context,
+) -> str:
+    return await run_sync_tool(
+        "get_market_skill_details",
+        get_market_skill_details,
+        skills,
+        data_classification,
+        context=ctx,
+    )
 
 @server.tool(
     name="get_top_market_skills",
     description=(
          "SPECIALIZED TOP-N MARKET-DEMAND RANKING TOOL. "
+     "This synthetic-data tool requires data_classification='synthetic'. "
     "Use this tool when the user explicitly asks for the top N skills, "
     "highest-demand skills, or a market-demand ranking using this tool's "
     "predefined ranking by average_demand_score descending. "
@@ -212,14 +224,25 @@ async def market_skill_details_tool(skills: list[str], ctx: Context) -> str:
     "because a question mentions market demand."
     ),
 )
-async def top_market_skills_tool(ctx: Context, limit: int = 10) -> str:
-    return await run_sync_tool("get_top_market_skills", get_top_market_skills, limit, context=ctx)
+async def top_market_skills_tool(
+    data_classification: Literal["synthetic"],
+    ctx: Context,
+    limit: int = 10,
+) -> str:
+    return await run_sync_tool(
+        "get_top_market_skills",
+        get_top_market_skills,
+        limit,
+        data_classification,
+        context=ctx,
+    )
 
 
 @server.tool(
     name="get_top_skill_gaps",
     description=(
         "SPECIALIZED TOP-N UNIVERSITY-MARKET SKILL-GAP TOOL. "
+    "This synthetic-data tool requires data_classification='synthetic'. "
     "Use this tool when the user explicitly asks for the top N skill gaps, "
     "highest-gap skills, or the predefined skill-gap priority ranking. "
     "Returns ranked skill, associated course ID and name, course_coverage, "
@@ -233,11 +256,27 @@ async def top_market_skills_tool(ctx: Context, limit: int = 10) -> str:
     "mentions a skill gap."
     ),
 )
-async def top_skill_gaps_tool(ctx: Context, limit: int = 10) -> str:
-    return await run_sync_tool("get_top_skill_gaps", get_top_skill_gaps, limit, context=ctx)
+async def top_skill_gaps_tool(
+    data_classification: Literal["synthetic"],
+    ctx: Context,
+    limit: int = 10,
+) -> str:
+    return await run_sync_tool(
+        "get_top_skill_gaps",
+        get_top_skill_gaps,
+        limit,
+        data_classification,
+        context=ctx,
+    )
 
 
 def _skill_evidence(question):
+    normalized_question = question.casefold().replace("synthetic only", "synthetic-only")
+    if "synthetic-only" in normalized_question:
+        raise ValueError(
+            "skill_evidence cannot serve synthetic-only requests."
+        )
+
     if question.strip().rstrip("؟? .") == "وضعیت اشتغال فارغ‌التحصیلان مهندسی کامپیوتر Purdue در مه ۲۰۱۴":
         from tools.computational_engine.graduate_outcomes import summarize
 
@@ -333,11 +372,23 @@ async def university_market_analysis_tool(
     "rankings, or analytical comparisons. Use analytics_query for custom "
     "analysis. Use get_top_market_skills or get_top_skill_gaps only for "
     "their predefined top-N rankings, and get_market_skill_details for "
-    "explicitly named skills."
+    "explicitly named skills. Every call must specify data_classification as "
+    "'synthetic' or 'real'; synthetic requests are restricted to the registered "
+    "synthetic aliases and a matching data_classification filter."
     ),
 )
-async def search_tool(query: str, ctx: Context = None) -> str:
-    return await run_sync_tool("search_elasticsearch", search_elasticsearch, query, context=ctx)
+async def search_tool(
+    query: str,
+    data_classification: Literal["synthetic", "real"],
+    ctx: Context = None,
+) -> str:
+    return await run_sync_tool(
+        "search_elasticsearch",
+        search_elasticsearch,
+        query,
+        data_classification,
+        context=ctx,
+    )
 
 
 
@@ -460,6 +511,9 @@ Use only registered datasets and their registered fields:
 - skill_mapping: skill, course_id, course_name, course_coverage, market_demand, market_gap
 
 Each call operates on exactly one dataset. Registration does not create joins.
+Every call must explicitly set data_classification to 'synthetic' or 'real'.
+Synthetic requests are restricted to the registered synthetic index and include
+a mandatory data_classification='synthetic' filter.
 
 FILTERS:
 Use flat filter_conditions for simple conditions and recursive filters for
@@ -489,6 +543,7 @@ registered English field names in tool arguments and answer naturally.
 async def analytics_query_tool(
     dataset_id: str,
     operation: Literal["select", "count", "aggregate"],
+    data_classification: Literal["synthetic", "real"],
     group_by: list[str] | None = None,
     metrics: list[AnalyticsMetricInput] | None = None,
     filter_conditions: list[AnalyticsFilterConditionInput] | None = None,
@@ -523,7 +578,10 @@ async def analytics_query_tool(
                 for item in (sort or [])
             ],
             "limit": limit,
-            "options": options or {},
+            "options": {
+                **(options or {}),
+                "data_classification": data_classification,
+            },
         }
 
         logger.info(

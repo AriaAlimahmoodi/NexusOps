@@ -80,14 +80,23 @@ def validate_dataset_field(
     return True
 
 
-def get_dataset_index(dataset_id: str, classification: str = "synthetic") -> str:
+def get_dataset_index(dataset_id: str, classification: str) -> str:
     """Resolve the isolated Elasticsearch index for a registered data class."""
     profile = get_dataset_profile(dataset_id)
     if classification == "synthetic":
-        return profile["index"]
-    if classification == "real":
-        return profile["real_index"]
-    raise ValueError("classification must be 'synthetic' or 'real'.")
+        index = profile.get("index")
+        other_index = profile.get("real_index")
+    elif classification == "real":
+        index = profile.get("real_index")
+        other_index = profile.get("index")
+    else:
+        raise ValueError("classification must be explicitly 'synthetic' or 'real'.")
+
+    if not isinstance(index, str) or not index.strip() or index == other_index:
+        raise ValueError(
+            f"Dataset '{dataset_id}' has no isolated {classification} index."
+        )
+    return index
 
 
 def get_dataset_query_fields(profile: dict, classification: str) -> dict:

@@ -3,6 +3,7 @@ import re
 from typing import Any
 
 from config import get_elasticsearch_client
+from tools.dataset_registry import get_dataset_index
 
 
 # ============================================================
@@ -163,6 +164,7 @@ def build_text_query(
 
 def search_elasticsearch(
     query: str,
+    data_classification: str | None = None,
 ) -> str:
     """
 GENERAL DOCUMENT SEARCH TOOL.
@@ -195,6 +197,11 @@ This tool performs document retrieval, not analytical aggregation.
 
     """
 
+    if data_classification not in {"synthetic", "real"}:
+        raise ValueError(
+            "data_classification must be explicitly 'synthetic' or 'real'."
+        )
+
     query = query.strip()
 
     if not query:
@@ -210,13 +217,25 @@ This tool performs document retrieval, not analytical aggregation.
     es = get_elasticsearch_client()
 
     results = []
+    searched_indexes = []
 
     try:
 
-        for index, fields in INDEX_FIELDS.items():
+        for dataset_id, fields in INDEX_FIELDS.items():
+            if detected_entities and not any(
+                entity["type"] in fields for entity in detected_entities
+            ):
+                continue
+
+            index = get_dataset_index(dataset_id, data_classification)
 
             if not es.indices.exists(index=index):
+                if data_classification == "synthetic":
+                    raise ValueError(
+                        f"Registered synthetic index '{index}' is unavailable."
+                    )
                 continue
+            searched_indexes.append(index)
 
             # ------------------------------------------------
             # Search each structured entity independently.
@@ -246,7 +265,14 @@ This tool performs document retrieval, not analytical aggregation.
                     response = es.search(
                         index=index,
                         size=20,
-                        query=search_query,
+                        query={
+                            "bool": {
+                                "filter": [
+                                    {"term": {"data_classification": data_classification}},
+                                    search_query,
+                                ]
+                            }
+                        },
                     )
 
                     for hit in response["hits"]["hits"]:
@@ -274,7 +300,14 @@ This tool performs document retrieval, not analytical aggregation.
                 response = es.search(
                     index=index,
                     size=20,
-                    query=search_query,
+                    query={
+                        "bool": {
+                            "filter": [
+                                {"term": {"data_classification": data_classification}},
+                                search_query,
+                            ]
+                        }
+                    },
                 )
 
                 for hit in response["hits"]["hits"]:
@@ -316,6 +349,10 @@ This tool performs document retrieval, not analytical aggregation.
         return json.dumps(
             {
                 "query": query,
+                "data_source": {
+                    "classification": data_classification,
+                    "indexes": searched_indexes,
+                },
                 "detected_entities": detected_entities,
                 "total_returned": len(unique_results),
                 "results": unique_results[:50],
