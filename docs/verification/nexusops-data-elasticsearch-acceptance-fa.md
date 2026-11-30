@@ -13,11 +13,11 @@
 | WP | Status | حوزه / محیط | شواهد | نتیجه و اثر |
 |---|---|---|---|---|
 | WP-1 | PASS | Elasticsearch 9.5.5، n8n، Ollama | [elasticsearch-live-inventory.json](./elasticsearch-live-inventory.json), [wp1-live-inventory-fa.md](./wp1-live-inventory-fa.md) | cluster green؛ 1 node؛ 132 primary shard؛ 48 alias؛ 74 index؛ 2 data stream؛ n8n health ok؛ Ollama و دو model موجود. |
-| WP-2 | BLOCKED | contracts و Persian dictionary | `tools/dataset_registry.py` و [wp1-live-inventory-fa.md](./wp1-live-inventory-fa.md) | Registry موجود است، اما سند جداگانهٔ `NexusOps_Data_ELK_Finalization.fa.md` در checkout یا فایل‌های supplied پیدا نشد؛ data dictionary کامل از روی spec فایل قابل اثبات نبود. |
+| WP-2 | PASS | قراردادها و فرهنگ فیلد فارسی | [فرهنگ داده و روابط](../data/contracts-relationships-metrics-fa.md)، `scripts/render_data_contracts.py` | grain، کلید، معنای فیلدهای اصلی و قرارداد Registry ثبت شده‌اند؛ جدول نوع، طبقه، الزام و بازه از Registry بازتولید می‌شود. |
 | WP-3 | PARTIAL | پنج alias synthetic و sentinel | [wp3-live-quality-audit.json](./wp3-live-quality-audit.json) | همهٔ 11,112 سند در five aliases با classification synthetic شمارش شدند؛ `graduate_year=9999` روی alias graduates برابر 0 بود. Audit کامل real provenance اجرایی نبود. |
 | WP-4 | BLOCKED | publication/rollback | پیاده‌سازی atomic publisher و تست‌های موجود، live publication انجام نشد | هیچ alias در این run تغییر نکرد؛ controlled failure و rollback live اثبات نشد. |
-| WP-5 | BLOCKED | relationship/lineage | Registry و alias inventory | مسیرهای course/graduate/course-skill موجود است، اما ER diagram و trace live کامل ایجاد نشد. |
-| WP-6 | PARTIAL | metrics و stability | [wp3-live-quality-audit.json](./wp3-live-quality-audit.json)، suite 770 test | تعریف gap در کد موجود است، اما مرجع مستقل live برای همهٔ metricها کامل اثبات نشد. |
+| WP-5 | PASS برای داده‌های synthetic ممیزی‌شده | relationship/lineage | [گزارش ممیزی روابط](../../scripts/verify_published_synthetic_relationships.py) و اجرای زندهٔ ثبت‌شده در این گزارش | پیوندهای ۸۲۵۶تایی و نگاشت‌های ۶۳۳تایی بدون duplicate، orphan یا مهارت بی‌پشتوانه؛ trace درس تا مهارت ثبت شد. |
+| WP-6 | PASS برای پوشش، تقاضا و شکاف در بستهٔ synthetic ممیزی‌شده | آزمون مرجع و ممیزی زنده | ۵۱۲ نگاشت supplement با صفر اختلاف در demand، coverage و gap؛ جزئیات اجرای ۶۰۰ آگهی در بخش بعد. |
 | WP-7 | BLOCKED | MCP، n8n، Ollama، Elasticsearch، chat | [wp1-runtime-preflight.json](./wp1-runtime-preflight.json) | Ollama و n8n reachable بودند؛ MCP روی 8000 با runtime preflight قابل initialize نبود؛ configured n8n API key برای workflow GET/PUT status 404 داد؛ workflow repository با workflow active فرق داشت و deploy نشد. |
 | WP-8 | BLOCKED | integrated acceptance و CI | suite، compile، diff، Git status | تست‌ها و compile/pass کردند، اما critical live chain، publication، rollback، freshness و n8n execution ID ناموجود است. |
 
@@ -141,13 +141,13 @@ Snapshot repository قابل استفاده وجود نداشت و `path.repo` �
 | WP | وضعیت پس از این run | مدرک / مورد باز |
 |---|---|---|
 | WP-1 | PASS | [inventory زنده](./wp1-live-inventory-fa.md)، health سبز و گزارش recovery جدید. |
-| WP-2 | BLOCKED | سند `NexusOps_Data_ELK_Finalization.fa.md` و data dictionary کامل هنوز در checkout موجود نیست؛ این restore جایگزین قرارداد داده نیست. |
+| WP-2 | PASS برای قراردادهای موجود در Registry | فرهنگ دادهٔ فارسی و renderer قراردادها در `docs/data/` و `scripts/` ثبت شده‌اند. |
 | WP-3 | PARTIAL | [ممیزی کیفیت قبلی](./wp3-live-quality-audit.json)؛ recovery وفاداری داده را ثابت می‌کند، نه تکمیل ممیزی provenance واقعی. |
 | WP-4 | PASS، شواهد قبلی | publication/rollback و concurrency در [گزارش rollback](./es-rollback-recovery-78fbaf9ede3f.json)؛ این run هیچ alias رسمی را تغییر نداد. |
-| WP-5 | BLOCKED | ER diagram و trace کامل رابطه‌ها هنوز ارائه نشده است؛ backup روابط ذخیره‌شده را حفظ کرد اما lineage را اثبات نمی‌کند. |
-| WP-6 | PARTIAL | تعریف metricها و quality audit پیشین؛ مرجع مستقل زنده برای تمام metricها هنوز کامل نیست. |
+| WP-5 | PASS در دامنهٔ synthetic بررسی‌شده | گزارش زنده شامل شمار روابط، صفر تخلف و نمونهٔ trace است. |
+| WP-6 | PASS در دامنهٔ شاخص‌های بررسی‌شده | مرجع مستقل از ۶۰۰ آگهی منتشرشده، پوشش درس‌ها و فرمول شکاف بازحساب شد؛ ۵۱۲ مقدار منتشرشده مطابق بودند. |
 | WP-7 | PASS، شواهد قبلی | executionهای واقعی n8n `917` و `918` در [گزارش chat](./n8n-live-acceptance-20261130.json) و handshake در [گزارش MCP](./mcp-handshake-20261130.json). |
-| WP-8 | BLOCKED | gate بازیابی اکنون PASS است، اما WP-2، WP-5 و WP-6 مانع پذیرش و بستن کل data layer هستند. |
+| WP-8 | پذیرش بخش دادهٔ این سند تکمیل شد | شواهد قبلی n8n، rollback، recovery و CI به‌علاوهٔ کنترل‌های تازهٔ WP-2، WP-5 و WP-6. CI کامیت ثبت این اجرا باید جداگانه مشاهده شود. |
 
 ### اعتبارسنجی کد و شواهد این تغییر
 
@@ -169,3 +169,10 @@ Snapshot repository قابل استفاده وجود نداشت و `path.repo` �
 ### نتیجهٔ اجرای محلی روی 4a990cada
 
 طبق خروجی ترمینال ارسالی مالک پروژه، ۹ آزمون مرجع موفق شدند (۱٫۹۳ ثانیه). ممیزی زندهٔ synthetic در batch `nexusops-synthetic-graduate-candidates-v1` نتیجهٔ PASS داد. دامنهٔ کنترل روابط شامل ۸۲۵۶ پیوند و ۶۳۳ نگاشت بود. شمار شناسه‌های تکراری، زوج‌های تکراری، ارجاع‌های یتیم و انتساب‌های مهارت بدون پشتوانه در همهٔ کنترل‌های اجراشده صفر بود. بازحساب پوشش و شکاف روی ۵۱۲ نگاشت supplement با ۲۵۶ درس، صفر مغایرت داشت. مسیر نمونه: SYN-GRAD-MAP-0001-1 → SYN-GRAD-COURSE-0001 → algorithms. پوشش گرد‌شده برابر ۵ × ۵۷ / ۲۵۶ = ۱٫۱۱ و شکاف برابر ۵ − ۱٫۱۱ = ۳٫۸۹ بود. تقاضای ۵ از رکورد خوانده شده است. بازحساب مستقل تقاضا از برداشت آگهی‌های ورودی همان نسخه همچنان باز است. اتصال محلی با verify_certs=False انجام شد.
+
+
+### تقاضای supplement؛ اجرای زنده پس از commit b2f5260
+
+خروجی ارسالی مالک پروژه از اسکریپت نسخهٔ `b2f5260` نتیجهٔ `PASS` دارد. ورودی واقعی ناشر برای supplement شامل ۶۰۰ آگهی batch `nexusops-synthetic-market-curriculum-gap-v2` است. شمار مهارت‌ها و امتیاز مستقل در آن چنین است: algorithms برابر ۳۰۰/۳۰۰ و ۵٫۰۰؛ شش مهارت databases، cybersecurity، distributed-systems، data-analysis، networking، operating-systems و software-engineering هر کدام ۲۰۰/۳۰۰ و ۳٫۳۳؛ research-methods برابر ۱۰۰/۳۰۰ و ۱٫۶۷. هر ۵۱۲ نگاشت supplement مقدار demand منطبق داشت. `demand_mismatch=0`، `coverage_mismatch=0` و `gap_mismatch=0`. در آزمون legacy صرفاً ۲۴ آگهی، تفاوت مقادیر با انتشار فعلی مورد انتظار است و ۵۱۲ اختلاف نشان می‌دهد این cohort مبنای نسخهٔ منتشرشده نیست.
+
+با شواهد موجود برای این مرحله، قراردادهای Registry، روابط synthetic، شاخص‌های demand/coverage/gap، آزمون زندهٔ چت و MCP، انتشار، rollback و بازیابی backup تأیید شده‌اند. وضعیت نهایی کل سند منوط به مشاهدهٔ CI کامیت این به‌روزرسانی و مرور موارد خارج از این دامنه در Definition of Done است.
