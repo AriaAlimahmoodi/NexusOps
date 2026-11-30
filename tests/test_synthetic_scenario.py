@@ -44,7 +44,15 @@ def test_scenario_build_is_deterministic_and_explicitly_synthetic():
     second = build_synthetic_scenario(courses, mappings, source_sha256=digest)
 
     assert first == second
-    assert len(first["job_postings"]) == 24
+    assert len(first["job_postings"]) == 600
+    assert first["metadata"]["counts"]["job_postings_by_field"] == {
+        "software_engineering": 100,
+        "data_analytics": 100,
+        "platform_engineering": 100,
+        "network_engineering": 100,
+        "cybersecurity": 100,
+        "applied_research": 100,
+    }
     assert len(first["skill_mapping"]) == len(mappings)
     assert first["metadata"]["counts"]["new_courses"] == 0
     assert first["metadata"]["counts"]["new_graduates"] == 0

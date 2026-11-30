@@ -64,6 +64,8 @@ CONTRACTS = {
     "university_courses": {
         "fields": {
             "country": KEYWORD_DIMENSION,
+            "course_type": KEYWORD_DIMENSION,
+            "study_level": KEYWORD_DIMENSION,
             "program_id": {
                 "type": "keyword",
                 "roles": ["identifier", "dimension", "filter", "group_by"],

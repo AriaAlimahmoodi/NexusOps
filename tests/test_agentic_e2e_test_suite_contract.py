@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 from pathlib import Path
 
 
@@ -64,8 +65,8 @@ def test_agent_cases_cover_numeric_course_multi_objective_and_domain_paths():
     evaluator_code = _node(suite, "Evaluate Agent E2E Results")["parameters"]["jsCode"]
 
     for token in [
-        "A01", "numeric_count", "expectedCount:30",
-        "A05", "scalar_aggregate", "expectedAverage:6.93",
+        "A01", "numeric_count", "expectedCount:1256",
+        "A05", "scalar_aggregate", "expectedAverage:6.37",
         "تعداد فارغ التحصیلان و میانگین مدت اشتغال را محاسبه کن",
         "A02", "course_lookup", "C002", "ساختمان داده",
         "A03", "multi_plan", "شکاف مهارتی",
@@ -76,7 +77,7 @@ def test_agent_cases_cover_numeric_course_multi_objective_and_domain_paths():
         "A09", "english_course_lookup", "What is the name of course C002?", "Data Structures",
         "A10", "nested_filter", "ارتباط شغل با رشته حداقل 4.5",
         "A11", "multi_metric", "میانگین مدت اشتغال",
-        "A12", "skill_details", "Python", "SQL",
+        "A12", "skill_details", "algorithms", "databases",
         "A13", "management_report", "گزارش مدیریتی",
         "A14", "top_market_skills", "بیشترین تقاضای بازار کار",
         "A15", "course_effectiveness", "اثربخشی درس C013",
@@ -98,6 +99,29 @@ def test_agent_cases_cover_numeric_course_multi_objective_and_domain_paths():
         "passed=hasCount&&hasAverage",
     ]:
         assert token in evaluator_code
+    for token in [
+        "algorithms", "databases",
+        "Named algorithms and databases market-skill details",
+    ]:
+        assert token in evaluator_code
+
+
+def test_agent_case_builder_and_evaluator_javascript_are_syntax_valid():
+    suite = _workflow(SUITE_PATH)
+    for name in ("Build Agent Test Cases", "Evaluate Agent E2E Results"):
+        code = _node(suite, name)["parameters"]["jsCode"]
+        result = subprocess.run(
+            [
+                "node",
+                "-e",
+                "new Function(require('fs').readFileSync(0, 'utf8'))",
+            ],
+            input=code,
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+        assert result.returncode == 0, result.stderr
 
 
 def test_agent_requests_are_serialized_and_loop_back_before_evaluation():

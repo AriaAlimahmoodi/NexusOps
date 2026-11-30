@@ -70,6 +70,7 @@ DATE_TYPES = {
 
 # Types suitable for range-based comparisons.
 RANGE_TYPES = NUMERIC_TYPES | DATE_TYPES
+_SYNTHETIC_GRADUATION_YEAR_SENTINEL = 9999
 
 
 # ============================================================
@@ -257,6 +258,14 @@ class AnalyticsQueryValidator:
                 actual_fields=actual_fields,
                 errors=errors,
             )
+            if (
+                request.dataset_id == "university_graduates"
+                and request.classification == "synthetic"
+            ):
+                self._reject_synthetic_graduation_year_sentinel(
+                    request.filters,
+                    errors,
+                )
 
         # ----------------------------------------------------
         # G. Validate sorting
@@ -528,6 +537,24 @@ class AnalyticsQueryValidator:
                     profile_fields=profile_fields,
                     actual_fields=actual_fields,
                     errors=errors,
+                )
+
+    @classmethod
+    def _reject_synthetic_graduation_year_sentinel(
+        cls,
+        group: FilterGroup,
+        errors: list[str],
+    ) -> None:
+        for condition in group.conditions:
+            if isinstance(condition, FilterGroup):
+                cls._reject_synthetic_graduation_year_sentinel(condition, errors)
+                continue
+            if condition.field != "graduation_year":
+                continue
+            values = condition.value if isinstance(condition.value, list) else [condition.value]
+            if any(value == _SYNTHETIC_GRADUATION_YEAR_SENTINEL for value in values):
+                errors.append(
+                    "The legacy 9999 sentinel is not a valid synthetic graduation_year filter."
                 )
 
     # ========================================================

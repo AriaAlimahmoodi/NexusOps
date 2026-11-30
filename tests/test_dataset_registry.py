@@ -112,6 +112,7 @@ def test_education_v2_schema_keeps_real_contract_separate():
     assert courses["schema_version"] == "2.0.0"
     assert "course_category" in courses["validation"]["required_fields"]
     assert "course_category" not in courses["synthetic_validation"]["required_fields"]
+    assert {"course_type", "study_level"} <= set(courses["fields"])
     source_reference = canonical_mapping("university_courses")["properties"]["source_reference"]
     assert source_reference["type"] == "object"
     assert source_reference["properties"]["pdf_page"]["type"] == "integer"

@@ -6,13 +6,14 @@ from collections import Counter, defaultdict
 
 
 GENERATOR = "tools.synthetic_scenario.build_synthetic_scenario"
-GENERATION_VERSION = "1.0.0"
-COLLECTION_BATCH = "nexusops-synthetic-market-curriculum-gap-v1"
+GENERATION_VERSION = "2.0.0"
+COLLECTION_BATCH = "nexusops-synthetic-market-curriculum-gap-v2"
+POSTINGS_PER_FIELD = 100
 
 # These are illustrative scenario templates, not observations or estimates of
 # the Iranian labor market. They deliberately reuse only the v2 curriculum's
 # synthetic skill vocabulary.
-_POSTING_TEMPLATES = (
+POSTING_TEMPLATES = (
     ("Software Engineer", "software_engineering", 6,
      ("software-engineering", "algorithms", "databases")),
     ("Data Analyst", "data_analytics", 5,
@@ -57,7 +58,7 @@ def build_synthetic_scenario(courses, skill_mappings, *, source_sha256):
     }
     selected_skills = {
         skill
-        for _, _, _, skills in _POSTING_TEMPLATES
+        for _, _, _, skills in POSTING_TEMPLATES
         for skill in skills
     }
     if not selected_skills <= course_skills or not selected_skills <= mapped_skills:
@@ -66,8 +67,32 @@ def build_synthetic_scenario(courses, skill_mappings, *, source_sha256):
 
     postings = []
     sequence = 1
-    for title, job_field, repeat, skills in _POSTING_TEMPLATES:
+    for title, job_field, repeat, skills in POSTING_TEMPLATES:
         for local_number in range(1, repeat + 1):
+            posting_id = f"NS-SYN-POST-{sequence:03d}"
+            scenario_period = f"scenario-{((sequence - 1) % 6) + 1:02d}"
+            postings.append({
+                "posting_id": posting_id,
+                "posting_title": f"[SYNTHETIC SCENARIO] {title} {local_number:02d}",
+                "job_field": job_field,
+                "activation_month": scenario_period,
+                "skills": list(skills),
+                "raw_skill_labels": list(skills),
+                "skill_count": len(skills),
+                "country": "IR",
+                "data_classification": "synthetic",
+                "collection_batch": COLLECTION_BATCH,
+                "generation_version": GENERATION_VERSION,
+                "generator": GENERATOR,
+                "source": (
+                    "Synthetic scenario only; generated from the synthetic v2 "
+                    f"skill vocabulary (source SHA-256={source_sha256}); not a real posting"
+                ),
+                "time_granularity": "synthetic_scenario_sequence",
+            })
+            sequence += 1
+    for title, job_field, repeat, skills in POSTING_TEMPLATES:
+        for local_number in range(repeat + 1, POSTINGS_PER_FIELD + 1):
             posting_id = f"NS-SYN-POST-{sequence:03d}"
             scenario_period = f"scenario-{((sequence - 1) % 6) + 1:02d}"
             postings.append({
@@ -151,6 +176,10 @@ def build_synthetic_scenario(courses, skill_mappings, *, source_sha256):
             "source_sha256": source_sha256,
             "counts": {
                 "job_postings": len(postings),
+                "job_postings_by_field": {
+                    field: sum(row["job_field"] == field for row in postings)
+                    for _, field, _, _ in POSTING_TEMPLATES
+                },
                 "reused_and_enriched_skill_mappings": len(enriched_mappings),
                 "new_courses": 0,
                 "new_graduates": 0,

@@ -7,11 +7,18 @@ from pathlib import Path
 from zipfile import ZipFile
 
 from tools.synthetic_scenario import (
-    COLLECTION_BATCH as SCENARIO_BATCH,
     GENERATION_VERSION as SCENARIO_VERSION,
     GENERATOR as SCENARIO_GENERATOR,
     build_synthetic_scenario,
 )
+from tools.synthetic_candidate_records import (
+    GENERATION_VERSION as CANDIDATE_VERSION,
+    GENERATOR as CANDIDATE_GENERATOR,
+    GRADUATION_YEAR_MAX,
+    GRADUATION_YEAR_MIN,
+    build_synthetic_candidate_records,
+)
+from tools.synthetic_domain_coverage import JOB_FIELDS, build_domain_coverage_report
 from tools.dataset_registry import canonical_mapping, get_dataset_profile
 
 FILES = {
@@ -22,19 +29,24 @@ FILES = {
 }
 ALIASES = {dataset: dataset + "_synthetic" for dataset in FILES}
 ALIASES["job_postings"] = "job_postings_synthetic"
-LEGACY_COUNTS = {
-    "university_graduates": 30,
-    "university_courses": 20,
-    "course_graduate_records": 240,
-    "skill_mapping": 30,
-}
-EXPECTED_COUNTS = {
+INPUT_COUNTS = {
     "university_graduates": 1000,
     "university_courses": 111,
     "course_graduate_records": 8000,
     "skill_mapping": 121,
-    "job_postings": 24,
 }
+EXPECTED_COUNTS = {
+    "university_graduates": 1256,
+    "university_courses": 367,
+    "course_graduate_records": 8256,
+    "skill_mapping": 633,
+    "job_postings": 600,
+}
+EXPECTED_POSTINGS_PER_FIELD = 100
+DOMAIN_COVERAGE_REPORT = (
+    Path(__file__).resolve().parents[1]
+    / "docs" / "verification" / "synthetic-domain-coverage.json"
+)
 
 
 def require(condition, message):
@@ -101,7 +113,7 @@ def load_bundle(source_path):
         }
 
     for dataset, rows in rows_by_dataset.items():
-        require(len(rows) == EXPECTED_COUNTS[dataset],
+        require(len(rows) == INPUT_COUNTS[dataset],
                 f"{dataset}: unexpected row count {len(rows)}")
         profile = get_dataset_profile(dataset)
         contract = profile["synthetic_validation"]
@@ -153,6 +165,26 @@ def load_bundle(source_path):
     rows_by_dataset["skill_mapping"] = scenario["skill_mapping"]
     rows_by_dataset["job_postings"] = scenario["job_postings"]
 
+    audit_path = Path(__file__).resolve().parents[1] / "docs" / "verification" / "iran-data-intake-report.json"
+    audit_sha256 = sha256_file(audit_path)
+    audit_report = json.loads(audit_path.read_text(encoding="utf-8"))
+    graduate_candidates = audit_report["curricula"]["graduate_reference"]["records"]
+    require(len(graduate_candidates) == 256,
+            "Graduate audit report candidate count differs from the reviewed 256-candidate inventory.")
+    candidate_extension = build_synthetic_candidate_records(
+        len(graduate_candidates),
+        {
+            skill
+            for course in rows_by_dataset["university_courses"]
+            for skill in course.get("skills", [])
+        },
+        rows_by_dataset["job_postings"],
+        audit_sha256=audit_sha256,
+    )
+    for dataset, additions in candidate_extension.items():
+        if dataset in rows_by_dataset:
+            rows_by_dataset[dataset].extend(additions)
+
     for dataset, rows in rows_by_dataset.items():
         require(len(rows) == EXPECTED_COUNTS[dataset],
                 f"{dataset}: unexpected publication row count {len(rows)}")
@@ -196,13 +228,47 @@ def load_bundle(source_path):
                     require(bounds.get("max") is None or value <= bounds["max"],
                             f"{label}.{field}: above maximum")
 
+    posting_counts = {
+        field: sum(row.get("job_field") == field for row in rows_by_dataset["job_postings"])
+        for field in JOB_FIELDS
+    }
+    require(
+        all(count == EXPECTED_POSTINGS_PER_FIELD for count in posting_counts.values()),
+        f"Synthetic job-field distribution is invalid: {posting_counts}",
+    )
+    require(
+        all(row.get("graduation_year") != 9999
+            for row in rows_by_dataset["university_graduates"]),
+        "Synthetic university_graduates must not contain the 9999 year sentinel.",
+    )
+    synthetic_candidate_years = [
+        row["graduation_year"]
+        for row in rows_by_dataset["university_graduates"]
+        if str(row.get("graduate_id", "")).startswith("SYN-GRAD-GRADUATE-")
+    ]
+    require(
+        all(GRADUATION_YEAR_MIN <= year <= GRADUATION_YEAR_MAX
+            for year in synthetic_candidate_years),
+        "Generated candidate graduation years are outside the registered synthetic range.",
+    )
+
     courses = {row["course_id"]: row for row in rows_by_dataset["university_courses"]}
-    graduates = {row["graduate_id"] for row in rows_by_dataset["university_graduates"]}
+    graduates = {
+        row["graduate_id"]: row for row in rows_by_dataset["university_graduates"]
+    }
     link_pairs = set()
 
     for row in rows_by_dataset["course_graduate_records"]:
-        require(row["course_id"] in courses, f"Orphan course link {row['record_id']}")
-        require(row["graduate_id"] in graduates, f"Orphan graduate link {row['record_id']}")
+        course = courses.get(row["course_id"])
+        graduate = graduates.get(row["graduate_id"])
+        require(course is not None, f"Orphan course link {row['record_id']}")
+        require(graduate is not None, f"Orphan graduate link {row['record_id']}")
+        require(row["course_name"] == course["course_name"],
+                f"Course name mismatch in link {row['record_id']}")
+        require(row["program_id"] == course["program_id"] == graduate["program_id"],
+                f"Program mismatch in link {row['record_id']}")
+        require(set(row["related_skills"]) <= set(course.get("skills", [])),
+                f"Link skill mismatch in {row['record_id']}")
         pair = (row["course_id"], row["graduate_id"])
         require(pair not in link_pairs, f"Duplicate course/graduate link {pair!r}")
         link_pairs.add(pair)
@@ -235,12 +301,49 @@ def load_bundle(source_path):
         require(row["skill_count"] == len(row["skills"]),
                 f"{row['posting_id']}: skill_count mismatch")
 
+    build_domain_coverage_report(rows_by_dataset)
     return manifest, source_hash, rows_by_dataset
+
+
+def _validate_mapping(client, index, dataset, *, require_complete=True):
+    response = client.indices.get_mapping(index=index)
+    returned_mappings = list(response.values())
+    require(bool(returned_mappings), f"{index}: Elasticsearch returned no mapping.")
+    expected = canonical_mapping(dataset)
+    dynamics = set()
+    missing_fields = set()
+    type_mismatches = set()
+    for item in returned_mappings:
+        mapping = item.get("mappings", {})
+        dynamics.add(mapping.get("dynamic"))
+        actual_properties = mapping.get("properties", {})
+        for field, expected_spec in expected["properties"].items():
+            actual_spec = actual_properties.get(field)
+            if actual_spec is None:
+                missing_fields.add(field)
+            else:
+                actual_type = actual_spec.get("type")
+                if actual_type is None and "properties" in actual_spec:
+                    actual_type = "object"
+                if actual_type != expected_spec["type"]:
+                    type_mismatches.add(field)
+    if require_complete:
+        require(not missing_fields,
+                f"{index}: mapping is missing registered fields {sorted(missing_fields)}")
+        require(not type_mismatches,
+                f"{index}: mapping type mismatch for fields {sorted(type_mismatches)}")
+    return {
+        "dynamic": sorted(str(value) for value in dynamics),
+        "registered_fields_verified": len(expected["properties"]),
+        "compatible_with_current_registry": not missing_fields and not type_mismatches,
+        "missing_registered_fields": sorted(missing_fields),
+        "type_mismatches": sorted(type_mismatches),
+    }
 
 
 def inspect_cluster(client):
     health = client.cluster.health()
-    require(health.get("status") in {"green", "yellow"},
+    require(health.get("status") == "green",
             f"Cluster is not publishable: status={health.get('status')!r}")
     visible = client.indices.get(index="*", allow_no_indices=True, expand_wildcards="open")
     result = {}
@@ -256,6 +359,7 @@ def inspect_cluster(client):
                 "existing data will not be replaced."
             )
         target_counts = {}
+        target_mappings = {}
         for target in targets:
             total = client.count(index=target)["count"]
             classified = client.count(
@@ -265,6 +369,27 @@ def inspect_cluster(client):
             require(total == classified,
                     f"{alias}: existing target {target} contains non-synthetic rows; refusing alias move")
             target_counts[target] = total
+            target_mappings[target] = _validate_mapping(
+                client, target, dataset, require_complete=False
+            )
+        real_alias = get_dataset_profile(dataset).get("real_index")
+        real_targets = sorted(
+            index for index, metadata in visible.items()
+            if real_alias and real_alias in metadata.get("aliases", {})
+        )
+        require(alias != real_alias,
+                f"Synthetic alias {alias} collides with real alias {real_alias}.")
+        require(not (set(targets) & set(real_targets)),
+                f"Synthetic alias {alias} shares a target with real alias {real_alias}.")
+        sentinel_count = None
+        if dataset == "university_graduates":
+            sentinel_count = sum(
+                client.count(
+                    index=target,
+                    query={"term": {"graduation_year": 9999}},
+                )["count"]
+                for target in targets
+            )
         result[dataset] = {
             "legacy_index_present": legacy is not None,
             "legacy_documents": client.count(index=dataset)["count"] if legacy else None,
@@ -272,6 +397,11 @@ def inspect_cluster(client):
             "existing_alias_targets": targets,
             "existing_alias_document_counts": target_counts,
             "existing_alias_targets_synthetic_only": True,
+            "existing_alias_target_mappings": target_mappings,
+            "real_alias": real_alias,
+            "real_alias_targets": real_targets,
+            "real_alias_targets_disjoint": not (set(targets) & set(real_targets)),
+            "existing_graduation_year_9999_count": sentinel_count,
         }
     return health, result
 
@@ -320,12 +450,15 @@ def publish(client, source_path, manifest, source_hash, rows_by_dataset):
                 document["source"] = source_label
                 if previous_source:
                     document["source"] += f"; synthetic basis={previous_source}"
-                if dataset == "skill_mapping":
-                    document["generation_version"] = SCENARIO_VERSION
-                    document["generator"] = SCENARIO_GENERATOR
-                else:
-                    document["generation_version"] = "2.0.0"
-                    document["generator"] = "NexusOps synthetic education v2 package"
+                document["generation_version"] = (
+                    document.get("generation_version")
+                    or (SCENARIO_VERSION if dataset == "skill_mapping" else "2.0.0")
+                )
+                document["generator"] = (
+                    document.get("generator")
+                    or (SCENARIO_GENERATOR if dataset == "skill_mapping"
+                        else "NexusOps synthetic education v2 package")
+                )
             document["observed_at"] = timestamp
             document["time_granularity"] = (
                 "synthetic_scenario_sequence"
@@ -367,13 +500,19 @@ def publish(client, source_path, manifest, source_hash, rows_by_dataset):
     require(receipt.get("acknowledged"), "Atomic alias update was not acknowledged.")
 
     analytics_scenarios = {}
+    audited_documents = {}
+    audited_mappings = {}
+    audited_counts = {}
     try:
         for dataset, index in staged.items():
             alias = ALIASES[dataset]
             targets = client.indices.get_alias(name=alias)
             require(set(targets) == {index}, f"{alias}: unexpected alias target")
-            require(client.count(index=alias)["count"] == EXPECTED_COUNTS[dataset],
+            count = client.count(index=alias)["count"]
+            require(count == EXPECTED_COUNTS[dataset],
                     f"{alias}: published count mismatch")
+            audited_counts[alias] = count
+            audited_mappings[alias] = _validate_mapping(client, alias, dataset)
             classified = client.count(
                 index=alias,
                 query={"term": {"data_classification": "synthetic"}},
@@ -389,6 +528,7 @@ def publish(client, source_path, manifest, source_hash, rows_by_dataset):
             )
             identities = set()
             audited = 0
+            audited_documents[dataset] = []
             for hit in scan(
                 client,
                 index=alias,
@@ -408,9 +548,83 @@ def publish(client, source_path, manifest, source_hash, rows_by_dataset):
                 require(identity not in identities,
                         f"{alias}: duplicate document identity {identity!r}")
                 identities.add(identity)
+                audited_documents[dataset].append(document)
                 audited += 1
             require(audited == EXPECTED_COUNTS[dataset],
                     f"{alias}: source audit count mismatch ({audited})")
+
+        courses = {
+            row["course_id"]: row
+            for row in audited_documents["university_courses"]
+        }
+        graduates = {
+            row["graduate_id"]: row
+            for row in audited_documents["university_graduates"]
+        }
+        for row in audited_documents["university_graduates"]:
+            require(row.get("graduation_year") != 9999,
+                    f"university_graduates: sentinel year in {row.get('graduate_id')}")
+            if str(row.get("graduate_id", "")).startswith("SYN-GRAD-GRADUATE-"):
+                require(
+                    GRADUATION_YEAR_MIN <= row["graduation_year"] <= GRADUATION_YEAR_MAX,
+                    f"university_graduates: generated year outside range for {row['graduate_id']}",
+                )
+                require(
+                    not {
+                        "employment_months", "career_relevance", "job_title",
+                        "job_field", "additional_training", "follow_up_months",
+                    }.intersection(row),
+                    f"university_graduates: synthetic outcome found for {row['graduate_id']}",
+                )
+        link_pairs = set()
+        for row in audited_documents["course_graduate_records"]:
+            course = courses.get(row["course_id"])
+            graduate = graduates.get(row["graduate_id"])
+            require(course is not None and graduate is not None,
+                    f"course_graduate_records: orphan link {row.get('record_id')}")
+            require(row["course_name"] == course["course_name"],
+                    f"course_graduate_records: course-name mismatch in {row.get('record_id')}")
+            require(
+                row["program_id"] == course["program_id"] == graduate["program_id"],
+                f"course_graduate_records: program mismatch in {row.get('record_id')}",
+            )
+            require(
+                set(row["related_skills"]) <= set(course.get("skills", [])),
+                f"course_graduate_records: invalid related skills in {row.get('record_id')}",
+            )
+            pair = (row["course_id"], row["graduate_id"])
+            require(pair not in link_pairs,
+                    f"course_graduate_records: duplicate relationship {pair!r}")
+            link_pairs.add(pair)
+        mapping_pairs = set()
+        for row in audited_documents["skill_mapping"]:
+            course = courses.get(row["course_id"])
+            require(course is not None and row["skill_id"] in course["skills"],
+                    f"skill_mapping: invalid course/skill relationship {row.get('mapping_id')}")
+            require(course["program_id"] == row["program_id"],
+                    f"skill_mapping: program mismatch in {row.get('mapping_id')}")
+            pair = (row["program_id"], row["skill_id"], row["course_id"])
+            require(pair not in mapping_pairs,
+                    f"skill_mapping: duplicate relationship {pair!r}")
+            mapping_pairs.add(pair)
+        catalog_skills = {
+            skill for course in courses.values() for skill in course.get("skills", [])
+        }
+        for row in audited_documents["job_postings"]:
+            require(set(row["skills"]) <= catalog_skills,
+                    f"job_postings: unknown skill in {row.get('posting_id')}")
+        audited_postings_by_field = {
+            field: sum(
+                row.get("job_field") == field
+                for row in audited_documents["job_postings"]
+            )
+            for field in JOB_FIELDS
+        }
+        require(
+            all(count == EXPECTED_POSTINGS_PER_FIELD
+                for count in audited_postings_by_field.values()),
+            f"job_postings: audited job-field distribution is invalid: {audited_postings_by_field}",
+        )
 
         from tools.university_market_analytics import analyze_university_market
 
@@ -454,6 +668,25 @@ def publish(client, source_path, manifest, source_hash, rows_by_dataset):
         "legacy_indices_retained": inventory,
         "previous_alias_targets_retained": previous_alias_targets,
         "analytics_scenarios": analytics_scenarios,
+        "row_counts": EXPECTED_COUNTS,
+        "audited_alias_counts": audited_counts,
+        "audited_alias_mappings": audited_mappings,
+        "audited_relationship_counts": {
+            "course_graduate_records": len(link_pairs),
+            "skill_mapping_records": len(audited_documents["skill_mapping"]),
+            "synthetic_postings_per_field": audited_postings_by_field,
+        },
+        "audited_domain_coverage": build_domain_coverage_report(audited_documents),
+        "graduate_candidate_supplement": {
+            "candidate_count": 256,
+            "candidate_text_used_as_evidence": False,
+            "generation_version": CANDIDATE_VERSION,
+            "generator": CANDIDATE_GENERATOR,
+            "generated_courses": 256,
+            "generated_graduates": 256,
+            "generated_course_graduate_links": 256,
+            "generated_skill_mappings": 512,
+        },
         "source_sha256": source_hash,
         "observed_at": timestamp,
     }
@@ -466,7 +699,31 @@ def main():
     args = parser.parse_args()
 
     manifest, source_hash, rows = load_bundle(args.source)
+    repo_root = Path(__file__).resolve().parents[1]
+    audit_path = repo_root / "docs" / "verification" / "iran-data-intake-report.json"
+    candidate_source = {
+        "report": audit_path.relative_to(repo_root).as_posix(),
+        "report_sha256": sha256_file(audit_path),
+        "candidate_count": 256,
+        "candidate_text_used_as_evidence": False,
+        "generation_version": CANDIDATE_VERSION,
+        "generator": CANDIDATE_GENERATOR,
+        "generated_courses": 256,
+        "generated_graduates": 256,
+        "generated_course_graduate_links": 256,
+        "generated_skill_mappings": 512,
+    }
     if args.operation == "validate":
+        coverage_report = build_domain_coverage_report(rows)
+        coverage_report["source_batch"] = manifest["batch"]
+        coverage_report["source_sha256"] = source_hash
+        coverage_report["snapshot_counts"] = {
+            dataset: len(values) for dataset, values in rows.items()
+        }
+        DOMAIN_COVERAGE_REPORT.write_text(
+            json.dumps(coverage_report, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
         print(json.dumps({
             "status": "local_contracts_passed",
             "source_sha256": source_hash,
@@ -476,7 +733,10 @@ def main():
             "generation_version": {
                 "education_archive": "2.0.0",
                 "scenario_supplement": SCENARIO_VERSION,
+                "graduate_candidate_supplement": CANDIDATE_VERSION,
             },
+            "graduate_candidate_supplement": candidate_source,
+            "domain_coverage_report": DOMAIN_COVERAGE_REPORT.relative_to(repo_root).as_posix(),
             "elasticsearch_written": False,
         }, ensure_ascii=False, indent=2))
         return
@@ -492,6 +752,7 @@ def main():
                 "source_sha256": source_hash,
                 "batch": manifest["batch"],
                 "row_counts": {key: len(value) for key, value in rows.items()},
+                "graduate_candidate_supplement": candidate_source,
                 "cluster_status": health.get("status"),
                 "unassigned_shards": health.get("unassigned_shards"),
                 "datasets": inventory,
@@ -500,6 +761,24 @@ def main():
             }, ensure_ascii=False, indent=2))
         else:
             receipt = publish(client, args.source, manifest, source_hash, rows)
+            coverage_report = receipt["audited_domain_coverage"]
+            coverage_report["source_batch"] = manifest["batch"]
+            coverage_report["source_sha256"] = source_hash
+            coverage_report["snapshot_counts"] = {
+                dataset: len(values) for dataset, values in rows.items()
+            }
+            coverage_report["published_alias_counts"] = receipt["audited_alias_counts"]
+            coverage_report["published_aliases"] = receipt["active_aliases"]
+            coverage_report["published_relationship_counts"] = (
+                receipt["audited_relationship_counts"]
+            )
+            DOMAIN_COVERAGE_REPORT.write_text(
+                json.dumps(coverage_report, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
+            receipt["domain_coverage_report"] = (
+                DOMAIN_COVERAGE_REPORT.relative_to(repo_root).as_posix()
+            )
             print(json.dumps(receipt, ensure_ascii=False, indent=2))
     finally:
         client.close()

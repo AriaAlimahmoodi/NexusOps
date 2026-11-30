@@ -1,0 +1,80 @@
+{
+  "report_version": 1,
+  "status": "published_synthetic_snapshot",
+  "publication_status": "atomic_alias_swap_complete",
+  "classification": "synthetic",
+  "source_audit_report": "iran-data-intake-report.json",
+  "source_audit_sha256": "9a88c701d93287e55fa5a4361aa66f019000b33b0f245316cb88806513588b98",
+  "candidate_count": 256,
+  "ambiguous_candidate_count": 256,
+  "candidate_text_used_as_evidence": false,
+  "source_candidate_fields_used": ["candidate_count", "audit_report_sha256"],
+  "ignored_unverified_fields": [
+    "source PDF text",
+    "candidate titles in Persian or English",
+    "course codes",
+    "track and degree assignment",
+    "course type checkboxes",
+    "extracted credits"
+  ],
+  "unverified_reasons_by_candidate": {
+    "no stable course code": 256,
+    "track not reliably assigned": 256,
+    "master's versus specialized doctoral scope unresolved": 256,
+    "course-type checkbox requires visual review": 256
+  },
+  "generator": "tools.synthetic_candidate_records.build_synthetic_candidate_records",
+  "generation_version": "1.0.0",
+  "collection_batch": "nexusops-synthetic-graduate-candidates-v1",
+  "synthetic_scenario_version": "2.0.0",
+  "method": {
+    "course_id": "SYN-GRAD-COURSE-{ordinal}",
+    "course_name": "[SYNTHETIC] Graduate Systems Course {ordinal}",
+    "program_id": "SYN-PROG-COMPUTER-ENGINEERING-POSTGRADUATE",
+    "study_level": "synthetic_postgraduate_unspecified",
+    "course_type": "synthetic_elective",
+    "credits": 3,
+    "assigned_skills_per_course": 2,
+    "skill_assignment": "sorted Registry skill vocabulary; ordinal offsets 0 and 3 modulo vocabulary size",
+    "graduation_year_range": {
+      "minimum": 2015,
+      "maximum": 2024,
+      "unit": "synthetic integer year"
+    },
+    "graduation_year_assignment": "2015 + ((ordinal - 1) modulo 10)",
+    "outcome_fields_generated": false,
+    "employment_outcome_fields_generated": false,
+    "relationships": "one fictional synthetic graduate and one course-graduate link per course"
+  },
+  "generated_counts": {
+    "university_courses": 256,
+    "university_graduates": 256,
+    "course_graduate_records": 256,
+    "skill_mapping": 512
+  },
+  "published_alias_counts": {
+    "university_graduates": 1256,
+    "university_courses": 367,
+    "course_graduate_records": 8256,
+    "skill_mapping": 633,
+    "job_postings": 600
+  },
+  "published_aliases": [
+    "university_graduates_synthetic",
+    "university_courses_synthetic",
+    "course_graduate_records_synthetic",
+    "skill_mapping_synthetic",
+    "job_postings_synthetic"
+  ],
+  "validation": {
+    "classification_all_synthetic": true,
+    "identities_unique": true,
+    "links_orphan_free": true,
+    "program_course_graduate_consistency": true,
+    "skill_course_consistency": true,
+    "numeric_ranges_and_gap_formula_valid": true,
+    "synthetic_graduation_years_within_range": true,
+    "legacy_9999_sentinel_absent": true
+  },
+  "interpretation": "Synthetic scenario construction only; no PDF course was validated and no real student, graduate, program, or outcome is represented."
+}

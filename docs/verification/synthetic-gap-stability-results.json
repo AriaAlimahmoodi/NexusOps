@@ -1,0 +1,606 @@
+{
+  "evaluation_name": "synthetic scenario stability; not market measurement",
+  "generator": "tools.synthetic_stability.generate_synthetic_market_sample",
+  "generation_version": "2.1.0",
+  "classification": "synthetic",
+  "role_template_version": "synthetic_scenario.POSTING_TEMPLATES/v1",
+  "seeds": [
+    11,
+    29,
+    47,
+    83,
+    101
+  ],
+  "sample_sizes": [
+    24,
+    100,
+    500,
+    1000,
+    5000
+  ],
+  "total_generated_postings_across_runs": 33120,
+  "reference": {
+    "basis": "analytical expectation of the documented synthetic role/skill generator",
+    "coverage_courses": 256,
+    "curriculum_coverage_score_0_to_5_by_skill": {
+      "algorithms": 1.11328125,
+      "cybersecurity": 1.11328125,
+      "data-analysis": 1.11328125,
+      "databases": 1.1328125,
+      "distributed-systems": 1.11328125,
+      "networking": 1.11328125,
+      "operating-systems": 1.11328125,
+      "research-methods": 1.09375,
+      "software-engineering": 1.09375
+    },
+    "expected_skill_frequency_per_posting": {
+      "algorithms": 0.5061979166666667,
+      "cybersecurity": 0.3486463919931662,
+      "data-analysis": 0.3575722446236559,
+      "databases": 0.36519570707070703,
+      "distributed-systems": 0.3691854244273599,
+      "networking": 0.37927250931283185,
+      "operating-systems": 0.382675566420526,
+      "research-methods": 0.24391637605347283,
+      "software-engineering": 0.3973378634316134
+    },
+    "normalized_demand": {
+      "algorithms": 5.0,
+      "cybersecurity": 3.4437754533742106,
+      "data-analysis": 3.5319410931032986,
+      "databases": 3.607242296407848,
+      "distributed-systems": 3.6466509666659683,
+      "networking": 3.7462867469937087,
+      "operating-systems": 3.7799006457835675,
+      "research-methods": 2.4092984979044543,
+      "software-engineering": 3.9247283557397763
+    },
+    "expected_gap": {
+      "algorithms": 3.88671875,
+      "cybersecurity": 2.3304942033742106,
+      "data-analysis": 2.4186598431032986,
+      "databases": 2.474429796407848,
+      "distributed-systems": 2.5333697166659683,
+      "networking": 2.6330054969937087,
+      "operating-systems": 2.6666193957835675,
+      "research-methods": 1.3155484979044543,
+      "software-engineering": 2.8309783557397763
+    }
+  },
+  "acceptance_criteria": {
+    "demand_spearman_min": 0.8,
+    "demand_top5_overlap_min": 0.8,
+    "curriculum_coverage_score_max_abs_delta": 1e-08,
+    "gap_spearman_min": 0.8,
+    "gap_top5_overlap_min": 0.8,
+    "gap_sign_agreement_min": 0.9,
+    "criteria_rationale": "Pre-registered: rank correlation and top-five overlap constrain ranking drift; curriculum coverage is a 0-to-5 normalized score (5 * courses listing the skill / all graduate-program courses), held on the same fixed synthetic curriculum and invariant; gap sign must agree for at least 90% of the nine skill dimensions."
+  },
+  "summary_by_sample_size": [
+    {
+      "sample_size": 24,
+      "seeds_tested": 5,
+      "passing_seeds": 1,
+      "all_seeds_pass": false,
+      "minimum_demand_spearman": 0.598487,
+      "minimum_demand_top5_overlap": 0.6,
+      "maximum_coverage_score_abs_delta": 0.0,
+      "minimum_gap_spearman": 0.613467,
+      "minimum_gap_top5_overlap": 0.6,
+      "minimum_gap_sign_agreement": 1.0
+    },
+    {
+      "sample_size": 100,
+      "seeds_tested": 5,
+      "passing_seeds": 1,
+      "all_seeds_pass": false,
+      "minimum_demand_spearman": 0.587367,
+      "minimum_demand_top5_overlap": 0.6,
+      "maximum_coverage_score_abs_delta": 0.0,
+      "minimum_gap_spearman": 0.644357,
+      "minimum_gap_top5_overlap": 0.8,
+      "minimum_gap_sign_agreement": 1.0
+    },
+    {
+      "sample_size": 500,
+      "seeds_tested": 5,
+      "passing_seeds": 5,
+      "all_seeds_pass": true,
+      "minimum_demand_spearman": 0.887037,
+      "minimum_demand_top5_overlap": 0.8,
+      "maximum_coverage_score_abs_delta": 0.0,
+      "minimum_gap_spearman": 0.887037,
+      "minimum_gap_top5_overlap": 0.8,
+      "minimum_gap_sign_agreement": 1.0
+    },
+    {
+      "sample_size": 1000,
+      "seeds_tested": 5,
+      "passing_seeds": 5,
+      "all_seeds_pass": true,
+      "minimum_demand_spearman": 0.933333,
+      "minimum_demand_top5_overlap": 0.8,
+      "maximum_coverage_score_abs_delta": 0.0,
+      "minimum_gap_spearman": 0.933333,
+      "minimum_gap_top5_overlap": 0.8,
+      "minimum_gap_sign_agreement": 1.0
+    },
+    {
+      "sample_size": 5000,
+      "seeds_tested": 5,
+      "passing_seeds": 5,
+      "all_seeds_pass": true,
+      "minimum_demand_spearman": 0.983333,
+      "minimum_demand_top5_overlap": 0.8,
+      "maximum_coverage_score_abs_delta": 0.0,
+      "minimum_gap_spearman": 0.983333,
+      "minimum_gap_top5_overlap": 0.8,
+      "minimum_gap_sign_agreement": 1.0
+    }
+  ],
+  "minimum_sample_size_passing_all_seeds": 500,
+  "runs": [
+    {
+      "seed": 11,
+      "sample_size": 24,
+      "generated_postings": 24,
+      "data_classification": "synthetic",
+      "collection_batch": "nexusops-synthetic-stability-v2-1-seed-11-n-24",
+      "generation_version": "2.1.0",
+      "metrics": {
+        "demand_spearman": 0.810827,
+        "demand_top5_overlap": 0.8,
+        "coverage_score_max_abs_delta": 0.0,
+        "gap_spearman": 0.825719,
+        "gap_top5_overlap": 0.8,
+        "gap_sign_agreement": 1.0,
+        "unstable_gap_sign_skills": []
+      },
+      "accepted": true
+    },
+    {
+      "seed": 29,
+      "sample_size": 24,
+      "generated_postings": 24,
+      "data_classification": "synthetic",
+      "collection_batch": "nexusops-synthetic-stability-v2-1-seed-29-n-24",
+      "generation_version": "2.1.0",
+      "metrics": {
+        "demand_spearman": 0.724569,
+        "demand_top5_overlap": 0.8,
+        "coverage_score_max_abs_delta": 0.0,
+        "gap_spearman": 0.789944,
+        "gap_top5_overlap": 0.8,
+        "gap_sign_agreement": 1.0,
+        "unstable_gap_sign_skills": []
+      },
+      "accepted": false
+    },
+    {
+      "seed": 47,
+      "sample_size": 24,
+      "generated_postings": 24,
+      "data_classification": "synthetic",
+      "collection_batch": "nexusops-synthetic-stability-v2-1-seed-47-n-24",
+      "generation_version": "2.1.0",
+      "metrics": {
+        "demand_spearman": 0.774646,
+        "demand_top5_overlap": 0.6,
+        "coverage_score_max_abs_delta": 0.0,
+        "gap_spearman": 0.774646,
+        "gap_top5_overlap": 0.6,
+        "gap_sign_agreement": 1.0,
+        "unstable_gap_sign_skills": []
+      },
+      "accepted": false
+    },
+    {
+      "seed": 83,
+      "sample_size": 24,
+      "generated_postings": 24,
+      "data_classification": "synthetic",
+      "collection_batch": "nexusops-synthetic-stability-v2-1-seed-83-n-24",
+      "generation_version": "2.1.0",
+      "metrics": {
+        "demand_spearman": 0.803326,
+        "demand_top5_overlap": 0.6,
+        "coverage_score_max_abs_delta": 0.0,
+        "gap_spearman": 0.783349,
+        "gap_top5_overlap": 0.6,
+        "gap_sign_agreement": 1.0,
+        "unstable_gap_sign_skills": []
+      },
+      "accepted": false
+    },
+    {
+      "seed": 101,
+      "sample_size": 24,
+      "generated_postings": 24,
+      "data_classification": "synthetic",
+      "collection_batch": "nexusops-synthetic-stability-v2-1-seed-101-n-24",
+      "generation_version": "2.1.0",
+      "metrics": {
+        "demand_spearman": 0.598487,
+        "demand_top5_overlap": 0.8,
+        "coverage_score_max_abs_delta": 0.0,
+        "gap_spearman": 0.613467,
+        "gap_top5_overlap": 0.8,
+        "gap_sign_agreement": 1.0,
+        "unstable_gap_sign_skills": []
+      },
+      "accepted": false
+    },
+    {
+      "seed": 11,
+      "sample_size": 100,
+      "generated_postings": 100,
+      "data_classification": "synthetic",
+      "collection_batch": "nexusops-synthetic-stability-v2-1-seed-11-n-100",
+      "generation_version": "2.1.0",
+      "metrics": {
+        "demand_spearman": 0.919905,
+        "demand_top5_overlap": 0.8,
+        "coverage_score_max_abs_delta": 0.0,
+        "gap_spearman": 0.907595,
+        "gap_top5_overlap": 0.8,
+        "gap_sign_agreement": 1.0,
+        "unstable_gap_sign_skills": []
+      },
+      "accepted": true
+    },
+    {
+      "seed": 29,
+      "sample_size": 100,
+      "generated_postings": 100,
+      "data_classification": "synthetic",
+      "collection_batch": "nexusops-synthetic-stability-v2-1-seed-29-n-100",
+      "generation_version": "2.1.0",
+      "metrics": {
+        "demand_spearman": 0.587367,
+        "demand_top5_overlap": 0.6,
+        "coverage_score_max_abs_delta": 0.0,
+        "gap_spearman": 0.644357,
+        "gap_top5_overlap": 0.8,
+        "gap_sign_agreement": 1.0,
+        "unstable_gap_sign_skills": []
+      },
+      "accepted": false
+    },
+    {
+      "seed": 47,
+      "sample_size": 100,
+      "generated_postings": 100,
+      "data_classification": "synthetic",
+      "collection_batch": "nexusops-synthetic-stability-v2-1-seed-47-n-100",
+      "generation_version": "2.1.0",
+      "metrics": {
+        "demand_spearman": 0.783156,
+        "demand_top5_overlap": 0.8,
+        "coverage_score_max_abs_delta": 0.0,
+        "gap_spearman": 0.820091,
+        "gap_top5_overlap": 0.8,
+        "gap_sign_agreement": 1.0,
+        "unstable_gap_sign_skills": []
+      },
+      "accepted": false
+    },
+    {
+      "seed": 83,
+      "sample_size": 100,
+      "generated_postings": 100,
+      "data_classification": "synthetic",
+      "collection_batch": "nexusops-synthetic-stability-v2-1-seed-83-n-100",
+      "generation_version": "2.1.0",
+      "metrics": {
+        "demand_spearman": 0.793313,
+        "demand_top5_overlap": 0.8,
+        "coverage_score_max_abs_delta": 0.0,
+        "gap_spearman": 0.828459,
+        "gap_top5_overlap": 0.8,
+        "gap_sign_agreement": 1.0,
+        "unstable_gap_sign_skills": []
+      },
+      "accepted": false
+    },
+    {
+      "seed": 101,
+      "sample_size": 100,
+      "generated_postings": 100,
+      "data_classification": "synthetic",
+      "collection_batch": "nexusops-synthetic-stability-v2-1-seed-101-n-100",
+      "generation_version": "2.1.0",
+      "metrics": {
+        "demand_spearman": 0.808694,
+        "demand_top5_overlap": 0.8,
+        "coverage_score_max_abs_delta": 0.0,
+        "gap_spearman": 0.778249,
+        "gap_top5_overlap": 0.8,
+        "gap_sign_agreement": 1.0,
+        "unstable_gap_sign_skills": []
+      },
+      "accepted": false
+    },
+    {
+      "seed": 11,
+      "sample_size": 500,
+      "generated_postings": 500,
+      "data_classification": "synthetic",
+      "collection_batch": "nexusops-synthetic-stability-v2-1-seed-11-n-500",
+      "generation_version": "2.1.0",
+      "metrics": {
+        "demand_spearman": 0.887037,
+        "demand_top5_overlap": 0.8,
+        "coverage_score_max_abs_delta": 0.0,
+        "gap_spearman": 0.887037,
+        "gap_top5_overlap": 0.8,
+        "gap_sign_agreement": 1.0,
+        "unstable_gap_sign_skills": []
+      },
+      "accepted": true
+    },
+    {
+      "seed": 29,
+      "sample_size": 500,
+      "generated_postings": 500,
+      "data_classification": "synthetic",
+      "collection_batch": "nexusops-synthetic-stability-v2-1-seed-29-n-500",
+      "generation_version": "2.1.0",
+      "metrics": {
+        "demand_spearman": 0.949289,
+        "demand_top5_overlap": 0.8,
+        "coverage_score_max_abs_delta": 0.0,
+        "gap_spearman": 0.97072,
+        "gap_top5_overlap": 1.0,
+        "gap_sign_agreement": 1.0,
+        "unstable_gap_sign_skills": []
+      },
+      "accepted": true
+    },
+    {
+      "seed": 47,
+      "sample_size": 500,
+      "generated_postings": 500,
+      "data_classification": "synthetic",
+      "collection_batch": "nexusops-synthetic-stability-v2-1-seed-47-n-500",
+      "generation_version": "2.1.0",
+      "metrics": {
+        "demand_spearman": 0.995825,
+        "demand_top5_overlap": 1.0,
+        "coverage_score_max_abs_delta": 0.0,
+        "gap_spearman": 0.983333,
+        "gap_top5_overlap": 1.0,
+        "gap_sign_agreement": 1.0,
+        "unstable_gap_sign_skills": []
+      },
+      "accepted": true
+    },
+    {
+      "seed": 83,
+      "sample_size": 500,
+      "generated_postings": 500,
+      "data_classification": "synthetic",
+      "collection_batch": "nexusops-synthetic-stability-v2-1-seed-83-n-500",
+      "generation_version": "2.1.0",
+      "metrics": {
+        "demand_spearman": 0.928878,
+        "demand_top5_overlap": 0.8,
+        "coverage_score_max_abs_delta": 0.0,
+        "gap_spearman": 0.928878,
+        "gap_top5_overlap": 0.8,
+        "gap_sign_agreement": 1.0,
+        "unstable_gap_sign_skills": []
+      },
+      "accepted": true
+    },
+    {
+      "seed": 101,
+      "sample_size": 500,
+      "generated_postings": 500,
+      "data_classification": "synthetic",
+      "collection_batch": "nexusops-synthetic-stability-v2-1-seed-101-n-500",
+      "generation_version": "2.1.0",
+      "metrics": {
+        "demand_spearman": 0.979088,
+        "demand_top5_overlap": 1.0,
+        "coverage_score_max_abs_delta": 0.0,
+        "gap_spearman": 0.979088,
+        "gap_top5_overlap": 1.0,
+        "gap_sign_agreement": 1.0,
+        "unstable_gap_sign_skills": []
+      },
+      "accepted": true
+    },
+    {
+      "seed": 11,
+      "sample_size": 1000,
+      "generated_postings": 1000,
+      "data_classification": "synthetic",
+      "collection_batch": "nexusops-synthetic-stability-v2-1-seed-11-n-1000",
+      "generation_version": "2.1.0",
+      "metrics": {
+        "demand_spearman": 0.995825,
+        "demand_top5_overlap": 1.0,
+        "coverage_score_max_abs_delta": 0.0,
+        "gap_spearman": 0.995825,
+        "gap_top5_overlap": 1.0,
+        "gap_sign_agreement": 1.0,
+        "unstable_gap_sign_skills": []
+      },
+      "accepted": true
+    },
+    {
+      "seed": 29,
+      "sample_size": 1000,
+      "generated_postings": 1000,
+      "data_classification": "synthetic",
+      "collection_batch": "nexusops-synthetic-stability-v2-1-seed-29-n-1000",
+      "generation_version": "2.1.0",
+      "metrics": {
+        "demand_spearman": 0.933333,
+        "demand_top5_overlap": 0.8,
+        "coverage_score_max_abs_delta": 0.0,
+        "gap_spearman": 0.95,
+        "gap_top5_overlap": 0.8,
+        "gap_sign_agreement": 1.0,
+        "unstable_gap_sign_skills": []
+      },
+      "accepted": true
+    },
+    {
+      "seed": 47,
+      "sample_size": 1000,
+      "generated_postings": 1000,
+      "data_classification": "synthetic",
+      "collection_batch": "nexusops-synthetic-stability-v2-1-seed-47-n-1000",
+      "generation_version": "2.1.0",
+      "metrics": {
+        "demand_spearman": 0.983333,
+        "demand_top5_overlap": 0.8,
+        "coverage_score_max_abs_delta": 0.0,
+        "gap_spearman": 0.983333,
+        "gap_top5_overlap": 0.8,
+        "gap_sign_agreement": 1.0,
+        "unstable_gap_sign_skills": []
+      },
+      "accepted": true
+    },
+    {
+      "seed": 83,
+      "sample_size": 1000,
+      "generated_postings": 1000,
+      "data_classification": "synthetic",
+      "collection_batch": "nexusops-synthetic-stability-v2-1-seed-83-n-1000",
+      "generation_version": "2.1.0",
+      "metrics": {
+        "demand_spearman": 0.979088,
+        "demand_top5_overlap": 1.0,
+        "coverage_score_max_abs_delta": 0.0,
+        "gap_spearman": 0.979088,
+        "gap_top5_overlap": 1.0,
+        "gap_sign_agreement": 1.0,
+        "unstable_gap_sign_skills": []
+      },
+      "accepted": true
+    },
+    {
+      "seed": 101,
+      "sample_size": 1000,
+      "generated_postings": 1000,
+      "data_classification": "synthetic",
+      "collection_batch": "nexusops-synthetic-stability-v2-1-seed-101-n-1000",
+      "generation_version": "2.1.0",
+      "metrics": {
+        "demand_spearman": 0.95,
+        "demand_top5_overlap": 1.0,
+        "coverage_score_max_abs_delta": 0.0,
+        "gap_spearman": 0.933333,
+        "gap_top5_overlap": 1.0,
+        "gap_sign_agreement": 1.0,
+        "unstable_gap_sign_skills": []
+      },
+      "accepted": true
+    },
+    {
+      "seed": 11,
+      "sample_size": 5000,
+      "generated_postings": 5000,
+      "data_classification": "synthetic",
+      "collection_batch": "nexusops-synthetic-stability-v2-1-seed-11-n-5000",
+      "generation_version": "2.1.0",
+      "metrics": {
+        "demand_spearman": 1.0,
+        "demand_top5_overlap": 1.0,
+        "coverage_score_max_abs_delta": 0.0,
+        "gap_spearman": 1.0,
+        "gap_top5_overlap": 1.0,
+        "gap_sign_agreement": 1.0,
+        "unstable_gap_sign_skills": []
+      },
+      "accepted": true
+    },
+    {
+      "seed": 29,
+      "sample_size": 5000,
+      "generated_postings": 5000,
+      "data_classification": "synthetic",
+      "collection_batch": "nexusops-synthetic-stability-v2-1-seed-29-n-5000",
+      "generation_version": "2.1.0",
+      "metrics": {
+        "demand_spearman": 1.0,
+        "demand_top5_overlap": 1.0,
+        "coverage_score_max_abs_delta": 0.0,
+        "gap_spearman": 1.0,
+        "gap_top5_overlap": 1.0,
+        "gap_sign_agreement": 1.0,
+        "unstable_gap_sign_skills": []
+      },
+      "accepted": true
+    },
+    {
+      "seed": 47,
+      "sample_size": 5000,
+      "generated_postings": 5000,
+      "data_classification": "synthetic",
+      "collection_batch": "nexusops-synthetic-stability-v2-1-seed-47-n-5000",
+      "generation_version": "2.1.0",
+      "metrics": {
+        "demand_spearman": 1.0,
+        "demand_top5_overlap": 1.0,
+        "coverage_score_max_abs_delta": 0.0,
+        "gap_spearman": 1.0,
+        "gap_top5_overlap": 1.0,
+        "gap_sign_agreement": 1.0,
+        "unstable_gap_sign_skills": []
+      },
+      "accepted": true
+    },
+    {
+      "seed": 83,
+      "sample_size": 5000,
+      "generated_postings": 5000,
+      "data_classification": "synthetic",
+      "collection_batch": "nexusops-synthetic-stability-v2-1-seed-83-n-5000",
+      "generation_version": "2.1.0",
+      "metrics": {
+        "demand_spearman": 0.983333,
+        "demand_top5_overlap": 0.8,
+        "coverage_score_max_abs_delta": 0.0,
+        "gap_spearman": 0.983333,
+        "gap_top5_overlap": 0.8,
+        "gap_sign_agreement": 1.0,
+        "unstable_gap_sign_skills": []
+      },
+      "accepted": true
+    },
+    {
+      "seed": 101,
+      "sample_size": 5000,
+      "generated_postings": 5000,
+      "data_classification": "synthetic",
+      "collection_batch": "nexusops-synthetic-stability-v2-1-seed-101-n-5000",
+      "generation_version": "2.1.0",
+      "metrics": {
+        "demand_spearman": 1.0,
+        "demand_top5_overlap": 1.0,
+        "coverage_score_max_abs_delta": 0.0,
+        "gap_spearman": 1.0,
+        "gap_top5_overlap": 1.0,
+        "gap_sign_agreement": 1.0,
+        "unstable_gap_sign_skills": []
+      },
+      "accepted": true
+    }
+  ],
+  "interpretation_limit": "Results describe only stability under this synthetic generator; no inference about Iran.",
+  "education_archive_sha256": "986de5122ac09ad96db1b2e4acf0a50f0f9ac7df54f54bb76dd4c45cc775a293",
+  "report_version": 1,
+  "education_row_counts": {
+    "university_graduates": 1256,
+    "university_courses": 367,
+    "course_graduate_records": 8256,
+    "skill_mapping": 633,
+    "job_postings": 600
+  },
+  "audit_report": "docs/verification/iran-data-intake-report.json",
+  "audit_report_sha256": "9a88c701d93287e55fa5a4361aa66f019000b33b0f245316cb88806513588b98"
+}

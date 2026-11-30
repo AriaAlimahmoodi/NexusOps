@@ -1,0 +1,313 @@
+{
+  "report_version": 1,
+  "classification": "synthetic",
+  "scope": "synthetic job-field coverage only; not a labor-market estimate",
+  "generator_version": "2.0.0",
+  "relationship_method": {
+    "posting_to_skill": "distinct skills on synthetic postings in each job_field",
+    "skill_to_course": "course.skills intersects that job_field's distinct posting skills",
+    "course_to_graduate": "course_graduate_records links whose course_id is related",
+    "skill_mapping": "mapping course_id is related and mapping skill_id is a domain skill",
+    "unavailable_rule": "For a job_field with no synthetic postings, dependent skill/course/graduate/link/mapping measures are null (unavailable), not zero."
+  },
+  "denominators": {
+    "synthetic_postings": 600,
+    "curriculum_skill_vocabulary": 9,
+    "university_courses": 367,
+    "university_graduates": 1256,
+    "course_graduate_records": 8256,
+    "skill_mapping_records": 633
+  },
+  "domains": [
+    {
+      "job_field": "software_engineering",
+      "status": "present",
+      "synthetic_postings": {
+        "count": 100,
+        "denominator": 600,
+        "percent": 16.6667,
+        "unit": "posting records; percent denominator is all synthetic postings"
+      },
+      "unique_skills": {
+        "count": 3,
+        "denominator": 9,
+        "percent": 33.3333,
+        "unit": "distinct skill IDs; percent denominator is the full synthetic curriculum skill vocabulary"
+      },
+      "related_courses": {
+        "count": 206,
+        "denominator": 367,
+        "percent": 56.1308,
+        "unit": "distinct course IDs sharing at least one domain skill; percent denominator is all synthetic courses"
+      },
+      "related_graduates": {
+        "count": 1142,
+        "denominator": 1256,
+        "percent": 90.9236,
+        "unit": "distinct graduate IDs linked to a related course; percent denominator is all synthetic graduates"
+      },
+      "related_course_graduate_records": {
+        "count": 4577,
+        "denominator": 8256,
+        "percent": 55.4385,
+        "unit": "distinct course-graduate link records for related courses; percent denominator is all synthetic links"
+      },
+      "related_skill_mapping_records": {
+        "count": 235,
+        "denominator": 633,
+        "percent": 37.1248,
+        "unit": "skill-mapping records for a related course and domain skill; percent denominator is all synthetic mappings"
+      }
+    },
+    {
+      "job_field": "data_analytics",
+      "status": "present",
+      "synthetic_postings": {
+        "count": 100,
+        "denominator": 600,
+        "percent": 16.6667,
+        "unit": "posting records; percent denominator is all synthetic postings"
+      },
+      "unique_skills": {
+        "count": 3,
+        "denominator": 9,
+        "percent": 33.3333,
+        "unit": "distinct skill IDs; percent denominator is the full synthetic curriculum skill vocabulary"
+      },
+      "related_courses": {
+        "count": 179,
+        "denominator": 367,
+        "percent": 48.7738,
+        "unit": "distinct course IDs sharing at least one domain skill; percent denominator is all synthetic courses"
+      },
+      "related_graduates": {
+        "count": 1132,
+        "denominator": 1256,
+        "percent": 90.1274,
+        "unit": "distinct graduate IDs linked to a related course; percent denominator is all synthetic graduates"
+      },
+      "related_course_graduate_records": {
+        "count": 2763,
+        "denominator": 8256,
+        "percent": 33.4666,
+        "unit": "distinct course-graduate link records for related courses; percent denominator is all synthetic links"
+      },
+      "related_skill_mapping_records": {
+        "count": 218,
+        "denominator": 633,
+        "percent": 34.4392,
+        "unit": "skill-mapping records for a related course and domain skill; percent denominator is all synthetic mappings"
+      }
+    },
+    {
+      "job_field": "platform_engineering",
+      "status": "present",
+      "synthetic_postings": {
+        "count": 100,
+        "denominator": 600,
+        "percent": 16.6667,
+        "unit": "posting records; percent denominator is all synthetic postings"
+      },
+      "unique_skills": {
+        "count": 3,
+        "denominator": 9,
+        "percent": 33.3333,
+        "unit": "distinct skill IDs; percent denominator is the full synthetic curriculum skill vocabulary"
+      },
+      "related_courses": {
+        "count": 225,
+        "denominator": 367,
+        "percent": 61.3079,
+        "unit": "distinct course IDs sharing at least one domain skill; percent denominator is all synthetic courses"
+      },
+      "related_graduates": {
+        "count": 1170,
+        "denominator": 1256,
+        "percent": 93.1529,
+        "unit": "distinct graduate IDs linked to a related course; percent denominator is all synthetic graduates"
+      },
+      "related_course_graduate_records": {
+        "count": 4007,
+        "denominator": 8256,
+        "percent": 48.5344,
+        "unit": "distinct course-graduate link records for related courses; percent denominator is all synthetic links"
+      },
+      "related_skill_mapping_records": {
+        "count": 235,
+        "denominator": 633,
+        "percent": 37.1248,
+        "unit": "skill-mapping records for a related course and domain skill; percent denominator is all synthetic mappings"
+      }
+    },
+    {
+      "job_field": "network_engineering",
+      "status": "present",
+      "synthetic_postings": {
+        "count": 100,
+        "denominator": 600,
+        "percent": 16.6667,
+        "unit": "posting records; percent denominator is all synthetic postings"
+      },
+      "unique_skills": {
+        "count": 3,
+        "denominator": 9,
+        "percent": 33.3333,
+        "unit": "distinct skill IDs; percent denominator is the full synthetic curriculum skill vocabulary"
+      },
+      "related_courses": {
+        "count": 157,
+        "denominator": 367,
+        "percent": 42.7793,
+        "unit": "distinct course IDs sharing at least one domain skill; percent denominator is all synthetic courses"
+      },
+      "related_graduates": {
+        "count": 866,
+        "denominator": 1256,
+        "percent": 68.949,
+        "unit": "distinct graduate IDs linked to a related course; percent denominator is all synthetic graduates"
+      },
+      "related_course_graduate_records": {
+        "count": 1205,
+        "denominator": 8256,
+        "percent": 14.5954,
+        "unit": "distinct course-graduate link records for related courses; percent denominator is all synthetic links"
+      },
+      "related_skill_mapping_records": {
+        "count": 187,
+        "denominator": 633,
+        "percent": 29.5419,
+        "unit": "skill-mapping records for a related course and domain skill; percent denominator is all synthetic mappings"
+      }
+    },
+    {
+      "job_field": "cybersecurity",
+      "status": "present",
+      "synthetic_postings": {
+        "count": 100,
+        "denominator": 600,
+        "percent": 16.6667,
+        "unit": "posting records; percent denominator is all synthetic postings"
+      },
+      "unique_skills": {
+        "count": 3,
+        "denominator": 9,
+        "percent": 33.3333,
+        "unit": "distinct skill IDs; percent denominator is the full synthetic curriculum skill vocabulary"
+      },
+      "related_courses": {
+        "count": 201,
+        "denominator": 367,
+        "percent": 54.7684,
+        "unit": "distinct course IDs sharing at least one domain skill; percent denominator is all synthetic courses"
+      },
+      "related_graduates": {
+        "count": 1135,
+        "denominator": 1256,
+        "percent": 90.3662,
+        "unit": "distinct graduate IDs linked to a related course; percent denominator is all synthetic graduates"
+      },
+      "related_course_graduate_records": {
+        "count": 2252,
+        "denominator": 8256,
+        "percent": 27.2771,
+        "unit": "distinct course-graduate link records for related courses; percent denominator is all synthetic links"
+      },
+      "related_skill_mapping_records": {
+        "count": 202,
+        "denominator": 633,
+        "percent": 31.9115,
+        "unit": "skill-mapping records for a related course and domain skill; percent denominator is all synthetic mappings"
+      }
+    },
+    {
+      "job_field": "applied_research",
+      "status": "present",
+      "synthetic_postings": {
+        "count": 100,
+        "denominator": 600,
+        "percent": 16.6667,
+        "unit": "posting records; percent denominator is all synthetic postings"
+      },
+      "unique_skills": {
+        "count": 3,
+        "denominator": 9,
+        "percent": 33.3333,
+        "unit": "distinct skill IDs; percent denominator is the full synthetic curriculum skill vocabulary"
+      },
+      "related_courses": {
+        "count": 205,
+        "denominator": 367,
+        "percent": 55.8583,
+        "unit": "distinct course IDs sharing at least one domain skill; percent denominator is all synthetic courses"
+      },
+      "related_graduates": {
+        "count": 1153,
+        "denominator": 1256,
+        "percent": 91.7994,
+        "unit": "distinct graduate IDs linked to a related course; percent denominator is all synthetic graduates"
+      },
+      "related_course_graduate_records": {
+        "count": 2797,
+        "denominator": 8256,
+        "percent": 33.8784,
+        "unit": "distinct course-graduate link records for related courses; percent denominator is all synthetic links"
+      },
+      "related_skill_mapping_records": {
+        "count": 209,
+        "denominator": 633,
+        "percent": 33.0174,
+        "unit": "skill-mapping records for a related course and domain skill; percent denominator is all synthetic mappings"
+      }
+    }
+  ],
+  "source_batch": "nexusops-iran-synthetic-cohorts-v2",
+  "source_sha256": "3f8d36ba6d58ae9a1e6bf1a31aadf78f024d7a9908e982fcb7f095776112504d",
+  "snapshot_counts": {
+    "university_graduates": 1256,
+    "university_courses": 367,
+    "course_graduate_records": 8256,
+    "skill_mapping": 633,
+    "job_postings": 600
+  },
+  "published_alias_counts": {
+    "university_graduates_synthetic": 1256,
+    "university_courses_synthetic": 367,
+    "course_graduate_records_synthetic": 8256,
+    "skill_mapping_synthetic": 633,
+    "job_postings_synthetic": 600
+  },
+  "published_aliases": {
+    "university_graduates_synthetic": {
+      "index": "university_graduates_synthetic__v_188ca87a745f4ad7",
+      "documents": 1256
+    },
+    "university_courses_synthetic": {
+      "index": "university_courses_synthetic__v_2cb6a7f4936c4fe7",
+      "documents": 367
+    },
+    "course_graduate_records_synthetic": {
+      "index": "course_graduate_records_synthetic__v_7a9545b988bf46be",
+      "documents": 8256
+    },
+    "skill_mapping_synthetic": {
+      "index": "skill_mapping_synthetic__v_0d29cfb679a44027",
+      "documents": 633
+    },
+    "job_postings_synthetic": {
+      "index": "job_postings_synthetic__v_25eb52b283af40a0",
+      "documents": 600
+    }
+  },
+  "published_relationship_counts": {
+    "course_graduate_records": 8256,
+    "skill_mapping_records": 633,
+    "synthetic_postings_per_field": {
+      "software_engineering": 100,
+      "data_analytics": 100,
+      "platform_engineering": 100,
+      "network_engineering": 100,
+      "cybersecurity": 100,
+      "applied_research": 100
+    }
+  }
+}

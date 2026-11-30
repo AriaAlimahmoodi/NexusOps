@@ -11,6 +11,7 @@ on:
       - feat/phase15-computational-indicators
       - feat/phase16-controlled-publication
       - feat/phase17-persian-ui
+      - nexusops-development
     paths:
       - "**.py"
       - "workflows/**"

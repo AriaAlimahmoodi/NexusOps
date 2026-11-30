@@ -31,10 +31,13 @@ def _run_node_code(
 
     workflow = _workflow()
     node = next(item for item in workflow["nodes"] if item["name"] == node_name)
+    outputs = dict(node_outputs or {})
+    if node_name == "Compose Final":
+        outputs.setdefault("Prepare Input", [{"json": {"traceId": None}}])
     payload = {
         "code": node["parameters"]["jsCode"],
         "inputItems": input_items,
-        "nodeOutputs": node_outputs or {},
+        "nodeOutputs": outputs,
         "runIndex": run_index,
     }
     runner = r"""
