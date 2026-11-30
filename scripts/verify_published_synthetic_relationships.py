@@ -47,10 +47,41 @@ def verify(client):
     violations["gap_mismatch"] = sum(
         round(r["market_demand"] - r["course_coverage"], 2) != r["market_gap"] for r in checked
     )
+    # Publisher v2 passes the full scenario to the supplement generator.
+    # The first 24 IDs reproduce the legacy fixture for a separate comparison.
+    postings = rows("job_postings")
+    by_id = {row["posting_id"]: row for row in postings}
+    ids = [f"NS-SYN-POST-{i:03d}" for i in range(1, 601)]
+    if len(postings) != 600 or set(by_id) != set(ids) or len(checked) != 512:
+        raise ValueError("Unexpected scenario inventory or supplement size")
+    if any(row["collection_batch"] != "nexusops-synthetic-market-curriculum-gap-v2"
+           for row in postings):
+        raise ValueError("Unexpected market batch")
+
+    def demand_report(selected):
+        counts = Counter(skill for key in selected for skill in set(by_id[key]["skills"]))
+        peak = max(counts.values())
+        details = {}
+        for row in checked:
+            skill = row["skill_id"]
+            expected = round(5 * counts[skill] / peak, 2)
+            result = details.setdefault(skill, {
+                "postings": counts[skill], "expected": expected,
+                "published_values": [], "mismatches": 0,
+            })
+            if row["market_demand"] not in result["published_values"]:
+                result["published_values"].append(row["market_demand"])
+            result["mismatches"] += int(row["market_demand"] != expected)
+        return {"postings": len(selected), "peak": peak, "skills": details}
+
+    full = demand_report(ids)
+    legacy = demand_report(ids[:24])
+    violations["demand_mismatch"] = sum(x["mismatches"] for x in full["skills"].values())
     trace = min(checked, key=lambda row: row["mapping_id"])
     return {
         "status": "FAIL" if any(violations.values()) else "PASS",
         "classification": "synthetic", "batch": COLLECTION_BATCH,
+        "publisher_input_demand": full, "legacy_24_comparison": legacy,
         "links_checked": len(links), "mappings_checked": len(mappings),
         "supplement_courses": len(scoped), "supplement_mappings": len(checked),
         "trace": {key: trace[key] for key in ("course_id", "mapping_id", "skill_id", "market_demand", "course_coverage", "market_gap")},
