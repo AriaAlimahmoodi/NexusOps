@@ -1,0 +1,561 @@
+{
+  "active_document_count": 41775,
+  "active_index_count": 17,
+  "alias_definitions_match": true,
+  "aliases": [
+    {
+      "actual_count": 8256,
+      "count_match": true,
+      "expected_count": 8256,
+      "restore_alias": "nexusops_restore_20261130_231009__alias__course_graduate_records_synthetic",
+      "source_alias": "course_graduate_records_synthetic"
+    },
+    {
+      "actual_count": 2,
+      "count_match": true,
+      "expected_count": 2,
+      "restore_alias": "nexusops_restore_20261130_231009__alias__course_skill_evidence_real",
+      "source_alias": "course_skill_evidence_real"
+    },
+    {
+      "actual_count": 380,
+      "count_match": true,
+      "expected_count": 380,
+      "restore_alias": "nexusops_restore_20261130_231009__alias__curriculum_catalog_real",
+      "source_alias": "curriculum_catalog_real"
+    },
+    {
+      "actual_count": 29900,
+      "count_match": true,
+      "expected_count": 29900,
+      "restore_alias": "nexusops_restore_20261130_231009__alias__job_postings_real",
+      "source_alias": "job_postings_real"
+    },
+    {
+      "actual_count": 600,
+      "count_match": true,
+      "expected_count": 600,
+      "restore_alias": "nexusops_restore_20261130_231009__alias__job_postings_synthetic",
+      "source_alias": "job_postings_synthetic"
+    },
+    {
+      "actual_count": 1,
+      "count_match": true,
+      "expected_count": 1,
+      "restore_alias": "nexusops_restore_20261130_231009__alias__nexusops_real_fpga_evidence",
+      "source_alias": "nexusops_real_fpga_evidence"
+    },
+    {
+      "actual_count": 0,
+      "count_match": true,
+      "expected_count": 0,
+      "restore_alias": "nexusops_restore_20261130_231009__alias__nexusops_real_shared_course_evidence",
+      "source_alias": "nexusops_real_shared_course_evidence"
+    },
+    {
+      "actual_count": 633,
+      "count_match": true,
+      "expected_count": 633,
+      "restore_alias": "nexusops_restore_20261130_231009__alias__skill_mapping_synthetic",
+      "source_alias": "skill_mapping_synthetic"
+    },
+    {
+      "actual_count": 367,
+      "count_match": true,
+      "expected_count": 367,
+      "restore_alias": "nexusops_restore_20261130_231009__alias__university_courses_synthetic",
+      "source_alias": "university_courses_synthetic"
+    },
+    {
+      "actual_count": 1256,
+      "count_match": true,
+      "expected_count": 1256,
+      "restore_alias": "nexusops_restore_20261130_231009__alias__university_graduates_synthetic",
+      "source_alias": "university_graduates_synthetic"
+    },
+    {
+      "actual_count": 0,
+      "count_match": true,
+      "expected_count": 0,
+      "restore_alias": "nexusops_restore_20261130_231009__alias__us_college_institutions_real",
+      "source_alias": "us_college_institutions_real"
+    }
+  ],
+  "artifact_path": "C:\\Users\\DearUser\\NexusOps-backups\\nexusops-elasticsearch-logical-backup-20261130T231009Z.zip",
+  "artifact_sha256": "78b621b4f44972558a0615da4436532be95ccb6248edc4bc037d80ee07c80831",
+  "backup_id": "nexusops-es-20261130T231017Z-d11ebc0c",
+  "cleanup": {
+    "cleaned_at_utc": "2026-11-30T23:11:19Z",
+    "deleted_alias_count": 11,
+    "deleted_index_count": 17,
+    "official_aliases_unchanged": true,
+    "remaining_resources": [],
+    "status": "PASS"
+  },
+  "elapsed_seconds": 2.122,
+  "health_after": "green",
+  "health_before": "green",
+  "indices": [
+    {
+      "actual_document_count": 240,
+      "actual_document_sha256": "0b9c29c484d5d82688004f91dc18d82cd59d7536a3bec3adb5437c92abe601d3",
+      "actual_mapping_sha256": "a873b0565c0f83f562d8c09275242401051954c611d474febd7b0100ab277708",
+      "actual_settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+      "comparisons": {
+        "document_count": true,
+        "document_id_content_digest": true,
+        "mapping": true,
+        "provenance_coverage": true,
+        "settings": true
+      },
+      "expected_document_count": 240,
+      "expected_document_sha256": "0b9c29c484d5d82688004f91dc18d82cd59d7536a3bec3adb5437c92abe601d3",
+      "expected_mapping_sha256": "a873b0565c0f83f562d8c09275242401051954c611d474febd7b0100ab277708",
+      "expected_settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+      "restore_index": "nexusops_restore_20261130_231009__idx__course_graduate_records",
+      "source_index": "course_graduate_records"
+    },
+    {
+      "actual_document_count": 8256,
+      "actual_document_sha256": "0c559d9dd6b1eba8166b82d661dc48c8a74b09fcbe5b9867df6788b331b76154",
+      "actual_mapping_sha256": "f531b676b51af7a52764bff9a7adaf9953a40f47cfdb06dd0658b58e4c5a36cb",
+      "actual_settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+      "comparisons": {
+        "document_count": true,
+        "document_id_content_digest": true,
+        "mapping": true,
+        "provenance_coverage": true,
+        "settings": true
+      },
+      "expected_document_count": 8256,
+      "expected_document_sha256": "0c559d9dd6b1eba8166b82d661dc48c8a74b09fcbe5b9867df6788b331b76154",
+      "expected_mapping_sha256": "f531b676b51af7a52764bff9a7adaf9953a40f47cfdb06dd0658b58e4c5a36cb",
+      "expected_settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+      "restore_index": "nexusops_restore_20261130_231009__idx__course_graduate_records_synthetic__v_7a9545b988bf46be",
+      "source_index": "course_graduate_records_synthetic__v_7a9545b988bf46be"
+    },
+    {
+      "actual_document_count": 2,
+      "actual_document_sha256": "5f3d7bc723bef26cd9e108dd762400589154c4572668b3437c173c8236908182",
+      "actual_mapping_sha256": "ea1787b4d2823e457ae272d83bc1389c075696a7c8fda43a431519804d217ad7",
+      "actual_settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+      "comparisons": {
+        "document_count": true,
+        "document_id_content_digest": true,
+        "mapping": true,
+        "provenance_coverage": true,
+        "settings": true
+      },
+      "expected_document_count": 2,
+      "expected_document_sha256": "5f3d7bc723bef26cd9e108dd762400589154c4572668b3437c173c8236908182",
+      "expected_mapping_sha256": "ea1787b4d2823e457ae272d83bc1389c075696a7c8fda43a431519804d217ad7",
+      "expected_settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+      "restore_index": "nexusops_restore_20261130_231009__idx__course_skill_evidence_real__v_c5d2871e1b3a4cb0",
+      "source_index": "course_skill_evidence_real__v_c5d2871e1b3a4cb0"
+    },
+    {
+      "actual_document_count": 380,
+      "actual_document_sha256": "8fd908d9445896f55ddf77b8c87afbb7c1b4c4a5db4edf80565e503c3d5523f7",
+      "actual_mapping_sha256": "ec63578bfc1edeff227cd3a2d3839eea0c022cea15bc6a87a2e4ac8a9f1ade8b",
+      "actual_settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+      "comparisons": {
+        "document_count": true,
+        "document_id_content_digest": true,
+        "mapping": true,
+        "provenance_coverage": true,
+        "settings": true
+      },
+      "expected_document_count": 380,
+      "expected_document_sha256": "8fd908d9445896f55ddf77b8c87afbb7c1b4c4a5db4edf80565e503c3d5523f7",
+      "expected_mapping_sha256": "ec63578bfc1edeff227cd3a2d3839eea0c022cea15bc6a87a2e4ac8a9f1ade8b",
+      "expected_settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+      "restore_index": "nexusops_restore_20261130_231009__idx__curriculum_catalog_real__v_61c920dd9a974e0a",
+      "source_index": "curriculum_catalog_real__v_61c920dd9a974e0a"
+    },
+    {
+      "actual_document_count": 29900,
+      "actual_document_sha256": "f3178a62b60eb36d12fd0d4a5c690ccc4d83bce4a0c14add46eb860e3add6501",
+      "actual_mapping_sha256": "24da46f38b102de31e8a978d7cc41184f142a28b242d629e453291bb8cee1073",
+      "actual_settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+      "comparisons": {
+        "document_count": true,
+        "document_id_content_digest": true,
+        "mapping": true,
+        "provenance_coverage": true,
+        "settings": true
+      },
+      "expected_document_count": 29900,
+      "expected_document_sha256": "f3178a62b60eb36d12fd0d4a5c690ccc4d83bce4a0c14add46eb860e3add6501",
+      "expected_mapping_sha256": "24da46f38b102de31e8a978d7cc41184f142a28b242d629e453291bb8cee1073",
+      "expected_settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+      "restore_index": "nexusops_restore_20261130_231009__idx__job_postings_real__v_623dced5e7334040",
+      "source_index": "job_postings_real__v_623dced5e7334040"
+    },
+    {
+      "actual_document_count": 600,
+      "actual_document_sha256": "0e4a7c2f7ff4c935f82bd69ff4abb6cf014746304c06a6a844e929d3160ca693",
+      "actual_mapping_sha256": "114b121b3e23138a9a1e5f0d4a9b0f4b1fcaa9056195ccb65593b0541a4c04ac",
+      "actual_settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+      "comparisons": {
+        "document_count": true,
+        "document_id_content_digest": true,
+        "mapping": true,
+        "provenance_coverage": true,
+        "settings": true
+      },
+      "expected_document_count": 600,
+      "expected_document_sha256": "0e4a7c2f7ff4c935f82bd69ff4abb6cf014746304c06a6a844e929d3160ca693",
+      "expected_mapping_sha256": "114b121b3e23138a9a1e5f0d4a9b0f4b1fcaa9056195ccb65593b0541a4c04ac",
+      "expected_settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+      "restore_index": "nexusops_restore_20261130_231009__idx__job_postings_synthetic__v_25eb52b283af40a0",
+      "source_index": "job_postings_synthetic__v_25eb52b283af40a0"
+    },
+    {
+      "actual_document_count": 60,
+      "actual_document_sha256": "b79294acfa9b55c412f183b2930331a4ad264855781bf9b36ed79155435655ef",
+      "actual_mapping_sha256": "c65fed2841f84796f654b118bd395f0452c654d3850f3be3a835a3a54e426f28",
+      "actual_settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+      "comparisons": {
+        "document_count": true,
+        "document_id_content_digest": true,
+        "mapping": true,
+        "provenance_coverage": true,
+        "settings": true
+      },
+      "expected_document_count": 60,
+      "expected_document_sha256": "b79294acfa9b55c412f183b2930331a4ad264855781bf9b36ed79155435655ef",
+      "expected_mapping_sha256": "c65fed2841f84796f654b118bd395f0452c654d3850f3be3a835a3a54e426f28",
+      "expected_settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+      "restore_index": "nexusops_restore_20261130_231009__idx__labor_market",
+      "source_index": "labor_market"
+    },
+    {
+      "actual_document_count": 0,
+      "actual_document_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "actual_mapping_sha256": "38e19973de0b3d320bfe04b3298b2e6747f8e148923c40e950ef60fe43af136c",
+      "actual_settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+      "comparisons": {
+        "document_count": true,
+        "document_id_content_digest": true,
+        "mapping": true,
+        "provenance_coverage": true,
+        "settings": true
+      },
+      "expected_document_count": 0,
+      "expected_document_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_mapping_sha256": "38e19973de0b3d320bfe04b3298b2e6747f8e148923c40e950ef60fe43af136c",
+      "expected_settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+      "restore_index": "nexusops_restore_20261130_231009__idx__nexusops_real_dynamic_datasets_v1",
+      "source_index": "nexusops_real_dynamic_datasets_v1"
+    },
+    {
+      "actual_document_count": 1,
+      "actual_document_sha256": "32b8eb841d2482f76c0afa16377a7d740c27bc52113e25a04b5310e84be91498",
+      "actual_mapping_sha256": "702689ff873c8f84265c85640e26ddbc821b11fa02e1e42926e930df4503608b",
+      "actual_settings_sha256": "f0b5ab7b69dfef239c8e36dd732e4339d6cb9a358689851c11ee27f16ba3d686",
+      "comparisons": {
+        "document_count": true,
+        "document_id_content_digest": true,
+        "mapping": true,
+        "provenance_coverage": true,
+        "settings": true
+      },
+      "expected_document_count": 1,
+      "expected_document_sha256": "32b8eb841d2482f76c0afa16377a7d740c27bc52113e25a04b5310e84be91498",
+      "expected_mapping_sha256": "702689ff873c8f84265c85640e26ddbc821b11fa02e1e42926e930df4503608b",
+      "expected_settings_sha256": "f0b5ab7b69dfef239c8e36dd732e4339d6cb9a358689851c11ee27f16ba3d686",
+      "restore_index": "nexusops_restore_20261130_231009__idx__nexusops_real_fpga_evidence__v_18f77bdac6a045bcb19b4009a62bc4fc",
+      "source_index": "nexusops_real_fpga_evidence__v_18f77bdac6a045bcb19b4009a62bc4fc"
+    },
+    {
+      "actual_document_count": 0,
+      "actual_document_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "actual_mapping_sha256": "b0ef9ff55f88d19c958452672fc23d2857645aa9ed2c138710727c69683fdab8",
+      "actual_settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+      "comparisons": {
+        "document_count": true,
+        "document_id_content_digest": true,
+        "mapping": true,
+        "provenance_coverage": true,
+        "settings": true
+      },
+      "expected_document_count": 0,
+      "expected_document_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_mapping_sha256": "b0ef9ff55f88d19c958452672fc23d2857645aa9ed2c138710727c69683fdab8",
+      "expected_settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+      "restore_index": "nexusops_restore_20261130_231009__idx__nexusops_real_shared_course_evidence__v_59e14548b49346e1afd7e762",
+      "source_index": "nexusops_real_shared_course_evidence__v_59e14548b49346e1afd7e762"
+    },
+    {
+      "actual_document_count": 30,
+      "actual_document_sha256": "525a79c0f93614656290a88413c94725bee38f8bc7cd1d57a5cfa35cb42e0364",
+      "actual_mapping_sha256": "2c6ad02747eebc1b2f3d108ece00f3df8590cfa797ae7af939c85504ef336863",
+      "actual_settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+      "comparisons": {
+        "document_count": true,
+        "document_id_content_digest": true,
+        "mapping": true,
+        "provenance_coverage": true,
+        "settings": true
+      },
+      "expected_document_count": 30,
+      "expected_document_sha256": "525a79c0f93614656290a88413c94725bee38f8bc7cd1d57a5cfa35cb42e0364",
+      "expected_mapping_sha256": "2c6ad02747eebc1b2f3d108ece00f3df8590cfa797ae7af939c85504ef336863",
+      "expected_settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+      "restore_index": "nexusops_restore_20261130_231009__idx__skill_mapping",
+      "source_index": "skill_mapping"
+    },
+    {
+      "actual_document_count": 633,
+      "actual_document_sha256": "8e964611740836694d4971e8154f499f91d5d02014e6c496310a4aaac3b4af08",
+      "actual_mapping_sha256": "4a399a6b36765e1fb9a148903707f1ec851cbd8d1438c505d338fc90c9bd78e5",
+      "actual_settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+      "comparisons": {
+        "document_count": true,
+        "document_id_content_digest": true,
+        "mapping": true,
+        "provenance_coverage": true,
+        "settings": true
+      },
+      "expected_document_count": 633,
+      "expected_document_sha256": "8e964611740836694d4971e8154f499f91d5d02014e6c496310a4aaac3b4af08",
+      "expected_mapping_sha256": "4a399a6b36765e1fb9a148903707f1ec851cbd8d1438c505d338fc90c9bd78e5",
+      "expected_settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+      "restore_index": "nexusops_restore_20261130_231009__idx__skill_mapping_synthetic__v_0d29cfb679a44027",
+      "source_index": "skill_mapping_synthetic__v_0d29cfb679a44027"
+    },
+    {
+      "actual_document_count": 20,
+      "actual_document_sha256": "5fafc171329426eb1e99d6d570651ed0f1b3bc4657e7fe8f669faf3e0a5ddd59",
+      "actual_mapping_sha256": "4cbf3378cb09c1d85ffd1c72de546f084469573b70f98d5c647e1a95e21e8137",
+      "actual_settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+      "comparisons": {
+        "document_count": true,
+        "document_id_content_digest": true,
+        "mapping": true,
+        "provenance_coverage": true,
+        "settings": true
+      },
+      "expected_document_count": 20,
+      "expected_document_sha256": "5fafc171329426eb1e99d6d570651ed0f1b3bc4657e7fe8f669faf3e0a5ddd59",
+      "expected_mapping_sha256": "4cbf3378cb09c1d85ffd1c72de546f084469573b70f98d5c647e1a95e21e8137",
+      "expected_settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+      "restore_index": "nexusops_restore_20261130_231009__idx__university_courses",
+      "source_index": "university_courses"
+    },
+    {
+      "actual_document_count": 367,
+      "actual_document_sha256": "b52768b32ba9eb490a10bf021461bc734a7502cd7232d8062024798e37a9f1ba",
+      "actual_mapping_sha256": "6c53c5cf4ce12d32a0ea6b8756f713752809e34e6bfad3f466acdc778db9ea18",
+      "actual_settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+      "comparisons": {
+        "document_count": true,
+        "document_id_content_digest": true,
+        "mapping": true,
+        "provenance_coverage": true,
+        "settings": true
+      },
+      "expected_document_count": 367,
+      "expected_document_sha256": "b52768b32ba9eb490a10bf021461bc734a7502cd7232d8062024798e37a9f1ba",
+      "expected_mapping_sha256": "6c53c5cf4ce12d32a0ea6b8756f713752809e34e6bfad3f466acdc778db9ea18",
+      "expected_settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+      "restore_index": "nexusops_restore_20261130_231009__idx__university_courses_synthetic__v_2cb6a7f4936c4fe7",
+      "source_index": "university_courses_synthetic__v_2cb6a7f4936c4fe7"
+    },
+    {
+      "actual_document_count": 30,
+      "actual_document_sha256": "18da64a08edac1606a3a0fb07d7efdc90d44e34ae12e0fb4e33f7205d7651d87",
+      "actual_mapping_sha256": "cd26b3a6909c42210dd1188e0cfcb6b93038788468dbb096dd4b3e587f1051f1",
+      "actual_settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+      "comparisons": {
+        "document_count": true,
+        "document_id_content_digest": true,
+        "mapping": true,
+        "provenance_coverage": true,
+        "settings": true
+      },
+      "expected_document_count": 30,
+      "expected_document_sha256": "18da64a08edac1606a3a0fb07d7efdc90d44e34ae12e0fb4e33f7205d7651d87",
+      "expected_mapping_sha256": "cd26b3a6909c42210dd1188e0cfcb6b93038788468dbb096dd4b3e587f1051f1",
+      "expected_settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+      "restore_index": "nexusops_restore_20261130_231009__idx__university_graduates",
+      "source_index": "university_graduates"
+    },
+    {
+      "actual_document_count": 1256,
+      "actual_document_sha256": "290d87fda63194d5e38992daea5e088526cdd65604995c653428c2fe48cf7928",
+      "actual_mapping_sha256": "dd36266395d29a319dd24506839d3b765d3ba3037af871d1969833b005579f3b",
+      "actual_settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+      "comparisons": {
+        "document_count": true,
+        "document_id_content_digest": true,
+        "mapping": true,
+        "provenance_coverage": true,
+        "settings": true
+      },
+      "expected_document_count": 1256,
+      "expected_document_sha256": "290d87fda63194d5e38992daea5e088526cdd65604995c653428c2fe48cf7928",
+      "expected_mapping_sha256": "dd36266395d29a319dd24506839d3b765d3ba3037af871d1969833b005579f3b",
+      "expected_settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+      "restore_index": "nexusops_restore_20261130_231009__idx__university_graduates_synthetic__v_188ca87a745f4ad7",
+      "source_index": "university_graduates_synthetic__v_188ca87a745f4ad7"
+    },
+    {
+      "actual_document_count": 0,
+      "actual_document_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "actual_mapping_sha256": "2fefef1160a7a1472da6ce37cb567b20b4ce87a4592d216d7a0a710f34e7a655",
+      "actual_settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+      "comparisons": {
+        "document_count": true,
+        "document_id_content_digest": true,
+        "mapping": true,
+        "provenance_coverage": true,
+        "settings": true
+      },
+      "expected_document_count": 0,
+      "expected_document_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_mapping_sha256": "2fefef1160a7a1472da6ce37cb567b20b4ce87a4592d216d7a0a710f34e7a655",
+      "expected_settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+      "restore_index": "nexusops_restore_20261130_231009__idx__us_college_institutions_real__v_30a6fe49d5d6448c",
+      "source_index": "us_college_institutions_real__v_30a6fe49d5d6448c"
+    }
+  ],
+  "mismatches": [],
+  "official_aliases_unchanged": true,
+  "overall": "PASS",
+  "post_cleanup_audit": {
+    "checked_at_utc": "2026-11-30T23:14:44Z",
+    "cluster_health": "green",
+    "official_alias_targets_and_options": {
+      "course_graduate_records_synthetic": [
+        {
+          "filter_sha256": null,
+          "index": "course_graduate_records_synthetic__v_7a9545b988bf46be",
+          "index_routing": null,
+          "is_hidden": null,
+          "is_write_index": null,
+          "search_routing": null
+        }
+      ],
+      "course_skill_evidence_real": [
+        {
+          "filter_sha256": null,
+          "index": "course_skill_evidence_real__v_c5d2871e1b3a4cb0",
+          "index_routing": null,
+          "is_hidden": null,
+          "is_write_index": null,
+          "search_routing": null
+        }
+      ],
+      "curriculum_catalog_real": [
+        {
+          "filter_sha256": null,
+          "index": "curriculum_catalog_real__v_61c920dd9a974e0a",
+          "index_routing": null,
+          "is_hidden": null,
+          "is_write_index": null,
+          "search_routing": null
+        }
+      ],
+      "job_postings_real": [
+        {
+          "filter_sha256": null,
+          "index": "job_postings_real__v_623dced5e7334040",
+          "index_routing": null,
+          "is_hidden": null,
+          "is_write_index": null,
+          "search_routing": null
+        }
+      ],
+      "job_postings_synthetic": [
+        {
+          "filter_sha256": null,
+          "index": "job_postings_synthetic__v_25eb52b283af40a0",
+          "index_routing": null,
+          "is_hidden": null,
+          "is_write_index": null,
+          "search_routing": null
+        }
+      ],
+      "nexusops_real_fpga_evidence": [
+        {
+          "filter_sha256": null,
+          "index": "nexusops_real_fpga_evidence__v_18f77bdac6a045bcb19b4009a62bc4fc",
+          "index_routing": null,
+          "is_hidden": null,
+          "is_write_index": true,
+          "search_routing": null
+        }
+      ],
+      "nexusops_real_shared_course_evidence": [
+        {
+          "filter_sha256": null,
+          "index": "nexusops_real_shared_course_evidence__v_59e14548b49346e1afd7e762",
+          "index_routing": null,
+          "is_hidden": null,
+          "is_write_index": null,
+          "search_routing": null
+        }
+      ],
+      "skill_mapping_synthetic": [
+        {
+          "filter_sha256": null,
+          "index": "skill_mapping_synthetic__v_0d29cfb679a44027",
+          "index_routing": null,
+          "is_hidden": null,
+          "is_write_index": null,
+          "search_routing": null
+        }
+      ],
+      "university_courses_synthetic": [
+        {
+          "filter_sha256": null,
+          "index": "university_courses_synthetic__v_2cb6a7f4936c4fe7",
+          "index_routing": null,
+          "is_hidden": null,
+          "is_write_index": null,
+          "search_routing": null
+        }
+      ],
+      "university_graduates_synthetic": [
+        {
+          "filter_sha256": null,
+          "index": "university_graduates_synthetic__v_188ca87a745f4ad7",
+          "index_routing": null,
+          "is_hidden": null,
+          "is_write_index": null,
+          "search_routing": null
+        }
+      ],
+      "us_college_institutions_real": [
+        {
+          "filter_sha256": null,
+          "index": "us_college_institutions_real__v_30a6fe49d5d6448c",
+          "index_routing": null,
+          "is_hidden": null,
+          "is_write_index": null,
+          "search_routing": null
+        }
+      ]
+    },
+    "official_aliases_match_backup_baseline": true,
+    "remaining_restore_aliases": [],
+    "remaining_restore_indices": [],
+    "restore_namespace_empty": true
+  },
+  "restore_elapsed_seconds": 23.196,
+  "restore_id": "nexusops_restore_20261130_231009-ab4b99ca",
+  "restore_prefix": "nexusops_restore_20261130_231009",
+  "synthetic_graduate_count": {
+    "actual": 1256,
+    "alias": "nexusops_restore_20261130_231009__alias__university_graduates_synthetic",
+    "expected": 1256,
+    "filter": {
+      "term": {
+        "data_classification": "synthetic"
+      }
+    },
+    "match": true
+  },
+  "verified_at_utc": "2026-11-30T23:11:00Z"
+}

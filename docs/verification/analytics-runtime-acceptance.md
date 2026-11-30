@@ -280,6 +280,53 @@ The analytics formatter rejects:
 Use the independent Kibana Dev Tools queries in sections 4A–4E to compare live values. Do not treat successful HTTP status, a passing text assertion, or a passing unit suite as proof that all live aggregate values match Elasticsearch.
 
 
+## Elasticsearch logical backup and isolated restore
+
+Use the repository's `scripts\elasticsearch_logical_recovery.py` utility when no
+usable Elasticsearch snapshot repository is configured. The utility reads the
+existing Elasticsearch settings through `config.py`; it does not print, store,
+or commit credentials. The backup archive contains raw document sources and
+must remain outside the checkout. Commit only the sanitized JSON evidence files.
+
+The acquisition scope is derived from the dataset registry, the active
+registered aliases, the derived alias catalog, and the documented standalone
+project indices. It preserves concrete `_id` and routing, mappings, explicit
+index settings, provenance coverage, and full alias definitions. Scroll
+snapshots are accepted only if before/after index UUIDs, live document counts,
+write counters, alias catalog, and cluster health remain stable. Inactive
+versioned backing indices are reported as exclusions and are never changed.
+
+Run from the repository root in PowerShell:
+
+~~~powershell
+$stamp = [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssZ')
+$artifact = "C:\Users\DearUser\NexusOps-backups\nexusops-elasticsearch-logical-backup-$stamp.zip"
+$backupEvidence = "docs\verification\elasticsearch-recovery-backup-$stamp.json"
+$restoreReport = "docs\verification\elasticsearch-recovery-restore-$stamp.json"
+$verification = "docs\verification\elasticsearch-recovery-verification-$stamp.json"
+$prefix = "nexusops_restore_$($stamp.Replace('T','_').Replace('Z','').ToLower())"
+
+python scripts\elasticsearch_logical_recovery.py backup --output $artifact --evidence $backupEvidence
+python scripts\elasticsearch_logical_recovery.py restore --artifact $artifact --prefix $prefix --report $restoreReport
+python scripts\elasticsearch_logical_recovery.py verify --artifact $artifact --restore-report $restoreReport --evidence $verification
+~~~
+
+Proceed to cleanup only when the verification command reports `overall: PASS`.
+Cleanup uses the exact names and index UUIDs in the restore report, removes
+only that disposable namespace, and updates the verification evidence:
+
+~~~powershell
+python scripts\elasticsearch_logical_recovery.py cleanup --restore-report $restoreReport --verification-evidence $verification
+~~~
+
+The verification compares counts, deterministic ID/routing/content digests,
+mappings, explicit settings, provenance coverage, all namespaced alias targets
+and options, alias query counts, and the filtered synthetic graduate count.
+It also checks Elasticsearch health and that official aliases did not change.
+Do not delete the external backup after the drill; retain it according to the
+project's backup-retention policy.
+
+
 ## 11. Phase 4 execution record — 2026-11-12
 
 The repository already contains three distinct acceptance layers and they must remain separate:

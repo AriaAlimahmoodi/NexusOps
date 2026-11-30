@@ -1,0 +1,932 @@
+{
+  "acquired_at_utc": "2026-11-30T23:10:19Z",
+  "artifact_path": "C:\\Users\\DearUser\\NexusOps-backups\\nexusops-elasticsearch-logical-backup-20261130T231009Z.zip",
+  "artifact_sha256": "78b621b4f44972558a0615da4436532be95ccb6248edc4bc037d80ee07c80831",
+  "backup_id": "nexusops-es-20261130T231017Z-d11ebc0c",
+  "cluster": {
+    "name": "my-elk-cluster",
+    "uuid": "LCT0zMdXReSoZLkyX79EnA",
+    "version": "9.5.5"
+  },
+  "consistency": {
+    "catalog_unchanged": true,
+    "method": "Elasticsearch scroll snapshot per concrete index, plus before/after UUID, live count, index/delete/noop counters, mappings, explicit settings, official alias catalog, and cluster health checks.",
+    "source_mutations_detected": false
+  },
+  "elapsed_seconds": 2.813,
+  "evidence_created_at_utc": "2026-11-30T23:10:19Z",
+  "health_after": "green",
+  "health_before": "green",
+  "scope": {
+    "active_alias_count": 11,
+    "active_alias_document_counts": {
+      "course_graduate_records_synthetic": 8256,
+      "course_skill_evidence_real": 2,
+      "curriculum_catalog_real": 380,
+      "job_postings_real": 29900,
+      "job_postings_synthetic": 600,
+      "nexusops_real_fpga_evidence": 1,
+      "nexusops_real_shared_course_evidence": 0,
+      "skill_mapping_synthetic": 633,
+      "university_courses_synthetic": 367,
+      "university_graduates_synthetic": 1256,
+      "us_college_institutions_real": 0
+    },
+    "active_document_count": 41775,
+    "active_index_count": 17,
+    "aliases": {
+      "course_graduate_records_synthetic": [
+        {
+          "filter_sha256": null,
+          "index": "course_graduate_records_synthetic__v_7a9545b988bf46be",
+          "index_routing": null,
+          "is_hidden": null,
+          "is_write_index": null,
+          "search_routing": null
+        }
+      ],
+      "course_skill_evidence_real": [
+        {
+          "filter_sha256": null,
+          "index": "course_skill_evidence_real__v_c5d2871e1b3a4cb0",
+          "index_routing": null,
+          "is_hidden": null,
+          "is_write_index": null,
+          "search_routing": null
+        }
+      ],
+      "curriculum_catalog_real": [
+        {
+          "filter_sha256": null,
+          "index": "curriculum_catalog_real__v_61c920dd9a974e0a",
+          "index_routing": null,
+          "is_hidden": null,
+          "is_write_index": null,
+          "search_routing": null
+        }
+      ],
+      "job_postings_real": [
+        {
+          "filter_sha256": null,
+          "index": "job_postings_real__v_623dced5e7334040",
+          "index_routing": null,
+          "is_hidden": null,
+          "is_write_index": null,
+          "search_routing": null
+        }
+      ],
+      "job_postings_synthetic": [
+        {
+          "filter_sha256": null,
+          "index": "job_postings_synthetic__v_25eb52b283af40a0",
+          "index_routing": null,
+          "is_hidden": null,
+          "is_write_index": null,
+          "search_routing": null
+        }
+      ],
+      "nexusops_real_fpga_evidence": [
+        {
+          "filter_sha256": null,
+          "index": "nexusops_real_fpga_evidence__v_18f77bdac6a045bcb19b4009a62bc4fc",
+          "index_routing": null,
+          "is_hidden": null,
+          "is_write_index": true,
+          "search_routing": null
+        }
+      ],
+      "nexusops_real_shared_course_evidence": [
+        {
+          "filter_sha256": null,
+          "index": "nexusops_real_shared_course_evidence__v_59e14548b49346e1afd7e762",
+          "index_routing": null,
+          "is_hidden": null,
+          "is_write_index": null,
+          "search_routing": null
+        }
+      ],
+      "skill_mapping_synthetic": [
+        {
+          "filter_sha256": null,
+          "index": "skill_mapping_synthetic__v_0d29cfb679a44027",
+          "index_routing": null,
+          "is_hidden": null,
+          "is_write_index": null,
+          "search_routing": null
+        }
+      ],
+      "university_courses_synthetic": [
+        {
+          "filter_sha256": null,
+          "index": "university_courses_synthetic__v_2cb6a7f4936c4fe7",
+          "index_routing": null,
+          "is_hidden": null,
+          "is_write_index": null,
+          "search_routing": null
+        }
+      ],
+      "university_graduates_synthetic": [
+        {
+          "filter_sha256": null,
+          "index": "university_graduates_synthetic__v_188ca87a745f4ad7",
+          "index_routing": null,
+          "is_hidden": null,
+          "is_write_index": null,
+          "search_routing": null
+        }
+      ],
+      "us_college_institutions_real": [
+        {
+          "filter_sha256": null,
+          "index": "us_college_institutions_real__v_30a6fe49d5d6448c",
+          "index_routing": null,
+          "is_hidden": null,
+          "is_write_index": null,
+          "search_routing": null
+        }
+      ]
+    },
+    "excluded_data_stream_count": 2,
+    "excluded_data_streams": [
+      {
+        "name": ".kibana_change_history",
+        "reason": "Elasticsearch/Kibana-managed data stream outside the project registry and official alias catalog."
+      },
+      {
+        "name": ".workflows-events",
+        "reason": "Elasticsearch/Kibana-managed data stream outside the project registry and official alias catalog."
+      }
+    ],
+    "excluded_historical_backing_indices": [
+      {
+        "document_count": 8000,
+        "index": "course_graduate_records_synthetic__v_1e4f475e0c9d49ba"
+      },
+      {
+        "document_count": 8256,
+        "index": "course_graduate_records_synthetic__v_2d1b06c4612a4d98"
+      },
+      {
+        "document_count": 8000,
+        "index": "course_graduate_records_synthetic__v_6a1fec018ef2485c"
+      },
+      {
+        "document_count": 8000,
+        "index": "course_graduate_records_synthetic__v_82a10e0cc7b1432c"
+      },
+      {
+        "document_count": 8000,
+        "index": "course_graduate_records_synthetic__v_b4c8db2ebb3e4e0f"
+      },
+      {
+        "document_count": 8256,
+        "index": "course_graduate_records_synthetic__v_bc43a63e2a3c4aa7"
+      },
+      {
+        "document_count": 8256,
+        "index": "course_graduate_records_synthetic__v_f0bb3d4dc420411f"
+      },
+      {
+        "document_count": 0,
+        "index": "course_skill_evidence_real__v_029782fc363b4c16"
+      },
+      {
+        "document_count": 2,
+        "index": "course_skill_evidence_real__v_61541d2dd1f743c0"
+      },
+      {
+        "document_count": 2,
+        "index": "course_skill_evidence_real__v_f6b8315947ed423e"
+      },
+      {
+        "document_count": 0,
+        "index": "curriculum_catalog_real__v_087f186af51f4052"
+      },
+      {
+        "document_count": 0,
+        "index": "curriculum_catalog_real__v_2fc3e102fa334e39"
+      },
+      {
+        "document_count": 0,
+        "index": "curriculum_catalog_real__v_3d6d47ff4f044109"
+      },
+      {
+        "document_count": 0,
+        "index": "curriculum_catalog_real__v_490f49b8b25744c0"
+      },
+      {
+        "document_count": 380,
+        "index": "curriculum_catalog_real__v_4be492ccdb6c4d29"
+      },
+      {
+        "document_count": 14,
+        "index": "curriculum_catalog_real__v_7f3f39a50a3c4ba4"
+      },
+      {
+        "document_count": 14,
+        "index": "curriculum_catalog_real__v_b4ecbbab2e344009"
+      },
+      {
+        "document_count": 14,
+        "index": "curriculum_catalog_real__v_d903fb4e93b94e63"
+      },
+      {
+        "document_count": 50,
+        "index": "curriculum_catalog_real__v_e0531a2c9a80409e"
+      },
+      {
+        "document_count": 6,
+        "index": "curriculum_catalog_real__v_f22a4c7943a14910"
+      },
+      {
+        "document_count": 29587,
+        "index": "job_postings_real__v_3d030f5548424613"
+      },
+      {
+        "document_count": 29900,
+        "index": "job_postings_real__v_6e192ce6c4224669"
+      },
+      {
+        "document_count": 29900,
+        "index": "job_postings_real__v_a1021123894b4bac"
+      },
+      {
+        "document_count": 29900,
+        "index": "job_postings_real__v_ce2f7d242f81459c"
+      },
+      {
+        "document_count": 24,
+        "index": "job_postings_synthetic__v_8039307065cb4ad9"
+      },
+      {
+        "document_count": 600,
+        "index": "job_postings_synthetic__v_9b46bd45a6bc4a22"
+      },
+      {
+        "document_count": 600,
+        "index": "job_postings_synthetic__v_c96e9a42699f4089"
+      },
+      {
+        "document_count": 24,
+        "index": "job_postings_synthetic__v_df80479f4839441a"
+      },
+      {
+        "document_count": 600,
+        "index": "job_postings_synthetic__v_e48ab07edebe4c31"
+      },
+      {
+        "document_count": 24,
+        "index": "job_postings_synthetic__v_f6355ac4b0684ebf"
+      },
+      {
+        "document_count": 0,
+        "index": "nexusops_real_shared_course_evidence__v_6fa1c3d55cb081572c8bb7fc"
+      },
+      {
+        "document_count": 0,
+        "index": "nexusops_real_shared_course_evidence__v_9495321ea7d66e4d8849f2c3"
+      },
+      {
+        "document_count": 633,
+        "index": "skill_mapping_synthetic__v_0a96abc767464699"
+      },
+      {
+        "document_count": 121,
+        "index": "skill_mapping_synthetic__v_0ada4e0ce35b46b5"
+      },
+      {
+        "document_count": 121,
+        "index": "skill_mapping_synthetic__v_0bac68004c2a4bf8"
+      },
+      {
+        "document_count": 121,
+        "index": "skill_mapping_synthetic__v_1aa67777937c4032"
+      },
+      {
+        "document_count": 633,
+        "index": "skill_mapping_synthetic__v_1ff0b5d333de4eae"
+      },
+      {
+        "document_count": 633,
+        "index": "skill_mapping_synthetic__v_e75e0b897c2141b9"
+      },
+      {
+        "document_count": 121,
+        "index": "skill_mapping_synthetic__v_fc4a9b4057c54659"
+      },
+      {
+        "document_count": 111,
+        "index": "university_courses_synthetic__v_32710f2046664c70"
+      },
+      {
+        "document_count": 367,
+        "index": "university_courses_synthetic__v_45657b3692884c8a"
+      },
+      {
+        "document_count": 367,
+        "index": "university_courses_synthetic__v_8cf70f9d5eb346a9"
+      },
+      {
+        "document_count": 367,
+        "index": "university_courses_synthetic__v_bcebc9e5a2d441b4"
+      },
+      {
+        "document_count": 111,
+        "index": "university_courses_synthetic__v_ceb3cd003ce94ed1"
+      },
+      {
+        "document_count": 111,
+        "index": "university_courses_synthetic__v_e355e319fda94df5"
+      },
+      {
+        "document_count": 111,
+        "index": "university_courses_synthetic__v_e7ea0f7a625c4802"
+      },
+      {
+        "document_count": 1256,
+        "index": "university_graduates_synthetic__v_43fe34d489004a55"
+      },
+      {
+        "document_count": 1000,
+        "index": "university_graduates_synthetic__v_68b574ad4b994d1d"
+      },
+      {
+        "document_count": 1000,
+        "index": "university_graduates_synthetic__v_6e8e453969a949bf"
+      },
+      {
+        "document_count": 1000,
+        "index": "university_graduates_synthetic__v_7cb1f27a259644bf"
+      },
+      {
+        "document_count": 1000,
+        "index": "university_graduates_synthetic__v_d3360297ca4d4a4b"
+      },
+      {
+        "document_count": 1256,
+        "index": "university_graduates_synthetic__v_e5b8449479fb4ae4"
+      },
+      {
+        "document_count": 1256,
+        "index": "university_graduates_synthetic__v_ee5eb6aa77314460"
+      }
+    ],
+    "excluded_historical_document_count": 190105,
+    "excluded_historical_index_count": 53,
+    "excluded_historical_reason": "Inactive versioned backing indices are not targeted by a current registered alias; they are retained for rollback and were not altered.",
+    "excluded_other_index_count": 44,
+    "excluded_other_indices": [
+      {
+        "index": ".apm-agent-configuration",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".apm-custom-link",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".apm-source-map",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".async-search",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".cases",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".cases-activity",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".cases-attachments",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".entity_analytics.watchlists.default",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".inference",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".internal.alerts-dataset.quality.alerts-default-000001",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".internal.alerts-default.alerts-default-000001",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".internal.alerts-ml.anomaly-detection-health.alerts-default-000001",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".internal.alerts-ml.anomaly-detection.alerts-default-000001",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".internal.alerts-observability.apm.alerts-default-000001",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".internal.alerts-observability.logs.alerts-default-000001",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".internal.alerts-observability.metrics.alerts-default-000001",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".internal.alerts-observability.slo.alerts-default-000001",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".internal.alerts-observability.threshold.alerts-default-000001",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".internal.alerts-observability.uptime.alerts-default-000001",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".internal.alerts-security.alerts-default-000001",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".internal.alerts-security.attack.discovery.alerts-default-000001",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".internal.alerts-stack.alerts-default-000001",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".internal.alerts-streams.alerts-default-000001",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".internal.alerts-transform.health.alerts-default-000001",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".kibana-siem-rule-migrations-integrations",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".kibana-siem-rule-migrations-prebuiltrules",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".kibana_9.5.5_001",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".kibana_alerting_cases_9.5.5_001",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".kibana_analytics_9.5.5_001",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".kibana_ingest_9.5.5_001",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".kibana_locks-000001",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".kibana_search_solution_9.5.5_001",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".kibana_security_session_1",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".kibana_security_solution_9.5.5_001",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".kibana_streams-000001",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".kibana_task_manager_9.5.5_001",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".kibana_usage_counters_9.5.5_001",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".security-7",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".security-profile-8",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".slo-observability.composite-summary-v1",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".slo-observability.sli-v3.6",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".slo-observability.summary-v3.6",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": ".slo-observability.summary-v3.6.temp",
+        "reason": "Elasticsearch/Kibana system-managed index."
+      },
+      {
+        "index": "test-logs-2026.10.21",
+        "reason": "No registered profile, official alias, derived catalog alias, or documented standalone project-index reference."
+      }
+    ],
+    "excluded_other_indices_reason": "Indices outside the registry, registered aliases, derived alias catalog, and documented standalone project-index list are outside this project scope.",
+    "indices": [
+      {
+        "document_count": 240,
+        "document_sha256": "0b9c29c484d5d82688004f91dc18d82cd59d7536a3bec3adb5437c92abe601d3",
+        "elasticsearch_version_created": "9111000",
+        "index": "course_graduate_records",
+        "mapping_sha256": "a873b0565c0f83f562d8c09275242401051954c611d474febd7b0100ab277708",
+        "provenance": {
+          "classification_counts": {
+            "<missing>": 240
+          },
+          "document_count": 240,
+          "field_presence_counts": {}
+        },
+        "publication_version": null,
+        "settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+        "source_index_uuid": "VXv5G4ZWQbSLAIXonsGbQw"
+      },
+      {
+        "document_count": 8256,
+        "document_sha256": "0c559d9dd6b1eba8166b82d661dc48c8a74b09fcbe5b9867df6788b331b76154",
+        "elasticsearch_version_created": "9111000",
+        "index": "course_graduate_records_synthetic__v_7a9545b988bf46be",
+        "mapping_sha256": "f531b676b51af7a52764bff9a7adaf9953a40f47cfdb06dd0658b58e4c5a36cb",
+        "provenance": {
+          "classification_counts": {
+            "synthetic": 8256
+          },
+          "document_count": 8256,
+          "field_presence_counts": {
+            "collection_batch": 8256,
+            "data_classification": 8256,
+            "generation_version": 8256,
+            "generator": 8256,
+            "observed_at": 8256,
+            "source": 8256,
+            "time_granularity": 8256
+          }
+        },
+        "publication_version": "7a9545b988bf46be",
+        "settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+        "source_index_uuid": "Yja3qlFFQr2t2T16VpGW1Q"
+      },
+      {
+        "document_count": 2,
+        "document_sha256": "5f3d7bc723bef26cd9e108dd762400589154c4572668b3437c173c8236908182",
+        "elasticsearch_version_created": "9111000",
+        "index": "course_skill_evidence_real__v_c5d2871e1b3a4cb0",
+        "mapping_sha256": "ea1787b4d2823e457ae272d83bc1389c075696a7c8fda43a431519804d217ad7",
+        "provenance": {
+          "classification_counts": {
+            "real": 2
+          },
+          "document_count": 2,
+          "field_presence_counts": {
+            "collection_batch": 2,
+            "data_classification": 2,
+            "observed_at": 2,
+            "source": 2,
+            "time_granularity": 2
+          }
+        },
+        "publication_version": "c5d2871e1b3a4cb0",
+        "settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+        "source_index_uuid": "0XC-dh6CQHuvrN9_rzxUuQ"
+      },
+      {
+        "document_count": 380,
+        "document_sha256": "8fd908d9445896f55ddf77b8c87afbb7c1b4c4a5db4edf80565e503c3d5523f7",
+        "elasticsearch_version_created": "9111000",
+        "index": "curriculum_catalog_real__v_61c920dd9a974e0a",
+        "mapping_sha256": "ec63578bfc1edeff227cd3a2d3839eea0c022cea15bc6a87a2e4ac8a9f1ade8b",
+        "provenance": {
+          "classification_counts": {
+            "real": 380
+          },
+          "document_count": 380,
+          "field_presence_counts": {
+            "collection_batch": 380,
+            "data_classification": 380,
+            "observed_at": 380,
+            "source": 380,
+            "time_granularity": 380
+          }
+        },
+        "publication_version": "61c920dd9a974e0a",
+        "settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+        "source_index_uuid": "KYhz-p0CR1Wrtatv1SEoSw"
+      },
+      {
+        "document_count": 29900,
+        "document_sha256": "f3178a62b60eb36d12fd0d4a5c690ccc4d83bce4a0c14add46eb860e3add6501",
+        "elasticsearch_version_created": "9111000",
+        "index": "job_postings_real__v_623dced5e7334040",
+        "mapping_sha256": "24da46f38b102de31e8a978d7cc41184f142a28b242d629e453291bb8cee1073",
+        "provenance": {
+          "classification_counts": {
+            "real": 29900
+          },
+          "document_count": 29900,
+          "field_presence_counts": {
+            "collection_batch": 29900,
+            "data_classification": 29900,
+            "observed_at": 29900,
+            "source": 29900,
+            "time_granularity": 29900
+          }
+        },
+        "publication_version": "623dced5e7334040",
+        "settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+        "source_index_uuid": "TaSV-7FiRECQY1wpDlRH4Q"
+      },
+      {
+        "document_count": 600,
+        "document_sha256": "0e4a7c2f7ff4c935f82bd69ff4abb6cf014746304c06a6a844e929d3160ca693",
+        "elasticsearch_version_created": "9111000",
+        "index": "job_postings_synthetic__v_25eb52b283af40a0",
+        "mapping_sha256": "114b121b3e23138a9a1e5f0d4a9b0f4b1fcaa9056195ccb65593b0541a4c04ac",
+        "provenance": {
+          "classification_counts": {
+            "synthetic": 600
+          },
+          "document_count": 600,
+          "field_presence_counts": {
+            "collection_batch": 600,
+            "data_classification": 600,
+            "generation_version": 600,
+            "generator": 600,
+            "observed_at": 600,
+            "source": 600,
+            "time_granularity": 600
+          }
+        },
+        "publication_version": "25eb52b283af40a0",
+        "settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+        "source_index_uuid": "_3dQw91uSoKdWR9bShlwqA"
+      },
+      {
+        "document_count": 60,
+        "document_sha256": "b79294acfa9b55c412f183b2930331a4ad264855781bf9b36ed79155435655ef",
+        "elasticsearch_version_created": "9111000",
+        "index": "labor_market",
+        "mapping_sha256": "c65fed2841f84796f654b118bd395f0452c654d3850f3be3a835a3a54e426f28",
+        "provenance": {
+          "classification_counts": {
+            "synthetic": 60
+          },
+          "document_count": 60,
+          "field_presence_counts": {
+            "collection_batch": 60,
+            "data_classification": 60,
+            "observed_at": 60,
+            "source": 60,
+            "time_granularity": 60
+          }
+        },
+        "publication_version": null,
+        "settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+        "source_index_uuid": "_qqluoLeSY2f7VxfK7Tq5Q"
+      },
+      {
+        "document_count": 0,
+        "document_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "elasticsearch_version_created": "9111000",
+        "index": "nexusops_real_dynamic_datasets_v1",
+        "mapping_sha256": "38e19973de0b3d320bfe04b3298b2e6747f8e148923c40e950ef60fe43af136c",
+        "provenance": {
+          "classification_counts": {},
+          "document_count": 0,
+          "field_presence_counts": {}
+        },
+        "publication_version": null,
+        "settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+        "source_index_uuid": "PUqeYe9YQ1-yGv1g-0qdRA"
+      },
+      {
+        "document_count": 1,
+        "document_sha256": "32b8eb841d2482f76c0afa16377a7d740c27bc52113e25a04b5310e84be91498",
+        "elasticsearch_version_created": "9111000",
+        "index": "nexusops_real_fpga_evidence__v_18f77bdac6a045bcb19b4009a62bc4fc",
+        "mapping_sha256": "702689ff873c8f84265c85640e26ddbc821b11fa02e1e42926e930df4503608b",
+        "provenance": {
+          "classification_counts": {
+            "real": 1
+          },
+          "document_count": 1,
+          "field_presence_counts": {
+            "classification": 1
+          }
+        },
+        "publication_version": "18f77bdac6a045bcb19b4009a62bc4fc",
+        "settings_sha256": "f0b5ab7b69dfef239c8e36dd732e4339d6cb9a358689851c11ee27f16ba3d686",
+        "source_index_uuid": "oDJ9E0nGQcm2g00duk_0aw"
+      },
+      {
+        "document_count": 0,
+        "document_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "elasticsearch_version_created": "9111000",
+        "index": "nexusops_real_shared_course_evidence__v_59e14548b49346e1afd7e762",
+        "mapping_sha256": "b0ef9ff55f88d19c958452672fc23d2857645aa9ed2c138710727c69683fdab8",
+        "provenance": {
+          "classification_counts": {},
+          "document_count": 0,
+          "field_presence_counts": {}
+        },
+        "publication_version": "59e14548b49346e1afd7e762",
+        "settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+        "source_index_uuid": "SjKahzuuSZGAvO4w2Rs4Ew"
+      },
+      {
+        "document_count": 30,
+        "document_sha256": "525a79c0f93614656290a88413c94725bee38f8bc7cd1d57a5cfa35cb42e0364",
+        "elasticsearch_version_created": "9111000",
+        "index": "skill_mapping",
+        "mapping_sha256": "2c6ad02747eebc1b2f3d108ece00f3df8590cfa797ae7af939c85504ef336863",
+        "provenance": {
+          "classification_counts": {
+            "<missing>": 30
+          },
+          "document_count": 30,
+          "field_presence_counts": {}
+        },
+        "publication_version": null,
+        "settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+        "source_index_uuid": "6sMgg7dfSiWdOSrwS5y5iQ"
+      },
+      {
+        "document_count": 633,
+        "document_sha256": "8e964611740836694d4971e8154f499f91d5d02014e6c496310a4aaac3b4af08",
+        "elasticsearch_version_created": "9111000",
+        "index": "skill_mapping_synthetic__v_0d29cfb679a44027",
+        "mapping_sha256": "4a399a6b36765e1fb9a148903707f1ec851cbd8d1438c505d338fc90c9bd78e5",
+        "provenance": {
+          "classification_counts": {
+            "synthetic": 633
+          },
+          "document_count": 633,
+          "field_presence_counts": {
+            "collection_batch": 633,
+            "data_classification": 633,
+            "generation_version": 633,
+            "generator": 633,
+            "observed_at": 633,
+            "source": 633,
+            "source_reference": 109,
+            "time_granularity": 633
+          }
+        },
+        "publication_version": "0d29cfb679a44027",
+        "settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+        "source_index_uuid": "Vc2F2xKdSJO8-mCcbmTjQA"
+      },
+      {
+        "document_count": 20,
+        "document_sha256": "5fafc171329426eb1e99d6d570651ed0f1b3bc4657e7fe8f669faf3e0a5ddd59",
+        "elasticsearch_version_created": "9111000",
+        "index": "university_courses",
+        "mapping_sha256": "4cbf3378cb09c1d85ffd1c72de546f084469573b70f98d5c647e1a95e21e8137",
+        "provenance": {
+          "classification_counts": {
+            "<missing>": 20
+          },
+          "document_count": 20,
+          "field_presence_counts": {}
+        },
+        "publication_version": null,
+        "settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+        "source_index_uuid": "UUIXpdCiQlGNtgQNwMG79g"
+      },
+      {
+        "document_count": 367,
+        "document_sha256": "b52768b32ba9eb490a10bf021461bc734a7502cd7232d8062024798e37a9f1ba",
+        "elasticsearch_version_created": "9111000",
+        "index": "university_courses_synthetic__v_2cb6a7f4936c4fe7",
+        "mapping_sha256": "6c53c5cf4ce12d32a0ea6b8756f713752809e34e6bfad3f466acdc778db9ea18",
+        "provenance": {
+          "classification_counts": {
+            "synthetic": 367
+          },
+          "document_count": 367,
+          "field_presence_counts": {
+            "collection_batch": 367,
+            "data_classification": 367,
+            "generation_version": 367,
+            "generator": 367,
+            "observed_at": 367,
+            "source": 367,
+            "source_reference": 99,
+            "time_granularity": 367
+          }
+        },
+        "publication_version": "2cb6a7f4936c4fe7",
+        "settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+        "source_index_uuid": "SYwpD3sLQBacs0QAfLr2hQ"
+      },
+      {
+        "document_count": 30,
+        "document_sha256": "18da64a08edac1606a3a0fb07d7efdc90d44e34ae12e0fb4e33f7205d7651d87",
+        "elasticsearch_version_created": "9111000",
+        "index": "university_graduates",
+        "mapping_sha256": "cd26b3a6909c42210dd1188e0cfcb6b93038788468dbb096dd4b3e587f1051f1",
+        "provenance": {
+          "classification_counts": {
+            "<missing>": 30
+          },
+          "document_count": 30,
+          "field_presence_counts": {}
+        },
+        "publication_version": null,
+        "settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+        "source_index_uuid": "vJZZ4_K3TQWAJP4yD46icA"
+      },
+      {
+        "document_count": 1256,
+        "document_sha256": "290d87fda63194d5e38992daea5e088526cdd65604995c653428c2fe48cf7928",
+        "elasticsearch_version_created": "9111000",
+        "index": "university_graduates_synthetic__v_188ca87a745f4ad7",
+        "mapping_sha256": "dd36266395d29a319dd24506839d3b765d3ba3037af871d1969833b005579f3b",
+        "provenance": {
+          "classification_counts": {
+            "synthetic": 1256
+          },
+          "document_count": 1256,
+          "field_presence_counts": {
+            "collection_batch": 1256,
+            "data_classification": 1256,
+            "generation_version": 1256,
+            "generator": 1256,
+            "observed_at": 1256,
+            "source": 1256,
+            "time_granularity": 1256
+          }
+        },
+        "publication_version": "188ca87a745f4ad7",
+        "settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+        "source_index_uuid": "ZAfDLdBtSX2z73MHFNXlrw"
+      },
+      {
+        "document_count": 0,
+        "document_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "elasticsearch_version_created": "9111000",
+        "index": "us_college_institutions_real__v_30a6fe49d5d6448c",
+        "mapping_sha256": "2fefef1160a7a1472da6ce37cb567b20b4ce87a4592d216d7a0a710f34e7a655",
+        "provenance": {
+          "classification_counts": {},
+          "document_count": 0,
+          "field_presence_counts": {}
+        },
+        "publication_version": "30a6fe49d5d6448c",
+        "settings_sha256": "380d29c377326efe5c6ac4b4d2f5ed78dc26b65f42b29086060437b0b25078d6",
+        "source_index_uuid": "WdBLER9KROiBuk99-mrkWg"
+      }
+    ],
+    "missing_registered_targets": [
+      "course_graduate_records_real",
+      "course_skill_evidence",
+      "curriculum_catalog",
+      "labor_market_real",
+      "skill_mapping_real",
+      "university_courses_real",
+      "university_graduates_real",
+      "us_college_institutions",
+      "us_unemployment_monthly",
+      "us_unemployment_monthly_real"
+    ],
+    "standalone_indices": [
+      "course_graduate_records",
+      "labor_market",
+      "nexusops_real_dynamic_datasets_v1",
+      "skill_mapping",
+      "university_courses",
+      "university_graduates"
+    ],
+    "synthetic_graduate_count": 1256
+  }
+}

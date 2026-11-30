@@ -96,3 +96,64 @@
 ### Gateهای کد و CI
 
 پس از تغییرات کد این run، `python -m pytest -q tests`: **774 passed**؛ `python -m compileall -q .`: PASS؛ `git diff --check`: PASS. GitHub Actions run 455 برای commit کد/evidence `5316aba450707c0e0d5aecdc40f7469375f300c5` با conclusion=`success` تمام شد: [run 455](https://github.com/AriaAlimahmoodi/NexusOps/actions/runs/46514620340). `.env` توسط Git نادیده گرفته می‌شود و tracked/staged نیست. حتی CI سبز، gate restore واقعی را نمی‌بندد.
+
+
+## بستن دروازهٔ بازیابی واقعی — 2026-11-30
+
+**Recovery gate: PASS. وضعیت کل Data Layer: هنوز بسته نیست (BLOCKED).**
+
+Snapshot repository قابل استفاده وجود نداشت و `path.repo` تنظیم نبود؛ بنابراین به‌جای تغییر تنظیمات یا restart کلاستر، logical backup پروژه ساخته شد. artifact شامل `_id`، routing و `_source` تمام رکوردهای در دامنه، mappingها، تنظیمات صریح، پوشش provenance و تعریف کامل aliasهاست. ZIP integrity نیز PASS شد. backup خارج از checkout و در مسیری با ACL محدود به کاربر محلی، SYSTEM و Administrators نگهداری می‌شود؛ محتوا یا رکورد خام در Git نیست.
+
+### دامنه و نتیجهٔ بازیابی
+
+دامنه از 10 پروفایل registry، aliasهای فعال ثبت‌شده، catalog مشتق‌شده و شاخص‌های مستقل مستند استخراج شد. 17 شاخص concrete با 41,775 سند و 11 alias رسمی در artifact وجود دارند:
+
+| بخش فعال | aliasها / شاخص‌ها | تعداد سند |
+|---|---:|---:|
+| synthetic | 5 alias | 11,112 |
+| real | 4 alias | 30,282 |
+| derived | 2 alias | 1 |
+| standalone ثبت‌شده/legacy | 6 شاخص | 380 |
+| **کل فیزیکی** | **17 شاخص؛ 11 alias** | **41,775** |
+
+تعدادهای alias به‌ترتیب از query مستقل زمان backup ثبت شده‌اند: `job_postings_synthetic=600`، `skill_mapping_synthetic=633`، `university_courses_synthetic=367`، `university_graduates_synthetic=1,256`، `course_graduate_records_synthetic=8,256`؛ real: `job_postings_real=29,900`، `curriculum_catalog_real=380`، `course_skill_evidence_real=2`، `us_college_institutions_real=0`؛ derived: `nexusops_real_fpga_evidence=1` و `nexusops_real_shared_course_evidence=0`. standaloneها: `course_graduate_records=240`، `labor_market=60`، `skill_mapping=30`، `university_courses=20`، `university_graduates=30` و `nexusops_real_dynamic_datasets_v1=0`. targetهای alias و standaloneهای فعال جدا هستند؛ شمار aliasها از query روی خود aliasهاست و دوباره به جمع فیزیکی اضافه نشده است.
+
+چهار standalone legacy شامل 320 سند بدون `data_classification` هستند؛ مقدار missing بدون relabel حفظ شد. این fidelity اثبات‌شده است، نه پذیرش آن رکوردها به‌عنوان real یا synthetic.
+
+| گام | نتیجه و زمان |
+|---|---|
+| Backup | `2026-11-30T23:10:19Z`، مدت 2.813s؛ cluster `my-elk-cluster`، Elasticsearch `9.5.5`؛ health قبل/بعد green. |
+| Artifact | `C:\Users\DearUser\NexusOps-backups\nexusops-elasticsearch-logical-backup-20261130T231009Z.zip`; backup ID `nexusops-es-20261130T231017Z-d11ebc0c`; SHA-256 `78b621b4f44972558a0615da4436532be95ccb6248edc4bc037d80ee07c80831`. |
+| سازگاری مبدا | scroll جداگانه برای هر شاخص؛ UUID، publication version (`__v_`)، شمار سند، شمارنده‌های index/delete/noop، mappingها، تنظیمات صریح، catalog alias و health قبل/بعد یکسان ماندند؛ mutation حین acquisition مشاهده نشد. |
+| Restore ایزوله | namespace=`nexusops_restore_20261130_231009`؛ restore ID `nexusops_restore_20261130_231009-ab4b99ca`؛ شروع `2026-11-30T23:10:52Z`؛ مدت 23.196s؛ health قبل/بعد green. |
+| مقایسه | `2026-11-30T23:11:00Z`؛ 17/17 شاخص در count، digest قطعیِ ID+routing+canonical content، mapping، تنظیمات صریح و پوشش provenance برابر؛ 11/11 تعریف alias و شمار query برابر؛ mismatch=0؛ مدت 2.122s. |
+| query نماینده | alias فارغ‌التحصیلان با filter صریح `data_classification=synthetic`: انتظار 1,256 و restore برابر 1,256. |
+| alias رسمی و cleanup | در `2026-11-30T23:11:19Z` targetها/options رسمی تغییر نکردند. پس از PASS، دقیقاً 17 شاخص و 11 alias namespace آزمایشی پاک شدند؛ UUIDها بررسی و باقی‌مانده=0 تأیید شد. audit نهایی در `2026-11-30T23:14:44Z`: health سبز، target/options رسمی برابر baseline و namespace آزمایشی خالی. artifact بکاپ باقی مانده است. |
+
+فهرست index به index، digestها، target/options alias، شمارها و provenance در [گزارش backup](./elasticsearch-recovery-backup-20261130T231009Z.json)، [گزارش restore](./elasticsearch-recovery-restore-20261130T231009Z.json) و [تطبیق و cleanup](./elasticsearch-recovery-verification-20261130T231009Z.json) ثبت شده‌اند. دستورهای تکرارپذیر backup/restore/verify/cleanup در [راهنمای عملیات](./analytics-runtime-acceptance.md) هستند.
+
+### موارد خارج از دامنه و Definition of Done
+
+- 53 شاخص versioned قدیمی با 190,105 سند به‌دلیل نداشتن target در alias فعال، خارج از دامنهٔ logical backup ماندند؛ برای rollback نگه داشته شدند و هیچ‌کدام تغییر یا حذف نشدند.
+- 44 شاخص دیگر و دو data stream سیستمی/ثبت‌نشده خارج از دامنه‌اند؛ نام و دلیل هر exclusion در گزارش backup آمده است.
+- 10 target ثبت‌شده در registry هنگام inventory موجود نبودند و به‌عنوان count صفر جا زده نشدند: `course_graduate_records_real`، `course_skill_evidence`، `curriculum_catalog`، `labor_market_real`، `skill_mapping_real`، `university_courses_real`، `university_graduates_real`، `us_college_institutions`، `us_unemployment_monthly` و `us_unemployment_monthly_real`.
+
+| WP | وضعیت پس از این run | مدرک / مورد باز |
+|---|---|---|
+| WP-1 | PASS | [inventory زنده](./wp1-live-inventory-fa.md)، health سبز و گزارش recovery جدید. |
+| WP-2 | BLOCKED | سند `NexusOps_Data_ELK_Finalization.fa.md` و data dictionary کامل هنوز در checkout موجود نیست؛ این restore جایگزین قرارداد داده نیست. |
+| WP-3 | PARTIAL | [ممیزی کیفیت قبلی](./wp3-live-quality-audit.json)؛ recovery وفاداری داده را ثابت می‌کند، نه تکمیل ممیزی provenance واقعی. |
+| WP-4 | PASS، شواهد قبلی | publication/rollback و concurrency در [گزارش rollback](./es-rollback-recovery-78fbaf9ede3f.json)؛ این run هیچ alias رسمی را تغییر نداد. |
+| WP-5 | BLOCKED | ER diagram و trace کامل رابطه‌ها هنوز ارائه نشده است؛ backup روابط ذخیره‌شده را حفظ کرد اما lineage را اثبات نمی‌کند. |
+| WP-6 | PARTIAL | تعریف metricها و quality audit پیشین؛ مرجع مستقل زنده برای تمام metricها هنوز کامل نیست. |
+| WP-7 | PASS، شواهد قبلی | executionهای واقعی n8n `917` و `918` در [گزارش chat](./n8n-live-acceptance-20261130.json) و handshake در [گزارش MCP](./mcp-handshake-20261130.json). |
+| WP-8 | BLOCKED | gate بازیابی اکنون PASS است، اما WP-2، WP-5 و WP-6 مانع پذیرش و بستن کل data layer هستند. |
+
+### اعتبارسنجی کد و شواهد این تغییر
+
+- `python -m pytest -q tests`: **781 passed**.
+- `python -m compileall -q scripts tests`: PASS.
+- `git diff --check`: PASS.
+- هیچ raw document یا artifact backup در checkout/Git نیست؛ فایل‌های JSON ثبت‌شده فقط metadata، شمارها و digestهای sanitized هستند.
+
+بنابراین بازیابی از backup واقعی پذیرفته شد، اما **کل data layer را نمی‌توان بست** تا blockerهای WP-2 و WP-5 و شواهد ناقص WP-6 جداگانه تکمیل شوند.
