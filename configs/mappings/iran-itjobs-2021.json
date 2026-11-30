@@ -1,0 +1,125 @@
+{
+  "mapping_id": "iran-itjobs-2021-to-job-postings-v1",
+  "dataset_id": "job_postings",
+  "source_name": "IranITJobs2021 job advertisements",
+  "reviewed_by": "NexusOps implementation review",
+  "reviewed_at": "2026-11-30T00:00:00Z",
+  "review_reference": "External source_manifest.json, README.txt, and row-level title/date review in docs/verification/iran-data-intake-report.json",
+  "source_url": "https://github.com/niktaakbarpour/IranITJobs2021",
+  "publisher": "IranITJobs2021 dataset contributors",
+  "geographic_scope": "Iran",
+  "license": "Unclear in source repository; confirm before public redistribution",
+  "collection_method": "Local XLSX source snapshot; source rows are preserved by source-row locator",
+  "limitations": "IT-wide historical postings from 2019-08 through 2021-01. Only high-confidence technical role titles are included in canonical candidates. Unclear titles and out-of-scope dates are retained in the intake report. Source reuse terms are not established.",
+  "time_granularity": "month",
+  "date_field": "Ad date",
+  "date_range": {
+    "minimum": "2019-08-01",
+    "maximum": "2021-01-31"
+  },
+  "title_field": "Ad title",
+  "keywords_field": "Keywords",
+  "expected_source_columns": [
+    "Company name",
+    "Company type",
+    "Ad date",
+    "Ad title",
+    "Remote work",
+    "Location",
+    "Knowledge enterprise",
+    "Part-time",
+    "Gender",
+    "Project-based",
+    "Military service",
+    "Ad text",
+    "Keywords"
+  ],
+  "source_column_mappings": {
+    "__nexusops_source_row_number__": {
+      "target": "posting_id",
+      "transform": "stable_source_row_identifier"
+    },
+    "Ad title": {
+      "target": "posting_title",
+      "transform": "preserve_trimmed_title_and_apply_reviewed_scope_rules"
+    },
+    "Ad date": {
+      "target": "activation_month",
+      "transform": "validate_manifest_range_then_format_yyyy_mm"
+    },
+    "Keywords": {
+      "target": "raw_skill_labels and skills",
+      "transform": "split_pipe_then_apply_shared_skill_aliases_and_deduplicate"
+    },
+    "Company name": {
+      "target": null,
+      "disposition": "omitted_no_employer_field_in_job_postings_contract"
+    },
+    "Company type": {
+      "target": null,
+      "disposition": "omitted_no_company_type_field_in_job_postings_contract"
+    },
+    "Remote work": {
+      "target": null,
+      "disposition": "omitted_no_remote_work_field_in_job_postings_contract"
+    },
+    "Location": {
+      "target": null,
+      "disposition": "omitted_no_location_field_in_job_postings_contract"
+    },
+    "Knowledge enterprise": {
+      "target": null,
+      "disposition": "omitted_no_knowledge_enterprise_field_in_job_postings_contract"
+    },
+    "Part-time": {
+      "target": null,
+      "disposition": "omitted_no_employment_type_field_in_job_postings_contract"
+    },
+    "Gender": {
+      "target": null,
+      "disposition": "omitted_no_gender_field_in_job_postings_contract"
+    },
+    "Project-based": {
+      "target": null,
+      "disposition": "omitted_no_project_type_field_in_job_postings_contract"
+    },
+    "Military service": {
+      "target": null,
+      "disposition": "omitted_no_military_service_field_in_job_postings_contract"
+    },
+    "Ad text": {
+      "target": null,
+      "disposition": "not_published_raw_description_is_outside_current_schema"
+    }
+  },
+  "title_classification_rules": [
+    {
+      "category": "unrelated",
+      "rule_id": "nontechnical_sales_marketing_design_admin_v1",
+      "patterns": [
+        "\\b(sales?|marketing|seo|digital marketer|graphic designer|web designer|ui\\s*/?\\s*ux|ux designer|product designer|designer|content|copywriter|social media|recruit(?:ment|er|ing)?|human resources|accountant|accounting|financial|lawyer|legal|secretary|driver|customer service|market research|business growth|partnership)\\b"
+      ]
+    },
+    {
+      "category": "relevant",
+      "rule_id": "high_confidence_technical_role_v1",
+      "patterns": [
+        "\\b(developer|programmer|programming|software engineer|computer engineer|system administrator|systems administrator|sysadmin|database|network|devops|linux|hardware|electronics engineer|security engineer|cybersecurity|penetration tester|pentester|soc analyst|quality assurance|qa tester|test engineer|technical support|it support|computer technician|computer expert|wordpress|machine learning|data scientist|artificial intelligence|java|python|php|asp\\.net|vb\\.net|c\\+\\+|c#|react native developer|android developer|ios developer|front end developer|back end developer|full stack developer)\\b"
+      ]
+    }
+  ],
+  "unmatched_title_action": "review",
+  "field_mappings": {
+    "__nexusops_source_row_number__": "posting_id",
+    "Ad title": "posting_title",
+    "source_job_field": "job_field",
+    "Ad date": "activation_month",
+    "source_canonical_skills": "skills",
+    "Keywords": "raw_skill_labels",
+    "source_skill_count": "skill_count",
+    "source_reference": "source",
+    "observed_at": "observed_at",
+    "collection_batch": "collection_batch",
+    "time_granularity": "time_granularity"
+  }
+}
