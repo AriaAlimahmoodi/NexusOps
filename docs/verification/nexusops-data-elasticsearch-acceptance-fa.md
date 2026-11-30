@@ -157,3 +157,10 @@ Snapshot repository قابل استفاده وجود نداشت و `path.repo` �
 - هیچ raw document یا artifact backup در checkout/Git نیست؛ فایل‌های JSON ثبت‌شده فقط metadata، شمارها و digestهای sanitized هستند.
 
 بنابراین بازیابی از backup واقعی پذیرفته شد، اما **کل data layer را نمی‌توان بست** تا blockerهای WP-2 و WP-5 و شواهد ناقص WP-6 جداگانه تکمیل شوند.
+
+
+### پیگیری پس از پذیرش بازیابی
+
+[فرهنگ داده، روابط و مرجع عددی](../data/contracts-relationships-metrics-fa.md) هشت موجودیت، کلیدها، معنای فیلدها و مثال‌های محاسباتی را پوشش می‌دهد. دستور `python -m scripts.render_data_contracts` جدول نوع، الزام حضور و دامنهٔ عددی را برای هر دو طبقه مستقیماً از Registry بازتولید می‌کند.
+
+برای WP-5 و WP-6، [آزمون مرجع مستقل](../../tests/test_data_layer_reference_case.py) و [ممیزی خواندنی روابط منتشرشده](../../scripts/verify_published_synthetic_relationships.py) اضافه شدند. از ریشهٔ checkout با تنظیمات محلی، `python -m scripts.verify_published_synthetic_relationships` را اجرا کنید. نتیجه شامل شمار مغایرت‌ها و شناسه‌های قابل ردیابی است. این ممیزی پوشش supplement و تفاضل شاخص‌ها را از دادهٔ منتشرشده بررسی می‌کند؛ تأیید مستقل تقاضای زنده مستلزم مقایسه با برداشت آگهی‌های متناظر همان نسخه است. وضعیت پذیرش زنده تا ثبت نتیجه و پوشش شاخص‌های باقیمانده باز است.
