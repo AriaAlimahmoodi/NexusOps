@@ -1,0 +1,78 @@
+{
+  "elasticsearch": {
+    "ok": false,
+    "cluster_name": "my-elk-cluster",
+    "version": "9.5.5",
+    "required_indices": {
+      "labor_market": {
+        "index": "labor_market",
+        "exists": true
+      },
+      "job_postings": {
+        "index": "job_postings_synthetic",
+        "exists": true
+      },
+      "university_courses": {
+        "index": "university_courses_synthetic",
+        "exists": true
+      },
+      "university_graduates": {
+        "index": "university_graduates_synthetic",
+        "exists": true
+      },
+      "course_graduate_records": {
+        "index": "course_graduate_records_synthetic",
+        "exists": true
+      },
+      "skill_mapping": {
+        "index": "skill_mapping_synthetic",
+        "exists": true
+      },
+      "us_unemployment_monthly": {
+        "index": "us_unemployment_monthly",
+        "exists": false
+      },
+      "us_college_institutions": {
+        "index": "us_college_institutions",
+        "exists": false
+      },
+      "course_skill_evidence": {
+        "index": "course_skill_evidence",
+        "exists": false
+      },
+      "curriculum_catalog": {
+        "index": "curriculum_catalog",
+        "exists": false
+      }
+    },
+    "missing_indices": [
+      "course_skill_evidence",
+      "curriculum_catalog",
+      "us_college_institutions",
+      "us_unemployment_monthly"
+    ]
+  },
+  "ollama": {
+    "ok": true,
+    "host_reachable": true,
+    "expected_model": "qwen3:4b",
+    "model_available": true,
+    "available_models": [
+      "bge-m3:latest",
+      "qwen3:4b"
+    ]
+  },
+  "mcp": {
+    "ok": false,
+    "endpoint": "http://127.0.0.1:8000/mcp",
+    "error_type": "ExceptionGroup",
+    "message": "unhandled errors in a TaskGroup (1 sub-exception)"
+  },
+  "n8n": {
+    "ok": true,
+    "url": "http://localhost:5678",
+    "http_status": 200,
+    "check_scope": "http_reachability_only"
+  },
+  "ok": false
+}

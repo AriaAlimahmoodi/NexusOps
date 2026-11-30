@@ -1,0 +1,28 @@
+{
+  "aliases": {
+    "university_graduates_synthetic": {
+      "total": 1256,
+      "classification_synthetic": 1256
+    },
+    "university_courses_synthetic": {
+      "total": 367,
+      "classification_synthetic": 367
+    },
+    "course_graduate_records_synthetic": {
+      "total": 8256,
+      "classification_synthetic": 8256
+    },
+    "skill_mapping_synthetic": {
+      "total": 633,
+      "classification_synthetic": 633
+    },
+    "job_postings_synthetic": {
+      "total": 600,
+      "classification_synthetic": 600
+    }
+  },
+  "graduate_year_9999": 0,
+  "graduate_year_9999_aliases_searched": [
+    "university_graduates_synthetic"
+  ]
+}
