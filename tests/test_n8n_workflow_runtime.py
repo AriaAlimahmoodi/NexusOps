@@ -94,6 +94,78 @@ def _compose(formatted: list[dict], prepared: dict) -> str:
     return result[0]["json"]["output"]
 
 
+@pytest.mark.parametrize(
+    ("classification", "source_shape", "expected_source"),
+    [
+        ("synthetic", "direct", True),
+        ("synthetic", "snapshot", True),
+        ("real", "direct", False),
+        (None, "direct", False),
+    ],
+)
+def test_final_response_labels_only_explicitly_synthetic_sources(
+    classification, source_shape, expected_source
+):
+    formatted = {
+        "json": {
+            "selectedTool": "analytics_query",
+            "executionSuccess": True,
+            "recognized": True,
+            "countValue": 1256,
+            "operation": "count",
+            "queryJson": json.dumps({
+                "dataset_id": "university_graduates",
+                "operation": "count",
+                "data_classification": classification,
+            }),
+            "factsJson": json.dumps({
+                "dataset_id": "university_graduates",
+                "count": 1256,
+                "rows": [],
+            }),
+            "rows": [],
+            "columns": [],
+            "tableMarkdown": "",
+            "totalRecords": 1256,
+            "shownRecords": 0,
+            "planIndex": 0,
+            "toolRoundTripMs": 12,
+        }
+    }
+    source = {"index": "university_graduates_synthetic"}
+    if classification is not None:
+        source["classification"] = classification
+    result_data = (
+        {"snapshot": {"data_source": source}}
+        if source_shape == "snapshot"
+        else {"data_source": source}
+    )
+    result = _run_node_code(
+        "Compose Final",
+        [formatted],
+        {
+            "Format Result": [formatted],
+            "Prepare Input": [{
+                "json": {
+                    "language": "fa",
+                    "includeAnalysis": False,
+                    "numericOnly": False,
+                    "traceId": "nx-test",
+                }
+            }],
+            "Answer Writer": [],
+            "MCP Parse Result": [{
+                "json": {
+                    "data": {"result": result_data}
+                }
+            }],
+        },
+    )[0]["json"]["output"]
+
+    has_source_label = "synthetic" in result and "university_graduates_synthetic" in result
+    assert has_source_label is expected_source
+
+
 def test_course_identifier_lookup_bypasses_an_unsupported_llm_plan():
     question = "نام درس با شناسه C002 چیست؟"
     prepared = _prepare(question)

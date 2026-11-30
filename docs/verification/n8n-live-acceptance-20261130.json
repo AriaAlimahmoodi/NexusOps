@@ -1,0 +1,90 @@
+{
+  "captured_at": "2026-11-30",
+  "workflow": {
+    "id": "AXPFfETDMRCczlY5",
+    "name": "NexusOps-Agentic-Workflow",
+    "active": true,
+    "active_version_id": "5a101082-26e7-48a2-a37c-f976fd99c520",
+    "api_base": "http://127.0.0.1:5678/api/v1",
+    "production_chat_route": "/webhook/bb04e460-7b14-4e42-aab0-a907c8d614c6/chat",
+    "test_chat_route": "/webhook-test/bb04e460-7b14-4e42-aab0-a907c8d614c6/chat",
+    "test_chat_route_status": 404
+  },
+  "independent_graduate_count": {
+    "http_status": 200,
+    "alias": "university_graduates_synthetic",
+    "classification_filter": "synthetic",
+    "count": 1256
+  },
+  "requests": [
+    {
+      "scenario": "synthetic_graduate_count",
+      "chat_http_status": 200,
+      "execution_id": "917",
+      "workflow_id": "AXPFfETDMRCczlY5",
+      "execution_status": "success",
+      "started_at": "2026-11-30T21:00:18.881Z",
+      "stopped_at": "2026-11-30T21:01:35.300Z",
+      "duration_seconds": 76.419,
+      "trace_id": "nx-917",
+      "tool": "analytics_query",
+      "tool_arguments": {
+        "dataset_id": "university_graduates",
+        "operation": "count",
+        "data_classification": "synthetic"
+      },
+      "mcp": {
+        "initialize_http": 200,
+        "initialized_notification_http": 202,
+        "tools_call_http": 200,
+        "session_header_present": true
+      },
+      "source": {
+        "classification": "synthetic",
+        "index": "university_graduates_synthetic"
+      },
+      "tool_count": 1256,
+      "chat_response": {
+        "count_matches_independent_alias_count": true,
+        "synthetic_scope_label_present": true,
+        "source_alias_label_present": true,
+        "raw_response_recorded": false
+      },
+      "ollama_planner_and_answer_nodes_ran": true
+    },
+    {
+      "scenario": "insufficient_temporal_evidence",
+      "chat_http_status": 200,
+      "execution_id": "918",
+      "workflow_id": "AXPFfETDMRCczlY5",
+      "execution_status": "success",
+      "started_at": "2026-11-30T21:01:35.515Z",
+      "stopped_at": "2026-11-30T21:02:13.372Z",
+      "duration_seconds": 37.857,
+      "trace_id": "nx-918",
+      "tool": "analyze_university_market",
+      "tool_arguments": {
+        "analysis_type": "skill_trends",
+        "limit": 10
+      },
+      "mcp": {
+        "initialize_http": 200,
+        "initialized_notification_http": 202,
+        "tools_call_http": 200,
+        "session_header_present": true
+      },
+      "source": {
+        "classification": "synthetic",
+        "index": "job_postings_synthetic"
+      },
+      "chat_response": {
+        "insufficient_time_series_evidence_disclosed": true,
+        "synthetic_scope_label_present": true,
+        "source_alias_label_present": true,
+        "raw_response_recorded": false
+      },
+      "ollama_planner_and_answer_nodes_ran": true
+    }
+  ],
+  "secrets_session_ids_auth_headers_and_raw_documents_recorded": false
+}

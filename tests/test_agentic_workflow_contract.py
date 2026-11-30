@@ -29,7 +29,9 @@ def test_mcp_initialize_and_session_negotiation_contract():
     workflow = _workflow()
     initialize = _node(workflow, "MCP Initialize")
     assert initialize["parameters"]["method"] == "POST"
-    assert initialize["parameters"]["url"].endswith("/mcp")
+    assert initialize["parameters"]["url"] == "http://127.0.0.1:8001/mcp"
+    assert _node(workflow, "MCP Initialized Notify")["parameters"]["url"] == initialize["parameters"]["url"]
+    assert _node(workflow, "MCP Call Tool")["parameters"]["url"] == initialize["parameters"]["url"]
     assert _headers(initialize) >= {"content-type", "accept"}
     parse_init = _node(workflow, "MCP Parse Init")["parameters"]["jsCode"]
     assert 'getHeader("mcp-session-id")' in parse_init

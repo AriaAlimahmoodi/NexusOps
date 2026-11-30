@@ -1,0 +1,124 @@
+{
+  "captured_at": "2026-11-30T20:52:52.743679+00:00",
+  "run_id": "78fbaf9ede3f",
+  "resources": {
+    "test_alias": "nexusops_acceptance_78fbaf9ede3f",
+    "version_a_index": "nexusops_acceptance_78fbaf9ede3f__v_a",
+    "version_b_index": "nexusops_acceptance_78fbaf9ede3f__v_b",
+    "rejected_staging_index": "nexusops_acceptance_78fbaf9ede3f__v_rejected",
+    "restored_index": "nexusops_acceptance_78fbaf9ede3f__restore"
+  },
+  "publication": {
+    "version_a": {
+      "count": 2,
+      "versions": [
+        "A"
+      ],
+      "ids": [
+        "78fbaf9ede3f-A-001",
+        "78fbaf9ede3f-A-002"
+      ]
+    },
+    "version_b": {
+      "count": 2,
+      "versions": [
+        "B"
+      ],
+      "ids": [
+        "78fbaf9ede3f-B-001",
+        "78fbaf9ede3f-B-002"
+      ]
+    },
+    "concurrent": {
+      "switches": 20,
+      "queries": 192,
+      "errors": 0,
+      "unexpected_results": [],
+      "observed_versions": [
+        "A",
+        "B"
+      ]
+    },
+    "failed_staging_gate": {
+      "rejected": true,
+      "prior_alias_versions": [
+        "B"
+      ],
+      "alias_after_gate": {
+        "count": 2,
+        "versions": [
+          "B"
+        ],
+        "ids": [
+          "78fbaf9ede3f-B-001",
+          "78fbaf9ede3f-B-002"
+        ]
+      }
+    },
+    "rollback_to_a": {
+      "count": 2,
+      "versions": [
+        "A"
+      ],
+      "ids": [
+        "78fbaf9ede3f-A-001",
+        "78fbaf9ede3f-A-002"
+      ],
+      "passed": true
+    }
+  },
+  "recovery": {
+    "backup_artifact": "docs\\verification\\es-acceptance-backup-78fbaf9ede3f.json",
+    "backup_document_count": 2,
+    "restored_document_count": 2,
+    "mapping_matches": true,
+    "relevant_settings_match": true,
+    "identity_and_content_match": true,
+    "provenance_classification_valid": true,
+    "passed": true
+  },
+  "official_aliases": {
+    "before": {
+      "university_graduates_synthetic": [
+        "university_graduates_synthetic__v_188ca87a745f4ad7"
+      ],
+      "university_courses_synthetic": [
+        "university_courses_synthetic__v_2cb6a7f4936c4fe7"
+      ],
+      "course_graduate_records_synthetic": [
+        "course_graduate_records_synthetic__v_7a9545b988bf46be"
+      ],
+      "skill_mapping_synthetic": [
+        "skill_mapping_synthetic__v_0d29cfb679a44027"
+      ],
+      "job_postings_synthetic": [
+        "job_postings_synthetic__v_25eb52b283af40a0"
+      ],
+      "job_postings_real": [
+        "job_postings_real__v_623dced5e7334040"
+      ]
+    },
+    "after": {
+      "university_graduates_synthetic": [
+        "university_graduates_synthetic__v_188ca87a745f4ad7"
+      ],
+      "university_courses_synthetic": [
+        "university_courses_synthetic__v_2cb6a7f4936c4fe7"
+      ],
+      "course_graduate_records_synthetic": [
+        "course_graduate_records_synthetic__v_7a9545b988bf46be"
+      ],
+      "skill_mapping_synthetic": [
+        "skill_mapping_synthetic__v_0d29cfb679a44027"
+      ],
+      "job_postings_synthetic": [
+        "job_postings_synthetic__v_25eb52b283af40a0"
+      ],
+      "job_postings_real": [
+        "job_postings_real__v_623dced5e7334040"
+      ]
+    },
+    "unchanged": true
+  },
+  "failed_steps": []
+}

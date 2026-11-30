@@ -1,0 +1,52 @@
+{
+  "captured_at": "2026-11-30T21:05:30.577337+00:00",
+  "network_context": "Windows host loopback; same host context as the serving n8n process",
+  "server_startup_log": {
+    "timestamp": "2026-11-30T20:41:41.813478+00:00",
+    "event": "StreamableHTTP session manager started; application startup complete",
+    "listener": "http://127.0.0.1:8001"
+  },
+  "former_endpoint": {
+    "url": "http://127.0.0.1:8000/mcp",
+    "http_status": 404,
+    "content_type": "text/html; charset=utf-8",
+    "jsonrpc_response": false,
+    "listener": "Docker backend-web Django runserver on host port 8000"
+  },
+  "configured_endpoint": {
+    "url": "http://127.0.0.1:8001/mcp",
+    "transport": "Streamable HTTP",
+    "initialize": {
+      "jsonrpc_id": 1,
+      "http_status": 200,
+      "rpc_error": false,
+      "negotiated_protocol": "2024-11-05",
+      "session_header_present": true,
+      "session_value_recorded": false
+    },
+    "initialized_notification": {
+      "http_status": 202
+    },
+    "tools_list": {
+      "jsonrpc_id": 2,
+      "http_status": 200,
+      "tool_count": 14,
+      "analytics_query_available": true
+    },
+    "read_only_tools_call": {
+      "jsonrpc_id": 3,
+      "http_status": 200,
+      "tool": "analytics_query",
+      "arguments": {
+        "dataset_id": "university_graduates",
+        "operation": "count",
+        "data_classification": "synthetic"
+      },
+      "classification": "synthetic",
+      "index": "university_graduates_synthetic",
+      "count": 1256,
+      "is_error": false
+    }
+  },
+  "secret_values_session_tokens_and_document_contents_recorded": false
+}
