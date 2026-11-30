@@ -17,6 +17,8 @@ from tools.adapters.base import (
 from tools.adapters.configured_api_adapter import ConfiguredAPISourceAdapter
 from tools.adapters.csv_adapter import CSVSourceAdapter
 from tools.adapters.json_adapter import JSONSourceAdapter
+from tools.adapters.pdf_adapter import PDFSourceAdapter
+from tools.adapters.xlsx_adapter import XLSXSourceAdapter
 
 
 class SourceAdapterRegistry:
@@ -74,4 +76,6 @@ def create_default_adapter_registry() -> SourceAdapterRegistry:
     registry.register(JSONSourceAdapter())
     registry.register(APISourceAdapter())
     registry.register(ConfiguredAPISourceAdapter())
+    registry.register(XLSXSourceAdapter())
+    registry.register(PDFSourceAdapter())
     return registry
