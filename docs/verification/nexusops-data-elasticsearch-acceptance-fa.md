@@ -95,4 +95,4 @@
 
 ### Gateهای کد و CI
 
-پس از تغییرات این run، `python -m pytest -q tests`: **774 passed**؛ `python -m compileall -q .`: PASS؛ `git diff --check`: PASS. `.env` توسط Git نادیده گرفته می‌شود و tracked/staged نیست. CI remote برای commit نهایی پس از push اجرا و وضعیتش جداگانه ثبت می‌شود. حتی CI سبز، gate restore واقعی را نمی‌بندد.
+پس از تغییرات کد این run، `python -m pytest -q tests`: **774 passed**؛ `python -m compileall -q .`: PASS؛ `git diff --check`: PASS. GitHub Actions run 455 برای commit کد/evidence `5316aba450707c0e0d5aecdc40f7469375f300c5` با conclusion=`success` تمام شد: [run 455](https://github.com/AriaAlimahmoodi/NexusOps/actions/runs/46514620340). `.env` توسط Git نادیده گرفته می‌شود و tracked/staged نیست. حتی CI سبز، gate restore واقعی را نمی‌بندد.
