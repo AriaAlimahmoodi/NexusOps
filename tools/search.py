@@ -57,7 +57,7 @@ ENTITY_PATTERNS = {
         re.IGNORECASE,
     ),
     "course_id": re.compile(
-        r"\bC\d{3,}\b",
+        r"\b(?:SYN(?:-[A-Z0-9]+)+-)?C\d{3,}\b",
         re.IGNORECASE,
     ),
 }
