@@ -268,6 +268,22 @@ def _course_effectiveness(limit: int, course_id: str | None = None) -> dict[str,
             })
         for item in courses.values():
             item["represented_job_fields"] = len(item["job_field_breakdown"])
+            classified_records = 0
+            for field_row in item["job_field_breakdown"]:
+                count = field_row.get("relationship_records")
+                if isinstance(count, int) and not isinstance(count, bool):
+                    classified_records += count
+            total_records = item.get("relationship_records")
+            item["classified_job_field_records"] = classified_records
+            if isinstance(total_records, int) and not isinstance(total_records, bool):
+                difference = total_records - classified_records
+                item["unclassified_job_field_records"] = difference if difference >= 0 else None
+            else:
+                item["unclassified_job_field_records"] = None
+    else:
+        for item in courses.values():
+            item["classified_job_field_records"] = None
+            item["unclassified_job_field_records"] = None
 
     rows = sorted(
         courses.values(),
@@ -285,6 +301,36 @@ def _course_effectiveness(limit: int, course_id: str | None = None) -> dict[str,
         "displayed_rows": len(displayed_rows),
         "returned_records_semantics": "number of course rows exposed by this domain response",
     }
+    limitations = []
+    unclassified_total = sum(
+        item["unclassified_job_field_records"]
+        for item in displayed_rows
+        if isinstance(item.get("unclassified_job_field_records"), int)
+    )
+    invalid_reconciliation = any(
+        item.get("unclassified_job_field_records") is None
+        for item in displayed_rows
+        if breakdown.get("status") == "success"
+    )
+    if breakdown.get("status") != "success":
+        limitations.append(
+            "تحلیل breakdown حوزه‌های شغلی کامل نشد؛ شمار کل رابطه‌های درس از aggregation مستقل حفظ شده است."
+        )
+    if unclassified_total:
+        limitations.append(
+            f"{unclassified_total} رابطهٔ درس و فارغ‌التحصیل فاقد job_field است و در breakdown حوزه‌های شغلی دسته‌بندی نشده است."
+        )
+    if invalid_reconciliation:
+        limitations.append(
+            "شمار رکوردهای breakdown از شمار کل رابطه‌های درس بیشتر بود یا مقدار شمارش نامعتبر بود؛ مقدار unclassified محاسبه نشد."
+        )
+
+    warnings = totals.get("warnings", []) + breakdown.get("warnings", [])
+    if unclassified_total:
+        warnings.append(
+            "Some course-graduate records have no job_field; their count is reported as unclassified_job_field_records."
+        )
+
     return {
         "status": "success" if breakdown.get("status") == "success" else "partial_success",
         "analysis_type": "course_effectiveness",
@@ -293,7 +339,7 @@ def _course_effectiveness(limit: int, course_id: str | None = None) -> dict[str,
         "results": displayed_rows,
         "metadata": metadata,
         "data_source": totals.get("data_source"),
-        "warnings": totals.get("warnings", []) + breakdown.get("warnings", []),
+        "warnings": warnings,
         "interpretation": (
             "این تحلیل یک نمایه پوشش/ارتباط درس با سوابق فارغ‌التحصیلان و حوزه‌های شغلی است. "
             "تعداد رابطه‌های ثبت‌شده و تنوع حوزه‌های شغلی شاخص جانشین هستند، نه سنجش علّی اثربخشی آموزشی؛ "
@@ -303,8 +349,7 @@ def _course_effectiveness(limit: int, course_id: str | None = None) -> dict[str,
             "دو aggregation مستقل روی course_graduate_records: شمارش رابطه‌ها به تفکیک درس، "
             "و شمارش رابطه‌ها به تفکیک درس و job_field؛ بدون JOIN بین ایندکس‌ها."
         ),
-        **({"limitations": ["تحلیل breakdown حوزه‌های شغلی کامل نشد؛ تعداد کل رابطه‌های درس از aggregation مستقل حفظ شده است."]}
-           if breakdown.get("status") != "success" else {}),
+        **({"limitations": limitations} if limitations else {}),
     }
 
 
