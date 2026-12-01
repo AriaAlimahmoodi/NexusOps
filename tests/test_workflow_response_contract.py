@@ -162,3 +162,9 @@ def test_answer_writer_is_analysis_only_and_deterministic_composition_owns_table
     assert "return an empty string" in prompt
     assert "Compose Final renders all factual values and tables" in prompt
     assert "Request language: {{ $json.language }}" in prompt
+
+def test_course_effectiveness_requests_include_analysis_caveat():
+    code = _node("Prepare Input")["parameters"]["jsCode"]
+    assert "اثربخشی" in code
+    assert "course effectiveness" in code
+    assert "effectiveness" in code
