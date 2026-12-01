@@ -84,7 +84,7 @@ def test_workflow_routes_domain_analytics_through_the_new_mcp_tool():
     assert "management_report" in planner
     assert 'tool:"analyze_university_market"' in validator
     assert 'tool==="analyze_university_market"' in validator
-    assert r"q.match(/\\bSYN(?:-[A-Z0-9]+)+-C[0-9]{3,}\\b|\\bC[0-9]{3,}\\b/i)" in validator
+    assert r"q.match(/\bSYN(?:-[A-Z0-9]+)+-C[0-9]{3,}\b|\bC[0-9]{3,}\b/i)" in validator
     assert '"analyze_university_market"' in builder
     assert "sections: data.sections" in formatter
     assert "recommendations: data.recommendations" in formatter
