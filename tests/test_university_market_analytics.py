@@ -118,17 +118,17 @@ def test_course_effectiveness_is_reported_as_relationship_coverage_proxy(monkeyp
         if arguments["group_by"] == ["course_id", "course_name"]:
             return _success("course_graduate_records", [{
                 "group": {"course_id": "C013", "course_name": "رایانش ابری"},
-                "metrics": {"relationship_records": 7},
+                "metrics": {"relationship_records": 119},
             }])
         assert arguments["group_by"] == ["course_id", "course_name", "job_field"]
         return _success("course_graduate_records", [
             {
                 "group": {"course_id": "C013", "course_name": "رایانش ابری", "job_field": "DevOps"},
-                "metrics": {"job_field_relationship_records": 4},
+                "metrics": {"job_field_relationship_records": 74},
             },
             {
                 "group": {"course_id": "C013", "course_name": "رایانش ابری", "job_field": "Software"},
-                "metrics": {"job_field_relationship_records": 3},
+                "metrics": {"job_field_relationship_records": 12},
             },
         ])
 
@@ -139,8 +139,11 @@ def test_course_effectiveness_is_reported_as_relationship_coverage_proxy(monkeyp
     assert len(calls) == 2
     assert calls[0]["group_by"] == ["course_id", "course_name"]
     assert result["rows"][0]["course_id"] == "C013"
-    assert result["rows"][0]["relationship_records"] == 7
+    assert result["rows"][0]["relationship_records"] == 119
     assert result["rows"][0]["represented_job_fields"] == 2
+    assert result["rows"][0]["classified_job_field_records"] == 86
+    assert result["rows"][0]["unclassified_job_field_records"] == 33
+    assert any("33 رابطه" in item and "job_field" in item for item in result["limitations"])
     assert "علّی" in result["interpretation"]
 
 
