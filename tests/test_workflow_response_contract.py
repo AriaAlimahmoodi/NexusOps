@@ -149,9 +149,10 @@ def test_context_rejects_incomplete_or_duplicated_plan_batches():
     assert 'context_version: "3.0"' in code
 
 
-def test_exact_course_lookup_uses_only_canonical_course_catalog_records():
+def test_exact_course_lookup_uses_canonical_course_catalog_indexes():
     code = _node("Format Result")["parameters"]["jsCode"]
-    assert 'hit.index === "university_courses"' in code
+    assert '["university_courses", "university_courses_synthetic", "university_courses_real"].includes(hit.index)' in code
+    assert '["university_graduates", "university_graduates_synthetic", "university_graduates_real"].includes(hit.index)' in code
     assert "requestedCourseIds.includes" in code
     assert "seenDocuments" in code
 
