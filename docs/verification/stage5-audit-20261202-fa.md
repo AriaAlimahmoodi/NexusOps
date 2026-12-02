@@ -67,9 +67,9 @@ revision نهایی اجرا شوند. هیچ index خالی برای عبور �
 - `python -m compileall -q .`: **PASS**
 - تست‌های هدفمند C01/C02 و ابهام C013: **۶ passed**.
 - `git diff --check`: **PASS**.
-- CI commit قبلی `17bd3cf8fe0c4d785c3fff6c9900122c9e8a5840` موفق بود:
-  [GitHub Actions](https://github.com/AriaAlimahmoodi/NexusOps/actions/runs/46881291389/job/143460736172).
-  شواهد تغییرات این ادامه هنوز باید commit/push و CI آن SHA جداگانه بررسی شود.
+- commit `49a6844e613cf5ee2440186cd5529fa2ef07b297` روی
+  `nexusops-development` push شد؛ CI با نام `python-tests` موفق است:
+  [GitHub Actions](https://github.com/AriaAlimahmoodi/NexusOps/actions/runs/46884116742/job/143470614946).
 
 گزارش تفصیلی منقح، شامل promptها، verdict هر مورد، hash مرجع session،
 execution/trace و زمان اجرا، در
