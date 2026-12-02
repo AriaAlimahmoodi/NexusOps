@@ -326,7 +326,7 @@ class FieldResolver:
 
                         resolved_sort.append(
                             {
-                                "field": resolved_field.name,
+                                "field": resolved_field.to_dict(),
                                 "order": sort_item.order.value,
                                 "field_type": "group_by",
                                 "mapping_type": resolved_field.mapping_type,

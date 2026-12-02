@@ -101,6 +101,29 @@ def test_ambiguous_course_ids_require_all_independently_known_candidates():
     )[0] == "FAIL"
 
 
+def test_english_ambiguity_allows_original_language_course_titles():
+    reference = runner.load_reference(
+        ROOT / "docs" / "verification" / "agent-e2e-live-reference-v1.json"
+    )
+    candidates = reference["short_course_id_candidates"]["C002"]
+    response = (
+        "Short course ID C002 is ambiguous. Specify one full course ID.\n"
+        + "\n".join(f"| {candidate} | نام درس |" for candidate in candidates)
+    )
+    assert runner.evaluate(
+        {"kind": "course_ambiguous_en", "course_id": "C002"},
+        response,
+        200,
+        reference,
+    )[0] == "PASS"
+    assert runner.evaluate(
+        {"kind": "course_ambiguous_en", "course_id": "C002"},
+        "شناسه کوتاه C002 مبهم است.",
+        200,
+        reference,
+    )[0] == "FAIL"
+
+
 def test_skill_and_course_rankings_match_independent_unique_aggregations():
     reference = runner.load_reference(
         ROOT / "docs" / "verification" / "agent-e2e-live-reference-v1.json"
@@ -251,7 +274,7 @@ def test_execution_metadata_lookup_paginates_and_matches_session(monkeypatch):
                         "data": {"main": [[{"json": {
                             "traceId": "nx-test",
                             "timingsMs": timing_data,
-                            "toolTimings": [{"tool": "get_top_skill_gaps", "duration_ms": 5}],
+                            "toolTimings": [{"tool": "get_top_skill_gaps", "durationMs": 5}],
                         }}]]}
                     }],
                 }
@@ -292,6 +315,7 @@ def test_execution_metadata_lookup_paginates_and_matches_session(monkeypatch):
     assert found["session_id"] == "session-unique"
     assert found["workflow_id"] == "workflow-live"
     assert found["workflow_revision_id"] == "revision-2"
+    assert found["tool_timings"] == [{"tool": "get_top_skill_gaps", "duration_ms": 5}]
     assert found["tool_calls"] == [{
         "tool": "get_top_skill_gaps",
         "arguments": {
@@ -354,3 +378,55 @@ def test_execution_metadata_is_looked_up_even_when_response_assertion_fails(
     assert result["metadata_status"] == "PASS"
     assert result["execution_id"] == "917"
     assert result["workflow_revision_id"] == "revision-2"
+
+
+def test_out_of_scope_execution_accepts_an_expected_empty_tool_trace(
+    monkeypatch, tmp_path
+):
+    metadata = {
+        "execution_id": "1021",
+        "workflow_id": "workflow-live",
+        "workflow_revision_id": "revision-2",
+        "trace_id": "nx-live-1021",
+        "timings_ms": {
+            "pre_answer_pipeline": 1,
+            "answer_generation_and_compose": 2,
+            "total_workflow": 3,
+        },
+        "tool_timings": [],
+        "tool_calls": [],
+    }
+    monkeypatch.setenv("N8N_API_KEY", "never-print-this")
+    monkeypatch.setattr(
+        runner,
+        "post_chat",
+        lambda *args: (
+            200,
+            "این درخواست خارج از حوزه دانشگاه و بازار کار است.",
+            "session-out-of-scope",
+            runner.datetime.now(runner.timezone.utc),
+        ),
+    )
+    monkeypatch.setattr(
+        runner,
+        "fetch_execution_metadata",
+        lambda *args, **kwargs: metadata,
+    )
+    report_path = tmp_path / "out-of-scope.json"
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "run_agent_e2e.py",
+            "--start-at", "A04",
+            "--workflow-id", "workflow-live",
+            "--pause-seconds", "0",
+            "--report", str(report_path),
+        ],
+    )
+
+    assert runner.main() == 1
+    result = json.loads(report_path.read_text(encoding="utf-8"))["results"][0]
+    assert result["response_status"] == "PASS"
+    assert result["metadata_status"] == "PASS"
+    assert result["execution_id"] == "1021"
+    assert result["tool_calls"] == []

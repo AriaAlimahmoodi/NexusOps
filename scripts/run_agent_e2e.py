@@ -252,7 +252,13 @@ def evaluate(
             else "ambiguous" in text.lower()
         )
         localized = (
-            not re.search(r"[\u0600-\u06ff]", text)
+            bool(
+                re.search(
+                    r"\bshort course ID\b.*\bambiguous\b.*\bspecify\b",
+                    text,
+                    re.I | re.S,
+                )
+            )
             if kind == "course_ambiguous_en"
             else "مبهم" in text
         )
@@ -460,11 +466,22 @@ def extract_execution_metadata(value: Any, expected_session_id: str | None = Non
         return {}
 
     metadata = metadata_records[-1]
+    tool_timings = []
+    for timing in metadata["toolTimings"]:
+        if not isinstance(timing, dict):
+            tool_timings.append(timing)
+            continue
+        normalized_timing = dict(timing)
+        if "duration_ms" not in normalized_timing:
+            normalized_timing["duration_ms"] = normalized_timing.pop("durationMs", None)
+        else:
+            normalized_timing.pop("durationMs", None)
+        tool_timings.append(normalized_timing)
     return {
         "execution_id": str(execution.get("id")) if execution.get("id") is not None else None,
         "trace_id": trace_id,
         "timings_ms": metadata["timingsMs"],
-        "tool_timings": metadata["toolTimings"],
+        "tool_timings": tool_timings,
         "tool_calls": _extract_tool_calls(run_data),
         "session_id": prepare["sessionId"],
         "workflow_id": str(
@@ -694,12 +711,17 @@ def main() -> int:
                         and item["duration_ms"] >= 0
                         for item in tool_timings
                     )
+                    expects_no_tool = case["kind"] == "out_of_scope"
+                    if expects_no_tool:
+                        valid_tools = isinstance(tool_timings, list) and not tool_timings
                     valid_arguments = isinstance(tool_calls, list) and len(tool_calls) > 0 and all(
                         isinstance(item, dict)
                         and isinstance(item.get("tool"), str)
                         and isinstance(item.get("arguments"), dict)
                         for item in tool_calls
                     )
+                    if expects_no_tool:
+                        valid_arguments = isinstance(tool_calls, list) and not tool_calls
                     valid_workflow = (
                         metadata.get("workflow_id") == workflow_id
                         and isinstance(metadata.get("workflow_revision_id"), str)

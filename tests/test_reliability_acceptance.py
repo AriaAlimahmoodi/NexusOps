@@ -324,25 +324,34 @@ def test_structured_logs_never_emit_raw_conversation_identifiers():
 
 
 def test_live_concurrency_evaluator_checks_each_session_result_independently():
-    from scripts.live_concurrency_acceptance import build_cases, evaluate_response
+    from scripts.live_concurrency_acceptance import (
+        REFERENCE_PATH,
+        build_cases,
+        evaluate_response,
+    )
+    from scripts.run_agent_e2e import load_reference
 
     cases = build_cases("run-token")
+    reference = load_reference(REFERENCE_PATH)
+    expected_count = reference["graduate_count"]
     assert [case["test_id"] for case in cases] == ["C01", "C02", "C03"]
 
+    candidates = reference["short_course_id_candidates"]["C002"]
+    skill_rows = "\n".join(
+        f"{index}. {item['skill']} — شکاف {item['maximum_market_gap']} "
+        f"(درس {item['witness_course_id']})"
+        for index, item in enumerate(reference["top_skill_gaps"][:5], 1)
+    )
     results = [
-        evaluate_response(cases[0], 200, "30"),
-        evaluate_response(cases[1], 200, "C002 — ساختمان داده"),
+        evaluate_response(cases[0], 200, str(expected_count), reference),
         evaluate_response(
-            cases[2],
+            cases[1],
             200,
-            "پنج مهارت با بیشترین شکاف مهارتی بازار:\n"
-            "1. مهارت الف: 4.5\n"
-            "2. مهارت ب: 4.2\n"
-            "3. مهارت پ: 3.9\n"
-            "4. مهارت ت: 3.7\n"
-            "5. مهارت ث: 3.4",
+            "شناسه کوتاه C002 مبهم است. گزینه‌ها: " + ", ".join(candidates),
+            reference,
         ),
+        evaluate_response(cases[2], 200, skill_rows, reference),
     ]
     assert [result["status"] for result in results] == ["PASS", "PASS", "PASS"]
-    assert all(result["session_ref"] for result in results)
-    assert evaluate_response(cases[0], 200, "130")["status"] == "FAIL"
+    assert all(result["session_sha256"] for result in results)
+    assert evaluate_response(cases[0], 200, str(expected_count + 1), reference)["status"] == "FAIL"

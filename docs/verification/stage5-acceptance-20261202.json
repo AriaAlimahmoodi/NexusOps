@@ -7,7 +7,7 @@
   "repository": {
     "name": "AriaAlimahmoodi/NexusOps",
     "branch": "nexusops-development",
-    "base_commit": "57348f469b23cb06e1f6224ca8e64e904c2db404",
+    "base_commit": "ba4a498011d6e14b17a51280ca7cd1d55bf50aaf",
     "working_tree_changes_preserved": true,
     "dotenv_ignored": true,
     "dotenv_tracked": false,
@@ -34,12 +34,14 @@
     "base_url": "http://localhost:5678",
     "public_chat_route": "/webhook/bb04e460-7b14-4e42-aab0-a907c8d614c6/chat",
     "workflow_list_api_http_status": 401,
-    "current_workflow_identity": "BLOCKED_NOT_REVALIDATED",
-    "last_previously_verified_workflow_id": "AXPFfETDMRCczlY5",
-    "last_previously_verified_revision": "8e3f4a76-f275-461e-b9a8-414421a81b7f",
+    "current_workflow_identity": "VERIFIED_FROM_PRODUCTION_EXECUTIONS_AND_READ_ONLY_LOCAL_DB",
+    "active_workflow_id": "AXPFfETDMRCczlY5",
+    "active_published_revision": "eeaf6e28-cf75-43e9-bd86-c6d6239b6a48",
     "repository_export_id": "tful5Cg4acuqsUTJ",
     "repository_export_active": false,
-    "workflow_backup_created": false,
+    "workflow_backup_created": true,
+    "workflow_backup_path": "C:\\Users\\DearUser\\NexusOps-backups\\stage5-live-workflow-AXPFfETDMRCczlY5-20261202.json",
+    "workflow_backup_sha256": "cc0164016a48643f391299a26dc2d80eaef36fadc1a7c4b148b1e99e05440c2a",
     "workflow_published": false
   },
   "elasticsearch_preflight": {
@@ -96,13 +98,75 @@
     "trace_ids_present": false,
     "classification": "historical_only_not_correlated"
   },
+  "fresh_production_agent_e2e": {
+    "evidence_path": "docs/verification/stage5-live-evidence-20261202.json",
+    "total": 22,
+    "http_200": 22,
+    "reevaluated_passed": 21,
+    "reevaluated_failed": 1,
+    "failed_cases": ["A15"],
+    "workflow_id": "AXPFfETDMRCczlY5",
+    "workflow_revision": "eeaf6e28-cf75-43e9-bd86-c6d6239b6a48",
+    "execution_correlation": "22/22 matched exact session IDs in read-only local n8n SQLite",
+    "execution_ids": "1018-1039",
+    "trace_ids": "nx-1018 through nx-1039",
+    "api_metadata_lookup": "BLOCKED_HTTP_401"
+  },
+  "case_findings": {
+    "A10": {
+      "status": "PASS",
+      "synthetic_alias": "university_graduates_synthetic",
+      "classification_filter": "data_classification=synthetic",
+      "filters": "career_relevance >= 4.5 AND (job_field = AI OR job_field = Data)",
+      "independent_count": 0
+    },
+    "A16": {
+      "status": "PASS",
+      "consistency": "Persian Computer Engineering row is 1000; distinct Synthetic Computer Engineering row is 256 with null employment metrics."
+    },
+    "A22": {
+      "status": "PASS",
+      "execution_id": "1039",
+      "trace_id": "nx-1039",
+      "timings_ms": {
+        "pre_answer_pipeline": 45291,
+        "answer_generation_and_compose": 10483,
+        "total_workflow": 55774,
+        "analytics_query": 207
+      }
+    },
+    "A15": {
+      "status": "FAIL",
+      "reason": "Active published formatter omitted ambiguity disclosure and canonical candidates for short course ID C013."
+    }
+  },
+  "concurrency": {
+    "passed": 1,
+    "total": 3,
+    "status": "FAIL",
+    "fail_closed_cases": {
+      "C01": "Planner emitted invalid JSON before tool execution.",
+      "C02": "Plan omitted required data_classification before tool execution."
+    }
+  },
+  "missing_index_impact": {
+    "indices": [
+      "us_unemployment_monthly",
+      "us_college_institutions",
+      "course_skill_evidence",
+      "curriculum_catalog"
+    ],
+    "used_by_A01_A22": false,
+    "overall_registered_index_preflight": "FAIL",
+    "dataset_mutations": false
+  },
   "local_validation": {
     "focused_tests": {
       "passed": 80,
       "failed": 0
     },
     "full_tests": {
-      "passed": 800,
+      "passed": 807,
       "failed": 0
     },
     "compileall": "PASS",
@@ -110,9 +174,9 @@
   },
   "gates": [
     {
-      "name": "n8n workflow discovery and revision",
-      "status": "BLOCKED",
-      "evidence": "Read-only workflow listing returned HTTP 401; no n8n API key is configured."
+      "name": "n8n workflow identity and execution correlation",
+      "status": "PASS",
+      "evidence": "Active workflow AXPFfETDMRCczlY5 and revision eeaf6e28-cf75-43e9-bd86-c6d6239b6a48 verified by 22 exact session-to-execution matches in read-only local SQLite. The workflow API itself returned HTTP 401."
     },
     {
       "name": "MCP initialize, tools/list, and synthetic read-only tool call",
@@ -120,9 +184,9 @@
       "evidence": "Host-side Streamable HTTP handshake and get_top_skill_gaps call completed without RPC or tool error."
     },
     {
-      "name": "Fresh A01-A22 on one final code and published workflow revision",
-      "status": "BLOCKED",
-      "evidence": "The repaired repository workflow was not backed up or published; the old report lacks correlation IDs."
+      "name": "Fresh A01-A22 on the currently published workflow revision",
+      "status": "FAIL",
+      "evidence": "22 HTTP 200 requests were correlated to executions 1018-1039 on one published revision; reference-based reevaluation passed 21/22 and A15 failed. The repaired canonical workflow has not been published."
     },
     {
       "name": "Failure behavior coverage",
@@ -132,14 +196,19 @@
     {
       "name": "Complete local test and static validation",
       "status": "PASS",
-      "evidence": "800 tests passed; compileall and git diff --check passed."
+      "evidence": "807 tests passed; compileall passed; git diff --check passed after final report edits."
+    },
+    {
+      "name": "Concurrent Chat Trigger acceptance",
+      "status": "FAIL",
+      "evidence": "1/3 passed. C01 and C02 failed closed before MCP/Elasticsearch because planner output was invalid or omitted classification."
     },
     {
       "name": "CI for final commit",
       "status": "PENDING",
-      "evidence": "No final commit or push exists yet."
+      "evidence": "Final commit, push, and CI observation remain to be completed."
     }
   ],
-  "blocking_action": "Configure an authorized local n8n API credential with workflow read/update/publish and execution list/read access; then fetch and back up the active workflow before publishing and running the final live suite.",
+  "blocking_action": "Provide N8N_API_KEY locally without sharing it in chat; fetch and reconcile the active workflow against the saved backup, publish the canonical repair, rerun A15 and A01-A22, correct the two planner failures for concurrency, then push and verify CI. Do not create the four missing Elasticsearch indices merely to satisfy preflight.",
   "secrets_or_raw_documents_recorded": false
 }

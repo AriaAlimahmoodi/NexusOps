@@ -685,7 +685,10 @@ class ElasticsearchAdapter:
                 level=level + 1,
             )
         else:
-            nested_aggs = metric_aggs
+            nested_aggs = {}
+
+        if metric_aggs:
+            nested_aggs = {**nested_aggs, **metric_aggs}
 
         if nested_aggs:
             terms_aggregation["aggs"] = nested_aggs
@@ -731,25 +734,11 @@ class ElasticsearchAdapter:
                 if metric.get("function") == "count_documents":
                     # count_documents is normalized from bucket doc_count;
                     # it has no named Elasticsearch aggregation to sort by.
-                    # Sort the outer course/skill bucket using native _count.
                     if level == 0:
                         order.append({"_count": direction})
                     continue
 
-                remaining_group_levels = len(group_by) - level - 1
-                if remaining_group_levels == 0:
-                    order.append({target: direction})
-                else:
-                    path = ">".join(
-                        [
-                            *[
-                                f"group_{i}"
-                                for i in range(level + 1, len(group_by))
-                            ],
-                            target,
-                        ]
-                    )
-                    order.append({path: direction})
+                order.append({target: direction})
 
             elif target_type not in {"group_field", "metric", "metric_alias"}:
                 raise ElasticsearchAdapterError(

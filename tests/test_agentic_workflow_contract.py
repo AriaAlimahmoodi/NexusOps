@@ -82,6 +82,15 @@ def test_transport_errors_keep_positional_request_metadata_only_for_http_failure
     assert "Successful responses must match by JSON-RPC ID" in parser
 
 
+def test_mcp_http_responses_use_the_body_field_expected_by_parsers():
+    workflow = _workflow()
+    for name in ("MCP Initialize", "MCP Initialized Notify", "MCP Call Tool"):
+        response_options = (
+            _node(workflow, name)["parameters"]["options"]["response"]["response"]
+        )
+        assert response_options["outputPropertyName"] == "data"
+
+
 def test_prepare_context_rejects_incomplete_or_mixed_plan_sets():
     code = _node(_workflow(), "Prepare LLM Context")["parameters"]["jsCode"]
     for token in (
@@ -104,6 +113,19 @@ def test_format_result_matches_each_response_to_its_originating_rpc_request():
     assert "response.rpcId" in code
     assert 'buildItems.find(item => item.json?.rpcId === response.rpcId)' in code
     assert "response RPC ID has no matching originating plan" in code
+
+
+def test_domain_tool_formatter_preserves_ambiguous_course_resolution():
+    workflow = _workflow()
+    formatter = _node(workflow, "Format Result")["parameters"]["jsCode"]
+    context = _node(workflow, "Prepare LLM Context")["parameters"]["jsCode"]
+    assert "payload.entity_resolution ?? data.entity_resolution" in formatter
+    assert "entity_resolution_status: entityResolution.status" in formatter
+    assert "entity_resolution: entityResolution" in formatter
+    assert "candidate.course_id" in formatter
+    assert "candidate.course_name" in formatter
+    assert "list every full candidate ID" in context
+    assert "never describe ambiguity as no data" in context
 
 
 def test_top_skill_gap_renderer_uses_the_specialized_tool_contract():

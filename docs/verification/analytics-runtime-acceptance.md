@@ -265,7 +265,7 @@ To include three simultaneous requests against the active production Chat Trigge
 python scripts/release_gate.py --with-live-concurrency
 ~~~
 
-The live concurrency harness reads the production Chat Trigger webhook ID from the canonical workflow JSON and submits independent English graduate-count, Persian C002 lookup, and Persian skill-gap requests with distinct session IDs. It validates each response's expected language and intent-specific evidence, reports per-request duration, and requires at least five visible ranked skill-gap entries. This is a cross-session isolation smoke test; Python-client same-conversation ordering is covered by automated concurrency tests; this harness does not claim n8n same-session ordering or full numerical parity with Kibana.
+The live concurrency harness submits independent English graduate-count, Persian C002 ambiguity, and Persian skill-gap requests with distinct session IDs to the verified local Production Chat route. It validates the versioned independent count, requires every canonical full-ID candidate for the ambiguous short ID, checks each response's expected language, and requires at least five visible ranked skill-gap entries. This is a cross-session isolation smoke test; Python-client same-conversation ordering is covered by automated concurrency tests; this harness does not claim n8n same-session ordering or full numerical parity with Kibana.
 
 The release report uses NOT_RUN for any live gate that was not requested. A static-only PASS must not be described as a complete live release acceptance.
 
@@ -327,61 +327,91 @@ Do not delete the external backup after the drill; retain it according to the
 project's backup-retention policy.
 
 
-## Stage 5 audit acceptance — 2026-12-02
+## Stage 5 audit acceptance — 2026-12-02 (resumed from `ba4a498`)
 
-**Verdict: OPEN.** This record applies only to Stage 5 of the six-stage audit.
-Machine-readable evidence is in
+**Verdict: OPEN.** This decision is limited to Stage 5 of the six-stage audit.
+The detailed sanitized case evidence is in
+[`stage5-live-evidence-20261202.json`](./stage5-live-evidence-20261202.json);
+the current gate summary is in
 [`stage5-acceptance-20261202.json`](./stage5-acceptance-20261202.json).
 
-### Environment and evidence boundary
+### Runtime and revision
 
-The verified checkout is `nexusops-development` at base commit
-`57348f469b23cb06e1f6224ca8e64e904c2db404`. The Windows host reports Python
-3.15.1, Node.js 24.22.1, and the installed n8n package 2.45.6. Local listeners
-were present for n8n (5678), MCP (8001), Elasticsearch (9200), and Ollama
-(11434). Ollama exposed `qwen3:4b` and `bge-m3:latest`.
+The authorized checkout is `nexusops-development`, based on
+`ba4a498011d6e14b17a51280ca7cd1d55bf50aaf`. The production Chat URL is
+`http://localhost:5678/webhook/bb04e460-7b14-4e42-aab0-a907c8d614c6/chat`.
+Fresh requests were matched by their unique session IDs to stored executions
+in the local n8n SQLite database, establishing active workflow
+`AXPFfETDMRCczlY5` and published revision
+`eeaf6e28-cf75-43e9-bd86-c6d6239b6a48`. The read-only workflow API returned
+HTTP 401; no `N8N_API_KEY` was available, so no workflow write or publication
+was attempted.
 
-The latest existing A01–A22 report remains historical evidence:
-`reports/agent-e2e-live-20261202-090827.json` records 12 PASS / 10 FAIL and
-HTTP 200 for all requests, but contains no session, workflow, execution, or
-trace IDs. Its answers therefore cannot be correlated to executions or used
-to validate the repaired workflow. The report and the pre-existing untracked
-`reports/` directory were preserved and are not part of this commit.
+A live workflow backup is retained outside the checkout at
+`C:\Users\DearUser\NexusOps-backups\stage5-live-workflow-AXPFfETDMRCczlY5-20261202.json`
+(SHA-256 `cc0164016a48643f391299a26dc2d80eaef36fadc1a7c4b148b1e99e05440c2a`).
+The repository export still identifies inactive workflow
+`tful5Cg4acuqsUTJ`. The canonical export contains the A15 formatter repair,
+but that revision is not the one serving production.
 
-The last previously verified production workflow identity was
-`AXPFfETDMRCczlY5`, revision `8e3f4a76-f275-461e-b9a8-414421a81b7f`; it was
-not revalidated during this run. The repository workflow export uses the
-different inactive ID `tful5Cg4acuqsUTJ`. An unauthenticated read-only request
-to `http://localhost:5678/api/v1/workflows?limit=1` returned HTTP 401. The
-ignored `.env` has no n8n API key or workflow ID configured. No credentials
-were guessed, and no workflow write or publication was attempted.
+### Fresh live evidence and findings
 
-The authenticated local runtime preflight found Elasticsearch 9.5.5,
-`qwen3:4b`, and all required MCP tools. Its overall result was false because
-four other registered indices were absent:
-`us_unemployment_monthly`, `us_college_institutions`,
-`course_skill_evidence`, and `curriculum_catalog`. The six other registered
-indices were present. This preflight result is retained as a separate finding;
-no dataset or index was modified.
+All 22 A01–A22 requests returned HTTP 200 and were correlated to executions
+1018–1039 and trace IDs `nx-1018`–`nx-1039`, all on the same published
+revision. Reevaluation against the independent, versioned synthetic reference
+passed 21/22; A15 failed because the active formatter did not disclose the
+ambiguous C013 identifier and its canonical candidates. The original
+12 PASS / 10 FAIL report remains historical. Session IDs and full answers
+are excluded from the committed evidence.
+
+- **A10 — PASS:** `university_graduates_synthetic`, physical index
+  `university_graduates_synthetic__v_188ca87a745f4ad7`, classification
+  `data_classification=synthetic`. The filter was
+  `career_relevance >= 4.5 AND (job_field = AI OR job_field = Data)`;
+  independent count: **0**.
+- **A16 — PASS:** the Persian Computer Engineering group has 1,000 records
+  and employment metrics; the distinct “Synthetic Computer Engineering” row
+  has 256 and null employment metrics. The narrative was consistent with the
+  1,000-record Persian row.
+- **A22 — PASS:** execution `1039`, trace `nx-1039`, revision
+  `eeaf6e28-cf75-43e9-bd86-c6d6239b6a48`; graduate count 1,256.
+  Stored timings: pre-answer 45,291 ms, answer generation/compose 10,483 ms,
+  total 55,774 ms, analytics query 207 ms.
+- **Concurrency — FAIL (1/3):** C03 passed with five unique ranked skills and
+  synthetic classification. C01 failed on invalid planner JSON; C02 failed
+  because the plan omitted required classification. Both failed closed before
+  MCP or Elasticsearch.
+
+The current Elasticsearch cluster is green (9.5.5); observed project sources
+include the synthetic graduate, course, relationship, skill, job-posting and
+classified `labor_market` sources. No data or alias was modified. Four
+registered indices remain absent: `us_unemployment_monthly`,
+`us_college_institutions`, `course_skill_evidence`, and `curriculum_catalog`.
+None was selected by A01–A22; the temporal case reported the available-data
+limitation. Their absence still keeps the complete registered-index preflight
+non-green.
 
 ### Acceptance gates
 
-| Gate | Status | Evidence from this run | Remaining action |
-|---|---|---|---|
-| Local service reachability | PASS | n8n health HTTP 200; Elasticsearch 9.5.5; Ollama model available; MCP listener active | None for reachability |
-| Current n8n workflow discovery and revision | BLOCKED | Workflow-list API returned 401; no n8n API credential configured. Prior identity is historical only. | Provide an authorized local n8n API credential; list, fetch, and back up the active workflow before any write. |
-| Current Production Chat Trigger execution | BLOCKED | Historical 22 requests were HTTP 200 but lack all correlation IDs. No post-repair production request was sent. | Publish only after workflow backup, then run A01–A22 and capture session/execution/trace metadata. |
-| MCP initialize and session negotiation | PASS | Streamable HTTP initialize returned 200; negotiated protocol `2024-11-05`; initialized notification returned 202. Session IDs were not retained. | None for host-side handshake. |
-| MCP tools/list and read-only synthetic call | PASS | 14 tools listed; `get_top_skill_gaps` was called with `data_classification=synthetic`, HTTP 200, no JSON-RPC or tool error. | Repeat through the published n8n workflow for end-to-end acceptance. |
-| Insufficient evidence, invalid plans, unavailable dependencies, partial results, timeouts, and isolation | PASS — automated tests only | Covered by `tests/test_gap_priority.py`, `tests/test_advanced_analytics_planning.py`, `tests/test_ollama_semantic_assist.py`, `tests/test_university_market_analytics.py`, `tests/test_reliability_acceptance.py`, and `tests/test_workflow_response_contract.py`. Full suite passed locally. | Run the applicable cases through the published workflow; the unit/isolated checks are not live evidence. |
-| Full A01–A22 against one code/workflow revision | BLOCKED | Not repeated against the old published revision; repository workflow changes remain unpublished because n8n API access is unavailable. | Restore n8n API access, back up/publish the verified intended workflow, then run the full suite. |
-| Local repository tests and static checks | PASS | `python -m pytest -q`: 800 passed; `python -m compileall -q .` and `git diff --check` passed. | CI must be checked for the pushed commit. |
-| CI and release acceptance | BLOCKED | No commit or push was made before this record; no CI result exists for these changes. | Commit/push the relevant changes, inspect CI for the exact commit, then complete blocked live gates. |
+| Gate | Status | Evidence / remaining action |
+|---|---|---|
+| Production workflow identity and execution correlation | PASS | Exact session-to-execution matching identified workflow `AXPFfETDMRCczlY5`, revision `eeaf6e28-cf75-43e9-bd86-c6d6239b6a48`; workflow API remains HTTP 401. |
+| Backup and recovery point | PASS | External backup path and SHA-256 are recorded above. |
+| MCP handshake and synthetic read-only tool call | PASS — host-side | Existing evidence: Streamable HTTP initialize, protocol `2024-11-05`, 14 tools, synthetic `get_top_skill_gaps` call without tool error. Not an n8n end-to-end proof. |
+| A01–A22 on the published revision | FAIL | 21/22 pass; A15 fails. Publish the canonical formatter repair and rerun the full suite on that revision. |
+| A10 filter and independent count | PASS | Nested AI/Data filter and threshold preserved; count 0. |
+| A16 table/narrative consistency | PASS | 1,000-record Persian row is distinct from 256-record synthetic-labelled row. |
+| A22 execution/trace/timings | PASS | Execution 1039, trace `nx-1039`, and stage/tool timings recorded. |
+| Concurrent Chat Trigger acceptance | FAIL | 1/3; resolve planner invalid JSON and missing classification, then rerun. |
+| Failure behavior automation | PASS — tests only | Dependency, timeout, partial-result, invalid-plan and isolation behavior is covered locally; not fresh production evidence. |
+| Full local test suite | PASS | `python -m pytest -q tests`: 807 passed. `compileall` and post-report `git diff --check` passed. |
+| Commit, push, and CI | PENDING | Push the final relevant commit and inspect CI for that exact SHA. |
 
-The four missing registered indices are not silently treated as a clean
-preflight. They remain a separate readiness finding and must be reconciled
-with the intended runtime scope. Neither the old 12/22 run nor the new
-host-side MCP call closes the live chat acceptance gate.
+To close Stage 5, provide an authorized `N8N_API_KEY` locally (do not share it
+in chat), fetch and reconcile the active workflow against the retained backup,
+publish the canonical repair, rerun A15 and A01–A22, repair the two
+concurrency planner failures, and verify CI. Do not create empty Elasticsearch
+indices to make preflight appear green.
 
 
 ## 11. Phase 4 execution record — 2026-11-12
@@ -393,8 +423,8 @@ The repository already contains three distinct acceptance layers and they must r
 3. **Agentic E2E Acceptance Suite:** five sequential requests through the active production Chat Trigger and local Ollama.
 
 The live concurrency harness submits three independent Chat Trigger executions concurrently. Its assertions cover:
-- exact graduate count token (30), not a substring such as 130;
-- Persian course identifier and expected course name;
+- exact graduate count from the versioned synthetic reference, not a stale fixed fixture;
+- Persian ambiguity disclosure with all canonical full IDs for short course identifier C002;
 - a five-entry skill-gap ranking;
 - expected response language for each case;
 - HTTP failures and explicit incomplete/integrity states fail closed.

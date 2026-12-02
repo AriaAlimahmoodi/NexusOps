@@ -4,6 +4,7 @@ from copy import deepcopy
 
 import pytest
 
+from tools.adapters.elasticsearch_adapter import ElasticsearchAdapter
 from tools.analytics_engine.analytics_service import AnalyticsService
 from tools.analytics_engine.models import (
     AnalyticsOperation,
@@ -197,6 +198,66 @@ def test_analytics_pipeline_executes_nested_filters_and_formats_aggregate(pipeli
         "target": "avg_relevance",
         "order": "desc",
     }]
+
+
+def test_aggregate_sort_resolves_group_by_field_before_building_plan(pipeline_environment):
+    adapter = RecordingAdapter({
+        "operation": "aggregate",
+        "buckets": [],
+        "execution_time_ms": 1,
+        "total_records": 0,
+        "warnings": [],
+    })
+    request = AnalyticsRequest(
+        dataset_id=DATASET_ID,
+        operation=AnalyticsOperation.AGGREGATE,
+        group_by=("major",),
+        metrics=(MetricSpec(MetricFunction.COUNT_DOCUMENTS, alias="document_count"),),
+        sort=(SortSpec("major", SortOrder.ASC),),
+        limit=10,
+    )
+
+    response = AnalyticsService(adapter=adapter).analyze(request)
+
+    assert response["status"] == "success"
+    assert adapter.plans[0]["aggregation"]["sort"] == [{
+        "target_type": "group_field",
+        "target": "major",
+        "order": "asc",
+    }]
+
+
+def test_nested_group_metric_sort_uses_metric_at_each_bucket_level():
+    adapter = ElasticsearchAdapter(client=object())
+    aggregation = adapter._build_aggregations({
+        "group_by": [
+            {"name": "course_id"},
+            {"name": "course_name"},
+        ],
+        "metrics": [{
+            "function": "max",
+            "field": {"name": "market_gap"},
+            "alias": "max_market_gap",
+        }],
+        "sort": [{
+            "target_type": "metric",
+            "target": "max_market_gap",
+            "order": "desc",
+        }],
+        "limit": 50,
+    })
+
+    root = aggregation["group_0"]
+    assert root["terms"]["order"] == [{"max_market_gap": "desc"}]
+    assert root["aggs"]["max_market_gap"] == {
+        "max": {"field": "market_gap"},
+    }
+
+    child = root["aggs"]["group_1"]
+    assert child["terms"]["order"] == [{"max_market_gap": "desc"}]
+    assert child["aggs"]["max_market_gap"] == {
+        "max": {"field": "market_gap"},
+    }
 
 
 def test_analytics_pipeline_count_preserves_exact_filtered_count(pipeline_environment):
