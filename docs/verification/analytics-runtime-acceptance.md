@@ -413,6 +413,22 @@ publish the canonical repair, rerun A15 and A01–A22, repair the two
 concurrency planner failures, and verify CI. Do not create empty Elasticsearch
 indices to make preflight appear green.
 
+### Resume attempt after the owner confirmed API authorization
+
+The current tool process could not see `N8N_API_KEY` in its process, user, or
+machine environment, nor in the expected local env files. No API request,
+fresh backup, live request, or publication was attempted in this resume. The
+previous external backup remains, but is not treated as a fresh pre-update
+backup. The canonical workflow now routes the exact English C01 count
+deterministically even if the LLM output is malformed, and routes the Persian
+C02 short-ID candidate request to synthetic-classified search. The prompt
+also marks classification mandatory for tools that accept it. A regression
+now checks Persian C013 ambiguity formatting. These local contracts pass;
+they do not verify the currently published workflow. Full local pytest now
+reports 810 passing tests. The Stage 5 verdict remains OPEN until API access
+is present in the tool process, the current workflow is backed up and
+published, and the requested live reruns finish.
+
 
 ## 11. Phase 4 execution record — 2026-11-12
 

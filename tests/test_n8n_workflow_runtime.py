@@ -186,6 +186,43 @@ def test_course_identifier_lookup_bypasses_an_unsupported_llm_plan():
     assert validated["plan"]["arguments"]["data_classification"] == "synthetic"
 
 
+def test_concurrent_english_graduate_count_bypasses_malformed_planner_output():
+    question = (
+        "Only the number: How many total graduates are in the synthetic "
+        "university dataset?"
+    )
+    validated = _run_node_code(
+        "Validate Plan",
+        [{"json": {"text": "invalid concurrent planner output"}}],
+        {"Prepare Input": [{"json": _prepare(question)}]},
+    )[0]["json"]
+
+    assert validated["valid"] is True
+    assert validated["plan"]["tool"] == "analytics_query"
+    assert validated["plan"]["arguments"]["dataset_id"] == "university_graduates"
+    assert validated["plan"]["arguments"]["operation"] == "count"
+    assert validated["plan"]["arguments"]["data_classification"] == "synthetic"
+
+
+def test_concurrent_short_course_ambiguity_bypasses_planner_and_is_synthetic():
+    question = (
+        "در داده‌های synthetic دانشگاهی، شناسه کوتاه C002 به چند درس اشاره "
+        "دارد؟ اگر مبهم است همه شناسه‌های کامل را بگو."
+    )
+    validated = _run_node_code(
+        "Validate Plan",
+        [{"json": {"text": "invalid concurrent planner output"}}],
+        {"Prepare Input": [{"json": _prepare(question)}]},
+    )[0]["json"]
+
+    assert validated["valid"] is True
+    assert validated["plan"]["tool"] == "search_elasticsearch"
+    assert validated["plan"]["arguments"] == {
+        "query": "C002",
+        "data_classification": "synthetic",
+    }
+
+
 def test_top_skill_gap_fallback_requires_synthetic_classification():
     question = "پنج مهارت با بیشترین شکاف مهارتی بازار را رتبه‌بندی کن."
     unsupported_plan = {
@@ -811,6 +848,69 @@ def test_short_course_lookup_reports_ambiguity_instead_of_selecting_a_candidate(
     assert "مبهم است" in output
     assert "هیچ دوره‌ای انتخاب نشده است" in output
     assert all(item["course_id"] in output for item in candidates)
+
+
+def test_course_effectiveness_formatter_discloses_c013_ambiguity_in_persian():
+    question = "اثربخشی درس C013 را بر اساس داده‌های موجود تحلیل کن."
+    candidates = [
+        {"course_id": "SYN-IR-FUM-MSC-SW-C013", "course_name": "رایانش ابری"},
+        {"course_id": "SYN-IR-SUT-MSC-SW-C013", "course_name": "رایانش ابری"},
+        {"course_id": "SYN-IR-SUT-PHD-SW-C013", "course_name": "رایانش ابری"},
+    ]
+    response = {"json": {
+        "ok": True,
+        "data": {
+            "analysis_type": "course_effectiveness",
+            "status": "insufficient_data",
+            "entity_resolution": {
+                "status": "ambiguous",
+                "requested_course_id": "C013",
+                "resolved_course_id": None,
+                "candidates": candidates,
+            },
+            "data_source": {
+                "classification": "synthetic",
+                "indexes": ["university_courses_synthetic"],
+            },
+        },
+        "selectedTool": "analyze_university_market",
+        "requestArguments": {
+            "analysis_type": "course_effectiveness",
+            "course_id": "C013",
+            "data_classification": "synthetic",
+        },
+        "rpcId": 1,
+        "planIndex": 0,
+        "planCount": 1,
+        "planId": "plan-1",
+        "question": question,
+        "responseMode": "analysis",
+    }}
+    formatted = _run_node_code(
+        "Format Result",
+        [response],
+        {"Build Tool Call": [{"json": {
+            "rpcId": 1,
+            "planIndex": 0,
+            "planCount": 1,
+            "planId": "plan-1",
+            "question": question,
+            "responseMode": "analysis",
+            "selectedTool": "analyze_university_market",
+            "rpcBody": {"params": {"arguments": {
+                "analysis_type": "course_effectiveness",
+                "course_id": "C013",
+                "data_classification": "synthetic",
+            }}},
+        }}]},
+    )
+
+    facts = json.loads(formatted[0]["json"]["factsJson"])
+    assert facts["entity_resolution_status"] == "ambiguous"
+    output = _compose(formatted, _prepare(question))
+    assert "مبهم است" in output
+    assert "هیچ دوره‌ای انتخاب نشده است" in output
+    assert all(candidate["course_id"] in output for candidate in candidates)
 
 
 def test_numeric_only_count_does_not_append_synthetic_provenance():

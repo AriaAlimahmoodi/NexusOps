@@ -36,23 +36,40 @@
 ## محدودیت انتشار و کار باقی‌مانده
 
 شناسه و revision workflow از executionهای زنده و SQLite محلی تأیید شد؛
-درخواست read-only به workflow API با HTTP 401 برگشت و `N8N_API_KEY`
-مجاز در دسترس نبود. از این‌رو نسخهٔ اصلاح‌شدهٔ workflow موجود در مخزن
-منتشر نشد. پشتیبان workflow زنده در
+در تلاش ادامهٔ فعلی، `N8N_API_KEY` در process، user، machine یا فایل‌های env
+محلیِ مورد انتظار پیدا نشد؛ بنابراین درخواست API این بار اصلاً ارسال نشد.
+این با مجوزی که مالک گزارش کرده تعارضی ندارد، اما credential به process ابزار
+منتقل نشده است. هیچ key، credential یا headerی چاپ یا از دیتابیس استخراج
+نشد.
+
+در نسخهٔ متعارف مخزن، مسیریابی قطعی C01 اصلاح شد تا عبارت
+`How many total graduates...` حتی با خروجی خراب planner به شمارش synthetic
+برسد؛ C02 اکنون درخواستِ شناسهٔ کوتاه C002 را به جست‌وجوی syntheticِ
+طبقه‌بندی‌شده برای اعلام ابهام و تمام کاندیدها می‌فرستد. قاعدهٔ prompt نیز
+classification را برای ابزارهای مربوطه الزامی می‌کند. مسیر formatter مربوط
+به A15 اصلاح شده و پیام فارسیِ ابهام/کاندیدها اکنون تست دارد. این موارد فقط
+در checkout و تست محلی تأیید شده‌اند، نه در سرویس منتشرشده.
+
+چون دسترسی API در این process موجود نیست، پشتیبان تازه از revision فعلی
+نگرفته‌ام و هیچ workflowای را تغییر یا منتشر نکرده‌ام؛ نسخهٔ اصلاح‌شدهٔ
+مخزن هنوز روی سرویس زنده نیست. پشتیبان قبلی در
 `C:\Users\DearUser\NexusOps-backups\stage5-live-workflow-AXPFfETDMRCczlY5-20261202.json`
-نگه‌داری شده است. برای بستن Stage 5 باید کلید مجاز را فقط به‌صورت محلی
-فراهم کرد، workflow را از API خواند و با پشتیبان تطبیق داد، اصلاح A15 را
-منتشر کرد، A01–A22 و concurrency را دوباره اجرا کرد و CI همان commit را
-بررسی کرد. هیچ index خالی برای عبور ظاهری از preflight ساخته نشود.
+نگه‌داری شده است و جای پشتیبان تازهٔ پیش از انتشار را نمی‌گیرد. برای ادامه،
+کلید مجاز باید در محیط process ابزار قرار گیرد (نه در چت)؛ سپس ابتدا workflow
+فعلی از API خوانده و پشتیبان‌گیری شود، با نسخهٔ canonical تطبیق داده شود،
+منتشر گردد و به‌ترتیب A15 و concurrency و سپس کل A01–A22 و C01–C03 روی
+revision نهایی اجرا شوند. هیچ index خالی برای عبور ظاهری از preflight ساخته
+نشود.
 
 ## اعتبارسنجی محلی
 
-- `python -m pytest -q tests`: **۸۰۷ passed**
+- `python -m pytest -q tests`: **۸۱۰ passed**
 - `python -m compileall -q .`: **PASS**
-- `git diff --check`: **PASS** پس از به‌روزرسانی گزارش‌ها.
-- commit کد `7b384faca39b932644ba9ac4e150aee44bbd3312` روی
-  `nexusops-development` push شد و CI با نام `python-tests` موفق بود:
-  [GitHub Actions](https://github.com/AriaAlimahmoodi/NexusOps/actions/runs/46880655349).
+- تست‌های هدفمند C01/C02 و ابهام C013: **۶ passed**.
+- `git diff --check`: **PASS**.
+- CI commit قبلی `17bd3cf8fe0c4d785c3fff6c9900122c9e8a5840` موفق بود:
+  [GitHub Actions](https://github.com/AriaAlimahmoodi/NexusOps/actions/runs/46881291389/job/143460736172).
+  شواهد تغییرات این ادامه هنوز باید commit/push و CI آن SHA جداگانه بررسی شود.
 
 گزارش تفصیلی منقح، شامل promptها، verdict هر مورد، hash مرجع session،
 execution/trace و زمان اجرا، در

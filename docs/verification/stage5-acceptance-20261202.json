@@ -8,7 +8,7 @@
     "name": "AriaAlimahmoodi/NexusOps",
     "branch": "nexusops-development",
     "base_commit": "ba4a498011d6e14b17a51280ca7cd1d55bf50aaf",
-    "implementation_commit": "7b384faca39b932644ba9ac4e150aee44bbd3312",
+    "implementation_commit": "pending",
     "working_tree_changes_preserved": true,
     "dotenv_ignored": true,
     "dotenv_tracked": false,
@@ -35,12 +35,19 @@
     "base_url": "http://localhost:5678",
     "public_chat_route": "/webhook/bb04e460-7b14-4e42-aab0-a907c8d614c6/chat",
     "workflow_list_api_http_status": 401,
+    "latest_resume_attempt": {
+      "process_user_machine_environment_key_present": false,
+      "expected_local_env_key_present": false,
+      "api_request_attempted": false,
+      "reason": "N8N_API_KEY was unavailable in the current tool process; no credential was printed or extracted."
+    },
     "current_workflow_identity": "VERIFIED_FROM_PRODUCTION_EXECUTIONS_AND_READ_ONLY_LOCAL_DB",
     "active_workflow_id": "AXPFfETDMRCczlY5",
     "active_published_revision": "eeaf6e28-cf75-43e9-bd86-c6d6239b6a48",
     "repository_export_id": "tful5Cg4acuqsUTJ",
     "repository_export_active": false,
-    "workflow_backup_created": true,
+    "previous_workflow_backup_created": true,
+    "fresh_pre_update_backup_created_this_resume": false,
     "workflow_backup_path": "C:\\Users\\DearUser\\NexusOps-backups\\stage5-live-workflow-AXPFfETDMRCczlY5-20261202.json",
     "workflow_backup_sha256": "cc0164016a48643f391299a26dc2d80eaef36fadc1a7c4b148b1e99e05440c2a",
     "workflow_published": false
@@ -150,6 +157,14 @@
       "C02": "Plan omitted required data_classification before tool execution."
     }
   },
+  "canonical_workflow_regressions": {
+    "publication_status": "NOT_PUBLISHED",
+    "A15_c013_persian_ambiguity": "PASS_LOCAL_CONTRACT_TEST",
+    "C01_english_count_with_malformed_planner_output": "PASS_LOCAL_CONTRACT_TEST",
+    "C02_short_c002_ambiguity_with_malformed_planner_output": "PASS_LOCAL_CONTRACT_TEST",
+    "classification": "synthetic is mandatory on the deterministic analytics/search plans",
+    "live_verification": "BLOCKED_PENDING_N8N_API_KEY"
+  },
   "missing_index_impact": {
     "indices": [
       "us_unemployment_monthly",
@@ -167,7 +182,7 @@
       "failed": 0
     },
     "full_tests": {
-      "passed": 807,
+      "passed": 810,
       "failed": 0
     },
     "compileall": "PASS",
@@ -197,7 +212,7 @@
     {
       "name": "Complete local test and static validation",
       "status": "PASS",
-      "evidence": "807 tests passed; compileall passed; git diff --check passed after final report edits."
+      "evidence": "810 tests passed; compileall passed; git diff --check passed after final report edits."
     },
     {
       "name": "Concurrent Chat Trigger acceptance",
@@ -210,6 +225,6 @@
       "evidence": "python-tests passed for commit 7b384faca39b932644ba9ac4e150aee44bbd3312: https://github.com/AriaAlimahmoodi/NexusOps/actions/runs/46880655349"
     }
   ],
-  "blocking_action": "Provide N8N_API_KEY locally without sharing it in chat; fetch and reconcile the active workflow against the saved backup, publish the canonical repair, rerun A15 and A01-A22, correct the two planner failures for concurrency, then push and verify CI. Do not create the four missing Elasticsearch indices merely to satisfy preflight.",
+  "blocking_action": "Make N8N_API_KEY available to the current tool process without sharing it in chat. Then read and freshly back up the active workflow, reconcile with the canonical changes, publish, run A15 and concurrency first, then A01-A22 and all concurrency cases against the final revision; verify A22 through the authenticated execution API and check CI for the final commit. Do not create the four missing Elasticsearch indices merely to satisfy preflight.",
   "secrets_or_raw_documents_recorded": false
 }

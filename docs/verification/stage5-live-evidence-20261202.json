@@ -7,9 +7,9 @@
     "name": "AriaAlimahmoodi/NexusOps",
     "branch": "nexusops-development",
     "base_commit": "ba4a498011d6e14b17a51280ca7cd1d55bf50aaf",
-    "implementation_commit": "7b384faca39b932644ba9ac4e150aee44bbd3312",
+    "implementation_commit": "pending",
     "working_tree_was_dirty": true,
-    "implementation_commit_pushed": true
+    "implementation_commit_pushed": false
   },
   "runtime": {
     "n8n_workflow_id": "AXPFfETDMRCczlY5",
@@ -18,6 +18,15 @@
     "production_chat_url": "http://localhost:5678/webhook/bb04e460-7b14-4e42-aab0-a907c8d614c6/chat",
     "api_workflow_list_status": 401,
     "api_credential_available": false,
+    "resume_attempt": {
+      "n8n_api_key_found_in_current_process_user_or_machine_environment": false,
+      "n8n_api_key_found_in_expected_local_env_files": false,
+      "workflow_api_request_attempted": false,
+      "fresh_backup_before_update": false,
+      "publication_attempted": false,
+      "live_tests_attempted": false,
+      "reason": "The credential was unavailable to the current tool process; previous external backup does not replace a fresh pre-update backup."
+    },
     "workflow_backup_path": "C:\\Users\\DearUser\\NexusOps-backups\\stage5-live-workflow-AXPFfETDMRCczlY5-20261202.json",
     "workflow_backup_sha256": "cc0164016a48643f391299a26dc2d80eaef36fadc1a7c4b148b1e99e05440c2a"
   },
@@ -922,14 +931,21 @@
   },
   "validation": {
     "pytest_command": "python -m pytest -q tests",
-    "pytest_passed": 807,
+    "pytest_passed": 810,
     "pytest_failed": 0,
     "compileall": "PASS",
-    "git_diff_check": "PENDING_AFTER_REPORT_UPDATE",
-    "local_live_concurrency": "1/3 PASS"
+    "git_diff_check": "PASS",
+    "local_live_concurrency": "previous live result: 1/3 PASS",
+    "new_workflow_regressions": {
+      "C01_english_count_with_malformed_planner": "PASS_LOCAL",
+      "C02_short_course_ambiguity_with_malformed_planner": "PASS_LOCAL",
+      "A15_c013_persian_ambiguity_formatter": "PASS_LOCAL",
+      "live_publication_revision": "unchanged_not_verified_via_API"
+    }
   },
   "acceptance_blockers": [
-    "A15 remains failing on the active published workflow revision.",
+    "A15 passed a new canonical workflow formatter contract test, but remains unverified and failing on the recorded active published workflow until the canonical workflow can be backed up and published.",
+    "C01/C02 now have deterministic synthetic-only routing in the canonical workflow; production concurrency has not been rerun because the API credential is unavailable to this tool process.",
     "The canonical workflow has not been published; authenticated n8n workflow/execution API access returned HTTP 401 and no authorized N8N_API_KEY is available.",
     "Concurrency acceptance is 1/3; C01/C02 fail closed before tool execution.",
     "Four registered indices remain absent, keeping the complete preflight non-green (not used by A01-A22)."
