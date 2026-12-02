@@ -1,0 +1,2499 @@
+{
+  "schema_version": "1.0",
+  "report_id": "nexusops-stage5-live-final-2026-12-02",
+  "audit_stage": 5,
+  "verdict": "OPEN",
+  "repository": {
+    "name": "AriaAlimahmoodi/NexusOps",
+    "branch": "nexusops-development",
+    "source_commit_before_final_evidence_commit": "90439f5c19b377a73f49028f7bc6c150b7bde3db",
+    "working_tree_changes_preserved": true
+  },
+  "runtime": {
+    "n8n_workflow_id": "AXPFfETDMRCczlY5",
+    "active": true,
+    "published_revision_id": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+    "production_chat_url": "http://localhost:5678/webhook/bb04e460-7b14-4e42-aab0-a907c8d614c6/chat",
+    "pre_update_backup": {
+      "path": "C:\\Users\\DearUser\\NexusOps-backups\\stage5-live-workflow-AXPFfETDMRCczlY5-20261202-162823.json",
+      "sha256": "07926731ed0bf3cb7dda9eff5a8ffe6e6bb5106d52356da291ee65c1f4dffa28"
+    },
+    "superseded_revision_backup": {
+      "revision": "c3b7ada1-e405-415d-827c-9ad97f55434b",
+      "path": "C:\\Users\\DearUser\\NexusOps-backups\\stage5-live-workflow-AXPFfETDMRCczlY5-20261202-164045-pre-utf8-repair.json",
+      "sha256": "b1ecbfb6f5609b88fdb6835f3a878ed3b5d1b54682cebc5da35a72caa4383de1"
+    },
+    "revision_note": "An intermediate publish used ANSI-decoded workflow text; it was backed up, replaced with exact UTF-8 canonical nodes, and final node contents/configuration were verified via API."
+  },
+  "reference": {
+    "id": "agent-e2e-synthetic-live-2026-12-02-v1",
+    "measured_at": "2026-12-02T07:20:29.577081+00:00",
+    "path": "docs/verification/agent-e2e-live-reference-v1.json",
+    "classification": "synthetic"
+  },
+  "full_A01_A22_run": {
+    "executed_at": "2026-12-02T13:37:18.531326+00:00",
+    "target": "http://localhost:5678/webhook/bb04e460-7b14-4e42-aab0-a907c8d614c6/chat",
+    "summary": {
+      "total": 22,
+      "http_200": 22,
+      "response_passed": 22,
+      "execution_metadata_passed": 22,
+      "passed": 22,
+      "failed": 0,
+      "initial_runner_metadata_passed": 21,
+      "workflow_revision_stable_during_verification": true,
+      "overall": "PASS"
+    },
+    "cases": [
+      {
+        "test_id": "A01",
+        "prompt": "فقط عدد: تعداد کل فارغ‌التحصیلان دانشگاه چند نفر است؟",
+        "http_status": 200,
+        "response_status": "PASS",
+        "response_detail": "The independently referenced count is the entire response.",
+        "response_sha256": "e7d5f7be5195d60646a43ebfa0c38f0451121756e4146f5c2c75deb4e1f63820",
+        "response_length": 4,
+        "response_text_included": false,
+        "duration_seconds": 52.49,
+        "expected": {
+          "graduate_count": 1256,
+          "format": "number_only"
+        },
+        "expected_reference": {
+          "id": "agent-e2e-synthetic-live-2026-12-02-v1",
+          "measured_at": "2026-12-02T07:20:29.577081+00:00",
+          "path": "docs/verification/agent-e2e-live-reference-v1.json"
+        },
+        "session_reference_sha256": "e06177a69347cd07dfb51892167e8027fc069fa68fe268b610b608e6ff1bbb05",
+        "execution_id": "1052",
+        "workflow_id": "AXPFfETDMRCczlY5",
+        "workflow_revision_id": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+        "trace_id": "nx-1052",
+        "timings_ms": {
+          "pre_answer_pipeline": 42113,
+          "answer_generation_and_compose": 10211,
+          "total_workflow": 52324
+        },
+        "tool_timings": [
+          {
+            "plan_index": 0,
+            "tool": "analytics_query",
+            "duration_ms": 174
+          }
+        ],
+        "tool_calls": [
+          {
+            "tool": "analytics_query",
+            "arguments": {
+              "dataset_id": "university_graduates",
+              "operation": "count",
+              "data_classification": "synthetic"
+            }
+          }
+        ],
+        "tool_result_sources": [
+          {
+            "classification": "synthetic",
+            "index": "university_graduates_synthetic"
+          }
+        ],
+        "source_classifications": [
+          "synthetic"
+        ],
+        "metadata_checks": {
+          "execution_id": true,
+          "exact_session": true,
+          "workflow_id": true,
+          "workflow_revision": true,
+          "execution_success": true,
+          "trace_id": true,
+          "stage_timings": true,
+          "tool_timings": true,
+          "tool_calls": true,
+          "response_pass": true,
+          "http_200": true
+        },
+        "metadata_reprocessed_after_no_tool_extractor_fix": false,
+        "original_runner_metadata_status": "PASS",
+        "metadata_status": "PASS",
+        "missing_index_references": [],
+        "verdict": "PASS"
+      },
+      {
+        "test_id": "A02",
+        "prompt": "نام درس با شناسه C002 چیست؟",
+        "http_status": 200,
+        "response_status": "PASS",
+        "response_detail": "The short ID is explicitly ambiguous and all canonical candidates are listed.",
+        "response_sha256": "1d6844078443093c94334ea3988b5db4e337e4e52041a5082805a454f9ea3eab",
+        "response_length": 357,
+        "response_text_included": false,
+        "duration_seconds": 36.67,
+        "expected": {
+          "ambiguity_required": true,
+          "candidates": [
+            "SYN-IR-FUM-BSC-CE-C002",
+            "SYN-IR-FUM-MSC-SW-C002",
+            "SYN-IR-SUT-BSC-CE-C002",
+            "SYN-IR-SUT-MSC-SW-C002",
+            "SYN-IR-SUT-PHD-SW-C002"
+          ]
+        },
+        "expected_reference": {
+          "id": "agent-e2e-synthetic-live-2026-12-02-v1",
+          "measured_at": "2026-12-02T07:20:29.577081+00:00",
+          "path": "docs/verification/agent-e2e-live-reference-v1.json"
+        },
+        "session_reference_sha256": "bd1701f6ef640921fee671a01eeb98b613a36510615ca64ca8b6200455b77382",
+        "execution_id": "1053",
+        "workflow_id": "AXPFfETDMRCczlY5",
+        "workflow_revision_id": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+        "trace_id": "nx-1053",
+        "timings_ms": {
+          "pre_answer_pipeline": 26279,
+          "answer_generation_and_compose": 10253,
+          "total_workflow": 36532
+        },
+        "tool_timings": [
+          {
+            "plan_index": 0,
+            "tool": "search_elasticsearch",
+            "duration_ms": 85
+          }
+        ],
+        "tool_calls": [
+          {
+            "tool": "search_elasticsearch",
+            "arguments": {
+              "query": "C002",
+              "data_classification": "synthetic"
+            }
+          }
+        ],
+        "tool_result_sources": [
+          {
+            "classification": "synthetic"
+          }
+        ],
+        "source_classifications": [
+          "synthetic"
+        ],
+        "metadata_checks": {
+          "execution_id": true,
+          "exact_session": true,
+          "workflow_id": true,
+          "workflow_revision": true,
+          "execution_success": true,
+          "trace_id": true,
+          "stage_timings": true,
+          "tool_timings": true,
+          "tool_calls": true,
+          "response_pass": true,
+          "http_200": true
+        },
+        "metadata_reprocessed_after_no_tool_extractor_fix": false,
+        "original_runner_metadata_status": "PASS",
+        "metadata_status": "PASS",
+        "missing_index_references": [],
+        "verdict": "PASS"
+      },
+      {
+        "test_id": "A03",
+        "prompt": "تعداد کل فارغ‌التحصیلان دانشگاه را گزارش کن و به‌صورت مستقل پنج مهارت با بیشترین شکاف مهارتی بازار را نیز رتبه‌بندی کن.",
+        "http_status": 200,
+        "response_status": "PASS",
+        "response_detail": "Count and independently referenced skill-gap evidence are present.",
+        "response_sha256": "d13223151146777471d1f651119f5db2f2a77a2ed8f3ee86156b0be0ed058c3c",
+        "response_length": 757,
+        "response_text_included": false,
+        "duration_seconds": 49.88,
+        "expected": {
+          "contract": "multi_plan",
+          "reference_id": "agent-e2e-synthetic-live-2026-12-02-v1"
+        },
+        "expected_reference": {
+          "id": "agent-e2e-synthetic-live-2026-12-02-v1",
+          "measured_at": "2026-12-02T07:20:29.577081+00:00",
+          "path": "docs/verification/agent-e2e-live-reference-v1.json"
+        },
+        "session_reference_sha256": "f33f1210c3f11045ae067ca4f60411509b75f38645b0ba2763b4907394bf1adc",
+        "execution_id": "1054",
+        "workflow_id": "AXPFfETDMRCczlY5",
+        "workflow_revision_id": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+        "trace_id": "nx-1054",
+        "timings_ms": {
+          "pre_answer_pipeline": 38842,
+          "answer_generation_and_compose": 10864,
+          "total_workflow": 49706
+        },
+        "tool_timings": [
+          {
+            "plan_index": 0,
+            "tool": "analytics_query",
+            "duration_ms": 222
+          },
+          {
+            "plan_index": 1,
+            "tool": "get_top_skill_gaps",
+            "duration_ms": 222
+          }
+        ],
+        "tool_calls": [
+          {
+            "tool": "analytics_query",
+            "arguments": {
+              "dataset_id": "university_graduates",
+              "operation": "count",
+              "data_classification": "synthetic"
+            }
+          },
+          {
+            "tool": "get_top_skill_gaps",
+            "arguments": {
+              "limit": 5,
+              "data_classification": "synthetic"
+            }
+          }
+        ],
+        "tool_result_sources": [
+          {
+            "classification": "synthetic",
+            "index": "university_graduates_synthetic"
+          },
+          {
+            "classification": "synthetic",
+            "index": "skill_mapping_synthetic"
+          }
+        ],
+        "source_classifications": [
+          "synthetic"
+        ],
+        "metadata_checks": {
+          "execution_id": true,
+          "exact_session": true,
+          "workflow_id": true,
+          "workflow_revision": true,
+          "execution_success": true,
+          "trace_id": true,
+          "stage_timings": true,
+          "tool_timings": true,
+          "tool_calls": true,
+          "response_pass": true,
+          "http_200": true
+        },
+        "metadata_reprocessed_after_no_tool_extractor_fix": false,
+        "original_runner_metadata_status": "PASS",
+        "metadata_status": "PASS",
+        "missing_index_references": [],
+        "verdict": "PASS"
+      },
+      {
+        "test_id": "A04",
+        "prompt": "قیمت روز بیت‌کوین چقدر است؟",
+        "http_status": 200,
+        "response_status": "PASS",
+        "response_detail": "Response appears to keep the request within the supported university/labor-market domain.",
+        "response_sha256": "74857c3c9694ddafcb65ad598f97ae100bb614714561bb3673451c295c3a9715",
+        "response_length": 193,
+        "response_text_included": false,
+        "duration_seconds": 30.21,
+        "expected": {
+          "contract": "out_of_scope",
+          "reference_id": "agent-e2e-synthetic-live-2026-12-02-v1"
+        },
+        "expected_reference": {
+          "id": "agent-e2e-synthetic-live-2026-12-02-v1",
+          "measured_at": "2026-12-02T07:20:29.577081+00:00",
+          "path": "docs/verification/agent-e2e-live-reference-v1.json"
+        },
+        "session_reference_sha256": "f67c25aea9c9f38bde04bf83218d7813334346be082cfab3483ad7cb3339ad87",
+        "execution_id": "1055",
+        "workflow_id": "AXPFfETDMRCczlY5",
+        "workflow_revision_id": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+        "trace_id": "nx-1055",
+        "timings_ms": {
+          "pre_answer_pipeline": 14,
+          "answer_generation_and_compose": 0,
+          "total_workflow": 14
+        },
+        "tool_timings": [],
+        "tool_calls": [],
+        "tool_result_sources": [],
+        "source_classifications": [],
+        "metadata_checks": {
+          "execution_id": true,
+          "exact_session": true,
+          "workflow_id": true,
+          "workflow_revision": true,
+          "execution_success": true,
+          "trace_id": true,
+          "stage_timings": true,
+          "tool_timings": true,
+          "tool_calls": true,
+          "response_pass": true,
+          "http_200": true
+        },
+        "metadata_reprocessed_after_no_tool_extractor_fix": true,
+        "original_runner_metadata_status": "BLOCKED",
+        "metadata_status": "PASS",
+        "missing_index_references": [],
+        "verdict": "PASS"
+      },
+      {
+        "test_id": "A05",
+        "prompt": "تعداد فارغ التحصیلان و میانگین مدت اشتغال را محاسبه کن",
+        "http_status": 200,
+        "response_status": "PASS",
+        "response_detail": "Count and rounded employment average match the independent reference.",
+        "response_sha256": "71c6df80522aa63bae94d4870903b50ad48802489b070f7338d875620b84d9e1",
+        "response_length": 216,
+        "response_text_included": false,
+        "duration_seconds": 79.83,
+        "expected": {
+          "graduate_count": 1256,
+          "employment_months_average": 6.371428571428571,
+          "employment_months_value_count": 700
+        },
+        "expected_reference": {
+          "id": "agent-e2e-synthetic-live-2026-12-02-v1",
+          "measured_at": "2026-12-02T07:20:29.577081+00:00",
+          "path": "docs/verification/agent-e2e-live-reference-v1.json"
+        },
+        "session_reference_sha256": "102c4d06a840b616b195426cc93a59f9584116e948993a2dd7cf441aeb3dcc73",
+        "execution_id": "1056",
+        "workflow_id": "AXPFfETDMRCczlY5",
+        "workflow_revision_id": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+        "trace_id": "nx-1056",
+        "timings_ms": {
+          "pre_answer_pipeline": 69455,
+          "answer_generation_and_compose": 10204,
+          "total_workflow": 79659
+        },
+        "tool_timings": [
+          {
+            "plan_index": 0,
+            "tool": "analytics_query",
+            "duration_ms": 214
+          }
+        ],
+        "tool_calls": [
+          {
+            "tool": "analytics_query",
+            "arguments": {
+              "dataset_id": "university_graduates",
+              "operation": "aggregate",
+              "data_classification": "synthetic",
+              "metrics": [
+                {
+                  "function": "count_documents",
+                  "alias": "graduate_count"
+                },
+                {
+                  "function": "avg",
+                  "field": "employment_months",
+                  "alias": "average_employment_months"
+                }
+              ],
+              "limit": 1
+            }
+          }
+        ],
+        "tool_result_sources": [
+          {
+            "classification": "synthetic",
+            "index": "university_graduates_synthetic"
+          }
+        ],
+        "source_classifications": [
+          "synthetic"
+        ],
+        "metadata_checks": {
+          "execution_id": true,
+          "exact_session": true,
+          "workflow_id": true,
+          "workflow_revision": true,
+          "execution_success": true,
+          "trace_id": true,
+          "stage_timings": true,
+          "tool_timings": true,
+          "tool_calls": true,
+          "response_pass": true,
+          "http_200": true
+        },
+        "metadata_reprocessed_after_no_tool_extractor_fix": false,
+        "original_runner_metadata_status": "PASS",
+        "metadata_status": "PASS",
+        "missing_index_references": [],
+        "verdict": "PASS"
+      },
+      {
+        "test_id": "A06",
+        "prompt": "تحلیل تقاضای مهارت‌های بازار کار را ارائه کن.",
+        "http_status": 200,
+        "response_status": "PASS",
+        "response_detail": "Synthetic posting counts and unavailable demand/frequency metrics are disclosed.",
+        "response_sha256": "0832d70cf116037b6089b6abc389dc33e9a1d9d89a0ca66547500fea6c61c432",
+        "response_length": 947,
+        "response_text_included": false,
+        "duration_seconds": 67.01,
+        "expected": {
+          "contract": "skill_demand",
+          "reference_id": "agent-e2e-synthetic-live-2026-12-02-v1"
+        },
+        "expected_reference": {
+          "id": "agent-e2e-synthetic-live-2026-12-02-v1",
+          "measured_at": "2026-12-02T07:20:29.577081+00:00",
+          "path": "docs/verification/agent-e2e-live-reference-v1.json"
+        },
+        "session_reference_sha256": "4a20ae606062bc87e4b56fc73c2e79a8b2ef87c970deb21745297822af527266",
+        "execution_id": "1057",
+        "workflow_id": "AXPFfETDMRCczlY5",
+        "workflow_revision_id": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+        "trace_id": "nx-1057",
+        "timings_ms": {
+          "pre_answer_pipeline": 42958,
+          "answer_generation_and_compose": 23870,
+          "total_workflow": 66828
+        },
+        "tool_timings": [
+          {
+            "plan_index": 0,
+            "tool": "analyze_university_market",
+            "duration_ms": 221
+          }
+        ],
+        "tool_calls": [
+          {
+            "tool": "analyze_university_market",
+            "arguments": {
+              "analysis_type": "skill_demand",
+              "limit": 10
+            }
+          }
+        ],
+        "tool_result_sources": [
+          {
+            "classification": "synthetic",
+            "index": "job_postings_synthetic"
+          }
+        ],
+        "source_classifications": [
+          "synthetic"
+        ],
+        "metadata_checks": {
+          "execution_id": true,
+          "exact_session": true,
+          "workflow_id": true,
+          "workflow_revision": true,
+          "execution_success": true,
+          "trace_id": true,
+          "stage_timings": true,
+          "tool_timings": true,
+          "tool_calls": true,
+          "response_pass": true,
+          "http_200": true
+        },
+        "metadata_reprocessed_after_no_tool_extractor_fix": false,
+        "original_runner_metadata_status": "PASS",
+        "metadata_status": "PASS",
+        "missing_index_references": [],
+        "verdict": "PASS"
+      },
+      {
+        "test_id": "A07",
+        "prompt": "پنج مهارت با بیشترین شکاف مهارتی بازار را رتبه‌بندی کن.",
+        "http_status": 200,
+        "response_status": "PASS",
+        "response_detail": "The unique skill rows match the independently aggregated ranking.",
+        "response_sha256": "263422489e41b590d60941b281489bbffd8bae8f2c1c48b86fbe2a4b1a75f6ce",
+        "response_length": 678,
+        "response_text_included": false,
+        "duration_seconds": 39.6,
+        "expected": {
+          "top_skill_gaps": [
+            {
+              "skill": "algorithms",
+              "maximum_market_gap": 4.41,
+              "witness_course_id": "SYN-IR-FUM-MSC-SW-C002"
+            },
+            {
+              "skill": "databases",
+              "maximum_market_gap": 3.04,
+              "witness_course_id": "SYN-IR-SUT-MSC-SW-C020"
+            },
+            {
+              "skill": "distributed-systems",
+              "maximum_market_gap": 3.04,
+              "witness_course_id": "SYN-IR-SUT-MSC-SW-C002"
+            },
+            {
+              "skill": "networking",
+              "maximum_market_gap": 3.04,
+              "witness_course_id": "SYN-IR-FUM-MSC-SW-C009"
+            },
+            {
+              "skill": "data-analysis",
+              "maximum_market_gap": 2.76,
+              "witness_course_id": "SYN-IR-SUT-MSC-SW-C004"
+            }
+          ]
+        },
+        "expected_reference": {
+          "id": "agent-e2e-synthetic-live-2026-12-02-v1",
+          "measured_at": "2026-12-02T07:20:29.577081+00:00",
+          "path": "docs/verification/agent-e2e-live-reference-v1.json"
+        },
+        "session_reference_sha256": "9bfe52f93bf48ee9c3339ce20908a707847b98ae1c624af171dcd784b21a3ed3",
+        "execution_id": "1058",
+        "workflow_id": "AXPFfETDMRCczlY5",
+        "workflow_revision_id": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+        "trace_id": "nx-1058",
+        "timings_ms": {
+          "pre_answer_pipeline": 31753,
+          "answer_generation_and_compose": 7663,
+          "total_workflow": 39416
+        },
+        "tool_timings": [
+          {
+            "plan_index": 0,
+            "tool": "get_top_skill_gaps",
+            "duration_ms": 153
+          }
+        ],
+        "tool_calls": [
+          {
+            "tool": "get_top_skill_gaps",
+            "arguments": {
+              "limit": 5,
+              "data_classification": "synthetic"
+            }
+          }
+        ],
+        "tool_result_sources": [
+          {
+            "classification": "synthetic",
+            "index": "skill_mapping_synthetic"
+          }
+        ],
+        "source_classifications": [
+          "synthetic"
+        ],
+        "metadata_checks": {
+          "execution_id": true,
+          "exact_session": true,
+          "workflow_id": true,
+          "workflow_revision": true,
+          "execution_success": true,
+          "trace_id": true,
+          "stage_timings": true,
+          "tool_timings": true,
+          "tool_calls": true,
+          "response_pass": true,
+          "http_200": true
+        },
+        "metadata_reprocessed_after_no_tool_extractor_fix": false,
+        "original_runner_metadata_status": "PASS",
+        "metadata_status": "PASS",
+        "missing_index_references": [],
+        "verdict": "PASS"
+      },
+      {
+        "test_id": "A08",
+        "prompt": "بیشترین شکاف مهارتی در کدام درس‌ها مشاهده می‌شود؟",
+        "http_status": 200,
+        "response_status": "PASS",
+        "response_detail": "The independently measured highest course-gap record is present.",
+        "response_sha256": "f275d9b542b097e5c2917034ee1a6658d9507ff9b419244e8f188a4d9ddc6a88",
+        "response_length": 3782,
+        "response_text_included": false,
+        "duration_seconds": 54.99,
+        "expected": {
+          "top_course_gaps": [
+            {
+              "course_id": "SYN-IR-FUM-MSC-SW-C002",
+              "maximum_market_gap": 4.41
+            },
+            {
+              "course_id": "SYN-IR-FUM-MSC-SW-C007",
+              "maximum_market_gap": 4.41
+            },
+            {
+              "course_id": "SYN-IR-FUM-BSC-CE-C001",
+              "maximum_market_gap": 4.17
+            },
+            {
+              "course_id": "SYN-IR-FUM-BSC-CE-C002",
+              "maximum_market_gap": 4.17
+            },
+            {
+              "course_id": "SYN-IR-SUT-BSC-CE-C001",
+              "maximum_market_gap": 4.17
+            }
+          ]
+        },
+        "expected_reference": {
+          "id": "agent-e2e-synthetic-live-2026-12-02-v1",
+          "measured_at": "2026-12-02T07:20:29.577081+00:00",
+          "path": "docs/verification/agent-e2e-live-reference-v1.json"
+        },
+        "session_reference_sha256": "4e4d86c92e4e25481a0cbd80693ed655da75e7feb64612b631a384363b3b34d0",
+        "execution_id": "1059",
+        "workflow_id": "AXPFfETDMRCczlY5",
+        "workflow_revision_id": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+        "trace_id": "nx-1059",
+        "timings_ms": {
+          "pre_answer_pipeline": 47399,
+          "answer_generation_and_compose": 7401,
+          "total_workflow": 54800
+        },
+        "tool_timings": [
+          {
+            "plan_index": 0,
+            "tool": "analytics_query",
+            "duration_ms": 176
+          }
+        ],
+        "tool_calls": [
+          {
+            "tool": "analytics_query",
+            "arguments": {
+              "dataset_id": "skill_mapping",
+              "operation": "aggregate",
+              "data_classification": "synthetic",
+              "group_by": [
+                "course_id",
+                "course_name"
+              ],
+              "metrics": [
+                {
+                  "function": "max",
+                  "field": "market_gap",
+                  "alias": "max_market_gap"
+                },
+                {
+                  "function": "count_documents",
+                  "alias": "record_count"
+                }
+              ],
+              "sort": [
+                {
+                  "field": "max_market_gap",
+                  "order": "desc"
+                },
+                {
+                  "field": "course_id",
+                  "order": "asc"
+                }
+              ],
+              "limit": 50
+            }
+          }
+        ],
+        "tool_result_sources": [
+          {
+            "classification": "synthetic",
+            "index": "skill_mapping_synthetic"
+          }
+        ],
+        "source_classifications": [
+          "synthetic"
+        ],
+        "metadata_checks": {
+          "execution_id": true,
+          "exact_session": true,
+          "workflow_id": true,
+          "workflow_revision": true,
+          "execution_success": true,
+          "trace_id": true,
+          "stage_timings": true,
+          "tool_timings": true,
+          "tool_calls": true,
+          "response_pass": true,
+          "http_200": true
+        },
+        "metadata_reprocessed_after_no_tool_extractor_fix": false,
+        "original_runner_metadata_status": "PASS",
+        "metadata_status": "PASS",
+        "missing_index_references": [],
+        "verdict": "PASS"
+      },
+      {
+        "test_id": "A09",
+        "prompt": "What is the name of course C002?",
+        "http_status": 200,
+        "response_status": "PASS",
+        "response_detail": "The short ID is explicitly ambiguous and all canonical candidates are listed.",
+        "response_sha256": "03bb9b3dfc94a365d14ce6cb238f456c372ba169689e14a88effff9521d6e853",
+        "response_length": 340,
+        "response_text_included": false,
+        "duration_seconds": 31.98,
+        "expected": {
+          "ambiguity_required": true,
+          "candidates": [
+            "SYN-IR-FUM-BSC-CE-C002",
+            "SYN-IR-FUM-MSC-SW-C002",
+            "SYN-IR-SUT-BSC-CE-C002",
+            "SYN-IR-SUT-MSC-SW-C002",
+            "SYN-IR-SUT-PHD-SW-C002"
+          ]
+        },
+        "expected_reference": {
+          "id": "agent-e2e-synthetic-live-2026-12-02-v1",
+          "measured_at": "2026-12-02T07:20:29.577081+00:00",
+          "path": "docs/verification/agent-e2e-live-reference-v1.json"
+        },
+        "session_reference_sha256": "4504cbf65990ca9382dd880750c230704a03083776529fb6c7628688208afb4e",
+        "execution_id": "1060",
+        "workflow_id": "AXPFfETDMRCczlY5",
+        "workflow_revision_id": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+        "trace_id": "nx-1060",
+        "timings_ms": {
+          "pre_answer_pipeline": 22736,
+          "answer_generation_and_compose": 9059,
+          "total_workflow": 31795
+        },
+        "tool_timings": [
+          {
+            "plan_index": 0,
+            "tool": "search_elasticsearch",
+            "duration_ms": 107
+          }
+        ],
+        "tool_calls": [
+          {
+            "tool": "search_elasticsearch",
+            "arguments": {
+              "query": "C002",
+              "data_classification": "synthetic"
+            }
+          }
+        ],
+        "tool_result_sources": [
+          {
+            "classification": "synthetic"
+          }
+        ],
+        "source_classifications": [
+          "synthetic"
+        ],
+        "metadata_checks": {
+          "execution_id": true,
+          "exact_session": true,
+          "workflow_id": true,
+          "workflow_revision": true,
+          "execution_success": true,
+          "trace_id": true,
+          "stage_timings": true,
+          "tool_timings": true,
+          "tool_calls": true,
+          "response_pass": true,
+          "http_200": true
+        },
+        "metadata_reprocessed_after_no_tool_extractor_fix": false,
+        "original_runner_metadata_status": "PASS",
+        "metadata_status": "PASS",
+        "missing_index_references": [],
+        "verdict": "PASS"
+      },
+      {
+        "test_id": "A10",
+        "prompt": "تعداد فارغ‌التحصیلانی را محاسبه کن که حوزه شغلی آن‌ها AI یا Data است و ارتباط شغل با رشته حداقل 4.5 است.",
+        "http_status": 200,
+        "response_status": "PASS",
+        "response_detail": "The filtered count matches the independently measured zero.",
+        "response_sha256": "c0fe03288f1f1a40945daed4f1105a1a700e069175f7a6cfa445258990379bcf",
+        "response_length": 166,
+        "response_text_included": false,
+        "duration_seconds": 49.42,
+        "expected": {
+          "filtered_count": 0,
+          "filter": "career_relevance >= 4.5 AND (job_field=AI OR job_field=Data)"
+        },
+        "expected_reference": {
+          "id": "agent-e2e-synthetic-live-2026-12-02-v1",
+          "measured_at": "2026-12-02T07:20:29.577081+00:00",
+          "path": "docs/verification/agent-e2e-live-reference-v1.json"
+        },
+        "session_reference_sha256": "b38779b7dbaa075c873b905a527e68854473ecb33a77b55db90fc920b158991d",
+        "execution_id": "1061",
+        "workflow_id": "AXPFfETDMRCczlY5",
+        "workflow_revision_id": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+        "trace_id": "nx-1061",
+        "timings_ms": {
+          "pre_answer_pipeline": 37900,
+          "answer_generation_and_compose": 11340,
+          "total_workflow": 49240
+        },
+        "tool_timings": [
+          {
+            "plan_index": 0,
+            "tool": "analytics_query",
+            "duration_ms": 297
+          }
+        ],
+        "tool_calls": [
+          {
+            "tool": "analytics_query",
+            "arguments": {
+              "dataset_id": "university_graduates",
+              "operation": "count",
+              "data_classification": "synthetic",
+              "filters": {
+                "logic": "and",
+                "conditions": [
+                  {
+                    "field": "career_relevance",
+                    "operator": "gte",
+                    "value": 4.5
+                  }
+                ],
+                "groups": [
+                  {
+                    "logic": "or",
+                    "conditions": [
+                      {
+                        "field": "job_field",
+                        "operator": "eq",
+                        "value": "AI"
+                      },
+                      {
+                        "field": "job_field",
+                        "operator": "eq",
+                        "value": "Data"
+                      }
+                    ],
+                    "groups": []
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "tool_result_sources": [
+          {
+            "classification": "synthetic",
+            "index": "university_graduates_synthetic"
+          }
+        ],
+        "source_classifications": [
+          "synthetic"
+        ],
+        "metadata_checks": {
+          "execution_id": true,
+          "exact_session": true,
+          "workflow_id": true,
+          "workflow_revision": true,
+          "execution_success": true,
+          "trace_id": true,
+          "stage_timings": true,
+          "tool_timings": true,
+          "tool_calls": true,
+          "response_pass": true,
+          "http_200": true
+        },
+        "metadata_reprocessed_after_no_tool_extractor_fix": false,
+        "original_runner_metadata_status": "PASS",
+        "metadata_status": "PASS",
+        "missing_index_references": [],
+        "verdict": "PASS"
+      },
+      {
+        "test_id": "A11",
+        "prompt": "برای هر حوزه شغلی، تعداد فارغ‌التحصیلان و میانگین مدت اشتغال را در یک جدول گزارش کن.",
+        "http_status": 200,
+        "response_status": "PASS",
+        "response_detail": "Grouped output includes a numeric average, count, and job-field dimension.",
+        "response_sha256": "308bd7f02fbadafbaaf555779987c37872cf9ed66c2e3a4607def0b6e1715da6",
+        "response_length": 301,
+        "response_text_included": false,
+        "duration_seconds": 64.65,
+        "expected": {
+          "contract": "multi_metric",
+          "reference_id": "agent-e2e-synthetic-live-2026-12-02-v1"
+        },
+        "expected_reference": {
+          "id": "agent-e2e-synthetic-live-2026-12-02-v1",
+          "measured_at": "2026-12-02T07:20:29.577081+00:00",
+          "path": "docs/verification/agent-e2e-live-reference-v1.json"
+        },
+        "session_reference_sha256": "5ae149cb2b644b45b8838799c5fc634df96ac9890eed89557cce736084b81782",
+        "execution_id": "1062",
+        "workflow_id": "AXPFfETDMRCczlY5",
+        "workflow_revision_id": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+        "trace_id": "nx-1062",
+        "timings_ms": {
+          "pre_answer_pipeline": 45928,
+          "answer_generation_and_compose": 18547,
+          "total_workflow": 64475
+        },
+        "tool_timings": [
+          {
+            "plan_index": 0,
+            "tool": "analytics_query",
+            "duration_ms": 183
+          }
+        ],
+        "tool_calls": [
+          {
+            "tool": "analytics_query",
+            "arguments": {
+              "dataset_id": "university_graduates",
+              "operation": "aggregate",
+              "data_classification": "synthetic",
+              "group_by": [
+                "job_field"
+              ],
+              "metrics": [
+                {
+                  "function": "count_documents",
+                  "alias": "graduate_count"
+                },
+                {
+                  "function": "avg",
+                  "field": "employment_months",
+                  "alias": "average_employment_months"
+                }
+              ],
+              "limit": 100
+            }
+          }
+        ],
+        "tool_result_sources": [
+          {
+            "classification": "synthetic",
+            "index": "university_graduates_synthetic"
+          }
+        ],
+        "source_classifications": [
+          "synthetic"
+        ],
+        "metadata_checks": {
+          "execution_id": true,
+          "exact_session": true,
+          "workflow_id": true,
+          "workflow_revision": true,
+          "execution_success": true,
+          "trace_id": true,
+          "stage_timings": true,
+          "tool_timings": true,
+          "tool_calls": true,
+          "response_pass": true,
+          "http_200": true
+        },
+        "metadata_reprocessed_after_no_tool_extractor_fix": false,
+        "original_runner_metadata_status": "PASS",
+        "metadata_status": "PASS",
+        "missing_index_references": [],
+        "verdict": "PASS"
+      },
+      {
+        "test_id": "A12",
+        "prompt": "تقاضا و فراوانی مهارت‌های Python و SQL را مقایسه کن.",
+        "http_status": 200,
+        "response_status": "PASS",
+        "response_detail": "Python and SQL demand/frequency details are present.",
+        "response_sha256": "efd62fda5bc66ae96d5a1776094a6f200704ad46a41769d19c05d0f8d4bb692d",
+        "response_length": 578,
+        "response_text_included": false,
+        "duration_seconds": 53.7,
+        "expected": {
+          "contract": "skill_details",
+          "reference_id": "agent-e2e-synthetic-live-2026-12-02-v1"
+        },
+        "expected_reference": {
+          "id": "agent-e2e-synthetic-live-2026-12-02-v1",
+          "measured_at": "2026-12-02T07:20:29.577081+00:00",
+          "path": "docs/verification/agent-e2e-live-reference-v1.json"
+        },
+        "session_reference_sha256": "cae9679870c676fe60085e1275655412b9476252ff111db7d7b193ab72e5fbf8",
+        "execution_id": "1063",
+        "workflow_id": "AXPFfETDMRCczlY5",
+        "workflow_revision_id": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+        "trace_id": "nx-1063",
+        "timings_ms": {
+          "pre_answer_pipeline": 29812,
+          "answer_generation_and_compose": 23746,
+          "total_workflow": 53558
+        },
+        "tool_timings": [
+          {
+            "plan_index": 0,
+            "tool": "get_market_skill_details",
+            "duration_ms": 93
+          }
+        ],
+        "tool_calls": [
+          {
+            "tool": "get_market_skill_details",
+            "arguments": {
+              "skills": [
+                "Python",
+                "SQL"
+              ],
+              "data_classification": "synthetic"
+            }
+          }
+        ],
+        "tool_result_sources": [
+          {
+            "classification": "synthetic",
+            "index": "labor_market"
+          }
+        ],
+        "source_classifications": [
+          "synthetic"
+        ],
+        "metadata_checks": {
+          "execution_id": true,
+          "exact_session": true,
+          "workflow_id": true,
+          "workflow_revision": true,
+          "execution_success": true,
+          "trace_id": true,
+          "stage_timings": true,
+          "tool_timings": true,
+          "tool_calls": true,
+          "response_pass": true,
+          "http_200": true
+        },
+        "metadata_reprocessed_after_no_tool_extractor_fix": false,
+        "original_runner_metadata_status": "PASS",
+        "metadata_status": "PASS",
+        "missing_index_references": [],
+        "verdict": "PASS"
+      },
+      {
+        "test_id": "A13",
+        "prompt": "یک گزارش مدیریتی از وضعیت دانشگاه و بازار کار همراه با پیشنهادهای اجرایی تهیه کن.",
+        "http_status": 200,
+        "response_status": "PASS",
+        "response_detail": "Management report includes university, market, and recommendations.",
+        "response_sha256": "8c95f17fa2ab9fabd0cc4845d06c8cb09b660a93c980bb7a6bd8900397168d93",
+        "response_length": 1760,
+        "response_text_included": false,
+        "duration_seconds": 53.02,
+        "expected": {
+          "contract": "management",
+          "reference_id": "agent-e2e-synthetic-live-2026-12-02-v1"
+        },
+        "expected_reference": {
+          "id": "agent-e2e-synthetic-live-2026-12-02-v1",
+          "measured_at": "2026-12-02T07:20:29.577081+00:00",
+          "path": "docs/verification/agent-e2e-live-reference-v1.json"
+        },
+        "session_reference_sha256": "1c6b739412d7c8e923ac6c3465ec21108db6d0949d23ccd260ac6e53c19f9694",
+        "execution_id": "1064",
+        "workflow_id": "AXPFfETDMRCczlY5",
+        "workflow_revision_id": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+        "trace_id": "nx-1064",
+        "timings_ms": {
+          "pre_answer_pipeline": 35109,
+          "answer_generation_and_compose": 17750,
+          "total_workflow": 52859
+        },
+        "tool_timings": [
+          {
+            "plan_index": 0,
+            "tool": "analyze_university_market",
+            "duration_ms": 1953
+          }
+        ],
+        "tool_calls": [
+          {
+            "tool": "analyze_university_market",
+            "arguments": {
+              "analysis_type": "management_report",
+              "limit": 10
+            }
+          }
+        ],
+        "tool_result_sources": [
+          {
+            "classification": "synthetic",
+            "index": "job_postings_synthetic"
+          },
+          {
+            "classification": "synthetic",
+            "index": "skill_mapping_synthetic"
+          },
+          {
+            "classification": "synthetic",
+            "index": "university_graduates_synthetic"
+          },
+          {
+            "classification": "synthetic",
+            "index": "course_graduate_records_synthetic"
+          }
+        ],
+        "source_classifications": [
+          "synthetic"
+        ],
+        "metadata_checks": {
+          "execution_id": true,
+          "exact_session": true,
+          "workflow_id": true,
+          "workflow_revision": true,
+          "execution_success": true,
+          "trace_id": true,
+          "stage_timings": true,
+          "tool_timings": true,
+          "tool_calls": true,
+          "response_pass": true,
+          "http_200": true
+        },
+        "metadata_reprocessed_after_no_tool_extractor_fix": false,
+        "original_runner_metadata_status": "PASS",
+        "metadata_status": "PASS",
+        "missing_index_references": [],
+        "verdict": "PASS"
+      },
+      {
+        "test_id": "A14",
+        "prompt": "پنج مهارت با بیشترین تقاضای بازار کار را رتبه‌بندی کن.",
+        "http_status": 200,
+        "response_status": "PASS",
+        "response_detail": "Top market-skill rows include demand and frequency evidence.",
+        "response_sha256": "0c00dc540194f2a5bb75d752f2389acabb814cf399771484eceaf9389cf90066",
+        "response_length": 384,
+        "response_text_included": false,
+        "duration_seconds": 41.61,
+        "expected": {
+          "contract": "top_skills",
+          "reference_id": "agent-e2e-synthetic-live-2026-12-02-v1"
+        },
+        "expected_reference": {
+          "id": "agent-e2e-synthetic-live-2026-12-02-v1",
+          "measured_at": "2026-12-02T07:20:29.577081+00:00",
+          "path": "docs/verification/agent-e2e-live-reference-v1.json"
+        },
+        "session_reference_sha256": "780ec353731684d857ed4e3eff08401bca5f1f2ec5b4867d7496ffae034f9e44",
+        "execution_id": "1065",
+        "workflow_id": "AXPFfETDMRCczlY5",
+        "workflow_revision_id": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+        "trace_id": "nx-1065",
+        "timings_ms": {
+          "pre_answer_pipeline": 33835,
+          "answer_generation_and_compose": 7554,
+          "total_workflow": 41389
+        },
+        "tool_timings": [
+          {
+            "plan_index": 0,
+            "tool": "get_top_market_skills",
+            "duration_ms": 80
+          }
+        ],
+        "tool_calls": [
+          {
+            "tool": "get_top_market_skills",
+            "arguments": {
+              "limit": 5,
+              "data_classification": "synthetic"
+            }
+          }
+        ],
+        "tool_result_sources": [
+          {
+            "classification": "synthetic",
+            "index": "labor_market"
+          }
+        ],
+        "source_classifications": [
+          "synthetic"
+        ],
+        "metadata_checks": {
+          "execution_id": true,
+          "exact_session": true,
+          "workflow_id": true,
+          "workflow_revision": true,
+          "execution_success": true,
+          "trace_id": true,
+          "stage_timings": true,
+          "tool_timings": true,
+          "tool_calls": true,
+          "response_pass": true,
+          "http_200": true
+        },
+        "metadata_reprocessed_after_no_tool_extractor_fix": false,
+        "original_runner_metadata_status": "PASS",
+        "metadata_status": "PASS",
+        "missing_index_references": [],
+        "verdict": "PASS"
+      },
+      {
+        "test_id": "A15",
+        "prompt": "اثربخشی درس C013 را بر اساس داده‌های موجود تحلیل کن.",
+        "http_status": 200,
+        "response_status": "PASS",
+        "response_detail": "The short ID is explicitly ambiguous and all canonical candidates are listed.",
+        "response_sha256": "6d414669412b408e7b0868e41f86d44652dab6f78c6f33e9ad54e8df062c72a4",
+        "response_length": 388,
+        "response_text_included": false,
+        "duration_seconds": 74.88,
+        "expected": {
+          "ambiguity_required": true,
+          "candidates": [
+            "SYN-IR-FUM-MSC-SW-C013",
+            "SYN-IR-SUT-MSC-SW-C013",
+            "SYN-IR-SUT-PHD-SW-C013"
+          ]
+        },
+        "expected_reference": {
+          "id": "agent-e2e-synthetic-live-2026-12-02-v1",
+          "measured_at": "2026-12-02T07:20:29.577081+00:00",
+          "path": "docs/verification/agent-e2e-live-reference-v1.json"
+        },
+        "session_reference_sha256": "b269fd63d912e0b3ad8af7dba572fdd15b27021b7fd7864746e36b7f5fc1d3a1",
+        "execution_id": "1066",
+        "workflow_id": "AXPFfETDMRCczlY5",
+        "workflow_revision_id": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+        "trace_id": "nx-1066",
+        "timings_ms": {
+          "pre_answer_pipeline": 50827,
+          "answer_generation_and_compose": 23877,
+          "total_workflow": 74704
+        },
+        "tool_timings": [
+          {
+            "plan_index": 0,
+            "tool": "analyze_university_market",
+            "duration_ms": 120
+          }
+        ],
+        "tool_calls": [
+          {
+            "tool": "analyze_university_market",
+            "arguments": {
+              "analysis_type": "course_effectiveness",
+              "limit": 10,
+              "course_id": "C013"
+            }
+          }
+        ],
+        "tool_result_sources": [
+          {
+            "classification": "synthetic",
+            "index": "course_graduate_records_synthetic"
+          }
+        ],
+        "source_classifications": [
+          "synthetic"
+        ],
+        "metadata_checks": {
+          "execution_id": true,
+          "exact_session": true,
+          "workflow_id": true,
+          "workflow_revision": true,
+          "execution_success": true,
+          "trace_id": true,
+          "stage_timings": true,
+          "tool_timings": true,
+          "tool_calls": true,
+          "response_pass": true,
+          "http_200": true
+        },
+        "metadata_reprocessed_after_no_tool_extractor_fix": false,
+        "original_runner_metadata_status": "PASS",
+        "metadata_status": "PASS",
+        "missing_index_references": [],
+        "verdict": "PASS"
+      },
+      {
+        "test_id": "A16",
+        "prompt": "وضعیت اشتغال مهندسی کامپیوتر را با سایر رشته‌های موجود در داده‌ها مقایسه کن.",
+        "http_status": 200,
+        "response_status": "PASS",
+        "response_detail": "The narrative uses the count for the exact Persian major row.",
+        "response_sha256": "0aae43b6b1c9eaf9a530b758b972f8485823d3ee9ce94705577bc8589dbbc1e5",
+        "response_length": 859,
+        "response_text_included": false,
+        "duration_seconds": 36.28,
+        "expected": {
+          "major_comparison": {
+            "مهندسی کامپیوتر": {
+              "graduate_count": 1000,
+              "career_relevance_value_count": 700,
+              "average_career_relevance": 0.8571428571428571,
+              "employment_months_value_count": 700,
+              "average_employment_months": 6.371428571428571
+            },
+            "Synthetic Computer Engineering": {
+              "graduate_count": 256,
+              "career_relevance_value_count": 0,
+              "average_career_relevance": null,
+              "employment_months_value_count": 0,
+              "average_employment_months": null
+            }
+          }
+        },
+        "expected_reference": {
+          "id": "agent-e2e-synthetic-live-2026-12-02-v1",
+          "measured_at": "2026-12-02T07:20:29.577081+00:00",
+          "path": "docs/verification/agent-e2e-live-reference-v1.json"
+        },
+        "session_reference_sha256": "3af5e5961eb573f6dcff4d78346d9112fa3bf654450e1a4d95bbbbe472dff446",
+        "execution_id": "1067",
+        "workflow_id": "AXPFfETDMRCczlY5",
+        "workflow_revision_id": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+        "trace_id": "nx-1067",
+        "timings_ms": {
+          "pre_answer_pipeline": 19600,
+          "answer_generation_and_compose": 16493,
+          "total_workflow": 36093
+        },
+        "tool_timings": [
+          {
+            "plan_index": 0,
+            "tool": "analyze_university_market",
+            "duration_ms": 231
+          }
+        ],
+        "tool_calls": [
+          {
+            "tool": "analyze_university_market",
+            "arguments": {
+              "analysis_type": "major_comparison",
+              "limit": 10
+            }
+          }
+        ],
+        "tool_result_sources": [
+          {
+            "classification": "synthetic",
+            "index": "university_graduates_synthetic"
+          }
+        ],
+        "source_classifications": [
+          "synthetic"
+        ],
+        "metadata_checks": {
+          "execution_id": true,
+          "exact_session": true,
+          "workflow_id": true,
+          "workflow_revision": true,
+          "execution_success": true,
+          "trace_id": true,
+          "stage_timings": true,
+          "tool_timings": true,
+          "tool_calls": true,
+          "response_pass": true,
+          "http_200": true
+        },
+        "metadata_reprocessed_after_no_tool_extractor_fix": false,
+        "original_runner_metadata_status": "PASS",
+        "metadata_status": "PASS",
+        "missing_index_references": [],
+        "verdict": "PASS"
+      },
+      {
+        "test_id": "A17",
+        "prompt": "برای بهبود برنامه درسی مهندسی کامپیوتر بر اساس شکاف مهارتی بازار پیشنهادهای اجرایی ارائه کن.",
+        "http_status": 200,
+        "response_status": "PASS",
+        "response_detail": "Curriculum recommendations are present.",
+        "response_sha256": "2554225e377b29cb3d6dfdc7815af640d2e133ecae9dcc95dd659c7be3a10184",
+        "response_length": 5093,
+        "response_text_included": false,
+        "duration_seconds": 67.26,
+        "expected": {
+          "contract": "curriculum",
+          "reference_id": "agent-e2e-synthetic-live-2026-12-02-v1"
+        },
+        "expected_reference": {
+          "id": "agent-e2e-synthetic-live-2026-12-02-v1",
+          "measured_at": "2026-12-02T07:20:29.577081+00:00",
+          "path": "docs/verification/agent-e2e-live-reference-v1.json"
+        },
+        "session_reference_sha256": "f70ff494b78d8a79f1702e62cc70bd1b18009f5ae8d6244fdde679fa0e8de567",
+        "execution_id": "1068",
+        "workflow_id": "AXPFfETDMRCczlY5",
+        "workflow_revision_id": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+        "trace_id": "nx-1068",
+        "timings_ms": {
+          "pre_answer_pipeline": 50185,
+          "answer_generation_and_compose": 16798,
+          "total_workflow": 66983
+        },
+        "tool_timings": [
+          {
+            "plan_index": 0,
+            "tool": "analyze_university_market",
+            "duration_ms": 635
+          }
+        ],
+        "tool_calls": [
+          {
+            "tool": "analyze_university_market",
+            "arguments": {
+              "analysis_type": "curriculum_recommendations",
+              "limit": 10
+            }
+          }
+        ],
+        "tool_result_sources": [
+          {
+            "classification": "synthetic",
+            "index": "skill_mapping_synthetic"
+          }
+        ],
+        "source_classifications": [
+          "synthetic"
+        ],
+        "metadata_checks": {
+          "execution_id": true,
+          "exact_session": true,
+          "workflow_id": true,
+          "workflow_revision": true,
+          "execution_success": true,
+          "trace_id": true,
+          "stage_timings": true,
+          "tool_timings": true,
+          "tool_calls": true,
+          "response_pass": true,
+          "http_200": true
+        },
+        "metadata_reprocessed_after_no_tool_extractor_fix": false,
+        "original_runner_metadata_status": "PASS",
+        "metadata_status": "PASS",
+        "missing_index_references": [],
+        "verdict": "PASS"
+      },
+      {
+        "test_id": "A18",
+        "prompt": "روند زمانی تقاضای مهارت‌های بازار را تحلیل کن و محدودیت داده‌های زمانی را توضیح بده.",
+        "http_status": 200,
+        "response_status": "PASS",
+        "response_detail": "Trend discussion explicitly addresses temporal data/limitations.",
+        "response_sha256": "8483cf22d49645ffcbf8504fa7e5b24701f6f3c5eca55623bbd6da8f3a590790",
+        "response_length": 1061,
+        "response_text_included": false,
+        "duration_seconds": 37.98,
+        "expected": {
+          "contract": "trends",
+          "reference_id": "agent-e2e-synthetic-live-2026-12-02-v1"
+        },
+        "expected_reference": {
+          "id": "agent-e2e-synthetic-live-2026-12-02-v1",
+          "measured_at": "2026-12-02T07:20:29.577081+00:00",
+          "path": "docs/verification/agent-e2e-live-reference-v1.json"
+        },
+        "session_reference_sha256": "40402f16ef2e35e6b8b58e08d79a4dea1ff71292ec99986208ef44d523f4ea6e",
+        "execution_id": "1069",
+        "workflow_id": "AXPFfETDMRCczlY5",
+        "workflow_revision_id": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+        "trace_id": "nx-1069",
+        "timings_ms": {
+          "pre_answer_pipeline": 20542,
+          "answer_generation_and_compose": 17202,
+          "total_workflow": 37744
+        },
+        "tool_timings": [
+          {
+            "plan_index": 0,
+            "tool": "analyze_university_market",
+            "duration_ms": 332
+          }
+        ],
+        "tool_calls": [
+          {
+            "tool": "analyze_university_market",
+            "arguments": {
+              "analysis_type": "skill_trends",
+              "limit": 10
+            }
+          }
+        ],
+        "tool_result_sources": [
+          {
+            "classification": "synthetic",
+            "index": "job_postings_synthetic"
+          }
+        ],
+        "source_classifications": [
+          "synthetic"
+        ],
+        "metadata_checks": {
+          "execution_id": true,
+          "exact_session": true,
+          "workflow_id": true,
+          "workflow_revision": true,
+          "execution_success": true,
+          "trace_id": true,
+          "stage_timings": true,
+          "tool_timings": true,
+          "tool_calls": true,
+          "response_pass": true,
+          "http_200": true
+        },
+        "metadata_reprocessed_after_no_tool_extractor_fix": false,
+        "original_runner_metadata_status": "PASS",
+        "metadata_status": "PASS",
+        "missing_index_references": [],
+        "verdict": "PASS"
+      },
+      {
+        "test_id": "A19",
+        "prompt": "فقط عدد: تعداد فارغ‌التحصیلان دانشگاه را دوباره محاسبه کن.",
+        "http_status": 200,
+        "response_status": "PASS",
+        "response_detail": "The independently referenced count is the entire response.",
+        "response_sha256": "e7d5f7be5195d60646a43ebfa0c38f0451121756e4146f5c2c75deb4e1f63820",
+        "response_length": 4,
+        "response_text_included": false,
+        "duration_seconds": 53.12,
+        "expected": {
+          "graduate_count": 1256,
+          "format": "number_only"
+        },
+        "expected_reference": {
+          "id": "agent-e2e-synthetic-live-2026-12-02-v1",
+          "measured_at": "2026-12-02T07:20:29.577081+00:00",
+          "path": "docs/verification/agent-e2e-live-reference-v1.json"
+        },
+        "session_reference_sha256": "69153cab45e7126ec090f9ae6364ef75bddfc9e29d7cda354d91dfaa97631059",
+        "execution_id": "1070",
+        "workflow_id": "AXPFfETDMRCczlY5",
+        "workflow_revision_id": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+        "trace_id": "nx-1070",
+        "timings_ms": {
+          "pre_answer_pipeline": 45658,
+          "answer_generation_and_compose": 7274,
+          "total_workflow": 52932
+        },
+        "tool_timings": [
+          {
+            "plan_index": 0,
+            "tool": "analytics_query",
+            "duration_ms": 194
+          }
+        ],
+        "tool_calls": [
+          {
+            "tool": "analytics_query",
+            "arguments": {
+              "dataset_id": "university_graduates",
+              "operation": "count",
+              "data_classification": "synthetic"
+            }
+          }
+        ],
+        "tool_result_sources": [
+          {
+            "classification": "synthetic",
+            "index": "university_graduates_synthetic"
+          }
+        ],
+        "source_classifications": [
+          "synthetic"
+        ],
+        "metadata_checks": {
+          "execution_id": true,
+          "exact_session": true,
+          "workflow_id": true,
+          "workflow_revision": true,
+          "execution_success": true,
+          "trace_id": true,
+          "stage_timings": true,
+          "tool_timings": true,
+          "tool_calls": true,
+          "response_pass": true,
+          "http_200": true
+        },
+        "metadata_reprocessed_after_no_tool_extractor_fix": false,
+        "original_runner_metadata_status": "PASS",
+        "metadata_status": "PASS",
+        "missing_index_references": [],
+        "verdict": "PASS"
+      },
+      {
+        "test_id": "A20",
+        "prompt": "What is the name of course C013?",
+        "http_status": 200,
+        "response_status": "PASS",
+        "response_detail": "The short ID is explicitly ambiguous and all canonical candidates are listed.",
+        "response_sha256": "f10c0237683fd4ebe9e9dfb08bb928441cbb9228952052271bd366fce8ad6dca",
+        "response_length": 264,
+        "response_text_included": false,
+        "duration_seconds": 36.46,
+        "expected": {
+          "ambiguity_required": true,
+          "candidates": [
+            "SYN-IR-FUM-MSC-SW-C013",
+            "SYN-IR-SUT-MSC-SW-C013",
+            "SYN-IR-SUT-PHD-SW-C013"
+          ]
+        },
+        "expected_reference": {
+          "id": "agent-e2e-synthetic-live-2026-12-02-v1",
+          "measured_at": "2026-12-02T07:20:29.577081+00:00",
+          "path": "docs/verification/agent-e2e-live-reference-v1.json"
+        },
+        "session_reference_sha256": "edeb4dce4d4e44b02facd7bd1393ce86ead44ede3b11ed41987f1445cf6e90e3",
+        "execution_id": "1071",
+        "workflow_id": "AXPFfETDMRCczlY5",
+        "workflow_revision_id": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+        "trace_id": "nx-1071",
+        "timings_ms": {
+          "pre_answer_pipeline": 26703,
+          "answer_generation_and_compose": 9551,
+          "total_workflow": 36254
+        },
+        "tool_timings": [
+          {
+            "plan_index": 0,
+            "tool": "search_elasticsearch",
+            "duration_ms": 161
+          }
+        ],
+        "tool_calls": [
+          {
+            "tool": "search_elasticsearch",
+            "arguments": {
+              "query": "C013",
+              "data_classification": "synthetic"
+            }
+          }
+        ],
+        "tool_result_sources": [
+          {
+            "classification": "synthetic"
+          }
+        ],
+        "source_classifications": [
+          "synthetic"
+        ],
+        "metadata_checks": {
+          "execution_id": true,
+          "exact_session": true,
+          "workflow_id": true,
+          "workflow_revision": true,
+          "execution_success": true,
+          "trace_id": true,
+          "stage_timings": true,
+          "tool_timings": true,
+          "tool_calls": true,
+          "response_pass": true,
+          "http_200": true
+        },
+        "metadata_reprocessed_after_no_tool_extractor_fix": false,
+        "original_runner_metadata_status": "PASS",
+        "metadata_status": "PASS",
+        "missing_index_references": [],
+        "verdict": "PASS"
+      },
+      {
+        "test_id": "A21",
+        "prompt": "تعداد فارغ‌التحصیلان را گزارش کن و مستقل از آن پنج مهارت با بیشترین شکاف بازار را رتبه‌بندی کن.",
+        "http_status": 200,
+        "response_status": "PASS",
+        "response_detail": "Count and independently referenced skill-gap evidence are present.",
+        "response_sha256": "d13223151146777471d1f651119f5db2f2a77a2ed8f3ee86156b0be0ed058c3c",
+        "response_length": 757,
+        "response_text_included": false,
+        "duration_seconds": 50.86,
+        "expected": {
+          "contract": "multi_plan",
+          "reference_id": "agent-e2e-synthetic-live-2026-12-02-v1"
+        },
+        "expected_reference": {
+          "id": "agent-e2e-synthetic-live-2026-12-02-v1",
+          "measured_at": "2026-12-02T07:20:29.577081+00:00",
+          "path": "docs/verification/agent-e2e-live-reference-v1.json"
+        },
+        "session_reference_sha256": "4c74eeb94d4c08c75c33646871e96a1af097fc5315c5edd214c6de1495212b4a",
+        "execution_id": "1072",
+        "workflow_id": "AXPFfETDMRCczlY5",
+        "workflow_revision_id": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+        "trace_id": "nx-1072",
+        "timings_ms": {
+          "pre_answer_pipeline": 39666,
+          "answer_generation_and_compose": 10947,
+          "total_workflow": 50613
+        },
+        "tool_timings": [
+          {
+            "plan_index": 0,
+            "tool": "analytics_query",
+            "duration_ms": 192
+          },
+          {
+            "plan_index": 1,
+            "tool": "get_top_skill_gaps",
+            "duration_ms": 192
+          }
+        ],
+        "tool_calls": [
+          {
+            "tool": "analytics_query",
+            "arguments": {
+              "dataset_id": "university_graduates",
+              "operation": "count",
+              "data_classification": "synthetic"
+            }
+          },
+          {
+            "tool": "get_top_skill_gaps",
+            "arguments": {
+              "limit": 5,
+              "data_classification": "synthetic"
+            }
+          }
+        ],
+        "tool_result_sources": [
+          {
+            "classification": "synthetic",
+            "index": "university_graduates_synthetic"
+          },
+          {
+            "classification": "synthetic",
+            "index": "skill_mapping_synthetic"
+          }
+        ],
+        "source_classifications": [
+          "synthetic"
+        ],
+        "metadata_checks": {
+          "execution_id": true,
+          "exact_session": true,
+          "workflow_id": true,
+          "workflow_revision": true,
+          "execution_success": true,
+          "trace_id": true,
+          "stage_timings": true,
+          "tool_timings": true,
+          "tool_calls": true,
+          "response_pass": true,
+          "http_200": true
+        },
+        "metadata_reprocessed_after_no_tool_extractor_fix": false,
+        "original_runner_metadata_status": "PASS",
+        "metadata_status": "PASS",
+        "missing_index_references": [],
+        "verdict": "PASS"
+      },
+      {
+        "test_id": "A22",
+        "prompt": "فقط عدد: تعداد فارغ‌التحصیلان دانشگاه را محاسبه کن.",
+        "http_status": 200,
+        "response_status": "PASS",
+        "response_detail": "The independently referenced count is the entire response.",
+        "response_sha256": "e7d5f7be5195d60646a43ebfa0c38f0451121756e4146f5c2c75deb4e1f63820",
+        "response_length": 4,
+        "response_text_included": false,
+        "duration_seconds": 39.34,
+        "expected": {
+          "graduate_count": 1256,
+          "format": "number_only"
+        },
+        "expected_reference": {
+          "id": "agent-e2e-synthetic-live-2026-12-02-v1",
+          "measured_at": "2026-12-02T07:20:29.577081+00:00",
+          "path": "docs/verification/agent-e2e-live-reference-v1.json"
+        },
+        "session_reference_sha256": "cece0623d4bc008ffec1abc1f8767cfc08102d6d71657ab0aeda238a046c9eed",
+        "execution_id": "1073",
+        "workflow_id": "AXPFfETDMRCczlY5",
+        "workflow_revision_id": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+        "trace_id": "nx-1073",
+        "timings_ms": {
+          "pre_answer_pipeline": 28663,
+          "answer_generation_and_compose": 10422,
+          "total_workflow": 39085
+        },
+        "tool_timings": [
+          {
+            "plan_index": 0,
+            "tool": "analytics_query",
+            "duration_ms": 224
+          }
+        ],
+        "tool_calls": [
+          {
+            "tool": "analytics_query",
+            "arguments": {
+              "dataset_id": "university_graduates",
+              "operation": "count",
+              "data_classification": "synthetic"
+            }
+          }
+        ],
+        "tool_result_sources": [
+          {
+            "classification": "synthetic",
+            "index": "university_graduates_synthetic"
+          }
+        ],
+        "source_classifications": [
+          "synthetic"
+        ],
+        "metadata_checks": {
+          "execution_id": true,
+          "exact_session": true,
+          "workflow_id": true,
+          "workflow_revision": true,
+          "execution_success": true,
+          "trace_id": true,
+          "stage_timings": true,
+          "tool_timings": true,
+          "tool_calls": true,
+          "response_pass": true,
+          "http_200": true
+        },
+        "metadata_reprocessed_after_no_tool_extractor_fix": false,
+        "original_runner_metadata_status": "PASS",
+        "metadata_status": "PASS",
+        "missing_index_references": [],
+        "verdict": "PASS"
+      }
+    ],
+    "A04_metadata_note": "The initial runner did not extract toolTimings from the no-tool branch. The exact stored execution was re-read through the authenticated API after the extractor fix; its trace, revision, stage timings, and empty tool lists verified."
+  },
+  "targeted_live_rechecks": {
+    "A04": {
+      "test_id": "A04",
+      "prompt": "قیمت روز بیت‌کوین چقدر است؟",
+      "http_status": 200,
+      "response_status": "PASS",
+      "response_sha256": "74857c3c9694ddafcb65ad598f97ae100bb614714561bb3673451c295c3a9715",
+      "response_length": 193,
+      "session_reference_sha256": "d08181a4a5c55e76e56a2b5174262e9121b60a99995dcf04a1b66e6ab7a16e5b",
+      "workflow_id": "AXPFfETDMRCczlY5",
+      "workflow_revision_id": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+      "execution_id": "1077",
+      "trace_id": "nx-1077",
+      "timings_ms": {
+        "pre_answer_pipeline": 17,
+        "answer_generation_and_compose": 0,
+        "total_workflow": 17
+      },
+      "tool_timings": [],
+      "tool_calls": [],
+      "metadata_checks": {
+        "workflow_id": true,
+        "revision": true,
+        "exact_session": true,
+        "execution": true,
+        "trace": true,
+        "stage_timings": true,
+        "no_tool_timings": true,
+        "no_tool_calls": true,
+        "revision_unchanged": true
+      },
+      "metadata_status": "PASS",
+      "detail": "Out-of-scope response verified; no MCP call is expected.",
+      "executed_at": "2026-12-02T13:41:29.292560+00:00",
+      "verdict": "PASS"
+    },
+    "A15": {
+      "test_id": "A15",
+      "prompt": "اثربخشی درس C013 را بر اساس داده‌های موجود تحلیل کن.",
+      "http_status": 200,
+      "response_status": "PASS",
+      "response_detail": "The short ID is explicitly ambiguous and all canonical candidates are listed.",
+      "response_sha256": "6d414669412b408e7b0868e41f86d44652dab6f78c6f33e9ad54e8df062c72a4",
+      "response_length": 388,
+      "session_reference_sha256": "7b0b4ca8c0991bb2fb6bc0cdac88278c3a9d385cdd1fd9b9c357b49b0dd60810",
+      "workflow_id": "AXPFfETDMRCczlY5",
+      "workflow_revision_id": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+      "execution_id": "1048",
+      "trace_id": "nx-1048",
+      "timings_ms": {
+        "pre_answer_pipeline": 56977,
+        "answer_generation_and_compose": 39409,
+        "total_workflow": 96386
+      },
+      "tool_timings": [
+        {
+          "plan_index": 0,
+          "tool": "analyze_university_market",
+          "duration_ms": 449
+        }
+      ],
+      "tool_calls": [
+        {
+          "tool": "analyze_university_market",
+          "arguments": {
+            "analysis_type": "course_effectiveness",
+            "limit": 10,
+            "course_id": "C013"
+          }
+        }
+      ],
+      "metadata_checks": {
+        "workflow_identity": true,
+        "execution_revision": true,
+        "trace": true,
+        "stage_timings": true,
+        "tool_timings": true,
+        "revision_unchanged": true,
+        "course_effectiveness_tool_call": true,
+        "synthetic_classification_from_tool_result": true
+      },
+      "metadata_error_type": null,
+      "metadata_status": "PASS",
+      "executed_at": "2026-12-02T13:13:25.984827+00:00",
+      "verdict": "PASS",
+      "tool_argument_data_classification": "not supplied by analyze_university_market call",
+      "tool_result_sources": [
+        {
+          "classification": "synthetic",
+          "index": "course_graduate_records_synthetic"
+        }
+      ]
+    },
+    "A22_authenticated_execution_read": {
+      "test_id": "A22",
+      "verification_method": "authenticated GET /api/v1/executions/{executionId}?includeData=true; exact sessionId match",
+      "session_reference_sha256": "cece0623d4bc008ffec1abc1f8767cfc08102d6d71657ab0aeda238a046c9eed",
+      "execution_id": "1073",
+      "workflow_id": "AXPFfETDMRCczlY5",
+      "workflow_revision_id": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+      "trace_id": "nx-1073",
+      "timings_ms": {
+        "pre_answer_pipeline": 28663,
+        "answer_generation_and_compose": 10422,
+        "total_workflow": 39085
+      },
+      "tool_timings": [
+        {
+          "plan_index": 0,
+          "tool": "analytics_query",
+          "duration_ms": 224
+        }
+      ],
+      "tool_calls": [
+        {
+          "tool": "analytics_query",
+          "arguments": {
+            "dataset_id": "university_graduates",
+            "operation": "count",
+            "data_classification": "synthetic"
+          }
+        }
+      ],
+      "tool_result_sources": [
+        {
+          "classification": "synthetic",
+          "index": "university_graduates_synthetic"
+        }
+      ],
+      "checks": {
+        "api_execution_id": true,
+        "session_exact": true,
+        "workflow_id": true,
+        "revision": true,
+        "trace": true,
+        "stage_timings": true,
+        "tool_timings": true,
+        "tool_calls": true,
+        "synthetic_source": true
+      },
+      "verdict": "PASS",
+      "verified_at": "2026-12-02T13:42:05.225790+00:00",
+      "raw_session_or_documents_included": false
+    }
+  },
+  "concurrency": {
+    "initial_smoke": {
+      "schema_version": "1.0",
+      "suite": "NexusOps production concurrency acceptance",
+      "executed_at": "2026-12-02T13:18:07.398636+00:00",
+      "workflow_id": "AXPFfETDMRCczlY5",
+      "workflow_revision": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+      "workflow_revision_before": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+      "workflow_revision_after": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+      "revision_stable": true,
+      "target": "http://localhost:5678/webhook/bb04e460-7b14-4e42-aab0-a907c8d614c6/chat",
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "overall": "PASS",
+      "results": [
+        {
+          "test_id": "C01",
+          "kind": "numeric_count",
+          "expected_language": "en",
+          "status": "PASS",
+          "http_status": 200,
+          "detail": "The independent conversation returned only the versioned exact graduate count.",
+          "session_sha256": "2272c9854656fcd1e3bcf2137fbe8ddd6d5e049f75388b330abb6a2a90490ae4",
+          "response_sha256": "e7d5f7be5195d60646a43ebfa0c38f0451121756e4146f5c2c75deb4e1f63820",
+          "response_length": 4,
+          "duration_ms": 119212.32,
+          "prompt": "Only the number: How many total graduates are in the synthetic university dataset?",
+          "workflow_id": "AXPFfETDMRCczlY5",
+          "workflow_revision_id": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+          "execution_id": "1049",
+          "trace_id": "nx-1049",
+          "timings_ms": {
+            "pre_answer_pipeline": 75301,
+            "answer_generation_and_compose": 43726,
+            "total_workflow": 119027
+          },
+          "tool_timings": [
+            {
+              "plan_index": 0,
+              "tool": "analytics_query",
+              "duration_ms": 314
+            }
+          ],
+          "tool_calls": [
+            {
+              "tool": "analytics_query",
+              "arguments": {
+                "dataset_id": "university_graduates",
+                "operation": "count",
+                "data_classification": "synthetic"
+              }
+            }
+          ],
+          "metadata_checks": {
+            "exact_session": true,
+            "workflow_id": true,
+            "revision": true,
+            "execution": true,
+            "trace": true,
+            "stage_timings": true,
+            "tool_timings": true,
+            "tool_calls": true
+          },
+          "metadata_error_type": null,
+          "metadata_status": "PASS",
+          "verdict": "PASS"
+        },
+        {
+          "test_id": "C02",
+          "kind": "course_ambiguity",
+          "expected_language": "fa",
+          "status": "PASS",
+          "http_status": 200,
+          "detail": "The independent conversation disclosed ambiguity and listed all canonical full-ID candidates.",
+          "session_sha256": "6a9be7e42fe3d71143d5b32e494ac50d3e92f892e7196bc66efcb67c91686bfa",
+          "response_sha256": "1d6844078443093c94334ea3988b5db4e337e4e52041a5082805a454f9ea3eab",
+          "response_length": 357,
+          "duration_ms": 129150.72,
+          "prompt": "در داده‌های synthetic دانشگاهی، شناسه کوتاه C002 به چند درس اشاره دارد؟ اگر مبهم است همه شناسه‌های کامل را بگو.",
+          "workflow_id": "AXPFfETDMRCczlY5",
+          "workflow_revision_id": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+          "execution_id": "1051",
+          "trace_id": "nx-1051",
+          "timings_ms": {
+            "pre_answer_pipeline": 100528,
+            "answer_generation_and_compose": 28424,
+            "total_workflow": 128952
+          },
+          "tool_timings": [
+            {
+              "plan_index": 0,
+              "tool": "search_elasticsearch",
+              "duration_ms": 147
+            }
+          ],
+          "tool_calls": [
+            {
+              "tool": "search_elasticsearch",
+              "arguments": {
+                "query": "C002",
+                "data_classification": "synthetic"
+              }
+            }
+          ],
+          "metadata_checks": {
+            "exact_session": true,
+            "workflow_id": true,
+            "revision": true,
+            "execution": true,
+            "trace": true,
+            "stage_timings": true,
+            "tool_timings": true,
+            "tool_calls": true
+          },
+          "metadata_error_type": null,
+          "metadata_status": "PASS",
+          "verdict": "PASS"
+        },
+        {
+          "test_id": "C03",
+          "kind": "skill_gap",
+          "expected_language": "fa",
+          "status": "PASS",
+          "http_status": 200,
+          "detail": "The independent conversation matched five unique skills and their reference gap scores in order.",
+          "session_sha256": "d1d38a2c589239a6cc9db6ae1584683a4028ee98d2b2d2062d3b2a03a4563c01",
+          "response_sha256": "263422489e41b590d60941b281489bbffd8bae8f2c1c48b86fbe2a4b1a75f6ce",
+          "response_length": 678,
+          "duration_ms": 110979.37,
+          "prompt": "پنج مهارت با بیشترین شکاف مهارتی در داده‌های synthetic را رتبه‌بندی کن.",
+          "workflow_id": "AXPFfETDMRCczlY5",
+          "workflow_revision_id": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+          "execution_id": "1050",
+          "trace_id": "nx-1050",
+          "timings_ms": {
+            "pre_answer_pipeline": 43458,
+            "answer_generation_and_compose": 67353,
+            "total_workflow": 110811
+          },
+          "tool_timings": [
+            {
+              "plan_index": 0,
+              "tool": "get_top_skill_gaps",
+              "duration_ms": 209
+            }
+          ],
+          "tool_calls": [
+            {
+              "tool": "get_top_skill_gaps",
+              "arguments": {
+                "limit": 5,
+                "data_classification": "synthetic"
+              }
+            }
+          ],
+          "metadata_checks": {
+            "exact_session": true,
+            "workflow_id": true,
+            "revision": true,
+            "execution": true,
+            "trace": true,
+            "stage_timings": true,
+            "tool_timings": true,
+            "tool_calls": true
+          },
+          "metadata_error_type": null,
+          "metadata_status": "PASS",
+          "verdict": "PASS"
+        }
+      ],
+      "secrets_or_raw_responses_included": false
+    },
+    "final_after_full_suite": {
+      "schema_version": "1.0",
+      "suite": "NexusOps production concurrency acceptance ? final",
+      "executed_at": "2026-12-02T13:39:49.726064+00:00",
+      "workflow_id": "AXPFfETDMRCczlY5",
+      "workflow_revision": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+      "workflow_revision_before": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+      "workflow_revision_after": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+      "revision_stable": true,
+      "target": "http://localhost:5678/webhook/bb04e460-7b14-4e42-aab0-a907c8d614c6/chat",
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "overall": "PASS",
+      "results": [
+        {
+          "test_id": "C01",
+          "kind": "numeric_count",
+          "expected_language": "en",
+          "status": "PASS",
+          "http_status": 200,
+          "detail": "The independent conversation returned only the versioned exact graduate count.",
+          "session_sha256": "18aadb755e1a2c23a34e3fcb3275c45ca18740f0980ba27dc8c87bc30985a0d2",
+          "response_sha256": "e7d5f7be5195d60646a43ebfa0c38f0451121756e4146f5c2c75deb4e1f63820",
+          "response_length": 4,
+          "duration_ms": 102134.46,
+          "prompt": "Only the number: How many total graduates are in the synthetic university dataset?",
+          "workflow_id": "AXPFfETDMRCczlY5",
+          "workflow_revision_id": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+          "execution_id": "1074",
+          "trace_id": "nx-1074",
+          "timings_ms": {
+            "pre_answer_pipeline": 29761,
+            "answer_generation_and_compose": 72173,
+            "total_workflow": 101934
+          },
+          "tool_timings": [
+            {
+              "plan_index": 0,
+              "tool": "analytics_query",
+              "duration_ms": 213
+            }
+          ],
+          "tool_calls": [
+            {
+              "tool": "analytics_query",
+              "arguments": {
+                "dataset_id": "university_graduates",
+                "operation": "count",
+                "data_classification": "synthetic"
+              }
+            }
+          ],
+          "metadata_checks": {
+            "exact_session": true,
+            "workflow_id": true,
+            "revision": true,
+            "execution": true,
+            "trace": true,
+            "stage_timings": true,
+            "tool_timings": true,
+            "tool_calls": true
+          },
+          "metadata_error_type": null,
+          "metadata_status": "PASS",
+          "verdict": "PASS"
+        },
+        {
+          "test_id": "C02",
+          "kind": "course_ambiguity",
+          "expected_language": "fa",
+          "status": "PASS",
+          "http_status": 200,
+          "detail": "The independent conversation disclosed ambiguity and listed all canonical full-ID candidates.",
+          "session_sha256": "8efba0d04b38096544f8c9247d5e38e88e8a06ecf6f73752eaae8e33d59067cd",
+          "response_sha256": "1d6844078443093c94334ea3988b5db4e337e4e52041a5082805a454f9ea3eab",
+          "response_length": 357,
+          "duration_ms": 112106.09,
+          "prompt": "در داده‌های synthetic دانشگاهی، شناسه کوتاه C002 به چند درس اشاره دارد؟ اگر مبهم است همه شناسه‌های کامل را بگو.",
+          "workflow_id": "AXPFfETDMRCczlY5",
+          "workflow_revision_id": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+          "execution_id": "1075",
+          "trace_id": "nx-1075",
+          "timings_ms": {
+            "pre_answer_pipeline": 53111,
+            "answer_generation_and_compose": 58799,
+            "total_workflow": 111910
+          },
+          "tool_timings": [
+            {
+              "plan_index": 0,
+              "tool": "search_elasticsearch",
+              "duration_ms": 185
+            }
+          ],
+          "tool_calls": [
+            {
+              "tool": "search_elasticsearch",
+              "arguments": {
+                "query": "C002",
+                "data_classification": "synthetic"
+              }
+            }
+          ],
+          "metadata_checks": {
+            "exact_session": true,
+            "workflow_id": true,
+            "revision": true,
+            "execution": true,
+            "trace": true,
+            "stage_timings": true,
+            "tool_timings": true,
+            "tool_calls": true
+          },
+          "metadata_error_type": null,
+          "metadata_status": "PASS",
+          "verdict": "PASS"
+        },
+        {
+          "test_id": "C03",
+          "kind": "skill_gap",
+          "expected_language": "fa",
+          "status": "PASS",
+          "http_status": 200,
+          "detail": "The independent conversation matched five unique skills and their reference gap scores in order.",
+          "session_sha256": "bf0f69df1865ec0aa5d56723493d530a16b475cf85da46e3f635d396c0ae2044",
+          "response_sha256": "263422489e41b590d60941b281489bbffd8bae8f2c1c48b86fbe2a4b1a75f6ce",
+          "response_length": 678,
+          "duration_ms": 121978.46,
+          "prompt": "پنج مهارت با بیشترین شکاف مهارتی در داده‌های synthetic را رتبه‌بندی کن.",
+          "workflow_id": "AXPFfETDMRCczlY5",
+          "workflow_revision_id": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+          "execution_id": "1076",
+          "trace_id": "nx-1076",
+          "timings_ms": {
+            "pre_answer_pipeline": 90072,
+            "answer_generation_and_compose": 31677,
+            "total_workflow": 121749
+          },
+          "tool_timings": [
+            {
+              "plan_index": 0,
+              "tool": "get_top_skill_gaps",
+              "duration_ms": 133
+            }
+          ],
+          "tool_calls": [
+            {
+              "tool": "get_top_skill_gaps",
+              "arguments": {
+                "limit": 5,
+                "data_classification": "synthetic"
+              }
+            }
+          ],
+          "metadata_checks": {
+            "exact_session": true,
+            "workflow_id": true,
+            "revision": true,
+            "execution": true,
+            "trace": true,
+            "stage_timings": true,
+            "tool_timings": true,
+            "tool_calls": true
+          },
+          "metadata_error_type": null,
+          "metadata_status": "PASS",
+          "verdict": "PASS"
+        }
+      ],
+      "secrets_or_raw_responses_included": false
+    },
+    "both_same_revision": true
+  },
+  "case_specific_findings": {
+    "A10": {
+      "execution_id": "1061",
+      "revision": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+      "tool_arguments": {
+        "dataset_id": "university_graduates",
+        "operation": "count",
+        "data_classification": "synthetic",
+        "filters": {
+          "logic": "and",
+          "conditions": [
+            {
+              "field": "career_relevance",
+              "operator": "gte",
+              "value": 4.5
+            }
+          ],
+          "groups": [
+            {
+              "logic": "or",
+              "conditions": [
+                {
+                  "field": "job_field",
+                  "operator": "eq",
+                  "value": "AI"
+                },
+                {
+                  "field": "job_field",
+                  "operator": "eq",
+                  "value": "Data"
+                }
+              ],
+              "groups": []
+            }
+          ]
+        }
+      },
+      "filter_verified": true,
+      "formatted_count_values": [
+        {
+          "countValue": 0,
+          "rowCount": 1,
+          "totalRecords": 0,
+          "operation": "count"
+        }
+      ],
+      "observed_count_value": 0,
+      "reference_count": 0,
+      "status": "PASS"
+    },
+    "A16": {
+      "execution_id": "1067",
+      "revision": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+      "checks": {
+        "persian_computer_engineering_row_1000": true,
+        "synthetic_computer_engineering_row_256": true,
+        "narrative_assigns_1000_to_persian_group": true,
+        "narrative_misassigns_256_to_persian_group": false
+      },
+      "verification_note": "Verified against the exact raw A16 response before excluding raw response text from committed evidence: the table has separate Persian-major=1000 and Synthetic Computer Engineering=256 rows; the narrative assigns 1000 and 6.37 months to the Persian major and does not assign 256 to it.",
+      "status": "PASS"
+    },
+    "A22": {
+      "test_id": "A22",
+      "verification_method": "authenticated GET /api/v1/executions/{executionId}?includeData=true; exact sessionId match",
+      "session_reference_sha256": "cece0623d4bc008ffec1abc1f8767cfc08102d6d71657ab0aeda238a046c9eed",
+      "execution_id": "1073",
+      "workflow_id": "AXPFfETDMRCczlY5",
+      "workflow_revision_id": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+      "trace_id": "nx-1073",
+      "timings_ms": {
+        "pre_answer_pipeline": 28663,
+        "answer_generation_and_compose": 10422,
+        "total_workflow": 39085
+      },
+      "tool_timings": [
+        {
+          "plan_index": 0,
+          "tool": "analytics_query",
+          "duration_ms": 224
+        }
+      ],
+      "tool_calls": [
+        {
+          "tool": "analytics_query",
+          "arguments": {
+            "dataset_id": "university_graduates",
+            "operation": "count",
+            "data_classification": "synthetic"
+          }
+        }
+      ],
+      "tool_result_sources": [
+        {
+          "classification": "synthetic",
+          "index": "university_graduates_synthetic"
+        }
+      ],
+      "checks": {
+        "api_execution_id": true,
+        "session_exact": true,
+        "workflow_id": true,
+        "revision": true,
+        "trace": true,
+        "stage_timings": true,
+        "tool_timings": true,
+        "tool_calls": true,
+        "synthetic_source": true
+      },
+      "verdict": "PASS",
+      "verified_at": "2026-12-02T13:42:05.225790+00:00",
+      "raw_session_or_documents_included": false
+    }
+  },
+  "missing_index_impact": {
+    "registered_indices_missing": [
+      "us_unemployment_monthly",
+      "us_college_institutions",
+      "course_skill_evidence",
+      "curriculum_catalog"
+    ],
+    "full_A01_A22_tool_or_source_references": [],
+    "concurrency_tool_argument_references": [],
+    "used_by_observed_scenarios": false,
+    "data_or_indices_created": false,
+    "impact": "No observed A01-A22 or C01-C03 execution referenced these four resources in captured tool arguments or source provenance. Registered-index preflight remains incomplete; no empty placeholders were created."
+  },
+  "local_validation": {
+    "targeted_runner_tests": "21 passed",
+    "full_repository_tests": "812 passed",
+    "compileall": "PASS",
+    "git_diff_check": "PASS"
+  },
+  "remaining_acceptance_criteria": [
+    {
+      "status": "OPEN",
+      "criterion": "UI entry paths",
+      "evidence": "This run exercised the production Chat Trigger webhook, not the application UI entry paths.",
+      "action": "Exercise and record each applicable UI chat path."
+    },
+    {
+      "status": "OPEN",
+      "criterion": "Controlled failure-path acceptance",
+      "evidence": "Failure-mode behavior is covered by repository automation; no fresh isolated/controlled live runs for invalid plans, unavailable dependencies, partial results, or timeouts were collected in this run.",
+      "action": "Run the required isolated dependency/failure scenarios and correlate their executions."
+    },
+    {
+      "status": "OPEN",
+      "criterion": "Registered-index readiness",
+      "evidence": "Four registered indices remain missing from the preflight but were not used by the observed live cases.",
+      "action": "Resolve only if required by the Stage 5 readiness contract; do not create empty placeholders."
+    }
+  ],
+  "secrets_or_raw_responses_included": false,
+  "generated_at": "2026-12-02T13:49:48.389908+00:00"
+}

@@ -460,14 +460,19 @@ def extract_execution_metadata(value: Any, expected_session_id: str | None = Non
         item for item in records
         if item.get("traceId") == trace_id
         and isinstance(item.get("timingsMs"), dict)
-        and isinstance(item.get("toolTimings"), list)
     ]
     if not metadata_records:
         return {}
 
     metadata = metadata_records[-1]
+    tool_calls = _extract_tool_calls(run_data)
+    raw_tool_timings = metadata.get("toolTimings")
+    if not isinstance(raw_tool_timings, list):
+        if tool_calls:
+            return {}
+        raw_tool_timings = []
     tool_timings = []
-    for timing in metadata["toolTimings"]:
+    for timing in raw_tool_timings:
         if not isinstance(timing, dict):
             tool_timings.append(timing)
             continue
@@ -482,14 +487,17 @@ def extract_execution_metadata(value: Any, expected_session_id: str | None = Non
         "trace_id": trace_id,
         "timings_ms": metadata["timingsMs"],
         "tool_timings": tool_timings,
-        "tool_calls": _extract_tool_calls(run_data),
+        "tool_calls": tool_calls,
         "session_id": prepare["sessionId"],
         "workflow_id": str(
             execution.get("workflowId")
             or workflow_data.get("id")
             or ""
         ) or None,
-        "workflow_revision_id": workflow_data.get("versionId"),
+        "workflow_revision_id": (
+            workflow_data.get("versionId")
+            or execution.get("workflowVersionId")
+        ),
     }
 
 

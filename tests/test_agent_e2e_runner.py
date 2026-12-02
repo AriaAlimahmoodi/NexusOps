@@ -325,6 +325,92 @@ def test_execution_metadata_lookup_paginates_and_matches_session(monkeypatch):
     }]
 
 
+def test_execution_metadata_uses_n8n_api_workflow_version_field():
+    timing_data = {
+        "pre_answer_pipeline": 20,
+        "answer_generation_and_compose": 50,
+        "total_workflow": 70,
+    }
+    execution_data = {
+        "id": 78,
+        "workflowId": "workflow-live",
+        "workflowVersionId": "revision-api",
+        "data": {
+            "resultData": {
+                "runData": {
+                    "Prepare Input": [{
+                        "json": {
+                            "sessionId": "session-api",
+                            "traceId": "nx-api",
+                        }
+                    }],
+                    "Compose Final": [{
+                        "json": {
+                            "traceId": "nx-api",
+                            "timingsMs": timing_data,
+                            "toolTimings": [{
+                                "tool": "get_top_skill_gaps",
+                                "durationMs": 5,
+                            }],
+                        }
+                    }],
+                }
+            }
+        },
+    }
+
+    found = runner.extract_execution_metadata(
+        execution_data,
+        expected_session_id="session-api",
+    )
+
+    assert found["workflow_id"] == "workflow-live"
+    assert found["workflow_revision_id"] == "revision-api"
+    assert found["execution_id"] == "78"
+
+
+def test_execution_metadata_accepts_no_tool_out_of_scope_trace():
+    timing_data = {
+        "pre_answer_pipeline": 20,
+        "answer_generation_and_compose": 10,
+        "total_workflow": 30,
+    }
+    execution_data = {
+        "id": 79,
+        "workflowId": "workflow-live",
+        "workflowVersionId": "revision-api",
+        "data": {
+            "resultData": {
+                "runData": {
+                    "Prepare Input": [{
+                        "data": {"main": [[{"json": {
+                            "sessionId": "session-out-of-scope",
+                            "traceId": "nx-out-of-scope",
+                        }}]]}
+                    }],
+                    "Out of Scope Reply": [{
+                        "data": {"main": [[{"json": {
+                            "traceId": "nx-out-of-scope",
+                            "timingsMs": timing_data,
+                        }}]]}
+                    }],
+                }
+            }
+        },
+    }
+
+    found = runner.extract_execution_metadata(
+        execution_data,
+        expected_session_id="session-out-of-scope",
+    )
+
+    assert found["execution_id"] == "79"
+    assert found["trace_id"] == "nx-out-of-scope"
+    assert found["timings_ms"] == timing_data
+    assert found["tool_timings"] == []
+    assert found["tool_calls"] == []
+
+
 def test_execution_metadata_is_looked_up_even_when_response_assertion_fails(
     monkeypatch, tmp_path, capsys
 ):

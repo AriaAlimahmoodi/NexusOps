@@ -1,0 +1,51 @@
+{
+  "test_id": "A22",
+  "verification_method": "authenticated GET /api/v1/executions/{executionId}?includeData=true; exact sessionId match",
+  "session_reference_sha256": "cece0623d4bc008ffec1abc1f8767cfc08102d6d71657ab0aeda238a046c9eed",
+  "execution_id": "1073",
+  "workflow_id": "AXPFfETDMRCczlY5",
+  "workflow_revision_id": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+  "trace_id": "nx-1073",
+  "timings_ms": {
+    "pre_answer_pipeline": 28663,
+    "answer_generation_and_compose": 10422,
+    "total_workflow": 39085
+  },
+  "tool_timings": [
+    {
+      "plan_index": 0,
+      "tool": "analytics_query",
+      "duration_ms": 224
+    }
+  ],
+  "tool_calls": [
+    {
+      "tool": "analytics_query",
+      "arguments": {
+        "dataset_id": "university_graduates",
+        "operation": "count",
+        "data_classification": "synthetic"
+      }
+    }
+  ],
+  "tool_result_sources": [
+    {
+      "classification": "synthetic",
+      "index": "university_graduates_synthetic"
+    }
+  ],
+  "checks": {
+    "api_execution_id": true,
+    "session_exact": true,
+    "workflow_id": true,
+    "revision": true,
+    "trace": true,
+    "stage_timings": true,
+    "tool_timings": true,
+    "tool_calls": true,
+    "synthetic_source": true
+  },
+  "verdict": "PASS",
+  "verified_at": "2026-12-02T13:42:05.225790+00:00",
+  "raw_session_or_documents_included": false
+}

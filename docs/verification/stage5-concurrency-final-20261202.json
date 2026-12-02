@@ -1,0 +1,172 @@
+{
+  "schema_version": "1.0",
+  "suite": "NexusOps production concurrency acceptance ? final",
+  "executed_at": "2026-12-02T13:39:49.726064+00:00",
+  "workflow_id": "AXPFfETDMRCczlY5",
+  "workflow_revision": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+  "workflow_revision_before": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+  "workflow_revision_after": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+  "revision_stable": true,
+  "target": "http://localhost:5678/webhook/bb04e460-7b14-4e42-aab0-a907c8d614c6/chat",
+  "total": 3,
+  "passed": 3,
+  "failed": 0,
+  "overall": "PASS",
+  "results": [
+    {
+      "test_id": "C01",
+      "kind": "numeric_count",
+      "expected_language": "en",
+      "status": "PASS",
+      "http_status": 200,
+      "detail": "The independent conversation returned only the versioned exact graduate count.",
+      "session_sha256": "18aadb755e1a2c23a34e3fcb3275c45ca18740f0980ba27dc8c87bc30985a0d2",
+      "response_sha256": "e7d5f7be5195d60646a43ebfa0c38f0451121756e4146f5c2c75deb4e1f63820",
+      "response_length": 4,
+      "duration_ms": 102134.46,
+      "prompt": "Only the number: How many total graduates are in the synthetic university dataset?",
+      "workflow_id": "AXPFfETDMRCczlY5",
+      "workflow_revision_id": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+      "execution_id": "1074",
+      "trace_id": "nx-1074",
+      "timings_ms": {
+        "pre_answer_pipeline": 29761,
+        "answer_generation_and_compose": 72173,
+        "total_workflow": 101934
+      },
+      "tool_timings": [
+        {
+          "plan_index": 0,
+          "tool": "analytics_query",
+          "duration_ms": 213
+        }
+      ],
+      "tool_calls": [
+        {
+          "tool": "analytics_query",
+          "arguments": {
+            "dataset_id": "university_graduates",
+            "operation": "count",
+            "data_classification": "synthetic"
+          }
+        }
+      ],
+      "metadata_checks": {
+        "exact_session": true,
+        "workflow_id": true,
+        "revision": true,
+        "execution": true,
+        "trace": true,
+        "stage_timings": true,
+        "tool_timings": true,
+        "tool_calls": true
+      },
+      "metadata_error_type": null,
+      "metadata_status": "PASS",
+      "verdict": "PASS"
+    },
+    {
+      "test_id": "C02",
+      "kind": "course_ambiguity",
+      "expected_language": "fa",
+      "status": "PASS",
+      "http_status": 200,
+      "detail": "The independent conversation disclosed ambiguity and listed all canonical full-ID candidates.",
+      "session_sha256": "8efba0d04b38096544f8c9247d5e38e88e8a06ecf6f73752eaae8e33d59067cd",
+      "response_sha256": "1d6844078443093c94334ea3988b5db4e337e4e52041a5082805a454f9ea3eab",
+      "response_length": 357,
+      "duration_ms": 112106.09,
+      "prompt": "در داده‌های synthetic دانشگاهی، شناسه کوتاه C002 به چند درس اشاره دارد؟ اگر مبهم است همه شناسه‌های کامل را بگو.",
+      "workflow_id": "AXPFfETDMRCczlY5",
+      "workflow_revision_id": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+      "execution_id": "1075",
+      "trace_id": "nx-1075",
+      "timings_ms": {
+        "pre_answer_pipeline": 53111,
+        "answer_generation_and_compose": 58799,
+        "total_workflow": 111910
+      },
+      "tool_timings": [
+        {
+          "plan_index": 0,
+          "tool": "search_elasticsearch",
+          "duration_ms": 185
+        }
+      ],
+      "tool_calls": [
+        {
+          "tool": "search_elasticsearch",
+          "arguments": {
+            "query": "C002",
+            "data_classification": "synthetic"
+          }
+        }
+      ],
+      "metadata_checks": {
+        "exact_session": true,
+        "workflow_id": true,
+        "revision": true,
+        "execution": true,
+        "trace": true,
+        "stage_timings": true,
+        "tool_timings": true,
+        "tool_calls": true
+      },
+      "metadata_error_type": null,
+      "metadata_status": "PASS",
+      "verdict": "PASS"
+    },
+    {
+      "test_id": "C03",
+      "kind": "skill_gap",
+      "expected_language": "fa",
+      "status": "PASS",
+      "http_status": 200,
+      "detail": "The independent conversation matched five unique skills and their reference gap scores in order.",
+      "session_sha256": "bf0f69df1865ec0aa5d56723493d530a16b475cf85da46e3f635d396c0ae2044",
+      "response_sha256": "263422489e41b590d60941b281489bbffd8bae8f2c1c48b86fbe2a4b1a75f6ce",
+      "response_length": 678,
+      "duration_ms": 121978.46,
+      "prompt": "پنج مهارت با بیشترین شکاف مهارتی در داده‌های synthetic را رتبه‌بندی کن.",
+      "workflow_id": "AXPFfETDMRCczlY5",
+      "workflow_revision_id": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+      "execution_id": "1076",
+      "trace_id": "nx-1076",
+      "timings_ms": {
+        "pre_answer_pipeline": 90072,
+        "answer_generation_and_compose": 31677,
+        "total_workflow": 121749
+      },
+      "tool_timings": [
+        {
+          "plan_index": 0,
+          "tool": "get_top_skill_gaps",
+          "duration_ms": 133
+        }
+      ],
+      "tool_calls": [
+        {
+          "tool": "get_top_skill_gaps",
+          "arguments": {
+            "limit": 5,
+            "data_classification": "synthetic"
+          }
+        }
+      ],
+      "metadata_checks": {
+        "exact_session": true,
+        "workflow_id": true,
+        "revision": true,
+        "execution": true,
+        "trace": true,
+        "stage_timings": true,
+        "tool_timings": true,
+        "tool_calls": true
+      },
+      "metadata_error_type": null,
+      "metadata_status": "PASS",
+      "verdict": "PASS"
+    }
+  ],
+  "secrets_or_raw_responses_included": false
+}

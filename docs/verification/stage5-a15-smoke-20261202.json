@@ -1,0 +1,57 @@
+{
+  "test_id": "A15",
+  "prompt": "اثربخشی درس C013 را بر اساس داده‌های موجود تحلیل کن.",
+  "http_status": 200,
+  "response_status": "PASS",
+  "response_detail": "The short ID is explicitly ambiguous and all canonical candidates are listed.",
+  "response_sha256": "6d414669412b408e7b0868e41f86d44652dab6f78c6f33e9ad54e8df062c72a4",
+  "response_length": 388,
+  "session_reference_sha256": "7b0b4ca8c0991bb2fb6bc0cdac88278c3a9d385cdd1fd9b9c357b49b0dd60810",
+  "workflow_id": "AXPFfETDMRCczlY5",
+  "workflow_revision_id": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+  "execution_id": "1048",
+  "trace_id": "nx-1048",
+  "timings_ms": {
+    "pre_answer_pipeline": 56977,
+    "answer_generation_and_compose": 39409,
+    "total_workflow": 96386
+  },
+  "tool_timings": [
+    {
+      "plan_index": 0,
+      "tool": "analyze_university_market",
+      "duration_ms": 449
+    }
+  ],
+  "tool_calls": [
+    {
+      "tool": "analyze_university_market",
+      "arguments": {
+        "analysis_type": "course_effectiveness",
+        "limit": 10,
+        "course_id": "C013"
+      }
+    }
+  ],
+  "metadata_checks": {
+    "workflow_identity": true,
+    "execution_revision": true,
+    "trace": true,
+    "stage_timings": true,
+    "tool_timings": true,
+    "revision_unchanged": true,
+    "course_effectiveness_tool_call": true,
+    "synthetic_classification_from_tool_result": true
+  },
+  "metadata_error_type": null,
+  "metadata_status": "PASS",
+  "executed_at": "2026-12-02T13:13:25.984827+00:00",
+  "verdict": "PASS",
+  "tool_argument_data_classification": "not supplied by analyze_university_market call",
+  "tool_result_sources": [
+    {
+      "classification": "synthetic",
+      "index": "course_graduate_records_synthetic"
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0",
+  "report_id": "nexusops-stage5-final-acceptance-2026-12-02",
+  "audit_stage": 5,
+  "scope": "Production workflow acceptance on the Windows environment",
+  "verdict": "OPEN",
+  "repository": {
+    "name": "AriaAlimahmoodi/NexusOps",
+    "branch": "nexusops-development",
+    "source_head_before_evidence_commit": "90439f5c19b377a73f49028f7bc6c150b7bde3db"
+  },
+  "runtime": {
+    "workflow_id": "AXPFfETDMRCczlY5",
+    "published_revision": "25ab1a84-2a5d-462c-96c3-61196ab5107c",
+    "production_chat_url": "http://localhost:5678/webhook/bb04e460-7b14-4e42-aab0-a907c8d614c6/chat",
+    "active_and_revision_stable": true
+  },
+  "live_results": {
+    "A01_A22": {
+      "total": 22,
+      "http_200": 22,
+      "response_assertions_passed": 22,
+      "execution_metadata_passed": 22,
+      "verdict": "PASS",
+      "evidence": "stage5-live-evidence-final-20261202.json"
+    },
+    "concurrency": {
+      "total": 3,
+      "passed": 3,
+      "verdict": "PASS",
+      "executions": {
+        "C01": "1074",
+        "C02": "1075",
+        "C03": "1076"
+      },
+      "evidence": "stage5-concurrency-final-20261202.json"
+    },
+    "A15": {
+      "verdict": "PASS",
+      "execution_id": "1048",
+      "note": "The tool arguments omit classification, while stored tool result provenance identifies synthetic data."
+    },
+    "A10": {
+      "verdict": "PASS",
+      "observed_count": 0,
+      "filter": "career_relevance >= 4.5 AND (job_field = AI OR job_field = Data)"
+    },
+    "A16": {
+      "verdict": "PASS",
+      "execution_id": "1067",
+      "persian_major_count": 1000,
+      "distinct_synthetic_major_count": 256,
+      "narrative_consistent": true
+    },
+    "A22": {
+      "verdict": "PASS",
+      "execution_id": "1073",
+      "trace_id": "nx-1073",
+      "authenticated_execution_api_and_exact_session_match": true,
+      "evidence": "stage5-a22-api-verification-20261202.json"
+    },
+    "A04_no_tool_recheck": {
+      "verdict": "PASS",
+      "execution_id": "1077",
+      "evidence": "stage5-a04-recheck-20261202.json"
+    }
+  },
+  "local_validation": {
+    "full_repository_tests": {
+      "passed": 812,
+      "failed": 0
+    },
+    "compileall": "PASS",
+    "git_diff_check": "PASS"
+  },
+  "missing_registered_indices": {
+    "names": [
+      "us_unemployment_monthly",
+      "us_college_institutions",
+      "course_skill_evidence",
+      "curriculum_catalog"
+    ],
+    "referenced_by_observed_live_scenarios": false,
+    "empty_indices_created": false,
+    "readiness": "OPEN"
+  },
+  "remaining_acceptance_criteria": [
+    {
+      "status": "OPEN",
+      "criterion": "Applicable application UI entry paths",
+      "action": "Exercise each applicable UI path and correlate its execution."
+    },
+    {
+      "status": "OPEN",
+      "criterion": "Controlled live failure-path scenarios",
+      "action": "Exercise invalid plan, unavailable dependency, partial result, and timeout on an isolated controlled path."
+    },
+    {
+      "status": "OPEN",
+      "criterion": "Registered-index readiness",
+      "action": "Resolve against the Stage 5 readiness contract without creating empty placeholders."
+    }
+  ],
+  "ci_for_evidence_commit": "PENDING_AFTER_PUSH",
+  "secrets_or_raw_responses_included": false
+}
