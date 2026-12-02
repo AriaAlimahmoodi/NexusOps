@@ -327,6 +327,63 @@ Do not delete the external backup after the drill; retain it according to the
 project's backup-retention policy.
 
 
+## Stage 5 audit acceptance — 2026-12-02
+
+**Verdict: OPEN.** This record applies only to Stage 5 of the six-stage audit.
+Machine-readable evidence is in
+[`stage5-acceptance-20261202.json`](./stage5-acceptance-20261202.json).
+
+### Environment and evidence boundary
+
+The verified checkout is `nexusops-development` at base commit
+`57348f469b23cb06e1f6224ca8e64e904c2db404`. The Windows host reports Python
+3.15.1, Node.js 24.22.1, and the installed n8n package 2.45.6. Local listeners
+were present for n8n (5678), MCP (8001), Elasticsearch (9200), and Ollama
+(11434). Ollama exposed `qwen3:4b` and `bge-m3:latest`.
+
+The latest existing A01–A22 report remains historical evidence:
+`reports/agent-e2e-live-20261202-090827.json` records 12 PASS / 10 FAIL and
+HTTP 200 for all requests, but contains no session, workflow, execution, or
+trace IDs. Its answers therefore cannot be correlated to executions or used
+to validate the repaired workflow. The report and the pre-existing untracked
+`reports/` directory were preserved and are not part of this commit.
+
+The last previously verified production workflow identity was
+`AXPFfETDMRCczlY5`, revision `8e3f4a76-f275-461e-b9a8-414421a81b7f`; it was
+not revalidated during this run. The repository workflow export uses the
+different inactive ID `tful5Cg4acuqsUTJ`. An unauthenticated read-only request
+to `http://localhost:5678/api/v1/workflows?limit=1` returned HTTP 401. The
+ignored `.env` has no n8n API key or workflow ID configured. No credentials
+were guessed, and no workflow write or publication was attempted.
+
+The authenticated local runtime preflight found Elasticsearch 9.5.5,
+`qwen3:4b`, and all required MCP tools. Its overall result was false because
+four other registered indices were absent:
+`us_unemployment_monthly`, `us_college_institutions`,
+`course_skill_evidence`, and `curriculum_catalog`. The six other registered
+indices were present. This preflight result is retained as a separate finding;
+no dataset or index was modified.
+
+### Acceptance gates
+
+| Gate | Status | Evidence from this run | Remaining action |
+|---|---|---|---|
+| Local service reachability | PASS | n8n health HTTP 200; Elasticsearch 9.5.5; Ollama model available; MCP listener active | None for reachability |
+| Current n8n workflow discovery and revision | BLOCKED | Workflow-list API returned 401; no n8n API credential configured. Prior identity is historical only. | Provide an authorized local n8n API credential; list, fetch, and back up the active workflow before any write. |
+| Current Production Chat Trigger execution | BLOCKED | Historical 22 requests were HTTP 200 but lack all correlation IDs. No post-repair production request was sent. | Publish only after workflow backup, then run A01–A22 and capture session/execution/trace metadata. |
+| MCP initialize and session negotiation | PASS | Streamable HTTP initialize returned 200; negotiated protocol `2024-11-05`; initialized notification returned 202. Session IDs were not retained. | None for host-side handshake. |
+| MCP tools/list and read-only synthetic call | PASS | 14 tools listed; `get_top_skill_gaps` was called with `data_classification=synthetic`, HTTP 200, no JSON-RPC or tool error. | Repeat through the published n8n workflow for end-to-end acceptance. |
+| Insufficient evidence, invalid plans, unavailable dependencies, partial results, timeouts, and isolation | PASS — automated tests only | Covered by `tests/test_gap_priority.py`, `tests/test_advanced_analytics_planning.py`, `tests/test_ollama_semantic_assist.py`, `tests/test_university_market_analytics.py`, `tests/test_reliability_acceptance.py`, and `tests/test_workflow_response_contract.py`. Full suite passed locally. | Run the applicable cases through the published workflow; the unit/isolated checks are not live evidence. |
+| Full A01–A22 against one code/workflow revision | BLOCKED | Not repeated against the old published revision; repository workflow changes remain unpublished because n8n API access is unavailable. | Restore n8n API access, back up/publish the verified intended workflow, then run the full suite. |
+| Local repository tests and static checks | PASS | `python -m pytest -q`: 800 passed; `python -m compileall -q .` and `git diff --check` passed. | CI must be checked for the pushed commit. |
+| CI and release acceptance | BLOCKED | No commit or push was made before this record; no CI result exists for these changes. | Commit/push the relevant changes, inspect CI for the exact commit, then complete blocked live gates. |
+
+The four missing registered indices are not silently treated as a clean
+preflight. They remain a separate readiness finding and must be reconciled
+with the intended runtime scope. Neither the old 12/22 run nor the new
+host-side MCP call closes the live chat acceptance gate.
+
+
 ## 11. Phase 4 execution record — 2026-11-12
 
 The repository already contains three distinct acceptance layers and they must remain separate:

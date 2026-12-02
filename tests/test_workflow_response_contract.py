@@ -153,7 +153,8 @@ def test_exact_course_lookup_uses_canonical_course_catalog_indexes():
     code = _node("Format Result")["parameters"]["jsCode"]
     assert '["university_courses", "university_courses_synthetic", "university_courses_real"].includes(hit.index)' in code
     assert '["university_graduates", "university_graduates_synthetic", "university_graduates_real"].includes(hit.index)' in code
-    assert "requestedCourseIds.includes" in code
+    assert "requestedCourseIds.some(requestedId =>" in code
+    assert 'actualId.endsWith("-" + requestedId)' in code
     assert "seenDocuments" in code
 
 

@@ -251,25 +251,84 @@ def test_domain_tool_results_are_compatible_with_python_mcp_evidence_validation(
     def fake(arguments):
         if arguments["group_by"] == ["course_id", "course_name"]:
             return _success("course_graduate_records", [{
-                "group": {"course_id": "C013", "course_name": "رایانش ابری"},
+                "group": {
+                    "course_id": "SYN-IR-SUT-MSC-SW-C013",
+                    "course_name": "مفاهیم پیشرفته علوم نظری کامپیوتر",
+                },
                 "metrics": {"relationship_records": 5},
             }])
         return _success("course_graduate_records", [{
-            "group": {"course_id": "C013", "course_name": "رایانش ابری", "job_field": "DevOps"},
+            "group": {
+                "course_id": "SYN-IR-SUT-MSC-SW-C013",
+                "course_name": "مفاهیم پیشرفته علوم نظری کامپیوتر",
+                "job_field": "DevOps",
+            },
             "metrics": {"job_field_relationship_records": 5},
         }])
 
     monkeypatch.setattr(domain, "run_analytics_query", fake)
-    result = domain.analyze_university_market("course_effectiveness", course_id="C013")
+    course_id = "SYN-IR-SUT-MSC-SW-C013"
+    result = domain.analyze_university_market(
+        "course_effectiveness", course_id=course_id
+    )
     plan = QueryPlan(
         tool_name="analyze_university_market",
-        arguments={"analysis_type": "course_effectiveness", "limit": 10, "course_id": "C013"},
-        requested_entities=[{"type": "course_id", "value": "C013"}],
+        arguments={
+            "analysis_type": "course_effectiveness",
+            "limit": 10,
+            "course_id": course_id,
+        },
+        requested_entities=[{"type": "course_id", "value": course_id}],
     )
 
     valid, message = validate_mcp_result(plan, result)
     assert valid, message
-    assert result["results"][0]["course_id"] == "C013"
+    assert result["results"][0]["course_id"] == course_id
+
+
+def test_short_course_effectiveness_id_returns_ambiguity_without_aggregating(
+    monkeypatch,
+):
+    candidates = [
+        {
+            "course_id": "SYN-IR-FUM-MSC-SW-C013",
+            "course_name": "توصیف و وارسی برنامه‌ها",
+        },
+        {
+            "course_id": "SYN-IR-SUT-MSC-SW-C013",
+            "course_name": "مفاهیم پیشرفته علوم نظری کامپیوتر",
+        },
+        {
+            "course_id": "SYN-IR-SUT-PHD-SW-C013",
+            "course_name": "مفاهیم پیشرفته علوم نظری کامپیوتر",
+        },
+    ]
+    monkeypatch.setattr(
+        domain,
+        "resolve_course_identifier",
+        lambda course_id, classification: {
+            "status": "ambiguous",
+            "requested_course_id": course_id,
+            "resolved_course_id": None,
+            "candidates": candidates,
+        },
+    )
+    monkeypatch.setattr(
+        domain,
+        "run_analytics_query",
+        lambda _arguments: (_ for _ in ()).throw(
+            AssertionError("an ambiguous short ID must not run course analytics")
+        ),
+    )
+
+    result = domain.analyze_university_market(
+        "course_effectiveness", course_id="C013"
+    )
+
+    assert result["status"] == "success"
+    assert result["entity_resolution"]["status"] == "ambiguous"
+    assert result["entity_resolution"]["candidates"] == candidates
+    assert result["rows"] == []
 
 
 def test_aggregate_domain_sections_expose_results_alias_for_mcp_client(monkeypatch):

@@ -57,7 +57,80 @@ def test_top_skill_gaps_requires_synthetic_alias_and_classification_filter(monke
     assert call["index"] == get_dataset_index("skill_mapping", "synthetic")
     assert call["index"] != get_dataset_index("skill_mapping", "real")
     assert _classification_values(call["query"]) == ["synthetic"]
+    assert call["size"] == 0
+    assert call["aggs"]["top_skills"]["terms"]["field"] == "skill"
+    assert call["aggs"]["top_skills"]["terms"]["order"] == [
+        {"maximum_market_gap": "desc"},
+        {"_key": "asc"},
+    ]
     assert result["analysis"] == "top_skill_gaps"
+    assert result["ranking_unit"] == "skill"
+    assert result["ranking_metric"] == "maximum_market_gap_across_associated_courses"
+    assert client.closed
+
+
+def test_top_skill_gaps_returns_unique_skill_buckets_and_max_gap_witnesses(
+    monkeypatch,
+):
+    import tools.analytics as analytics
+
+    client = FakeElasticsearch()
+    client.response = {
+        "aggregations": {
+            "top_skills": {
+                "buckets": [
+                    {
+                        "key": "algorithms",
+                        "maximum_market_gap": {"value": 4.41},
+                        "representative_course": {
+                            "hits": {
+                                "hits": [{
+                                    "_source": {
+                                        "course_id": "SYN-IR-FUM-MSC-SW-C002",
+                                        "course_name": "Advanced Algorithms",
+                                        "course_coverage": 0.59,
+                                        "market_demand": 5.0,
+                                        "market_gap": 4.41,
+                                    }
+                                }]
+                            }
+                        },
+                    },
+                    {
+                        "key": "databases",
+                        "maximum_market_gap": {"value": 3.04},
+                        "representative_course": {
+                            "hits": {
+                                "hits": [{
+                                    "_source": {
+                                        "course_id": "SYN-IR-SUT-MSC-SW-C020",
+                                        "course_name": "Semantic Web",
+                                        "course_coverage": 1.96,
+                                        "market_demand": 5.0,
+                                        "market_gap": 3.04,
+                                    }
+                                }]
+                            }
+                        },
+                    },
+                ]
+            }
+        }
+    }
+    monkeypatch.setattr(analytics, "get_elasticsearch_client", lambda: client)
+
+    result = analytics.get_top_skill_gaps(
+        limit=2,
+        data_classification="synthetic",
+    )
+
+    assert [row["ranked_skill"] for row in result["results"]] == [
+        "algorithms",
+        "databases",
+    ]
+    assert len({row["ranked_skill"] for row in result["results"]}) == 2
+    assert result["results"][0]["market_gap"] == 4.41
+    assert result["results"][0]["associated_course_id"] == "SYN-IR-FUM-MSC-SW-C002"
     assert client.closed
 
 
@@ -186,7 +259,7 @@ def test_course_identifier_search_checks_only_relevant_synthetic_indexes(
     monkeypatch.setattr(search, "get_elasticsearch_client", lambda: client)
 
     result = json.loads(search.search_elasticsearch(
-        "C002",
+        "SYN-IR-SUT-BSC-CE-C001",
         data_classification="synthetic",
     ))
 
@@ -202,6 +275,68 @@ def test_course_identifier_search_checks_only_relevant_synthetic_indexes(
         _classification_values(call["query"]) == ["synthetic"]
         for call in client.search_calls
     )
+
+
+def test_short_course_identifier_fails_with_explicit_ambiguity(monkeypatch):
+    import json
+    import tools.search as search
+
+    client = FakeElasticsearch()
+    client.response = {
+        "aggregations": {
+            "course_candidates": {
+                "buckets": [
+                    {
+                        "key": "SYN-IR-FUM-MSC-SW-C002",
+                        "course_names": {"buckets": [{"key": "Advanced Algorithms"}]},
+                    },
+                    {
+                        "key": "SYN-IR-SUT-BSC-CE-C002",
+                        "course_names": {"buckets": [{"key": "Algorithm Design"}]},
+                    },
+                ]
+            }
+        }
+    }
+    monkeypatch.setattr(search, "get_elasticsearch_client", lambda: client)
+
+    result = json.loads(search.search_elasticsearch(
+        "C002",
+        data_classification="synthetic",
+    ))
+
+    assert result["entity_resolution"]["status"] == "ambiguous"
+    assert result["entity_resolution"]["requested_course_id"] == "C002"
+    assert [item["course_id"] for item in result["entity_resolution"]["candidates"]] == [
+        "SYN-IR-FUM-MSC-SW-C002",
+        "SYN-IR-SUT-BSC-CE-C002",
+    ]
+    assert client.search_calls[0]["index"] == get_dataset_index(
+        "university_courses", "synthetic"
+    )
+    assert _classification_values(client.search_calls[0]["query"]) == ["synthetic"]
+    assert client.closed
+
+
+def test_short_course_identifier_reports_no_data_without_guessing(monkeypatch):
+    import json
+    import tools.search as search
+
+    client = FakeElasticsearch()
+    client.response = {
+        "aggregations": {"course_candidates": {"buckets": []}}
+    }
+    monkeypatch.setattr(search, "get_elasticsearch_client", lambda: client)
+
+    result = json.loads(search.search_elasticsearch(
+        "C999",
+        data_classification="synthetic",
+    ))
+
+    assert result["entity_resolution"]["status"] == "not_found"
+    assert result["entity_resolution"]["candidates"] == []
+    assert result["results"] == []
+    assert client.closed
 
 
 def test_analytics_adapter_enforces_registered_target_and_classification():

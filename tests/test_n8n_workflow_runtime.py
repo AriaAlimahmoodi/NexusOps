@@ -204,6 +204,58 @@ def test_top_skill_gap_fallback_requires_synthetic_classification():
     assert validated["plan"]["arguments"]["data_classification"] == "synthetic"
 
 
+def test_course_gap_plan_sorts_by_aggregated_gap_before_limiting_buckets():
+    question = "بیشترین شکاف مهارتی در کدام درس‌ها مشاهده می‌شود؟"
+    validated = _run_node_code(
+        "Validate Plan",
+        [{"json": {"text": "unsupported"}}],
+        {"Prepare Input": [{"json": _prepare(question)}]},
+    )[0]["json"]
+
+    assert validated["valid"] is True
+    arguments = validated["plan"]["arguments"]
+    assert validated["plan"]["tool"] == "analytics_query"
+    assert arguments["dataset_id"] == "skill_mapping"
+    assert arguments["group_by"] == ["course_id", "course_name"]
+    assert arguments["metrics"][0] == {
+        "function": "max",
+        "field": "market_gap",
+        "alias": "max_market_gap",
+    }
+    assert arguments["sort"][0] == {
+        "field": "max_market_gap",
+        "order": "desc",
+    }
+
+
+def test_nested_graduate_filter_is_preserved_in_deterministic_count_plan():
+    question = (
+        "تعداد فارغ‌التحصیلانی را محاسبه کن که حوزه شغلی آن‌ها AI یا Data است "
+        "و ارتباط شغل با رشته حداقل 4.5 است."
+    )
+    validated = _run_node_code(
+        "Validate Plan",
+        [{"json": {"text": "unsupported"}}],
+        {"Prepare Input": [{"json": _prepare(question)}]},
+    )[0]["json"]
+
+    assert validated["valid"] is True
+    arguments = validated["plan"]["arguments"]
+    assert validated["plan"]["tool"] == "analytics_query"
+    assert arguments["operation"] == "count"
+    assert arguments["filters"]["conditions"] == [
+        {"field": "career_relevance", "operator": "gte", "value": 4.5}
+    ]
+    assert arguments["filters"]["groups"] == [{
+        "logic": "or",
+        "conditions": [
+            {"field": "job_field", "operator": "eq", "value": "AI"},
+            {"field": "job_field", "operator": "eq", "value": "Data"},
+        ],
+        "groups": [],
+    }]
+
+
 def test_analytics_fallback_uses_top_level_mcp_classification_argument():
     question = "تعداد فارغ‌التحصیلان دانشگاه چقدر است؟"
     unsupported_plan = {
@@ -428,14 +480,15 @@ def test_combined_count_and_skill_gap_ranking_reaches_a_localized_final_table():
 
 
 def test_course_lookup_result_keeps_the_exact_course_id_and_name():
-    question = "نام درس با شناسه C002 چیست؟"
+    course_id = "SYN-IR-SUT-BSC-CE-C001"
+    question = f"نام درس با شناسه {course_id} چیست؟"
     prepared = _prepare(question)
     build = {
         "json": {
             "rpcId": 1,
             "selectedTool": "search_elasticsearch",
             "rpcBody": {"params": {"arguments": {
-                "query": "C002",
+                "query": course_id,
                 "data_classification": "synthetic",
             }}},
             "question": question,
@@ -449,15 +502,15 @@ def test_course_lookup_result_keeps_the_exact_course_id_and_name():
         "json": {
             "ok": True,
             "data": {
-                "query": "C002",
+                "query": course_id,
                 "total_returned": 1,
                 "results": [
                     {
                         "index": "university_courses",
-                        "id": "C002",
+                        "id": course_id,
                         "score": 1.0,
                         "data": {
-                            "course_id": "C002",
+                            "course_id": course_id,
                             "course_name": "ساختمان داده",
                             "course_category": "Core",
                             "credits": 3,
@@ -468,7 +521,7 @@ def test_course_lookup_result_keeps_the_exact_course_id_and_name():
             },
             "selectedTool": "search_elasticsearch",
             "requestArguments": {
-                "query": "C002",
+                "query": course_id,
                 "data_classification": "synthetic",
             },
             "rpcId": 1,
@@ -486,7 +539,7 @@ def test_course_lookup_result_keeps_the_exact_course_id_and_name():
     )
     assert formatted[0]["json"]["recognized"] is True
     output = _compose(formatted, prepared)
-    assert "C002" in output
+    assert course_id in output
     assert "ساختمان داده" in output
     assert "شواهد درس" in output
 
@@ -537,7 +590,8 @@ def test_numeric_only_count_returns_only_the_scalar():
 
 
 def test_english_course_lookup_preserves_request_language():
-    question = "What is the name of course C002?"
+    course_id = "SYN-IR-SUT-BSC-CE-C001"
+    question = f"What is the name of course {course_id}?"
     prepared = _prepare(question)
     assert prepared["language"] == "en"
     build = {
@@ -545,7 +599,7 @@ def test_english_course_lookup_preserves_request_language():
             "rpcId": 1,
             "selectedTool": "search_elasticsearch",
             "rpcBody": {"params": {"arguments": {
-                "query": "C002",
+                "query": course_id,
                 "data_classification": "synthetic",
             }}},
             "question": question,
@@ -559,15 +613,15 @@ def test_english_course_lookup_preserves_request_language():
         "json": {
             "ok": True,
             "data": {
-                "query": "C002",
+                "query": course_id,
                 "total_returned": 1,
                 "results": [
                     {
                         "index": "university_courses",
-                        "id": "C002",
+                        "id": course_id,
                         "score": 1.0,
                         "data": {
-                            "course_id": "C002",
+                            "course_id": course_id,
                             "course_name": "Data Structures",
                             "course_category": "Core",
                             "credits": 3,
@@ -578,7 +632,7 @@ def test_english_course_lookup_preserves_request_language():
             },
             "selectedTool": "search_elasticsearch",
             "requestArguments": {
-                "query": "C002",
+                "query": course_id,
                 "data_classification": "synthetic",
             },
             "rpcId": 1,
@@ -662,26 +716,27 @@ def test_prepare_llm_context_rejects_duplicate_plan_indexes():
 
 
 def test_course_identifier_lookup_uses_only_the_canonical_course_record():
-    question = "نام درس با شناسه C002 چیست؟"
+    course_id = "SYN-IR-SUT-BSC-CE-C001"
+    question = f"نام درس با شناسه {course_id} چیست؟"
     prepared = _prepare(question)
     build = {"json": {
         "rpcId": 1, "selectedTool": "search_elasticsearch",
-        "rpcBody": {"params": {"arguments": {"query": "C002"}}},
+        "rpcBody": {"params": {"arguments": {"query": course_id}}},
         "question": question, "responseMode": "combined",
         "planIndex": 0, "planCount": 1, "planId": "plan-1",
     }}
     response = {"json": {
         "ok": True, "data": {
-            "query": "C002", "total_returned": 16, "results": [
-                {"index": "course_graduate_records", "id": "C002-G0001",
-                 "data": {"course_id": "C002", "course_name": "ساختمان داده", "course_relevance": 4.5}},
-                {"index": "university_courses", "id": "C002-duplicate",
-                 "data": {"course_id": "C002", "course_name": "ساختمان داده", "course_category": "Core", "credits": 3}},
-                {"index": "university_courses", "id": "C002",
-                 "data": {"course_id": "C002", "course_name": "ساختمان داده", "course_category": "Core", "credits": 3}},
+            "query": course_id, "total_returned": 3, "results": [
+                {"index": "course_graduate_records", "id": f"{course_id}-G0001",
+                 "data": {"course_id": course_id, "course_name": "ساختمان دادهها و الگوریتمها", "course_relevance": 4.5}},
+                {"index": "university_courses", "id": f"{course_id}-duplicate",
+                 "data": {"course_id": course_id, "course_name": "ساختمان دادهها و الگوریتمها", "course_category": "Core", "credits": 3}},
+                {"index": "university_courses", "id": course_id,
+                 "data": {"course_id": course_id, "course_name": "ساختمان دادهها و الگوریتمها", "course_category": "Core", "credits": 3}},
             ],
         },
-        "selectedTool": "search_elasticsearch", "requestArguments": {"query": "C002"},
+        "selectedTool": "search_elasticsearch", "requestArguments": {"query": course_id},
         "rpcId": 1, "planIndex": 0, "planCount": 1, "planId": "plan-1",
         "question": question, "responseMode": "combined",
     }}
@@ -690,9 +745,182 @@ def test_course_identifier_lookup_uses_only_the_canonical_course_record():
     rows = formatted[0]["json"]["rows"]
     assert len(rows) == 1
     assert rows[0]["index"] == "university_courses"
-    assert rows[0]["data"]["course_name"] == "ساختمان داده"
+    assert rows[0]["data"]["course_name"] == "ساختمان دادهها و الگوریتمها"
     assert formatted[0]["json"]["totalRecords"] == 1
 
+
+def test_short_course_lookup_reports_ambiguity_instead_of_selecting_a_candidate():
+    question = "نام درس با شناسه C002 چیست؟"
+    prepared = _prepare(question)
+    candidates = [
+        {
+            "course_id": "SYN-IR-FUM-MSC-SW-C002",
+            "course_name": "الگوریتم‌های پیشرفته",
+        },
+        {
+            "course_id": "SYN-IR-SUT-BSC-CE-C002",
+            "course_name": "طراحی الگوریتم",
+        },
+    ]
+    response = {"json": {
+        "ok": True,
+        "data": {
+            "query": "C002",
+            "entity_resolution": {
+                "status": "ambiguous",
+                "requested_course_id": "C002",
+                "resolved_course_id": None,
+                "candidates": candidates,
+            },
+            "total_returned": len(candidates),
+            "results": [
+                {"index": "university_courses", "id": item["course_id"], "data": item}
+                for item in candidates
+            ],
+        },
+        "selectedTool": "search_elasticsearch",
+        "requestArguments": {"query": "C002", "data_classification": "synthetic"},
+        "rpcId": 1,
+        "planIndex": 0,
+        "planCount": 1,
+        "planId": "plan-1",
+        "question": question,
+        "responseMode": "combined",
+    }}
+    formatted = _run_node_code(
+        "Format Result",
+        [response],
+        {"Build Tool Call": [{"json": {
+            "rpcId": 1,
+            "planIndex": 0,
+            "planCount": 1,
+            "planId": "plan-1",
+            "question": question,
+            "responseMode": "combined",
+            "selectedTool": "search_elasticsearch",
+            "rpcBody": {"params": {"arguments": {
+                "query": "C002",
+                "data_classification": "synthetic",
+            }}},
+        }}]},
+    )
+
+    facts = json.loads(formatted[0]["json"]["factsJson"])
+    assert facts["entity_resolution_status"] == "ambiguous"
+    output = _compose(formatted, prepared)
+    assert "مبهم است" in output
+    assert "هیچ دوره‌ای انتخاب نشده است" in output
+    assert all(item["course_id"] in output for item in candidates)
+
+
+def test_numeric_only_count_does_not_append_synthetic_provenance():
+    prepared = _prepare(
+        "فقط عدد: تعداد کل فارغ‌التحصیلان دانشگاه چند نفر است؟"
+    )
+    formatted = {"json": {
+        "selectedTool": "analytics_query",
+        "executionSuccess": True,
+        "recognized": True,
+        "countValue": 1256,
+        "operation": "count",
+        "queryJson": json.dumps({
+            "dataset_id": "university_graduates",
+            "operation": "count",
+            "data_classification": "synthetic",
+        }),
+        "planIndex": 0,
+        "planCount": 1,
+        "planId": "plan-1",
+    }}
+    output = _run_node_code(
+        "Compose Final",
+        [formatted],
+        {
+            "Format Result": [formatted],
+            "Prepare Input": [{"json": prepared}],
+            "Answer Writer": [],
+            "MCP Parse Result": [{"json": {"data": {"result": {
+                "data_source": {
+                    "classification": "synthetic",
+                    "index": "university_graduates_synthetic",
+                }
+            }}}}],
+        },
+    )[0]["json"]["output"]
+
+    assert output == "1256"
+
+
+def test_skill_demand_composer_reports_posting_count_and_missing_market_metrics():
+    prepared = _prepare("تحلیل تقاضای مهارت‌های بازار کار را ارائه کن.")
+    prepared["includeAnalysis"] = True
+    formatted = {"json": {
+        "selectedTool": "analyze_university_market",
+        "executionSuccess": True,
+        "analysisType": "skill_demand",
+        "factsJson": json.dumps({
+            "analysis_type": "skill_demand",
+            "rows": [{
+                "skill": "algorithms",
+                "synthetic_posting_count": 300,
+            }],
+            "interpretation": "English fallback text must not be used.",
+        }),
+        "rows": [{"skill": "algorithms", "synthetic_posting_count": 300}],
+        "tableMarkdown": "| مهارت | شمار آگهی |",
+        "queryJson": json.dumps({"analysis_type": "skill_demand"}),
+        "planIndex": 0,
+        "planCount": 1,
+        "planId": "plan-1",
+    }}
+
+    output = _compose([formatted], prepared)
+
+    assert "امتیاز تقاضا و فراوانی بازار" in output
+    assert "ارائه نشده‌اند" in output
+    assert "برآورد بازار کار ایران نیستند" in output
+    assert "English fallback text" not in output
+
+
+def test_major_comparison_narrative_uses_the_matching_persian_row():
+    prepared = _prepare(
+        "وضعیت اشتغال مهندسی کامپیوتر را با سایر رشته‌های موجود مقایسه کن."
+    )
+    prepared["includeAnalysis"] = True
+    rows = [
+        {
+            "major": "Synthetic Computer Engineering",
+            "graduate_count": 256,
+            "average_employment_months": None,
+            "average_career_relevance": None,
+        },
+        {
+            "major": "مهندسی کامپیوتر",
+            "graduate_count": 1000,
+            "average_employment_months": 6.37,
+            "average_career_relevance": 0.86,
+        },
+    ]
+    formatted = {"json": {
+        "selectedTool": "analyze_university_market",
+        "executionSuccess": True,
+        "factsJson": json.dumps({
+            "analysis_type": "major_comparison",
+            "rows": rows,
+        }, ensure_ascii=False),
+        "rows": rows,
+        "tableMarkdown": "",
+        "queryJson": json.dumps({"analysis_type": "major_comparison"}),
+        "planIndex": 0,
+        "planCount": 1,
+        "planId": "plan-1",
+    }}
+
+    output = _compose([formatted], prepared)
+
+    assert "برای مهندسی کامپیوتر" in output
+    assert "در 1000 رکورد" in output
+    assert "در 256 رکورد" not in output
 
 
 def test_mcp_parse_result_preserves_request_identity_for_http_transport_errors():

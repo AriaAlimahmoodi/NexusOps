@@ -9,6 +9,7 @@ from typing import Any
 
 from tools.analytics_tool import run_analytics_query
 from tools.dataset_registry import get_dataset_profile
+from tools.search import SHORT_COURSE_ID_PATTERN, resolve_course_identifier
 
 
 ANALYSIS_TYPES = {
@@ -215,6 +216,41 @@ def _major_comparison(limit: int, major: str | None = None) -> dict[str, Any]:
 
 
 def _course_effectiveness(limit: int, course_id: str | None = None) -> dict[str, Any]:
+    if course_id and SHORT_COURSE_ID_PATTERN.fullmatch(course_id.strip()):
+        try:
+            resolution = resolve_course_identifier(course_id, "synthetic")
+        except Exception as exc:
+            return {
+                "status": "error",
+                "analysis_type": "course_effectiveness",
+                "error": {
+                    "code": "COURSE_ID_RESOLUTION_FAILED",
+                    "message": str(exc),
+                },
+            }
+        if resolution["status"] in {"ambiguous", "not_found"}:
+            return {
+                "status": "success",
+                "analysis_type": "course_effectiveness",
+                "dataset_id": "course_graduate_records",
+                "rows": [],
+                "results": [],
+                "entity_resolution": resolution,
+                "interpretation": (
+                    "شناسه کوتاه درس به یک دوره مشخص اشاره نمی‌کند؛ "
+                    "برای ادامه باید شناسه کامل دوره ارائه شود."
+                    if resolution["status"] == "ambiguous"
+                    else "برای شناسه درس در دامنه synthetic رکوردی یافت نشد."
+                ),
+                "data_source": {
+                    "classification": "synthetic",
+                    "index": get_dataset_profile(
+                        "course_graduate_records"
+                    )["index"],
+                },
+            }
+        course_id = resolution["resolved_course_id"]
+
     filters = None
     if course_id:
         filters = {

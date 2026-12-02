@@ -144,9 +144,9 @@ For questions involving university-market skill gaps,
 this tool MUST be used instead of search_elasticsearch.
 
 LIMITATION:
-This tool returns only the top N skill-gap records.
-Absence from the returned results does not prove
-that a skill is absent from the dataset.
+This tool returns only the top N skills. Each skill is ranked by
+its maximum market_gap across associated courses; the returned course
+is the course record that provides that maximum-gap evidence.
 """
 
     if limit < 1:
@@ -161,7 +161,7 @@ that a skill is absent from the dataset.
     try:
         response = es.search(
             index=index,
-            size=limit,
+            size=0,
             query={
                 "bool": {
                     "filter": [
@@ -170,48 +170,78 @@ that a skill is absent from the dataset.
                     ]
                 }
             },
-            sort=[
-                {
-                    "market_gap": {
-                        "order": "desc"
+                aggs={
+                    "top_skills": {
+                        "terms": {
+                            "field": "skill",
+                            "size": limit,
+                            "order": [
+                                {"maximum_market_gap": "desc"},
+                                {"_key": "asc"},
+                            ],
+                        },
+                        "aggs": {
+                            "maximum_market_gap": {
+                                "max": {"field": "market_gap"}
+                            },
+                            "representative_course": {
+                                "top_hits": {
+                                    "size": 1,
+                                    "sort": [
+                                        {"market_gap": {"order": "desc"}},
+                                        {"course_id": {"order": "asc"}},
+                                    ],
+                                    "_source": [
+                                        "course_id",
+                                        "course_name",
+                                        "course_coverage",
+                                        "market_demand",
+                                        "market_gap",
+                                    ],
+                                }
+                            },
+                        },
                     }
-                }
-            ],
-            source=[
-                "skill",
-                "course_id",
-                "course_name",
-                "course_coverage",
-                "market_demand",
-                "market_gap",
-            ],
+                },
         )
 
         results = []
 
-        for hit in response["hits"]["hits"]:
-            data = hit["_source"]
+        buckets = (
+            response.get("aggregations", {})
+            .get("top_skills", {})
+            .get("buckets", [])
+        )
+        for bucket in buckets:
+            hits = (
+                bucket.get("representative_course", {})
+                .get("hits", {})
+                .get("hits", [])
+            )
+            course = hits[0].get("_source", {}) if hits else {}
 
             results.append({
-                "ranked_skill": data.get("skill"),
-                "associated_course_id": data.get("course_id"),
-                "associated_course_name": data.get("course_name"),
-                "course_coverage": data.get("course_coverage"),
-                "market_demand": data.get("market_demand"),
-                "market_gap": data.get("market_gap"),
+                "ranked_skill": bucket.get("key"),
+                "associated_course_id": course.get("course_id"),
+                "associated_course_name": course.get("course_name"),
+                "course_coverage": course.get("course_coverage"),
+                "market_demand": course.get("market_demand"),
+                "market_gap": bucket.get("maximum_market_gap", {}).get("value"),
             })
 
         return {
-                "analysis": "top_skill_gaps",
-                "ranking_unit": "skill",
-                "data_source": {
-                    "classification": data_classification,
-                    "index": index,
-                },
-                "description": (
-                    "Each result is a skill ranked by university-market gap. "
-                    "The associated course is the university course related to that skill."
-                ),
+            "analysis": "top_skill_gaps",
+            "ranking_unit": "skill",
+            "ranking_metric": "maximum_market_gap_across_associated_courses",
+            "data_source": {
+                "classification": data_classification,
+                "index": index,
+            },
+            "description": (
+                "Each unique skill is ranked by its maximum market_gap across "
+                "associated courses. The associated course is the course record "
+                "that provides that maximum-gap evidence."
+            ),
             "limit": limit,
             "results": results,
         }

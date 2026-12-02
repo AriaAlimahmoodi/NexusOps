@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -58,6 +60,105 @@ def test_numeric_evaluator_normalizes_persian_digits_and_decimal_separator():
     assert verdict == "PASS"
 
 
+def test_numeric_evaluators_use_independent_reference_and_separate_format():
+    reference = runner.load_reference(
+        ROOT / "docs" / "verification" / "agent-e2e-live-reference-v1.json"
+    )
+    count_case = {"kind": "count", "numeric_only": True}
+    assert runner.evaluate(count_case, "۱۲۵۶", 200, reference)[0] == "PASS"
+    assert runner.evaluate(count_case, "تعداد فارغ‌التحصیلان: ۱۲۵۶", 200, reference)[0] == "FAIL"
+    assert runner.evaluate(
+        {"kind": "scalar"},
+        "تعداد: 1,256؛ میانگین مدت اشتغال: 6.37 ماه",
+        200,
+        reference,
+    )[0] == "PASS"
+    assert runner.evaluate(
+        {"kind": "scalar"},
+        "تعداد: 30؛ میانگین مدت اشتغال: 6.93 ماه",
+        200,
+        reference,
+    )[0] == "FAIL"
+
+
+def test_ambiguous_course_ids_require_all_independently_known_candidates():
+    reference = runner.load_reference(
+        ROOT / "docs" / "verification" / "agent-e2e-live-reference-v1.json"
+    )
+    candidates = reference["short_course_id_candidates"]["C002"]
+    response = "شناسه کوتاه C002 مبهم است: " + "، ".join(candidates)
+    assert runner.evaluate(
+        {"kind": "course_ambiguous_fa", "course_id": "C002"},
+        response,
+        200,
+        reference,
+    )[0] == "PASS"
+    assert runner.evaluate(
+        {"kind": "course_ambiguous_fa", "course_id": "C002"},
+        "C002 نام درس ساختمان داده است.",
+        200,
+        reference,
+    )[0] == "FAIL"
+
+
+def test_skill_and_course_rankings_match_independent_unique_aggregations():
+    reference = runner.load_reference(
+        ROOT / "docs" / "verification" / "agent-e2e-live-reference-v1.json"
+    )
+    rows = ["| رتبه | مهارت | بیشینه شکاف |", "|---|---|---:|"]
+    rows.extend(
+        f"| {index} | {item['skill']} | {item['maximum_market_gap']} |"
+        for index, item in enumerate(reference["top_skill_gaps"], 1)
+    )
+    assert runner.evaluate(
+        {"kind": "skill_gap"}, "\n".join(rows), 200, reference
+    )[0] == "PASS"
+    duplicate_rows = rows.copy()
+    duplicate_rows[4] = "| 3 | algorithms | 4.41 |"
+    assert runner.evaluate(
+        {"kind": "skill_gap"}, "\n".join(duplicate_rows), 200, reference
+    )[0] == "FAIL"
+    top_course = reference["top_course_gaps"][0]
+    assert runner.evaluate(
+        {"kind": "course_gap"},
+        f"بیشترین شکاف: {top_course['course_id']} ({top_course['maximum_market_gap']})",
+        200,
+        reference,
+    )[0] == "PASS"
+
+
+def test_nested_filter_zero_and_major_narrative_use_matching_reference_rows():
+    reference = runner.load_reference(
+        ROOT / "docs" / "verification" / "agent-e2e-live-reference-v1.json"
+    )
+    assert runner.evaluate(
+        {"kind": "nested_filter"},
+        "تعداد رکوردهای منطبق: ۰",
+        200,
+        reference,
+    )[0] == "PASS"
+    assert runner.evaluate(
+        {"kind": "nested_filter"},
+        "تعداد فارغ‌التحصیلان: ۱۲۵۶",
+        200,
+        reference,
+    )[0] == "FAIL"
+    assert runner.evaluate(
+        {"kind": "major_comparison"},
+        "برای مهندسی کامپیوتر، در 1000 رکورد داده وجود دارد. "
+        "مقایسه وضعیت اشتغال و فارغ‌التحصیلان با سایر رشته‌ها.",
+        200,
+        reference,
+    )[0] == "PASS"
+    assert runner.evaluate(
+        {"kind": "major_comparison"},
+        "برای مهندسی کامپیوتر، در 1256 رکورد داده وجود دارد. "
+        "مقایسه وضعیت اشتغال و فارغ‌التحصیلان با سایر رشته‌ها.",
+        200,
+        reference,
+    )[0] == "FAIL"
+
+
 def test_evaluator_rejects_non_success_http_and_empty_responses():
     case = {"kind": "count", "count": 30}
     assert runner.evaluate(case, "تعداد 30", 500)[0] == "FAIL"
@@ -65,17 +166,25 @@ def test_evaluator_rejects_non_success_http_and_empty_responses():
 
 
 def test_partial_suite_can_never_be_reported_as_full_acceptance():
-    # The CLI summary explicitly requires all 18 selected cases for an overall PASS.
+    # Full acceptance requires all 22 responses and their execution metadata.
     source = SCRIPT.read_text(encoding="utf-8")
-    assert 'len(selected) == 18' in source
-    assert '"overall": "PASS" if failed == 0 and len(selected) == 18 else "FAIL"' in source
+    assert 'full_suite = args.start_at is None and len(execution_cases) == len(ALL_CASES)' in source
+    assert '"overall": "PASS" if full_suite and overall_passed == len(results) else "FAIL"' in source
 
 
-
-def test_skill_demand_evaluator_accepts_localized_structured_metric_headers():
+def test_skill_demand_evaluator_does_not_conflate_postings_with_market_metrics():
     case = {"kind": "skill_demand"}
-    response = "| مهارت | میانگین امتیاز تقاضا | مجموع فراوانی |\\n|---|---:|---:|\\n| DevOps | 4.9 | 790 |"
+    response = (
+        "داده‌های synthetic نشان می‌دهند شمار آگهی‌های مصنوعی برای هر مهارت؛ "
+        "میانگین تقاضا و فراوانی در خروجی ابزار ارائه نشده و این شمارها "
+        "برآورد بازار کار ایران نیستند."
+    )
     assert runner.evaluate(case, response, 200)[0] == "PASS"
+    assert runner.evaluate(
+        case,
+        "| مهارت | میانگین امتیاز تقاضا | مجموع فراوانی |\\n|---|---:|---:|\\n| DevOps | 4.9 | 790 |",
+        200,
+    )[0] == "FAIL"
 
 
 def test_top_market_skill_evaluator_requires_demand_and_frequency_evidence():
@@ -95,3 +204,153 @@ def test_english_course_lookup_evaluator_accepts_only_english_evidence():
     case = {"kind": "course_en", "course_id": "C002", "course_name": "Data Structures"}
     assert runner.evaluate(case, "C002 — Data Structures", 200)[0] == "PASS"
     assert runner.evaluate(case, "C002 — Data Structures; ساختمان داده", 200)[0] == "FAIL"
+
+
+def test_workflow_id_is_never_guessed_from_repository_export(monkeypatch):
+    monkeypatch.delenv("N8N_WORKFLOW_ID", raising=False)
+    assert runner.resolve_workflow_id() is None
+    assert runner.resolve_workflow_id("AXPFfETDMRCczlY5") == "AXPFfETDMRCczlY5"
+
+
+def test_execution_metadata_lookup_paginates_and_matches_session(monkeypatch):
+    request_started = runner.datetime.now(runner.timezone.utc)
+    calls = []
+    timing_data = {
+        "pre_answer_pipeline": 20,
+        "answer_generation_and_compose": 50,
+        "total_workflow": 70,
+    }
+    execution_data = {
+        "id": 77,
+        "workflowId": "workflow-live",
+        "data": {
+            "workflowData": {
+                "id": "workflow-live",
+                "versionId": "revision-2",
+            },
+            "resultData": {
+                "runData": {
+                    "Prepare Input": [{
+                        "data": {"main": [[{"json": {
+                            "sessionId": "session-unique",
+                            "traceId": "nx-test",
+                        }}]]}
+                    }],
+                    "Build Tool Call": [{
+                        "data": {"main": [[{"json": {
+                            "selectedTool": "get_top_skill_gaps",
+                            "requestArguments": {
+                                "index": "skill_mapping_synthetic",
+                                "data_classification": "synthetic",
+                                "authorization": "never-retain",
+                                "_source": {"private": "never-retain"},
+                            },
+                        }}]]}
+                    }],
+                    "Compose Final": [{
+                        "data": {"main": [[{"json": {
+                            "traceId": "nx-test",
+                            "timingsMs": timing_data,
+                            "toolTimings": [{"tool": "get_top_skill_gaps", "duration_ms": 5}],
+                        }}]]}
+                    }],
+                }
+            }
+        },
+    }
+
+    def fake_get(url, api_key, timeout):
+        parsed = urlparse(url)
+        if parsed.path.endswith("/executions"):
+            query = parse_qs(parsed.query)
+            calls.append(query)
+            if query.get("cursor") == ["page-2"]:
+                return {
+                    "data": [{
+                        "id": 77,
+                        "workflowId": "workflow-live",
+                        "startedAt": (request_started + runner.timedelta(seconds=1)).isoformat(),
+                    }]
+                }
+            return {"data": [], "nextCursor": "page-2"}
+        assert parsed.path.endswith("/executions/77")
+        return execution_data
+
+    monkeypatch.setattr(runner, "_n8n_api_get", fake_get)
+    found = runner.fetch_execution_metadata(
+        "http://localhost:5678",
+        "workflow-live",
+        "session-unique",
+        request_started,
+        "not-printed-test-key",
+        5,
+        wait_seconds=1,
+    )
+    assert [call.get("cursor") for call in calls] == [None, ["page-2"]]
+    assert found["execution_id"] == "77"
+    assert found["trace_id"] == "nx-test"
+    assert found["session_id"] == "session-unique"
+    assert found["workflow_id"] == "workflow-live"
+    assert found["workflow_revision_id"] == "revision-2"
+    assert found["tool_calls"] == [{
+        "tool": "get_top_skill_gaps",
+        "arguments": {
+            "index": "skill_mapping_synthetic",
+            "data_classification": "synthetic",
+        },
+    }]
+
+
+def test_execution_metadata_is_looked_up_even_when_response_assertion_fails(
+    monkeypatch, tmp_path, capsys
+):
+    metadata = {
+        "execution_id": "917",
+        "workflow_id": "workflow-live",
+        "workflow_revision_id": "revision-2",
+        "trace_id": "nx-live-917",
+        "timings_ms": {
+            "pre_answer_pipeline": 1,
+            "answer_generation_and_compose": 2,
+            "total_workflow": 3,
+        },
+        "tool_timings": [{"tool": "search", "duration_ms": 1}],
+        "tool_calls": [{"tool": "search", "arguments": {"index": "synthetic"}}],
+    }
+    lookup_calls = []
+    monkeypatch.setenv("N8N_API_KEY", "never-print-this")
+    monkeypatch.setattr(
+        runner,
+        "post_chat",
+        lambda *args: (
+            200,
+            "not a numeric count",
+            "session-a22",
+            runner.datetime.now(runner.timezone.utc),
+        ),
+    )
+    monkeypatch.setattr(
+        runner,
+        "fetch_execution_metadata",
+        lambda *args, **kwargs: lookup_calls.append(args[2]) or metadata,
+    )
+    report_path = tmp_path / "a22.json"
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "run_agent_e2e.py",
+            "--start-at", "A22",
+            "--workflow-id", "workflow-live",
+            "--pause-seconds", "0",
+            "--report", str(report_path),
+        ],
+    )
+    assert runner.main() == 1
+    output = capsys.readouterr().out
+    assert "never-print-this" not in output
+    assert lookup_calls == ["session-a22"]
+    result = json.loads(report_path.read_text(encoding="utf-8"))["results"][0]
+    assert result["response_status"] == "FAIL"
+    assert result["metadata_status"] == "PASS"
+    assert result["execution_id"] == "917"
+    assert result["workflow_revision_id"] == "revision-2"

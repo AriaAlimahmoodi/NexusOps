@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0",
+  "reference_id": "agent-e2e-synthetic-live-2026-12-02-v1",
+  "measured_at": "2026-12-02T07:20:29.577081+00:00",
+  "method": "Independent read-only Elasticsearch count and size-zero aggregations; no source documents retrieved.",
+  "scope": {
+    "data_classification": "synthetic",
+    "filter": {
+      "term": {
+        "data_classification": "synthetic"
+      }
+    }
+  },
+  "aliases": {
+    "university_graduates": {
+      "alias": "university_graduates_synthetic",
+      "physical_index": "university_graduates_synthetic__v_188ca87a745f4ad7",
+      "documents": 1256
+    },
+    "skill_mapping": {
+      "alias": "skill_mapping_synthetic",
+      "physical_index": "skill_mapping_synthetic__v_0d29cfb679a44027",
+      "documents": 633
+    },
+    "university_courses": {
+      "alias": "university_courses_synthetic",
+      "physical_index": "university_courses_synthetic__v_2cb6a7f4936c4fe7",
+      "documents": 367
+    },
+    "course_graduate_records": {
+      "alias": "course_graduate_records_synthetic",
+      "physical_index": "course_graduate_records_synthetic__v_7a9545b988bf46be",
+      "documents": 8256
+    },
+    "job_postings": {
+      "alias": "job_postings_synthetic",
+      "physical_index": "job_postings_synthetic__v_25eb52b283af40a0",
+      "documents": 600
+    }
+  },
+  "graduate_count": 1256,
+  "employment_months": {
+    "value_count": 700,
+    "average": 6.371428571428571,
+    "display_precision": 2
+  },
+  "filtered_graduate_count_ai_or_data_career_relevance_gte_4_5": 0,
+  "top_skill_gaps": [
+    {
+      "skill": "algorithms",
+      "maximum_market_gap": 4.41,
+      "witness_course_id": "SYN-IR-FUM-MSC-SW-C002"
+    },
+    {
+      "skill": "databases",
+      "maximum_market_gap": 3.04,
+      "witness_course_id": "SYN-IR-SUT-MSC-SW-C020"
+    },
+    {
+      "skill": "distributed-systems",
+      "maximum_market_gap": 3.04,
+      "witness_course_id": "SYN-IR-SUT-MSC-SW-C002"
+    },
+    {
+      "skill": "networking",
+      "maximum_market_gap": 3.04,
+      "witness_course_id": "SYN-IR-FUM-MSC-SW-C009"
+    },
+    {
+      "skill": "data-analysis",
+      "maximum_market_gap": 2.76,
+      "witness_course_id": "SYN-IR-SUT-MSC-SW-C004"
+    }
+  ],
+  "top_course_gaps": [
+    {
+      "course_id": "SYN-IR-FUM-MSC-SW-C002",
+      "maximum_market_gap": 4.41
+    },
+    {
+      "course_id": "SYN-IR-FUM-MSC-SW-C007",
+      "maximum_market_gap": 4.41
+    },
+    {
+      "course_id": "SYN-IR-FUM-BSC-CE-C001",
+      "maximum_market_gap": 4.17
+    },
+    {
+      "course_id": "SYN-IR-FUM-BSC-CE-C002",
+      "maximum_market_gap": 4.17
+    },
+    {
+      "course_id": "SYN-IR-SUT-BSC-CE-C001",
+      "maximum_market_gap": 4.17
+    }
+  ],
+  "short_course_id_candidates": {
+    "C002": [
+      "SYN-IR-FUM-BSC-CE-C002",
+      "SYN-IR-FUM-MSC-SW-C002",
+      "SYN-IR-SUT-BSC-CE-C002",
+      "SYN-IR-SUT-MSC-SW-C002",
+      "SYN-IR-SUT-PHD-SW-C002"
+    ],
+    "C013": [
+      "SYN-IR-FUM-MSC-SW-C013",
+      "SYN-IR-SUT-MSC-SW-C013",
+      "SYN-IR-SUT-PHD-SW-C013"
+    ]
+  },
+  "major_comparison": {
+    "مهندسی کامپیوتر": {
+      "graduate_count": 1000,
+      "career_relevance_value_count": 700,
+      "average_career_relevance": 0.8571428571428571,
+      "employment_months_value_count": 700,
+      "average_employment_months": 6.371428571428571
+    },
+    "Synthetic Computer Engineering": {
+      "graduate_count": 256,
+      "career_relevance_value_count": 0,
+      "average_career_relevance": null,
+      "employment_months_value_count": 0,
+      "average_employment_months": null
+    }
+  },
+  "course_relationships": {
+    "SYN-IR-SUT-BSC-CE-C001": {
+      "total": 119,
+      "job_field_classified": 86,
+      "job_field_unclassified": 33
+    }
+  }
+}

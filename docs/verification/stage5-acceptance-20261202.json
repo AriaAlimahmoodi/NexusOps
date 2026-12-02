@@ -1,0 +1,145 @@
+{
+  "schema_version": "1.0",
+  "report_id": "nexusops-stage5-acceptance-2026-12-02",
+  "audit_stage": 5,
+  "scope": "Testing and acceptance in the actual Windows environment",
+  "verdict": "OPEN",
+  "repository": {
+    "name": "AriaAlimahmoodi/NexusOps",
+    "branch": "nexusops-development",
+    "base_commit": "57348f469b23cb06e1f6224ca8e64e904c2db404",
+    "working_tree_changes_preserved": true,
+    "dotenv_ignored": true,
+    "dotenv_tracked": false,
+    "n8n_api_key_configured": false
+  },
+  "runtime": {
+    "python": "3.15.1",
+    "node": "24.22.1",
+    "n8n": "2.45.6",
+    "elasticsearch": "9.5.5",
+    "ollama_models": [
+      "qwen3:4b",
+      "bge-m3:latest"
+    ],
+    "listeners": {
+      "n8n": "localhost:5678",
+      "mcp": "localhost:8001",
+      "elasticsearch": "localhost:9200",
+      "ollama": "localhost:11434"
+    }
+  },
+  "n8n": {
+    "health_http_status": 200,
+    "base_url": "http://localhost:5678",
+    "public_chat_route": "/webhook/bb04e460-7b14-4e42-aab0-a907c8d614c6/chat",
+    "workflow_list_api_http_status": 401,
+    "current_workflow_identity": "BLOCKED_NOT_REVALIDATED",
+    "last_previously_verified_workflow_id": "AXPFfETDMRCczlY5",
+    "last_previously_verified_revision": "8e3f4a76-f275-461e-b9a8-414421a81b7f",
+    "repository_export_id": "tful5Cg4acuqsUTJ",
+    "repository_export_active": false,
+    "workflow_backup_created": false,
+    "workflow_published": false
+  },
+  "elasticsearch_preflight": {
+    "cluster_version": "9.5.5",
+    "overall": false,
+    "registered_indices_present": [
+      "labor_market",
+      "job_postings",
+      "university_courses",
+      "university_graduates",
+      "course_graduate_records",
+      "skill_mapping"
+    ],
+    "registered_indices_missing": [
+      "us_unemployment_monthly",
+      "us_college_institutions",
+      "course_skill_evidence",
+      "curriculum_catalog"
+    ],
+    "data_was_modified": false
+  },
+  "ollama": {
+    "reachable": true,
+    "configured_model_available": true,
+    "configured_model": "qwen3:4b"
+  },
+  "mcp": {
+    "endpoint": "http://localhost:8001/mcp",
+    "transport": "Streamable HTTP",
+    "initialize_http_status": 200,
+    "accepted_content_type": "text/event-stream",
+    "negotiated_protocol": "2024-11-05",
+    "session_id_retained": false,
+    "initialized_notification_http_status": 202,
+    "tools_list_http_status": 200,
+    "tools_list_count": 14,
+    "read_only_tool": "get_top_skill_gaps",
+    "read_only_tool_arguments": {
+      "data_classification": "synthetic",
+      "limit": 5
+    },
+    "read_only_tool_http_status": 200,
+    "read_only_tool_error": false
+  },
+  "historical_agent_e2e": {
+    "report_path": "reports/agent-e2e-live-20261202-090827.json",
+    "total": 22,
+    "passed": 12,
+    "failed": 10,
+    "all_http_statuses": 200,
+    "session_ids_present": false,
+    "workflow_ids_present": false,
+    "execution_ids_present": false,
+    "trace_ids_present": false,
+    "classification": "historical_only_not_correlated"
+  },
+  "local_validation": {
+    "focused_tests": {
+      "passed": 80,
+      "failed": 0
+    },
+    "full_tests": {
+      "passed": 800,
+      "failed": 0
+    },
+    "compileall": "PASS",
+    "git_diff_check": "PASS"
+  },
+  "gates": [
+    {
+      "name": "n8n workflow discovery and revision",
+      "status": "BLOCKED",
+      "evidence": "Read-only workflow listing returned HTTP 401; no n8n API key is configured."
+    },
+    {
+      "name": "MCP initialize, tools/list, and synthetic read-only tool call",
+      "status": "PASS",
+      "evidence": "Host-side Streamable HTTP handshake and get_top_skill_gaps call completed without RPC or tool error."
+    },
+    {
+      "name": "Fresh A01-A22 on one final code and published workflow revision",
+      "status": "BLOCKED",
+      "evidence": "The repaired repository workflow was not backed up or published; the old report lacks correlation IDs."
+    },
+    {
+      "name": "Failure behavior coverage",
+      "status": "PASS_AUTOMATED_ONLY",
+      "evidence": "Insufficient evidence, invalid plans, unavailable dependencies, partial results, timeouts, and isolation are covered by repository tests, not fresh production executions."
+    },
+    {
+      "name": "Complete local test and static validation",
+      "status": "PASS",
+      "evidence": "800 tests passed; compileall and git diff --check passed."
+    },
+    {
+      "name": "CI for final commit",
+      "status": "PENDING",
+      "evidence": "No final commit or push exists yet."
+    }
+  ],
+  "blocking_action": "Configure an authorized local n8n API credential with workflow read/update/publish and execution list/read access; then fetch and back up the active workflow before publishing and running the final live suite.",
+  "secrets_or_raw_documents_recorded": false
+}

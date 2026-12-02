@@ -61,6 +61,7 @@ ENTITY_PATTERNS = {
         re.IGNORECASE,
     ),
 }
+SHORT_COURSE_ID_PATTERN = re.compile(r"^C\d{3,}$", re.IGNORECASE)
 
 
 # ============================================================
@@ -139,6 +140,112 @@ def build_entity_query(
     }
 
 
+def resolve_course_identifier(
+    course_id: str,
+    data_classification: str,
+) -> dict[str, Any]:
+    """Resolve a short course suffix without selecting an arbitrary program."""
+    normalized_id = course_id.strip().upper()
+    if not SHORT_COURSE_ID_PATTERN.fullmatch(normalized_id):
+        return {
+            "status": "exact",
+            "requested_course_id": normalized_id,
+            "resolved_course_id": normalized_id,
+            "candidates": [],
+        }
+    if data_classification not in {"synthetic", "real"}:
+        raise ValueError(
+            "data_classification must be explicitly 'synthetic' or 'real'."
+        )
+
+    index = get_dataset_index("university_courses", data_classification)
+    es = get_elasticsearch_client()
+    try:
+        if not es.indices.exists(index=index):
+            if data_classification == "synthetic":
+                raise ValueError(
+                    f"Registered synthetic index '{index}' is unavailable."
+                )
+            return {
+                "status": "not_found",
+                "requested_course_id": normalized_id,
+                "resolved_course_id": None,
+                "candidates": [],
+            }
+
+        response = es.search(
+            index=index,
+            size=0,
+            query={
+                "bool": {
+                    "filter": [
+                        {"term": {"data_classification": data_classification}},
+                        {
+                            "bool": {
+                                "should": [
+                                    {"term": {"course_id": normalized_id}},
+                                    {
+                                        "wildcard": {
+                                            "course_id": {
+                                                "value": f"*-{normalized_id}"
+                                            }
+                                        }
+                                    },
+                                ],
+                                "minimum_should_match": 1,
+                            }
+                        },
+                    ]
+                }
+            },
+            aggs={
+                "course_candidates": {
+                    "terms": {
+                        "field": "course_id",
+                        "size": 1000,
+                        "order": {"_key": "asc"},
+                    },
+                    "aggs": {
+                        "course_names": {
+                            "terms": {"field": "course_name", "size": 1}
+                        }
+                    },
+                }
+            },
+        )
+    finally:
+        es.close()
+
+    buckets = (
+        response.get("aggregations", {})
+        .get("course_candidates", {})
+        .get("buckets", [])
+    )
+    candidates = [
+        {
+            "course_id": bucket.get("key"),
+            "course_name": (
+                bucket.get("course_names", {})
+                .get("buckets", [{}])[0]
+                .get("key")
+            ),
+        }
+        for bucket in buckets
+        if isinstance(bucket.get("key"), str)
+    ]
+    status = "not_found" if not candidates else (
+        "unique" if len(candidates) == 1 else "ambiguous"
+    )
+    return {
+        "status": status,
+        "requested_course_id": normalized_id,
+        "resolved_course_id": (
+            candidates[0]["course_id"] if len(candidates) == 1 else None
+        ),
+        "candidates": candidates,
+    }
+
+
 # ============================================================
 # Natural-language fallback
 # ============================================================
@@ -213,6 +320,54 @@ This tool performs document retrieval, not analytical aggregation.
         )
 
     detected_entities = detect_entities(query)
+    course_entities = [
+        entity for entity in detected_entities
+        if entity["type"] == "course_id"
+    ]
+    graduate_entities = [
+        entity for entity in detected_entities
+        if entity["type"] == "graduate_id"
+    ]
+    entity_resolution = None
+    resolved_course_id = None
+    if (
+        len(course_entities) == 1
+        and not graduate_entities
+        and SHORT_COURSE_ID_PATTERN.fullmatch(course_entities[0]["value"])
+    ):
+        entity_resolution = resolve_course_identifier(
+            course_entities[0]["value"],
+            data_classification,
+        )
+        if entity_resolution["status"] in {"ambiguous", "not_found"}:
+            return json.dumps(
+                {
+                    "query": query,
+                    "data_source": {
+                        "classification": data_classification,
+                        "indexes": [
+                            get_dataset_index(
+                                "university_courses", data_classification
+                            )
+                        ],
+                    },
+                    "detected_entities": detected_entities,
+                    "entity_resolution": entity_resolution,
+                    "total_returned": len(entity_resolution["candidates"]),
+                    "results": [
+                        {
+                            "index": "university_courses",
+                            "score": 1.0,
+                            "id": candidate["course_id"],
+                            "data": candidate,
+                        }
+                        for candidate in entity_resolution["candidates"]
+                    ],
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        resolved_course_id = entity_resolution["resolved_course_id"]
 
     es = get_elasticsearch_client()
 
@@ -257,9 +412,14 @@ This tool performs document retrieval, not analytical aggregation.
                     if entity_type not in fields:
                         continue
 
+                    search_value = (
+                        resolved_course_id
+                        if entity_type == "course_id" and resolved_course_id
+                        else entity_value
+                    )
                     search_query = build_entity_query(
                         entity_type=entity_type,
-                        entity_value=entity_value,
+                        entity_value=search_value,
                     )
 
                     response = es.search(
@@ -354,6 +514,11 @@ This tool performs document retrieval, not analytical aggregation.
                     "indexes": searched_indexes,
                 },
                 "detected_entities": detected_entities,
+                **(
+                    {"entity_resolution": entity_resolution}
+                    if entity_resolution is not None
+                    else {}
+                ),
                 "total_returned": len(unique_results),
                 "results": unique_results[:50],
             },

@@ -17,7 +17,7 @@ REPORT_DEFAULT = ROOT / "reports" / "phase7-quality-benchmark.json"
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.run_agent_e2e import find_webhook_id, post_chat
+from scripts.run_agent_e2e import DEFAULT_PRODUCTION_CHAT_WEBHOOK_ID, post_chat
 
 
 ERROR_MARKERS = re.compile(
@@ -258,7 +258,10 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         dataset, cases = load_cases(set(args.case_ids) if args.case_ids else None)
-        endpoint = f"{args.base_url.rstrip('/')}/webhook/{find_webhook_id()}/chat"
+        endpoint = (
+            f"{args.base_url.rstrip('/')}/webhook/"
+            f"{DEFAULT_PRODUCTION_CHAT_WEBHOOK_ID}/chat"
+        )
     except (OSError, ValueError, RuntimeError, json.JSONDecodeError) as exc:
         print(f"SETUP FAIL: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 2
