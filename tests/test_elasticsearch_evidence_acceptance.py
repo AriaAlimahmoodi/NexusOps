@@ -9,7 +9,7 @@ from tools.computational_engine.service import answer
 
 
 class ElasticsearchEvidenceAcceptance(unittest.TestCase):
-    def test_answer_uses_content_and_provenance_from_three_source_families(self):
+    def test_answer_uses_curriculum_and_market_evidence_with_synthetic_context(self):
         docs = {
             "curriculum_catalog_real": [
                 dict(program_id="example", course_id="ECE 385", course_name="Digital Lab",
@@ -19,10 +19,6 @@ class ElasticsearchEvidenceAcceptance(unittest.TestCase):
                 dict(collection_batch="jobvision", source="JobVision", skills=["fpga"], posting_title="FPGA"),
             ],
             "labor_market": [dict(skill="fpga", demand_score=7), dict(skill="fpga", demand_score=9)],
-            "us_unemployment_monthly_real": [
-                dict(source="BLS", collection_batch="bls", series_id="LNS14000000",
-                     month_start="2024-03-01", unemployment_rate_pct=4.2),
-            ],
         }
         client = MagicMock()
         client.indices.exists.side_effect = lambda index: index in docs
@@ -38,12 +34,6 @@ class ElasticsearchEvidenceAcceptance(unittest.TestCase):
         self.assertEqual(row["observed_alignment_percent"], 100)
         self.assertEqual(row["market_sources"], ["JobVision"])
         self.assertEqual(row["posting_evidence_by_skill"]["fpga"]["both"], 1)
-        bls = report["source_context"]["us_unemployment_monthly_real"]
-        self.assertEqual(bls["classification"], "real")
-        self.assertEqual(bls["geography"], "United States")
-        self.assertEqual(bls["summaries"][0]["source"], "BLS")
-        self.assertEqual(bls["summaries"][0]["collection_batch"], "bls")
-        self.assertEqual(bls["summaries"][0]["mean"], 4.2)
         synthetic = report["source_context"]["labor_market"]
         self.assertEqual(synthetic["classification"], "synthetic")
         self.assertEqual(synthetic["summaries"][0]["mean"], 8)

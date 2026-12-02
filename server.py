@@ -9,8 +9,6 @@ import time
 from pathlib import Path
 from tools.market_skills import get_market_skill_details
 from tools.source_connectors import (
-    BLSClient,
-    CollegeScorecardClient,
     ESCOClient,
     RemotiveClient,
 )
@@ -277,25 +275,9 @@ def _skill_evidence(question):
             "skill_evidence cannot serve synthetic-only requests."
         )
 
-    if question.strip().rstrip("؟? .") == "وضعیت اشتغال فارغ‌التحصیلان مهندسی کامپیوتر Purdue در مه ۲۰۱۴":
-        from tools.computational_engine.graduate_outcomes import summarize
-
-        path = Path(__file__).resolve().parent / "configs/evidence/purdue-cmpe-may-2014-outcomes.json"
-        result = summarize(json.loads(path.read_text(encoding="utf-8")))
-        share = result["published_employed_destination_share"]
-        coverage = result["response_coverage_pct"]
-        return {
-            "answer": (
-                f"در پیمایش مقصد نخست فارغ‌التحصیلان مهندسی کامپیوتر Purdue در مه ۲۰۱۴، "
-                f"{share['numerator']} از {share['denominator']} مقصد گزارش‌شده "
-                f"({share['percent']:.2f}٪) در دستهٔ اشتغال ثبت شد. "
-                f"پوشش پاسخ {result['reported_total']} از {result['cohort_total']} نفر "
-                f"({coverage:.2f}٪) بود. برای نرخ قطعی کل جامعه شواهد کافی نیست."
-            ),
-            "evidence": result,
-        }
-
-    from tools.computational_engine.service import answer, uses_local_evidence
+    from tools.computational_engine.service import answer, is_purdue_question, uses_local_evidence
+    if is_purdue_question(question):
+        return answer(None, question)
     from tools.persian_ui.app import discover_courses, is_course_discovery
     if is_course_discovery(question):
         from config import get_elasticsearch_client
@@ -308,7 +290,7 @@ def _skill_evidence(question):
         return answer(client, question)
 
 
-@server.tool(name="skill_evidence", description="Report course-market alignment (GapPriority) across published batches, compare a skill in JobVision and Purdue, calculate monthly demand growth, count a skill in the JobVision FPGA pilot, show reviewed FPGA syllabus evidence, or report FPGA skill indicators and competency gaps.")
+@server.tool(name="skill_evidence", description="Report course-market alignment, discover published courses, and analyze JobVision skill demand and monthly trends in Iran.")
 async def skill_evidence_tool(question: str, ctx: Context) -> str:
     return await run_sync_tool("skill_evidence", _skill_evidence, question, context=ctx)
 
@@ -686,94 +668,6 @@ async def analytics_query_tool(
             execution_time_ms=(time.perf_counter() - started_at) * 1000,
         )
         return json.dumps(error, ensure_ascii=False, indent=2)
-
-
-@server.tool(
-    name="fetch_college_scorecard_schools",
-    description=(
-        "READ-ONLY EXTERNAL SOURCE RETRIEVAL. Fetch one raw page from the "
-        "U.S. Department of Education College Scorecard institution-level "
-        "schools API. Requires COLLEGE_SCORECARD_API_KEY in the local "
-        "environment. Provide explicit API field names and optional provider "
-        "filters. Returns the provider JSON unchanged. Does not write to "
-        "Elasticsearch, normalize records, or change registered datasets."
-    ),
-)
-async def fetch_college_scorecard_schools_tool(
-    fields: list[str],
-    page: int = 0,
-    per_page: int = 100,
-    filters: dict[str, str | int | float] | None = None,
-    all_programs_nested: bool = False,
-    ctx: Context = None,
-) -> str:
-    def fetch():
-        api_key = os.getenv("COLLEGE_SCORECARD_API_KEY")
-        if not api_key:
-            raise RuntimeError(
-                "COLLEGE_SCORECARD_API_KEY is not configured in the local environment."
-            )
-        client = CollegeScorecardClient(api_key)
-        return client.get_schools(
-            fields=fields,
-            page=page,
-            per_page=per_page,
-            filters=filters,
-            all_programs_nested=all_programs_nested,
-        )
-
-    return await run_sync_tool(
-        "fetch_college_scorecard_schools",
-        fetch,
-        context=ctx,
-    )
-
-
-@server.tool(
-    name="fetch_bls_series",
-    description=(
-        "READ-ONLY EXTERNAL SOURCE RETRIEVAL. Fetch raw time-series data from "
-        "the U.S. Bureau of Labor Statistics Public Data API. Requires explicit "
-        "BLS series IDs and a year range. BLS_API_VERSION defaults to 1; v2 "
-        "requires BLS_REGISTRATION_KEY. Returns provider JSON unchanged. "
-        "Does not write to Elasticsearch, normalize records, or change "
-        "registered datasets. Never infer or invent series IDs."
-    ),
-)
-async def fetch_bls_series_tool(
-    series_ids: list[str],
-    start_year: int,
-    end_year: int,
-    catalog: bool = False,
-    calculations: bool = False,
-    annualaverage: bool = False,
-    ctx: Context = None,
-) -> str:
-    def fetch():
-        try:
-            version = int(os.getenv("BLS_API_VERSION", "1"))
-        except ValueError as exc:
-            raise RuntimeError("BLS_API_VERSION must be 1 or 2.") from exc
-        client = BLSClient(
-            version=version,
-            registration_key=(os.getenv("BLS_REGISTRATION_KEY") if version == 2 else None),
-        )
-        return client.get_series(
-            series_ids=series_ids,
-            start_year=start_year,
-            end_year=end_year,
-            catalog=catalog,
-            calculations=calculations,
-            annualaverage=annualaverage,
-        )
-
-    return await run_sync_tool(
-        "fetch_bls_series",
-        fetch,
-        context=ctx,
-    )
-
-
 
 
 @server.tool(

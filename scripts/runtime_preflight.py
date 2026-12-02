@@ -30,6 +30,48 @@ REQUIRED_MCP_TOOLS = {
 }
 
 
+def check_education_market_indices(client, info) -> dict[str, Any]:
+    required_targets = (
+        "labor_market",
+        "job_postings_synthetic",
+        "job_postings_real",
+        "university_courses_synthetic",
+        "university_graduates_synthetic",
+        "course_graduate_records_synthetic",
+        "skill_mapping_synthetic",
+        "curriculum_catalog_real",
+        "course_skill_evidence_real",
+    )
+
+    def inspect(index: str) -> dict[str, Any]:
+        exists = bool(client.indices.exists(index=index))
+        if not exists:
+            return {"exists": False, "document_count": None, "status": "UNAVAILABLE"}
+
+        result = client.count(index=index)
+        if result["_shards"]["failed"]:
+            raise RuntimeError(f"Incomplete document count for {index}.")
+        count = result["count"]
+        return {
+            "exists": True,
+            "document_count": count,
+            "status": "READY" if count > 0 else "UNAVAILABLE",
+        }
+
+    required = {index: inspect(index) for index in required_targets}
+    return {
+        "ok": all(item["status"] == "READY" for item in required.values()),
+        "profile": "education-market",
+        "cluster_name": info.get("cluster_name"),
+        "version": info.get("version", {}).get("number"),
+        "required_indices": required,
+        "missing_indices": [index for index, item in required.items() if not item["exists"]],
+        "empty_required_indices": [
+            index for index, item in required.items() if item["document_count"] == 0
+        ],
+    }
+
+
 def check_elasticsearch() -> dict[str, Any]:
     """
     Verify cluster connectivity and the physical indices required by the
@@ -40,6 +82,11 @@ def check_elasticsearch() -> dict[str, Any]:
     try:
         client = get_elasticsearch_client()
         info = client.info()
+        profile = os.getenv("NEXUSOPS_PREFLIGHT_PROFILE", "registry")
+        if profile == "education-market":
+            return check_education_market_indices(client, info)
+        if profile != "registry":
+            raise ValueError(f"Unknown preflight profile: {profile!r}")
         datasets = list_registered_datasets()
         index_status = {
             item["dataset_id"]: {

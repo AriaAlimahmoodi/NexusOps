@@ -4,7 +4,7 @@ from __future__ import annotations
 from typing import Any
 from urllib.parse import urlencode
 
-from tools.source_connectors.us_public_data import ApiRequestError, Transport, _request_json
+from tools.source_connectors.http_transport import ApiRequestError, Transport, _request_json
 
 
 class ESCOClient:

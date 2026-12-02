@@ -12,13 +12,6 @@ from tools.dataset_registry import get_dataset_profile, list_registered_datasets
 
 FORMULAS = {
     "job_postings": {"skill_count": (("skills",), len)},
-    "us_unemployment_monthly": {
-        "unemployment_rate_fraction": (("unemployment_rate_pct",), lambda pct: pct / 100),
-    },
-    "us_college_institutions": {
-        "out_of_state_tuition_difference_usd": (
-            ("out_of_state_tuition_fees_usd", "in_state_tuition_fees_usd"), lambda a, b: a - b),
-    },
     "skill_mapping": {"market_gap": (("market_demand", "course_coverage"), lambda a, b: a - b)},
 }
 
