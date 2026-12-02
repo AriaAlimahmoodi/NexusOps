@@ -45,7 +45,7 @@ indexها باز می‌ماند.
 | مسیرهای ورودی UI | OPEN | هر مسیر UI قابل‌اعمال جداگانه اجرا و ثبت شود؛ این اجرا webhook را پوشش داد |
 | failure-path زنده و کنترل‌شده | OPEN | سناریوهای invalid plan، dependency unavailable، partial result و timeout در مسیر ایزوله اجرا و با execution تطبیق داده شوند؛ فعلاً پوشش خودکار repository موجود است |
 | چهار index ثبت‌شده | OPEN | تعیین تکلیف readiness مطابق قرارداد Stage 5؛ index خالی نسازید |
-| CI برای commit نهایی این گزارش | در انتظار push و مشاهده | نتیجه باید برای SHA دقیق commit ثبت شود |
+| CI برای commit شواهد `6f59c8a4c` | PASS؛ workflow `python-tests` با conclusion موفق در run `46896448991` | ندارد |
 
 ## فایل‌های شواهد
 

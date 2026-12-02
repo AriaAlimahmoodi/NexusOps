@@ -7,7 +7,8 @@
   "repository": {
     "name": "AriaAlimahmoodi/NexusOps",
     "branch": "nexusops-development",
-    "source_head_before_evidence_commit": "90439f5c19b377a73f49028f7bc6c150b7bde3db"
+    "source_head_before_evidence_commit": "90439f5c19b377a73f49028f7bc6c150b7bde3db",
+    "evidence_commit": "6f59c8a4ce77b818cc7238c072070c86d511d76b"
   },
   "runtime": {
     "workflow_id": "AXPFfETDMRCczlY5",
@@ -101,6 +102,10 @@
       "action": "Resolve against the Stage 5 readiness contract without creating empty placeholders."
     }
   ],
-  "ci_for_evidence_commit": "PENDING_AFTER_PUSH",
+  "ci_for_evidence_commit": {
+    "run_id": 46896448991,
+    "status": "SUCCESS",
+    "url": "https://github.com/AriaAlimahmoodi/NexusOps/actions/runs/46896448991"
+  },
   "secrets_or_raw_responses_included": false
 }
