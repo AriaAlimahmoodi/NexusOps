@@ -1,0 +1,53 @@
+"""Bounded temporary state shared by UI processes on the same host."""
+import json
+import sqlite3
+from contextlib import closing
+from pathlib import Path
+from time import time
+from uuid import uuid4
+
+
+class TemporaryItems:
+    def __init__(self, path: Path, namespace: str):
+        path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        self.path = path
+        self.namespace = namespace
+        with closing(sqlite3.connect(path)) as connection, connection:
+            connection.execute("""
+                CREATE TABLE IF NOT EXISTS temporary_items (
+                    sequence INTEGER PRIMARY KEY,
+                    namespace TEXT NOT NULL,
+                    token TEXT NOT NULL UNIQUE,
+                    expiry REAL NOT NULL,
+                    payload TEXT NOT NULL
+                )
+            """)
+
+    def put(self, item):
+        token = uuid4().hex
+        now = time()
+        payload = json.dumps(item, ensure_ascii=False)
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("DELETE FROM temporary_items WHERE expiry <= ?", (now,))
+            connection.execute(
+                "INSERT INTO temporary_items (namespace, token, expiry, payload) VALUES (?, ?, ?, ?)",
+                (self.namespace, token, now + 1800, payload),
+            )
+            connection.execute("""
+                DELETE FROM temporary_items
+                WHERE namespace = ? AND sequence NOT IN (
+                    SELECT sequence FROM temporary_items
+                    WHERE namespace = ? ORDER BY sequence DESC LIMIT 8
+                )
+            """, (self.namespace, self.namespace))
+        return token
+
+    def get(self, token):
+        with closing(sqlite3.connect(self.path)) as connection:
+            row = connection.execute("""
+                SELECT payload FROM temporary_items
+                WHERE namespace = ? AND token = ? AND expiry > ?
+            """, (self.namespace, token, time())).fetchone()
+        if row is None:
+            raise KeyError(token)
+        return json.loads(row[0])

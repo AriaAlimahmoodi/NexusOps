@@ -42,7 +42,9 @@ class EvidenceStore:
 
 
 @pytest.mark.parametrize("kind", ["csv", "json", "api"])
-def test_existing_and_new_evidence_in_one_app_session(kind, monkeypatch):
+def test_existing_and_new_evidence_in_one_app_session(kind, monkeypatch, tmp_path):
+    monkeypatch.setenv("NEXUSOPS_UI_STATE_FILE", str(tmp_path / "state.sqlite3"))
+    monkeypatch.delenv("NEXUSOPS_N8N_CHAT_URL", raising=False)
     store = EvidenceStore()
     client = TestClient(create_app(lambda: store))
     assert 'lang="fa" dir="rtl"' in client.get("/").text
@@ -87,3 +89,31 @@ def test_api_rejects_unapproved_origin_before_network(monkeypatch):
     for url in ("http://data.example", "https://other.example", "https://data.example:9200", "https://user@data.example"):
         with pytest.raises(ValueError, match="HTTPS"):
             datasets.fetch_api(url)
+
+
+
+def test_publication_can_continue_across_app_instances(monkeypatch, tmp_path):
+    monkeypatch.setenv("NEXUSOPS_UI_STATE_FILE", str(tmp_path / "shared.sqlite3"))
+    monkeypatch.delenv("NEXUSOPS_N8N_CHAT_URL", raising=False)
+    store = EvidenceStore()
+    with TestClient(create_app(lambda: store)) as intake_worker:
+        draft = intake_worker.post(
+            "/api/intake/file?kind=csv",
+            content=b"name,class\nVHDL,RTL\n",
+            headers={"content-type": "application/octet-stream"},
+        )
+        assert draft.status_code == 200
+
+    with TestClient(create_app(lambda: store)) as review_worker:
+        review = review_worker.post("/api/review", json={
+            "draft_id": draft.json()["draft_id"], "dataset_id": "worker-skills",
+            "title": "Worker fixture", "skill_field": "name", "course_field": "class",
+        })
+        assert review.status_code == 200
+
+    with TestClient(create_app(lambda: store)) as publish_worker:
+        response = publish_worker.post("/api/publish", json={
+            "review_id": review.json()["review_id"], "approved": True,
+        })
+        assert response.json() == {"dataset_id": "worker-skills", "row_count": 1}
+        assert store.documents[datasets.INDEX, "worker-skills"]["data"]["records"][0]["skill"] == "vhdl"

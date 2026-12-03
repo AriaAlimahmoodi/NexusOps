@@ -2,10 +2,8 @@
 import os
 import re
 from urllib.parse import urlsplit
-from collections import OrderedDict
 from pathlib import Path
 from threading import Lock
-from time import monotonic
 from typing import Literal
 from uuid import uuid4
 
@@ -24,6 +22,7 @@ from tools.computational_engine.skill_ids import canonical
 from tools.dataset_registry import get_dataset_index
 from tools.computational_engine.service import answer, is_purdue_question, uses_local_evidence
 from tools.persian_ui import datasets
+from tools.persian_ui.temporary_items import TemporaryItems
 
 STATIC = Path(__file__).with_name("static")
 PUBLICATION_LOCK = Lock()
@@ -56,26 +55,11 @@ class ChatQuestion(BaseModel):
     dataset_id: str = Field(default="", max_length=64)
 
 
-class TemporaryItems:
-    def __init__(self):
-        self.items = OrderedDict()
-        self.lock = Lock()
-
-    def put(self, item):
-        key = uuid4().hex
-        with self.lock:
-            self.items[key] = (monotonic() + 1800, item)
-            while len(self.items) > 8:
-                self.items.popitem(last=False)
-        return key
-
-    def get(self, key):
-        with self.lock:
-            expiry, value = self.items.get(key, (0, None))
-            if expiry <= monotonic():
-                self.items.pop(key, None)
-                raise HTTPException(404, "بازبینی موقت منقضی شده است. داده را دوباره دریافت کنید.")
-            return value
+def get_temporary_item(store, key):
+    try:
+        return store.get(key)
+    except KeyError:
+        raise HTTPException(404, "بازبینی موقت منقضی شده است. داده را دوباره دریافت کنید.") from None
 
 
 def elasticsearch_client():
@@ -168,8 +152,11 @@ def create_app(client_factory=elasticsearch_client):
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "[::1]", "testserver"])
     app.mount("/assets", StaticFiles(directory=STATIC), name="assets")
-    drafts = TemporaryItems()
-    reviews = TemporaryItems()
+    state_file = Path(os.getenv("NEXUSOPS_UI_STATE_FILE") or (
+        Path.home() / ".nexusops" / "persian-ui-state.sqlite3"
+    )).expanduser().resolve()
+    drafts = TemporaryItems(state_file, "draft")
+    reviews = TemporaryItems(state_file, "review")
 
     @app.get("/")
     def home():
@@ -204,7 +191,7 @@ def create_app(client_factory=elasticsearch_client):
 
     @app.post("/api/review")
     def review_mapping(request: MappingReview):
-        draft = drafts.get(request.draft_id)
+        draft = get_temporary_item(drafts, request.draft_id)
         try:
             document = datasets.review(draft, request.dataset_id, request.title, request.skill_field, request.course_field)
         except ValueError as exc:
@@ -214,7 +201,7 @@ def create_app(client_factory=elasticsearch_client):
 
     @app.post("/api/publish")
     def publish_dataset(request: Approval):
-        dataset_id, document = reviews.get(request.review_id)
+        dataset_id, document = get_temporary_item(reviews, request.review_id)
         try:
             with client_factory() as client, PUBLICATION_LOCK:
                 datasets.publish(client, dataset_id, document)
