@@ -25,11 +25,47 @@ def test_unknown_and_out_of_scope():
     assert evaluate([dict(course([]), major="Computer Science")], []) == []
 
 
+@pytest.mark.parametrize("major", [
+    "نرم‌افزار", "مهندسی نرم افزار", "مهندسی كامپيوتر", "کامپیوتر",
+    "شبكه", "هوش مصنوعی", "معماری سیستم‌های کامپیوتری",
+    "مهندسی کامپیوتر – گرایش هوش مصنوعی",
+    "Software Engineering", "Computer Networks", "Artificial Intelligence",
+    "Computer Engineering (Software Engineering track)",
+])
+def test_computing_specializations_are_in_scope(major):
+    rows = evaluate([dict(course(["python"]), major=major)], [
+        dict(collection_batch="j", skills=["python"]),
+    ])
+    assert len(rows) == 1
+    assert rows[0]["major"] == major
+    assert rows[0]["observed_alignment_percent"] == 100
+
+
+@pytest.mark.parametrize("major", [
+    None, "", "Mechanical Engineering", "Civil Engineering - Network Structures",
+    "مهندسی صنایع", "پزشکی شبکه", "Digital marketing with AI",
+])
+def test_unrelated_fields_are_not_admitted_by_substring(major):
+    assert evaluate([dict(course(["python"]), major=major)], []) == []
+
+
+def test_undated_specialization_evidence_is_visible_without_becoming_a_score():
+    subject = dict(course([]), major="نرم‌افزار")
+    statement = dict(program_id="CE", course_id="01", skill_id="graph_theory", term_status="undated")
+    row, = evaluate([subject], [dict(collection_batch="j", skills=["graph_theory"])],
+                    statements=[statement])
+    assert row["course_evidence"] == [statement]
+    assert row["documented_skills"] == []
+    assert row["status"] == "insufficient_evidence"
+    assert row["result"] is None
+    assert row["limitation"] == "course_skill_evidence_requires_term_verification"
+
+
 def test_live_report_queries_all_batches_and_keeps_legacy_evidence_separate():
     from unittest.mock import MagicMock, patch
     from tools.computational_engine.course_alignment import live_report
     import sys
-    docs = {"curriculum_catalog_real": [course(["python"])],
+    docs = {"curriculum_catalog_real": [dict(course(["python"]), major="نرم‌افزار")],
             "job_postings_real": [dict(collection_batch="j", skills=["python"])],
             "course_skill_evidence_real": [],
             "labor_market": [dict(skill="python")]}
@@ -42,6 +78,10 @@ def test_live_report_queries_all_batches_and_keeps_legacy_evidence_separate():
         report = live_report(client)
     assert report["courses"][0]["result"] == 0
     assert report["courses"][0]["assessable_postings"] == 1
+    assert report["courses"][0]["major"] == "نرم‌افزار"
+    catalog_scans = [call for call in helpers.scan.call_args_list
+                     if call.kwargs["index"] == "curriculum_catalog_real"]
+    assert catalog_scans[0].kwargs["query"]["query"] == {"match_all": {}}
     assert report["auxiliary_evidence"]["labor_market"]["matching_documents_by_canonical_skill"] == {"python": 1}
     assert report["inventory"]["labor_market"]["used_in_score"] is False
 

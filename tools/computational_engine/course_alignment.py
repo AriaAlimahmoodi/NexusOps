@@ -1,6 +1,7 @@
 """Course-level, direct skill alignment against independent posting snapshots."""
 import json
 import re
+import unicodedata
 from pathlib import Path
 
 from tools.computational_engine.skill_ids import canonical
@@ -14,6 +15,56 @@ TITLE_PATTERNS = {
     "fpga": re.compile(r"(?<![a-z0-9])FPGAs?(?![a-z0-9])", re.I),
     "systemverilog": re.compile(r"(?<![a-z0-9])System[\s-]*Verilog(?![a-z0-9])", re.I),
 }
+
+
+# Catalogs can store the specialization rather than the parent program label.
+_COMPUTING_FIELDS = frozenset({
+    "computer", "computer engineering", "computing",
+    "کامپیوتر", "مهندسی کامپیوتر", "رایانه", "مهندسی رایانه",
+})
+_COMPUTING_TRACKS = frozenset({
+    "software", "software engineering", "computer software",
+    "hardware", "computer hardware", "hardware engineering",
+    "networks", "network", "computer networks", "computer networking",
+    "network engineering", "network and security", "network security",
+    "artificial intelligence", "ai", "artificial intelligence and robotics",
+    "computer architecture", "computer systems architecture",
+    "computer systems", "embedded systems", "computer security", "cybersecurity",
+    "data engineering", "machine learning", "data science",
+    "نرم افزار", "مهندسی نرم افزار", "سخت افزار", "مهندسی سخت افزار",
+    "شبکه", "شبکه های کامپیوتری", "شبکه های رایانه ای", "مهندسی شبکه",
+    "شبکه و امنیت", "امنیت شبکه", "امنیت رایانه", "امنیت سایبری",
+    "هوش مصنوعی", "هوش مصنوعی و رباتیک", "هوش مصنوعی و رباتیکز",
+    "معماری کامپیوتر", "معماری سیستم های کامپیوتری", "معماری سیستم های رایانه ای",
+    "سیستم های کامپیوتری", "سیستم های نهفته", "مهندسی داده", "علم داده", "یادگیری ماشین",
+})
+
+
+def is_computing_major(value):
+    """Match complete catalog labels, including named computer engineering tracks."""
+    if not isinstance(value, str):
+        return False
+    value = unicodedata.normalize("NFKC", value).casefold().translate(str.maketrans(
+        {"ي": "ی", "ى": "ی", "ك": "ک", "‌": " ", "‍": " ", "ـ": ""}
+    ))
+    label = " ".join(re.sub(r"[^\w]+", " ", value).split())
+    if label in _COMPUTING_FIELDS or label in _COMPUTING_TRACKS:
+        return True
+
+    for marker in ("گرایش ", "track ", "specialization "):
+        if label.startswith(marker):
+            return label[len(marker):] in _COMPUTING_TRACKS
+
+    for field in _COMPUTING_FIELDS:
+        if label.startswith(field + " "):
+            track = label[len(field) + 1:]
+            for marker in ("گرایش ", "track ", "specialization "):
+                if track.startswith(marker):
+                    track = track[len(marker):]
+                    break
+            if track.removesuffix(" track") in _COMPUTING_TRACKS:
+                return True
+    return False
 
 
 def skill_ids(record):
@@ -63,7 +114,7 @@ def evaluate(courses, postings, market_reviews=(), statements=()):
     # One document represents one posting within its published snapshot.
     results = []
     for course in courses:
-        if course["major"] != "Computer Engineering":
+        if not is_computing_major(course.get("major")):
             continue
         skills = skill_ids(course)
         supplement = evidence[(course["program_id"], course["course_id"])]
@@ -72,7 +123,7 @@ def evaluate(courses, postings, market_reviews=(), statements=()):
             counts = {s: markets[batch][s] for s in sorted(skills)} if batch else {}
             matches = sum(n > 0 for n in counts.values())
             row = {k: course[k] for k in ("program_id", "course_id", "course_name", "collection_batch")}
-            row.update(course_evidence=supplement, market_batch=batch, total_postings=totals[batch],
+            row.update(major=course.get("major"), course_evidence=supplement, market_batch=batch, total_postings=totals[batch],
                        assessable_postings=assessable[batch],
                        job_fields=sorted(fields[batch]), first_month=min(months[batch], default=None),
                        last_month=max(months[batch], default=None), postings_by_course_skill=counts, documented_skills=sorted(skills),
@@ -97,7 +148,11 @@ def evaluate(courses, postings, market_reviews=(), statements=()):
             row["market_review_reference"] = review.get("reference")
             if not skills or not markets.get(batch):
                 row.update(status="insufficient_evidence", result=None,
-                           limitation="missing_course_skills" if not skills else "missing_market_skills")
+                           limitation=(
+                               "course_skill_evidence_requires_term_verification" if not skills and supplement
+                               else "missing_course_skills" if not skills
+                               else "missing_market_skills"
+                           ))
             elif matches < len(skills) and not reviewed:
                 row.update(status="insufficient_evidence", result=None,
                            limitation="market_scope_and_skill_capture_require_review",
@@ -152,7 +207,7 @@ def live_report(client):
             yield hit["_source"]
 
     course_rows = read(courses, ["program_id", "course_id", "course_name", "major", "skills", "collection_batch"],
-                       {"term": {"major": "Computer Engineering"}})
+                       {"match_all": {}})
     market_rows = read(postings, ["skills", "collection_batch", "job_field", "activation_month", "posting_title", "source"], {"match_all": {}})
     review_file = Path(__file__).resolve().parents[2] / "configs/evidence/market_reviews.json"
     statements = read(evidence_index, ["program_id", "course_id", "term", "term_status", "source_url",
@@ -177,9 +232,9 @@ def live_report(client):
             auxiliary[index] = {"classification": classification, "field": field,
                                 "matching_documents_by_canonical_skill": dict(sorted(matches.items()))}
 
-    return {"computation_id": "gap_priority", "metric_version": "2.3.0",
+    return {"computation_id": "gap_priority", "metric_version": "2.4.0",
             "unit": "review_priority_points", "formula": "100 * unmatched documented skills / documented skills",
-            "scope": "Computer Engineering, each program and curriculum batch against each posting batch",
+            "scope": "Computing programs and recognized specializations, each curriculum batch against each posting batch",
             "course_index": courses, "market_index": postings, "inventory": inventory,
             "inventory_limitations": inventory_limitations,
             "auxiliary_evidence": auxiliary, "source_context": summarize(read, inventory), "courses": results}
