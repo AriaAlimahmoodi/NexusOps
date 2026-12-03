@@ -201,19 +201,21 @@ def live_report(client):
     courses = get_dataset_index("curriculum_catalog", "real")
     postings = get_dataset_index("job_postings", "real")
     evidence_index = get_dataset_index("course_skill_evidence", "real")
-    required_indices = (courses, postings, evidence_index)
+    required_indices = (courses, postings)
     inventory = {}
     inventory_limitations = {}
 
-    def inspect(index, *, required):
+    def inspect(index, *, required, supplemental=False):
         try:
             if not client.indices.exists(index=index):
                 if required:
                     raise RuntimeError(f"Required course alignment index is missing: {index}")
+                if supplemental:
+                    inventory_limitations[index] = "missing_supplemental_evidence"
                 return
             response = client.count(index=index)
         except AuthorizationException as exc:
-            if required:
+            if required or supplemental:
                 raise RuntimeError(
                     f"Read access denied for required course alignment index: {index}"
                 ) from exc
@@ -221,10 +223,11 @@ def live_report(client):
             return
         if response["_shards"]["failed"]:
             raise RuntimeError(f"Incomplete count for {index}")
-        inventory[index] = dict(documents=response["count"], used_in_score=required)
+        inventory[index] = dict(documents=response["count"], used_in_score=required or supplemental)
 
     for index in required_indices:
         inspect(index, required=True)
+    inspect(evidence_index, required=False, supplemental=True)
 
     for profile in list_registered_datasets():
         for index in (profile["index"], profile.get("real_index")):
@@ -240,8 +243,10 @@ def live_report(client):
                        {"match_all": {}})
     market_rows = read(postings, ["skills", "collection_batch", "job_field", "activation_month", "posting_title", "source"], {"match_all": {}})
     review_file = Path(__file__).resolve().parents[2] / "configs/evidence/market_reviews.json"
-    statements = read(evidence_index, ["program_id", "course_id", "term", "term_status", "source_url",
-                                       "skill_id", "source_phrase", "collection_batch"], {"match_all": {}})
+    statements = ()
+    if evidence_index in inventory:
+        statements = read(evidence_index, ["program_id", "course_id", "term", "term_status", "source_url",
+                                           "skill_id", "source_phrase", "collection_batch"], {"match_all": {}})
     results = evaluate(course_rows, market_rows, json.loads(review_file.read_text()), statements)
     # Aggregated legacy observations do not have posting IDs or a comparable denominator.
     # Expose exact skill matches as independent evidence with their original classification.

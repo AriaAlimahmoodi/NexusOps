@@ -29,6 +29,9 @@ class ElasticsearchEvidenceAcceptance(unittest.TestCase):
         )
         with patch.dict(sys.modules, {"elasticsearch.helpers": helpers}):
             report = answer(client, "GapPriority")
+        self.assertEqual(report["inventory_limitations"], {
+            "course_skill_evidence_real": "missing_supplemental_evidence",
+        })
         row = report["courses"][0]
         self.assertEqual(row["postings_by_course_skill"], {"fpga": 1})
         self.assertEqual(row["observed_alignment_percent"], 100)

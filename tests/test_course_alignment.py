@@ -166,10 +166,16 @@ def test_optional_inventory_403_keeps_course_alignment_available(monkeypatch, op
     assert report["courses"][0]["result"] == 0
 
 
-@pytest.mark.parametrize("target", [
-    "curriculum_catalog_real", "job_postings_real", "course_skill_evidence_real",
+@pytest.mark.parametrize("target,operation", [
+    ("curriculum_catalog_real", "exists"),
+    ("curriculum_catalog_real", "count"),
+    ("curriculum_catalog_real", "missing"),
+    ("job_postings_real", "exists"),
+    ("job_postings_real", "count"),
+    ("job_postings_real", "missing"),
+    ("course_skill_evidence_real", "exists"),
+    ("course_skill_evidence_real", "count"),
 ])
-@pytest.mark.parametrize("operation", ["exists", "count", "missing"])
 def test_required_inventory_failure_stops_course_alignment(target, operation):
     from unittest.mock import MagicMock
     from tools.computational_engine.course_alignment import live_report
