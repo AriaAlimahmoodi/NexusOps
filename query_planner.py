@@ -1101,6 +1101,15 @@ def validate_tool_arguments(
     )
 
     # --------------------------------------------------------
+    if tool_name in {"analytics_query", "search_elasticsearch"}:
+        options = normalized_arguments.get("options") or {}
+        classification = normalized_arguments.get(
+            "data_classification", options.get("data_classification", "synthetic")
+        )
+        if classification not in ("synthetic", "real"):
+            return False, normalized_arguments, "Invalid data classification."
+        normalized_arguments["data_classification"] = classification
+
     # requested_count is the single source of truth
     # for ranking cardinality.
     # --------------------------------------------------------
@@ -1386,6 +1395,41 @@ def validate_mcp_result(
             return False, "Analytics response uses an unsupported operation."
 
         return True, "Analytics response matches the validated query plan."
+
+    resolution = data.get("entity_resolution")
+    if (
+        plan.tool_name == "search_elasticsearch"
+        and isinstance(resolution, dict)
+        and resolution.get("status") == "ambiguous"
+    ):
+        requested = resolution.get("requested_course_id")
+        expected = [
+            entity.get("value", "").casefold()
+            for entity in plan.requested_entities
+            if entity.get("type") == "course_id"
+        ]
+        if not isinstance(requested, str) or expected != [requested.casefold()]:
+            return False, "Ambiguous course response does not match the requested ID."
+        candidates = resolution.get("candidates")
+        if not isinstance(candidates, list):
+            return False, "Ambiguous course response is missing candidates."
+        ids = [
+            candidate.get("course_id")
+            for candidate in candidates if isinstance(candidate, dict)
+        ]
+        if (
+            len(ids) != len(candidates)
+            or len(ids) < 2
+            or resolution.get("resolved_course_id") is not None
+            or not all(
+                isinstance(course_id, str)
+                and course_id.casefold().endswith("-" + requested.casefold())
+                for course_id in ids
+            )
+            or len({course_id.casefold() for course_id in ids}) != len(ids)
+        ):
+            return False, "Ambiguous course response contains invalid candidates."
+        return True, "MCP returned verified ambiguous course candidates."
 
     items = _flatten_result_items(
         data

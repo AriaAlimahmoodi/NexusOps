@@ -1993,6 +1993,22 @@ def render_verified_answer(
     # 1. Generic analytics query
     # ---------------------------------------------------------
 
+    if tool_name == "search_elasticsearch":
+        for data in data_objects:
+            resolution = data.get("entity_resolution")
+            if isinstance(resolution, dict) and resolution.get("status") == "ambiguous":
+                requested = resolution["requested_course_id"]
+                heading = (
+                    f"شناسه کوتاه درس {requested} مبهم است. یکی از شناسه‌های کامل را مشخص کنید."
+                    if language == "fa" else
+                    f"Course ID {requested} is ambiguous. Please choose a full course ID."
+                )
+                candidates = [
+                    f"- {candidate['course_id']}"
+                    for candidate in resolution["candidates"]
+                ]
+                return "\n".join([heading, "", *candidates])
+
     if tool_name == "analytics_query":
         for data in data_objects:
             answer = render_analytics_query_answer(data, language=language)
@@ -2493,6 +2509,19 @@ async def execute_planned_mcp_query(
         return False, None, "MCP tool execution failed: " + str(error_text)[:1000]
 
     structured_output = extract_structured_tool_result(result)
+    if isinstance(structured_output, str) and structured_output.startswith(
+        f"Error executing tool {plan.tool_name}:"
+    ):
+        error_code = (
+            "MCP_TOOL_INPUT_VALIDATION_ERROR"
+            if "validation error for " in structured_output
+            else "MCP_TOOL_ERROR"
+        )
+        logger.warning(
+            "MCP tool returned a text error",
+            extra={"request_id": request_id, "tool_name": plan.tool_name, "error_code": error_code},
+        )
+        return False, None, error_code
     if isinstance(structured_output, dict) and structured_output.get("status") == "error":
         error = structured_output.get("error") or {}
         code = error.get("code", "MCP_TOOL_ERROR") if isinstance(error, dict) else "MCP_TOOL_ERROR"
@@ -2692,6 +2721,15 @@ async def _ask_nexusops_for_state(
     state: ConversationState,
     request_id: str,
 ):
+    from tools.computational_engine.service import is_purdue_question
+
+    if is_purdue_question(question):
+        return (
+            "داده‌های دانشگاه پردو خارج از دامنهٔ استقرار NexusOps برای ایران هستند."
+            if detect_language(question) == "fa" else
+            "Purdue data is outside the Iran-only NexusOps deployment scope."
+        )
+
     client = AsyncOpenAI(
         base_url=OLLAMA_BASE_URL,
         api_key="ollama",
@@ -2720,6 +2758,18 @@ async def _ask_nexusops_for_state(
             and is_analytics_data_request(question)
         ):
             return unavailable_evidence_message(question)
+
+        if plan.tool_name in {"analytics_query", "search_elasticsearch"}:
+            has_synthetic = bool(re.search(r"\bsynthetic\b|آزمایشی|مصنوعی", question, re.I))
+            has_real = bool(re.search(r"\breal\b|واقعی", question, re.I))
+            if has_synthetic and has_real:
+                return (
+                    "لطفاً یک دامنهٔ داده، آزمایشی یا واقعی، مشخص کنید."
+                    if language == "fa" else
+                    "Please specify a single data scope: synthetic or real."
+                )
+            if has_synthetic or has_real:
+                plan.arguments["data_classification"] = "synthetic" if has_synthetic else "real"
 
         # Any deterministic MCP plan requires fresh source data.
         if plan.tool_name is not None:
