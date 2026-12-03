@@ -24,6 +24,7 @@ on:
     branches:
       - refactor/integration-foundation
       - main
+      - nexusops-development
   workflow_dispatch:
 
 permissions:
