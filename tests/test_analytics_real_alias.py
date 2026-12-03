@@ -11,8 +11,7 @@ from tools.datasets import schema_discovery
 
 @pytest.mark.parametrize(("dataset_id","classification"), [
     ("curriculum_catalog", "real"),
-    ("us_unemployment_monthly", "real"),
-    ("us_college_institutions", "real"),
+    ("course_skill_evidence", "real"),
     ("university_courses", "synthetic"),
     ("university_graduates", "synthetic"),
     ("course_graduate_records", "synthetic"),

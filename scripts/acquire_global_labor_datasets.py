@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from tools.source_connectors import ESCOClient, RemotiveClient
-from tools.source_connectors.us_public_data import ApiRequestError
+from tools.source_connectors.http_transport import ApiRequestError
 
 
 ROOT = Path(__file__).resolve().parents[1]

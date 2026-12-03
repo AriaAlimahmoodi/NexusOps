@@ -20,10 +20,9 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from elasticsearch.helpers import scan
 
-from scripts.plan_phase19_migration import load_reviews, plan
-from scripts.publish_phase19_evidence import REVIEW, publish, records_from, search
+from tools.computational_engine.skill_ids import canonical
 from tools.dataset_registry import get_dataset_index
-from tools.computational_engine.service import answer, uses_local_evidence
+from tools.computational_engine.service import answer, is_purdue_question, uses_local_evidence
 from tools.persian_ui import datasets
 
 STATIC = Path(__file__).with_name("static")
@@ -103,10 +102,23 @@ def discover_courses(client, question):
     else:
         skill = COURSE_SKILL_QUESTION.fullmatch(question)["skill"]
         try:
-            rows = search(client, skill)
+            skill_id = canonical(skill)
+            if not skill_id:
+                raise ValueError("A skill is required.")
+            hits = scan(
+                client,
+                index=get_dataset_index("course_skill_evidence", "real"),
+                allow_partial_search_results=False,
+                query={"query": {"term": {"skill_id": skill_id}}},
+            )
+            rows = [hit["_source"] for hit in hits]
         except NotFoundError:
             rows = []
-        titles = {f"{row['course_name']} ({row['course_id']})" for row in rows}
+        titles = {
+            f"{row['course_name']} ({row['course_id']})"
+            if row.get("course_name") else str(row["course_id"])
+            for row in rows
+        }
     summary = "\n".join(sorted(titles)) if titles else "شاهد درسی مرتبط پیدا نشد."
     return {"answer": summary, "evidence": {"courses": rows}}
 
@@ -205,24 +217,12 @@ def create_app(client_factory=elasticsearch_client):
         dataset_id, document = reviews.get(request.review_id)
         try:
             with client_factory() as client, PUBLICATION_LOCK:
-                review = load_reviews(REVIEW)
-                candidate = {"_id": dataset_id, "_source": document}
-                eligible = records_from(plan([candidate], review))
-                try:
-                    datasets.publish(client, dataset_id, document)
-                except ConflictError:
-                    if not eligible or client.get(index=datasets.INDEX, id=dataset_id)["_source"] != document:
-                        raise
-                if eligible:
-                    hits = scan(client, index=datasets.INDEX, allow_partial_search_results=False,
-                                query={"query": {"match_all": {}}})
-                    publish(client, records_from(plan(hits, review)))
+                datasets.publish(client, dataset_id, document)
         except ConflictError:
             raise HTTPException(409, "این شناسه قبلاً منتشر شده است. برای نسخهٔ تازه شناسهٔ دیگری انتخاب کنید.") from None
         except (ApiError, TransportError, RuntimeError, OSError, ValueError):
             raise HTTPException(502, "انتشار در Elasticsearch تأیید نشد. وضعیت اتصال و دسترسی را بررسی کنید.") from None
-        return {"dataset_id": dataset_id, "row_count": document["row_count"],
-                **({"shared_search": True} if eligible else {})}
+        return {"dataset_id": dataset_id, "row_count": document["row_count"]}
 
     @app.post("/api/chat")
     def chat(request: ChatQuestion):
@@ -235,6 +235,8 @@ def create_app(client_factory=elasticsearch_client):
                     return datasets.answer_dataset(client, request.dataset_id, question)
             if n8n_url:
                 return ask_n8n(n8n_url, question)
+            if is_purdue_question(question):
+                return answer(None, question)
             if is_course_discovery(question):
                 with client_factory() as client:
                     return discover_courses(client, question)
@@ -249,6 +251,8 @@ def create_app(client_factory=elasticsearch_client):
             return {"answer": "برای این سؤال شواهد کافی در مسیر انتخاب‌شده پیدا نشد. برای داده‌های قبلی، سؤال پایلوت FPGA را امتحان کنید."}
         except (ApiError, TransportError):
             raise HTTPException(502, "خواندن داده از Elasticsearch ممکن نشد.") from None
+        if result.get("status") == "unavailable" and isinstance(result.get("answer"), str):
+            return {"answer": result["answer"], "evidence": result}
         if "published_fpga" in result:
             summary = result["published_fpga"]["answer_markdown"]
         else:

@@ -1069,7 +1069,7 @@ def test_jobvision_fpga_systemverilog_reaches_mcp_and_preserves_zero():
     assert market["posting_evidence"]["description"] is None
 
 
-def test_fpga_syllabus_question_preserves_review_statuses_in_chat():
+def test_legacy_fpga_syllabus_question_displays_scope_message():
     from server import _skill_evidence
 
     question = "برای FPGA شواهد سرفصل ECE 2031 و ECE 385 را نشان بده"
@@ -1087,16 +1087,10 @@ def test_fpga_syllabus_question_preserves_review_statuses_in_chat():
         {"Format Result": formatted, "MCP Parse Result": [{"json": {"ok": True, "data": result}}]},
     )[0]["json"]
 
-    courses = json.loads(final["output"])["education"]["courses"]
-    assert [course["course_id"] for course in courses] == ["ECE 2031", "ECE 385"]
-    assert {
-        (course["course_id"], row["skill_id"]): row["status"]
-        for course in courses for row in course["skills"]
-        if row["skill_id"] == "verilog"
-    } == {
-        ("ECE 2031", "verilog"): "not_mentioned_in_full_syllabus",
-        ("ECE 385", "verilog"): "insufficient_course_information",
-    }
+    assert result["status"] == "unavailable"
+    assert final["output"] == final["text"] == result["answer"]
+    assert "FPGA" in final["output"]
+    assert final.get("evidence") is None
 
 
 @pytest.mark.parametrize("question", ["Show FPGA competency gaps", "شاخص‌های مهارت اف‌پی‌جی‌ای را نشان بده"])
@@ -1117,8 +1111,7 @@ def test_fpga_skill_indicators_follow_the_workflow_route(question):
         "Compose Final", formatted,
         {"Format Result": formatted, "MCP Parse Result": [{"json": {"ok": True, "data": evidence}}]},
     )[0]["json"]
-    report = json.loads(final["output"])["indicators"]
-    assert report["market_scope"]["total_postings"] == 120
-    assert report["skills"][1]["skill_id"] == "vhdl"
-    assert report["skills"][1]["market_demand"]["result"] == 72.5
-    assert report["skills"][1]["competency_gap"]["result"] is None
+    assert evidence["status"] == "unavailable"
+    assert final["output"] == final["text"] == evidence["answer"]
+    assert "FPGA" in final["output"]
+    assert final.get("evidence") is None

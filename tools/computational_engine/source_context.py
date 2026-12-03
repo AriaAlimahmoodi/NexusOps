@@ -6,8 +6,6 @@ from tools.dataset_registry import get_dataset_index
 
 
 CONTEXT = {
-    "us_unemployment_monthly": ("United States", "unemployment_rate_pct", "month_start", "series_id"),
-    "us_college_institutions": ("United States", "undergraduate_enrollment", None, None),
     "university_graduates": (None, "career_relevance", "graduation_year", "major"),
     "course_graduate_records": (None, None, None, "course_id"),
     "university_courses": (None, "credits", None, "course_category"),

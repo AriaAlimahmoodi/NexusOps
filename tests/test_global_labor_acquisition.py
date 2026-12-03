@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from scripts import acquire_global_labor_datasets as acquisition
-from tools.source_connectors.us_public_data import ApiRequestError
+from tools.source_connectors.http_transport import ApiRequestError
 
 
 class FakeESCOClient:

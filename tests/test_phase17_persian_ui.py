@@ -49,7 +49,11 @@ def test_existing_and_new_evidence_in_one_app_session(kind, monkeypatch):
     previous = client.post("/api/chat", json={
         "question": "با شواهد منتشرشده FPGA مهارت پرتقاضا و پیشنهاد بازنگری را نشان بده",
     })
-    assert "87/120" in previous.json()["answer"]
+    assert previous.status_code == 200
+    scope_response = previous.json()
+    assert scope_response["evidence"]["status"] == "unavailable"
+    assert scope_response["answer"] == scope_response["evidence"]["answer"]
+    assert "FPGA" in scope_response["answer"]
     rows = b'{"items":[{"name":"VHDL","class":"RTL"},{"name":"vhdl","class":"Digital"},{"name":"MATLAB"}]}'
     if kind == "api":
         monkeypatch.setattr(datasets, "fetch_api", lambda url: (rows, "data.example"))

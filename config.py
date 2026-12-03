@@ -21,6 +21,7 @@ ELASTICSEARCH_USERNAME = os.getenv(
 )
 
 ELASTICSEARCH_PASSWORD = os.getenv("ELASTICSEARCH_PASSWORD")
+ELASTICSEARCH_CA_CERTS = os.getenv("ELASTICSEARCH_CA_CERTS") or None
 
 if not ELASTICSEARCH_PASSWORD:
     raise RuntimeError(
@@ -64,6 +65,7 @@ def get_elasticsearch_client() -> Elasticsearch:
             ELASTICSEARCH_PASSWORD,
         ),
         verify_certs=ELASTICSEARCH_VERIFY_CERTS,
+        ca_certs=ELASTICSEARCH_CA_CERTS,
         request_timeout=ELASTICSEARCH_REQUEST_TIMEOUT,
         max_retries=ELASTICSEARCH_MAX_RETRIES,
         retry_on_timeout=ELASTICSEARCH_RETRY_ON_TIMEOUT,
