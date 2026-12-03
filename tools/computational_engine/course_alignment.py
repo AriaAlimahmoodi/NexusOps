@@ -110,18 +110,41 @@ def evaluate(courses, postings, market_reviews=(), statements=()):
 
 
 def live_report(client):
+    from elasticsearch import AuthorizationException
     from elasticsearch.helpers import scan
 
     courses = get_dataset_index("curriculum_catalog", "real")
     postings = get_dataset_index("job_postings", "real")
+    evidence_index = get_dataset_index("course_skill_evidence", "real")
+    required_indices = (courses, postings, evidence_index)
     inventory = {}
+    inventory_limitations = {}
+
+    def inspect(index, *, required):
+        try:
+            if not client.indices.exists(index=index):
+                if required:
+                    raise RuntimeError(f"Required course alignment index is missing: {index}")
+                return
+            response = client.count(index=index)
+        except AuthorizationException as exc:
+            if required:
+                raise RuntimeError(
+                    f"Read access denied for required course alignment index: {index}"
+                ) from exc
+            inventory_limitations[index] = "read_access_denied"
+            return
+        if response["_shards"]["failed"]:
+            raise RuntimeError(f"Incomplete count for {index}")
+        inventory[index] = dict(documents=response["count"], used_in_score=required)
+
+    for index in required_indices:
+        inspect(index, required=True)
+
     for profile in list_registered_datasets():
         for index in (profile["index"], profile.get("real_index")):
-            if index and index not in inventory and client.indices.exists(index=index):
-                response = client.count(index=index)
-                if response["_shards"]["failed"]:
-                    raise RuntimeError(f"Incomplete count for {index}")
-                inventory[index] = dict(documents=response["count"], used_in_score=index in (courses, postings))
+            if index and index not in inventory and index not in inventory_limitations:
+                inspect(index, required=False)
 
     def read(index, fields, query):
         for hit in scan(client, index=index, query={"query": query, "_source": fields},
@@ -132,12 +155,8 @@ def live_report(client):
                        {"term": {"major": "Computer Engineering"}})
     market_rows = read(postings, ["skills", "collection_batch", "job_field", "activation_month", "posting_title", "source"], {"match_all": {}})
     review_file = Path(__file__).resolve().parents[2] / "configs/evidence/market_reviews.json"
-    evidence_index = get_dataset_index("course_skill_evidence", "real")
-    statements = []
-    if evidence_index in inventory:
-        inventory[evidence_index]["used_in_score"] = True
-        statements = read(evidence_index, ["program_id", "course_id", "term", "term_status", "source_url",
-                                           "skill_id", "source_phrase", "collection_batch"], {"match_all": {}})
+    statements = read(evidence_index, ["program_id", "course_id", "term", "term_status", "source_url",
+                                       "skill_id", "source_phrase", "collection_batch"], {"match_all": {}})
     results = evaluate(course_rows, market_rows, json.loads(review_file.read_text()), statements)
     # Aggregated legacy observations do not have posting IDs or a comparable denominator.
     # Expose exact skill matches as independent evidence with their original classification.
@@ -162,4 +181,5 @@ def live_report(client):
             "unit": "review_priority_points", "formula": "100 * unmatched documented skills / documented skills",
             "scope": "Computer Engineering, each program and curriculum batch against each posting batch",
             "course_index": courses, "market_index": postings, "inventory": inventory,
+            "inventory_limitations": inventory_limitations,
             "auxiliary_evidence": auxiliary, "source_context": summarize(read, inventory), "courses": results}

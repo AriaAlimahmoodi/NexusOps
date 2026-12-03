@@ -1,3 +1,5 @@
+import pytest
+
 from tools.computational_engine.course_alignment import evaluate
 
 
@@ -29,6 +31,7 @@ def test_live_report_queries_all_batches_and_keeps_legacy_evidence_separate():
     import sys
     docs = {"curriculum_catalog_real": [course(["python"])],
             "job_postings_real": [dict(collection_batch="j", skills=["python"])],
+            "course_skill_evidence_real": [],
             "labor_market": [dict(skill="python")]}
     client = MagicMock()
     client.indices.exists.side_effect = lambda index: index in docs
@@ -41,6 +44,75 @@ def test_live_report_queries_all_batches_and_keeps_legacy_evidence_separate():
     assert report["courses"][0]["assessable_postings"] == 1
     assert report["auxiliary_evidence"]["labor_market"]["matching_documents_by_canonical_skill"] == {"python": 1}
     assert report["inventory"]["labor_market"]["used_in_score"] is False
+
+
+def _denied():
+    from elastic_transport import ApiResponseMeta, HttpHeaders, NodeConfig
+    from elasticsearch import AuthorizationException
+
+    meta = ApiResponseMeta(403, "1.1", HttpHeaders(), 0, NodeConfig("https", "localhost", 9200))
+    return AuthorizationException("forbidden", meta, {})
+
+
+@pytest.mark.parametrize("operation", ["exists", "count"])
+def test_optional_inventory_403_keeps_course_alignment_available(monkeypatch, operation):
+    from unittest.mock import MagicMock
+    from tools.computational_engine.course_alignment import live_report
+
+    docs = {
+        "curriculum_catalog_real": [course(["python"])],
+        "job_postings_real": [dict(collection_batch="j", skills=["python"])],
+        "course_skill_evidence_real": [],
+    }
+    blocked = "labor_market_real"
+    client = MagicMock()
+
+    def exists(index):
+        if index == blocked and operation == "exists":
+            raise _denied()
+        return index in docs or index == blocked
+
+    def count(index):
+        if index == blocked:
+            raise _denied()
+        return {"count": len(docs[index]), "_shards": {"failed": 0}}
+
+    client.indices.exists.side_effect = exists
+    client.count.side_effect = count
+    monkeypatch.setattr("elasticsearch.helpers.scan", lambda client, index, **kwargs: (
+        {"_source": doc} for doc in docs[index]
+    ))
+
+    report = live_report(client)
+    assert report["inventory_limitations"] == {blocked: "read_access_denied"}
+    assert blocked not in report["inventory"]
+    assert report["courses"][0]["result"] == 0
+
+
+@pytest.mark.parametrize("target", [
+    "curriculum_catalog_real", "job_postings_real", "course_skill_evidence_real",
+])
+@pytest.mark.parametrize("operation", ["exists", "count", "missing"])
+def test_required_inventory_failure_stops_course_alignment(target, operation):
+    from unittest.mock import MagicMock
+    from tools.computational_engine.course_alignment import live_report
+
+    client = MagicMock()
+
+    def exists(index):
+        if index == target and operation == "exists":
+            raise _denied()
+        return index != target or operation != "missing"
+
+    def count(index):
+        if index == target and operation == "count":
+            raise _denied()
+        return {"count": 1, "_shards": {"failed": 0}}
+
+    client.indices.exists.side_effect = exists
+    client.count.side_effect = count
+    with pytest.raises(RuntimeError, match=target):
+        live_report(client)
 
 
 def test_reviewed_zero_and_skill_aliases():
