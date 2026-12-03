@@ -82,7 +82,12 @@ def evaluate(courses, postings, market_reviews=(), statements=()):
         reviews[(item["program_id"], item["course_id"], item["market_batch"])] = item
     evidence = defaultdict(list)
     for statement in statements:
-        evidence[statement["program_id"], statement["course_id"]].append(statement)
+        term = statement.get("term")
+        if isinstance(term, str) and not term.strip():
+            term = None
+        evidence[statement["program_id"], statement["course_id"]].append(
+            {**statement, "term": term}
+        )
     markets = defaultdict(Counter)
     structured_matches = defaultdict(Counter)
     title_matches = defaultdict(Counter)
@@ -119,6 +124,11 @@ def evaluate(courses, postings, market_reviews=(), statements=()):
         skills = skill_ids(course)
         supplement = evidence[(course["program_id"], course["course_id"])]
         skills.update(canonical(item["skill_id"]) for item in supplement if item["term_status"] == "verified")
+        undated_skills = {
+            canonical(item["skill_id"]) for item in supplement
+            if item["term_status"] == "undated" and str(item.get("source_phrase") or "").strip()
+        }
+        content_skills = (skills | undated_skills) - {""}
         for batch in sorted(markets) or [None]:
             counts = {s: markets[batch][s] for s in sorted(skills)} if batch else {}
             matches = sum(n > 0 for n in counts.values())
@@ -131,6 +141,26 @@ def evaluate(courses, postings, market_reviews=(), statements=()):
             row["observed_alignment_percent"] = (
                 100 * matches / len(skills) if skills and markets.get(batch) else None
             )
+            content_counts = {skill: markets[batch][skill] for skill in sorted(content_skills)} if batch else {}
+            content_matches = sum(count > 0 for count in content_counts.values())
+            content_status = (
+                "missing_course_skills" if not content_skills
+                else "missing_market_skills" if not markets.get(batch)
+                else "computed"
+            )
+            row["content_alignment"] = {
+                "computation_id": "documented_content_alignment",
+                "metric_version": "1.0.0",
+                "unit": "percent",
+                "formula": "100 * matched documented skills / documented skills",
+                "numerator": content_matches if content_status == "computed" else None,
+                "denominator": len(content_skills),
+                "result": 100 * content_matches / len(content_skills) if content_status == "computed" else None,
+                "status": content_status,
+                "postings_by_skill": content_counts,
+                "included_undated_skills": sorted(undated_skills - {""}),
+                "scope": "documented curriculum content; no assertion of term or teaching outcome",
+            }
             row["market_sources"] = sorted(sources[batch])
             row["titles_checked"] = titles_checked[batch]
             row["posting_evidence_by_skill"] = {
@@ -232,7 +262,7 @@ def live_report(client):
             auxiliary[index] = {"classification": classification, "field": field,
                                 "matching_documents_by_canonical_skill": dict(sorted(matches.items()))}
 
-    return {"computation_id": "gap_priority", "metric_version": "2.4.0",
+    return {"computation_id": "gap_priority", "metric_version": "2.5.0",
             "unit": "review_priority_points", "formula": "100 * unmatched documented skills / documented skills",
             "scope": "Computing programs and recognized specializations, each curriculum batch against each posting batch",
             "course_index": courses, "market_index": postings, "inventory": inventory,

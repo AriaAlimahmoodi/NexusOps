@@ -54,11 +54,48 @@ def test_undated_specialization_evidence_is_visible_without_becoming_a_score():
     statement = dict(program_id="CE", course_id="01", skill_id="graph_theory", term_status="undated")
     row, = evaluate([subject], [dict(collection_batch="j", skills=["graph_theory"])],
                     statements=[statement])
-    assert row["course_evidence"] == [statement]
+    assert row["course_evidence"] == [{**statement, "term": None}]
     assert row["documented_skills"] == []
     assert row["status"] == "insufficient_evidence"
     assert row["result"] is None
     assert row["limitation"] == "course_skill_evidence_requires_term_verification"
+
+
+@pytest.mark.parametrize("recorded_term, expected_term", [
+    (None, None), ("", None), ("  ", None), ("1403-01", "1403-01"),
+])
+def test_course_evidence_preserves_real_terms_and_returns_null_for_missing(recorded_term, expected_term):
+    statement = dict(program_id="CE", course_id="01", skill_id="python", term_status="verified",
+                     term=recorded_term)
+    row, = evaluate([course([])], [dict(collection_batch="j", skills=["python"])],
+                    statements=[statement])
+    assert row["course_evidence"][0]["term"] == expected_term
+    assert row["result"] == 0
+
+
+@pytest.mark.parametrize("market_skills, numerator, percentage", [
+    (["graph_theory", "graph_theory", "python"], 2, 100),
+    (["graph_theory", "graph_theory"], 1, 50),
+    (["sql"], 0, 0),
+    ([], None, None),
+])
+def test_content_alignment_deduplicates_and_keeps_undated_evidence_out_of_formal_score(
+    market_skills, numerator, percentage
+):
+    statements = [
+        dict(program_id="CE", course_id="01", skill_id=skill, term_status="undated",
+             source_phrase=f"Documented course topic: {skill}")
+        for skill in ("graph_theory", "graph_theory", "python")
+    ]
+    row, = evaluate([dict(course([]), major="نرم‌افزار")],
+                    [dict(collection_batch="j", skills=market_skills)], statements=statements)
+    metric = row["content_alignment"]
+    assert (metric["numerator"], metric["denominator"], metric["result"]) == (numerator, 2, percentage)
+    assert metric["status"] == ("computed" if percentage is not None else "missing_market_skills")
+    assert row["status"] == "insufficient_evidence"
+    assert row["result"] is None
+    assert all(item["term"] is None and item["term_status"] == "undated"
+               for item in row["course_evidence"])
 
 
 def test_live_report_queries_all_batches_and_keeps_legacy_evidence_separate():
