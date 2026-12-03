@@ -6,3 +6,6 @@ __pycache__/
 
 # Downloaded raw datasets are local artifacts; do not commit provider data.
 data/raw/
+
+# Install JavaScript dependencies from the lockfile with npm ci.
+node_modules/
