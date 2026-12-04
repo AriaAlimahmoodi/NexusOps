@@ -56,6 +56,14 @@ SHA-256 آرشیو آزمایشی منتشرشده: `82f9db9fea80ceed4ab9b193b97
 
 این نتیجه آزمون هم‌زمانی n8n در Compose فعلی را می‌بندد؛ خودکاربودن راه‌اندازی سرویس‌ها پس از reboot میزبان در این آزمون سنجیده نشده است.
 
+## Observability و ثبت خطا
+
+- برای traceهای موفق هم‌زمانی `nx-11` و `nx-12` لاگ‌های MCP با شناسهٔ درست ثبت شدند. `nx-11` رخدادهای شروع/پایان ابزار `search_elasticsearch` با مدت ۲٬۴۷۱٫۹۲۱ ms داشت. `nx-12` رخدادهای شروع/تکمیل Analytics با مدت ۳۵۶٫۱۱۴ ms داشت.
+- آزمون فقط‌خواندنی فیلتر نامعتبر با request ID `obs-audit-d0e24bb1083f42a796f460e7d1a9588a` پاسخ کنترل‌شدهٔ `INVALID_FIELD` داد. MCP رخداد `Analytics request rejected` را در سطح `WARNING`، با همان request ID و مدت ۲۰۰٫۱۳۹ ms ثبت کرد؛ `CORRELATED_INVALID_FIELD_WARNING_FOUND=True`.
+- علت: نتیجهٔ خطادار Analytics پیش از اصلاح به‌اشتباه با رخداد تکمیل موفق در سطح `INFO` ثبت می‌شد. اصلاح آن در commit `b3464aaccc17ef6e0e3384e3878aae59678f1db4` انجام شد و CI run `47362602146` موفق بود.
+- سپس UI برای تولید/پذیرش `X-Request-ID`، درج آن در هدر پاسخ، ثبت access event ساختاریافته و اتصال `request_id` به `trace_id` n8n instrument شد. regression test در commit `0c1f2116ffe804c346fd2d82fce2ca8c61cfc9fd` اضافه شد و CI run `47364576904` موفق بود.
+- آزمون Runtime دوباره روی image Compose پس از تغییرات UI هنوز انجام نشده است؛ بنابراین correlation نهایی UI→n8n→MCP روی revision جدید پذیرفته‌شده محسوب نمی‌شود.
+
 ## وضعیت
 
 پذیرش Docker Compose برای داده‌های فعالِ پروژه، مسیر پرسش‌وپاسخ واقعی و آزمایشی، ماندگاری پس از restart و هم‌زمانی دو درخواست در Session واحد تکمیل شد. سرویس Ollama عمداً روی میزبان ویندوز و متصل به GPU باقی مانده است. این پذیرش به معنی انتشار عمومی یا انتقال داده‌های تاریخی و خارج از فهرست رسمی پروژه نیست.
