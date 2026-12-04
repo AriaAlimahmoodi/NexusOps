@@ -62,8 +62,11 @@ SHA-256 آرشیو آزمایشی منتشرشده: `82f9db9fea80ceed4ab9b193b97
 - آزمون فقط‌خواندنی فیلتر نامعتبر با request ID `obs-audit-d0e24bb1083f42a796f460e7d1a9588a` پاسخ کنترل‌شدهٔ `INVALID_FIELD` داد. MCP رخداد `Analytics request rejected` را در سطح `WARNING`، با همان request ID و مدت ۲۰۰٫۱۳۹ ms ثبت کرد؛ `CORRELATED_INVALID_FIELD_WARNING_FOUND=True`.
 - علت: نتیجهٔ خطادار Analytics پیش از اصلاح به‌اشتباه با رخداد تکمیل موفق در سطح `INFO` ثبت می‌شد. اصلاح آن در commit `b3464aaccc17ef6e0e3384e3878aae59678f1db4` انجام شد و CI run `47362602146` موفق بود.
 - سپس UI برای تولید/پذیرش `X-Request-ID`، درج آن در هدر پاسخ، ثبت access event ساختاریافته و اتصال `request_id` به `trace_id` n8n instrument شد. regression test در commit `0c1f2116ffe804c346fd2d82fce2ca8c61cfc9fd` اضافه شد و CI run `47364576904` موفق بود.
-- آزمون Runtime دوباره روی image Compose پس از تغییرات UI هنوز انجام نشده است؛ بنابراین correlation نهایی UI→n8n→MCP روی revision جدید پذیرفته‌شده محسوب نمی‌شود.
+- آزمون Runtime روی image بازسازی‌شدهٔ Compose با درخواست «How many synthetic graduates are there?» موفق شد: HTTP 200، پاسخ ۱۲۵۶، یک نتیجهٔ موفق و صفر خطا. شناسهٔ ارسالی و هدر بازگشتی هر دو `obs-ui-recheck-392184b846164087898e32163da930e9` بودند؛ trace برابر `nx-15` بود.
+- لاگ UI رخداد `UI chat completed` را با همان request ID و trace ثبت کرد و رخداد `UI request completed` را برای `POST /api/chat` با HTTP 200 و مدت ۴۶٬۰۵۱٫۹۱۹ ms نوشت.
+- MCP رخدادهای `Analytics request accepted` و `Analytics request completed` را با request_id برابر `nx-15` برای `university_graduates/count` ثبت کرد؛ زمان اجرای ابزار ۱٬۲۲۸٫۵۴۷ ms بود. بنابراین correlation عملیاتی UI→trace عبوری از n8n→MCP با شناسه‌های runtime تأیید شد.
+- در بازهٔ بررسی‌شده، کانتینر n8n خط لاگ هم‌بسته‌ای با این شناسه‌ها برنگرداند. اتصال n8n در این آزمون از trace برگشتی UI و رخدادهای MCP نتیجه‌گیری شد؛ جزئیات اجرای n8n برای همین trace به‌طور مستقل از SQLite/API استخراج نشده است. این محدودیت شواهد در پذیرش ثبت می‌شود.
 
 ## وضعیت
 
-پذیرش Docker Compose برای داده‌های فعالِ پروژه، مسیر پرسش‌وپاسخ واقعی و آزمایشی، ماندگاری پس از restart و هم‌زمانی دو درخواست در Session واحد تکمیل شد. سرویس Ollama عمداً روی میزبان ویندوز و متصل به GPU باقی مانده است. این پذیرش به معنی انتشار عمومی یا انتقال داده‌های تاریخی و خارج از فهرست رسمی پروژه نیست.
+پذیرش Docker Compose برای داده‌های فعالِ پروژه، مسیر پرسش‌وپاسخ واقعی و آزمایشی، ماندگاری پس از restart، هم‌زمانی دو درخواست در Session واحد و correlation مشاهده‌پذیری UI/MCP تکمیل شد. سرویس Ollama عمداً روی میزبان ویندوز و متصل به GPU باقی مانده است. این پذیرش به معنی انتشار عمومی یا انتقال داده‌های تاریخی و خارج از فهرست رسمی پروژه نیست.
