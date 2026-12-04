@@ -6,55 +6,53 @@
 
 | مرحله | وضعیت | نتیجه |
 |---|---|---|
-| ۱. تثبیت مخزن و نسخه | عمدتاً بسته | شاخهٔ پیش‌فرض `nexusops-development`، ساختار، lockfileها، README و قرارداد انتشار موجودند. کنترل آخر tracked بودن `node_modules` باید روی tree همان HEAD اجرا شود. |
-| ۲. قابلیت‌های محصول | جزئی بسته | State پایدار رابط فارسی و مسیرهای اصلی محصول شواهد قبولی دارند. Observability کامل و پذیرش دوبارهٔ قراردادها روی revision نهایی Compose باز هستند. |
-| ۳. زیرساخت و استقرار | Compose محلی پذیرفته؛ Production باز | Dockerfile، Compose، TLS داخلی Elasticsearch، حساب‌های مجزای سرویس، volumes، healthcheckها و restart policy وجود دارند. تفکیک Development/Production و مدیریت اسرار و TLS مناسب Production تعریف نشده‌اند. |
-| ۴. پذیرش نسخهٔ نهایی | جزئی بسته | E2E دادهٔ واقعی و آزمایشی، بازیابی منطقی داده، و آزمون پس از restart Compose موفق‌اند. CI روی HEAD فعلی، تداوم Session و هم‌زمانی روی Compose، و Release Manifest/tag نهایی باز هستند. |
+| ۱. تثبیت مخزن و نسخه | بسته | شاخهٔ پیش‌فرض `nexusops-development` است؛ tree شاخه `node_modules` tracked ندارد؛ lockfileها، README و قرارداد انتشار موجودند؛ CI روی SHA مشخص موفق است. |
+| ۲. قابلیت‌های محصول | جزئی بسته | State پایدار رابط فارسی، قراردادهای Registry/Preflight و مسیرهای اصلی محصول شواهد قبولی دارند. Observability سراسری هنوز کامل و مستند نشده است. |
+| ۳. زیرساخت و استقرار | Compose محلی پذیرفته؛ Production باز | Dockerfile و Compose محلی، TLS داخلی Elasticsearch، healthcheckها، volumeها، restart policy و secretهای محلی کار می‌کنند. تفکیک Development/Production و سیاست Production برای secret/TLS هنوز تعریف نشده‌اند؛ recovery پس از reboot میزبان اثبات نشده است. |
+| ۴. پذیرش نسخهٔ نهایی | بیشتر آزمون‌های محلی پذیرفته؛ Release نهایی باز | CI، E2E واقعی و synthetic، restart/recovery سرویس‌ها، حفظ Session و هم‌زمانی در Session واحد Compose موفق‌اند. Release Manifest نسخهٔ نهایی و tag انتشار هنوز ایجاد نشده‌اند. |
 
 ## شواهد بسته‌شده
 
 - شاخهٔ پیش‌فرض مخزن `nexusops-development` است و `main` به‌عنوان تاریخچه نگه داشته شده است.
-- `.gitignore` مسیر `node_modules/` را نادیده می‌گیرد؛ Python با lockfile دارای hash و n8n با `package-lock.json` تثبیت شده است.
-- README، ساختار مخزن و `docs/release-contract.fa.md` در شاخه موجودند.
+- بررسی tree روی SHA شاخهٔ توسعه: `TRACKED_NODE_MODULES_COUNT=0`.
+- Python با lockfile دارای hash و n8n با `package-lock.json` تثبیت شده‌اند؛ README، ساختار مخزن و `docs/release-contract.fa.md` موجودند.
+- GitHub Actions run `47357194436` روی commit `cd34c761f514a646ca7e2add71effcf746a84c6b` با نتیجهٔ موفق پایان یافت؛ job کامپایل و تست‌ها موفق بودند.
 - State رابط فارسی بین چند process و پس از restart با commit `a535a583d1a067f977b3a522f915e00702474833` پذیرفته شده است.
 - Compose محلی شامل Dockerfile، Elasticsearch، MCP، n8n، UI، TLS داخلی، healthcheck، restart policy و volumeهای پایدار است. Ollama روی میزبان ویندوز و GPU باقی می‌ماند.
 - دادهٔ فعال Elasticsearch با backup شناسهٔ `nexusops-es-20261204T110048Z-de281def` بازیابی و با SHA-256، mapping، تنظیمات، شمارش و aliasها تطبیق داده شد. نتیجه `overall=PASS` بود.
 - شش alias واقعی به‌صورت افزایشی اضافه شدند و aliasهای synthetic تغییر نکردند.
 - اجرای پس از restart Compose: `nx-8` شمارش ۱۲۵۶ فارغ‌التحصیل synthetic، `nx-9` سهم ماهانهٔ Python در JobVision برابر ۶٫۱۷٪ و ۶٫۲۳٪، و `nx-10` تحلیل همسویی دروس را با موفقیت برگرداند.
-- گزارش پذیرش Docker در commit `5ece709cfc2806c58d5659ab17c7b37fa1791072` روی `nexusops-development` به‌روزرسانی شد.
+- پس از restart Compose، دو درخواست از یک Session تازهٔ n8n موفق شدند: شمارش فارغ‌التحصیلان و رفع ابهام C002. Session یکسان، traceهای متمایز `nx-11` و `nx-12`، پاسخ‌های بدون اختلاط و یک revision یکسان تأیید شدند. Workflow `tful5Cg4acuqsUTJ`، revision `16094e51-567f-47ea-9d71-987fd541ae68`؛ هم‌پوشانی واقعی executionها ۹۱٬۸۷۸ ms؛ verdict برابر `PASS`. گزارش جزئی در `deploy/docker/acceptance-2026-12-04.fa.md` ثبت شد.
+- این به‌روزرسانی اسناد روی شاخهٔ پیش‌فرض `nexusops-development` انجام شد؛ پذیرش Compose در commit `e94f7c3fa3ab2e5f08528441e6804b3deddd3edc` ثبت شده است.
 
 ## موارد باز و معیار بستن
 
 ### ۱. تثبیت مخزن و نسخه
 
-**باز:** کنترل مستقیم درخت Git شاخهٔ فعلی برای اطمینان از اینکه هیچ فایل `node_modules` tracked نیست؛ اجرای CI روی HEAD فعلی.
-
-**معیار بستن:** خروجی `git ls-tree` برای `origin/nexusops-development` هیچ مسیر `node_modules` نداشته باشد و GitHub Actions روی همان SHA موفق شود.
+**وضعیت: بسته.** معیارهای شاخهٔ اصلی توسعه، حذف `node_modules` از tree، lockfileها، مستندات اصلی و CI روی SHA معین با شواهد بالا محقق شدند.
 
 ### ۲. تکمیل قابلیت‌های محصول
 
-**باز:** Observability سراسری. trace ID و لاگ‌ها وجود دارند، اما معیار ثبت‌شده‌ای برای پوشش log/metric، ارتباط trace میان UI/n8n/MCP، نگهداری، و هشدارهای سلامت در دست نیست.
+**باز: Observability سراسری.** trace ID و لاگ‌ها وجود دارند و healthcheck سرویس‌ها در Compose فعال است؛ با این حال معیار و شواهدی برای هم‌بستگی end-to-end شناسهٔ درخواست میان UI/n8n/MCP، ثبت و نگهداری log/metric، سطح‌بندی خطاها و هشدار سلامت ارائه نشده است.
 
-**معیار بستن:** قرارداد حداقلی observability و شواهد آن روی Compose نهایی ثبت شود؛ خطاها و اجرای موفق با trace قابل پیگیری باشند و وضعیت سرویس‌ها healthcheck داشته باشد. به‌علاوه، تست Session پایدار و هم‌زمانی روی همان revision Compose اجرا شود.
+**معیار بستن:** تعیین قرارداد حداقلی observability برای اجراهای موفق و ناموفق، ردیابی شناسهٔ درخواست بین سرویس‌ها، وضعیت health، سطح log و نگهداری آن؛ سپس ارائهٔ شواهد یک اجرای موفق و یک شکست کنترل‌شده از revision واحد.
 
 ### ۳. زیرساخت و استقرار
 
-**باز:** Compose موجود پروفایل محلیِ یک‌میزبان است. پروفایل یا override مستقل Development و Production وجود ندارد. `.env.docker` برای secrets محلی مناسب است، اما secret manager، چرخش secrets، گواهی و hostname بیرونی Production و سیاست انتشار عمومی تعریف نشده‌اند. restart policy و restart دستی پذیرفته شده‌اند؛ راه‌اندازی پس از reboot میزبان یا crash کنترل‌شدهٔ هر سرویس در محیط هدف آزموده نشده است.
+**باز: تفکیک Production و بازیابی میزبان.** Compose موجود استقرار محلیِ یک‌میزبان است. پروفایل/override مستقل Development و Production وجود ندارد. `.env.docker` برای secretهای محلی به کار می‌رود، اما secret manager یا روش رسمی تزریق/چرخش secret در Production، hostname و گواهی بیرونی، و سیاست انتشار عمومی تعریف نشده‌اند. restart سرویس‌ها و آزمون پس از آن موفق بوده؛ راه‌اندازی خودکار پس از reboot میزبان آزموده نشده است.
 
-**معیار بستن:** محدودهٔ Deployment مشخص و فایل‌های dev/prod تفکیک شوند؛ secrets و TLS برای همان دامنه مستند شوند؛ آزمون recovery بعد از توقف/crash و restart میزبان ثبت شود. اگر استقرار فعلاً فقط محلی است، محدودیت single-host صریحاً در تصمیم انتشار پذیرفته شود.
+**معیار بستن:** ابتدا دامنهٔ استقرار انتخاب شود. سپس پیکربندی Dev/Prod، روش secret و TLS متناسب با همان دامنه مستند و پیاده‌سازی شود؛ آزمون boot/recovery میزبان اجرا شود. اگر مقصد فعلاً فقط همین PC است، محدودیت single-host و عدم انتشار عمومی به‌عنوان تصمیم معماری ثبت شود.
 
 ### ۴. پذیرش نسخهٔ نهایی
 
-**باز:** CI و مجموعهٔ تست خودکار روی HEAD جاری ثبت نشده‌اند؛ تست Session و concurrency از محیط/revisionهای قبلی، پذیرش Compose فعلی نیستند. سند پذیرش موجود است، اما Release Manifest واحد و tag نسخه نداریم.
+**باز: بستهٔ انتشار قابل بازتولید.** CI روی commit `cd34c761f514a646ca7e2add71effcf746a84c6b` موفق است و پذیرش‌های E2E، بازیابی، restart و concurrency در Compose شواهد دارند. اما برای تعیین یک نسخهٔ واحد نهایی باید همهٔ شواهد به همان commit و پیکربندی/نسخهٔ imageها وصل شوند؛ Release Manifest واحد، digest تصویرها و tag انتشار هنوز ثبت نشده‌اند. آزمون recovery پس از reboot میزبان نیز به مرحلهٔ ۳ وابسته است.
 
-**معیار بستن:** روی SHA نهایی، CI موفق؛ E2E واقعی و synthetic؛ Session continuity و concurrency در Compose؛ بازیابی و restart؛ و Release Manifest شامل commit، CI run، image versions/digests، workflow ID/revision، داده/backup SHA و محدودیت‌ها ثبت شود. سپس tag انتشار ساخته شود.
+**معیار بستن:** پس از تثبیت پیکربندی و کد نهایی، CI و E2E روی همان SHA اجرا شوند؛ Release Manifest شامل SHA کد، CI run، Compose و image versions/digests، شناسه و revision workflow، شناسه و hash بکاپ، hash داده‌های پذیرفته‌شده، نتایج restart/concurrency/recovery و محدودیت‌ها ثبت شود؛ سپس tag نسخه ساخته شود.
 
-## ترتیب اجرای کارهای باقی‌مانده
+## ترتیب کارهای باقی‌مانده
 
-1. کنترل tracked بودن `node_modules` و اجرای CI روی HEAD `nexusops-development`.
-2. اجرای Session continuity و concurrency روی Compose پس از restart.
-3. تصمیم و پیاده‌سازی تفکیک dev/prod و سیاست secrets/TLS متناسب با دامنهٔ انتشار.
-4. تکمیل observability و آزمون recovery کنترل‌شده.
-5. اجرای مجدد پذیرش نهایی و ساخت Release Manifest و tag.
+1. تعریف و پذیرش قرارداد Observability و بررسی trace میان سرویس‌ها.
+2. ثبت تصمیم دامنهٔ استقرار (PC محلی یا میزبان Production) و سپس تفکیک Dev/Prod، سیاست secret/TLS و recovery متناسب با آن.
+3. تثبیت یک SHA کد/پیکربندی نهایی، اجرای CI و E2E روی همان revision، ساخت Release Manifest و tag.
 
-تا بستن موارد فوق، پروژه برای توسعهٔ نهایی آماده استقرار محلی، اما هنوز نسخهٔ Production/Release نهایی پذیرفته‌شده محسوب نمی‌شود.
+تا بستن این موارد، استقرار محلی Compose پذیرفته شده، اما نسخهٔ Production/Release نهایی پذیرفته‌شده محسوب نمی‌شود.
