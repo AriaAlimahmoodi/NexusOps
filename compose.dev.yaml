@@ -1,4 +1,8 @@
 services:
+  elasticsearch:
+    environment:
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+
   es-bootstrap:
     image: nexusops-dev-app
 
