@@ -1,0 +1,82 @@
+{
+  "manifestVersion": "1.0",
+  "releaseScope": "local-only Windows PC",
+  "releaseBranch": "nexusops-development",
+  "runtimeEvidence": {
+    "testedCodeCommit": "4d8443a36db22f7636608f1f4c1dac5520603a40",
+    "latestPreManifestCommit": "3a67bb01134f24e01a426e5daf6ab8c754526241",
+    "differenceBetweenRuntimeAndPreManifestRevision": "documentation-only; GitHub compare reports only deploy/docker/acceptance-2026-12-04.fa.md and docs/RELEASE_READINESS_REVIEW_2026-12-04.fa.md changed",
+    "windowsRebootReport": "NexusOps-Phase3-after-second-reboot.json",
+    "windowsRebootCapturedAt": "2026-12-05T00:06:34.7117393+03:30",
+    "dockerEngine": "29.9.3",
+    "dockerCompose": "5.7.0",
+    "services": {
+      "ui": {"status": "healthy", "publishedAddress": "127.0.0.1:18018"},
+      "mcp": {"status": "healthy", "publishedPorts": []},
+      "n8n": {"status": "healthy", "version": "2.45.6", "publishedAddress": "127.0.0.1:15678"},
+      "elasticsearch": {"status": "healthy", "version": "9.5.5", "publishedPorts": ["internal:9200", "internal:9300"]}
+    },
+    "images": {
+      "nexusops-local-app": "sha256:044b721d57e6de1e839aae5e2d29070078d840ae3702c8697edeacc7b47bdfe0",
+      "docker.n8n.io/n8nio/n8n:2.45.6": "sha256:45edf89655fd66dd55ea9336c1791ad14777599fdbf6c5aec6db583ede99a40b",
+      "docker.elastic.co/elasticsearch/elasticsearch:9.5.5": "sha256:13b4a40bb095774f5fda635e45fd5677cc6a26565e42b24997b0c72b88e75984"
+    },
+    "ollama": {
+      "placement": "Windows host; GPU-backed and outside Docker Compose",
+      "version": "0.40.21",
+      "models": ["bge-m3:latest", "qwen3:4b"]
+    }
+  },
+  "ci": {
+    "workflow": "NexusOps Python Tests",
+    "successfulRunId": 47420852353,
+    "verifiedCommit": "3a67bb01134f24e01a426e5daf6ab8c754526241",
+    "result": "success",
+    "manifestCommitCi": "required before tagging; locate by this manifest commit SHA"
+  },
+  "n8n": {
+    "workflowId": "tful5Cg4acuqsUTJ",
+    "publishedRevision": "16094e51-567f-47ea-9d71-987fd541ae68",
+    "sameSessionConcurrency": {
+      "verdict": "PASS",
+      "traces": ["nx-11", "nx-12"],
+      "serverExecutionOverlapMs": 91878
+    }
+  },
+  "postRebootAcceptance": {
+    "result": "PASS",
+    "countsMatchPreRebootBaseline": true,
+    "uiHttpStatus": 200,
+    "n8nReadinessHttpStatus": 200,
+    "liveChat": {
+      "httpStatus": 200,
+      "requestId": "post-reboot-eef294800152404b9cf0f97d373a7387",
+      "traceId": "nx-17",
+      "successfulResults": 1,
+      "failedResults": 0,
+      "answerContainsGraduateCount1256": true
+    }
+  },
+  "elasticsearch": {
+    "backupId": "nexusops-es-20261204T110048Z-de281def",
+    "backupArchiveSha256": "0f1ab8cb220f9667a8f9bc9dd1a14cb2eef523b1d9ffa2f72b12d1fefb2abab1",
+    "syntheticArchiveSha256": "82f9db9fea80ceed4ab9b193b9733ae0acc999b638054119d3b738c49bbcc8f2",
+    "acceptedAliasCounts": {
+      "university_graduates_synthetic": 1256,
+      "university_courses_synthetic": 367,
+      "course_graduate_records_synthetic": 8256,
+      "skill_mapping_synthetic": 633,
+      "job_postings_synthetic": 600,
+      "job_postings_real": 29900,
+      "curriculum_catalog_real": 380,
+      "course_skill_evidence_real": 2
+    }
+  },
+  "acceptedLimitations": [
+    "This acceptance covers one local Windows PC; public and multi-host deployments are outside scope.",
+    "Ollama remains a Windows host service to use the local GPU.",
+    "The n8n container did not provide independently correlated runtime log lines for the UI trace; UI-to-trace-to-MCP correlation was observed in UI and MCP logs."
+  ],
+  "plannedAnnotatedTag": "local-2026.12.05",
+  "tagTarget": "the commit that adds this manifest, after CI succeeds on that exact commit"
+}
