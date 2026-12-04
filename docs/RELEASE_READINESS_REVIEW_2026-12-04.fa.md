@@ -24,7 +24,7 @@
 - شش alias واقعی به‌صورت افزایشی اضافه شدند و aliasهای synthetic تغییر نکردند.
 - اجرای پس از restart Compose: `nx-8` شمارش ۱۲۵۶ فارغ‌التحصیل synthetic، `nx-9` سهم ماهانهٔ Python در JobVision برابر ۶٫۱۷٪ و ۶٫۲۳٪، و `nx-10` تحلیل همسویی دروس را با موفقیت برگرداند.
 - پس از restart Compose، دو درخواست از یک Session تازهٔ n8n موفق شدند: شمارش فارغ‌التحصیلان و رفع ابهام C002. Session یکسان، traceهای متمایز `nx-11` و `nx-12`، پاسخ‌های بدون اختلاط و یک revision یکسان تأیید شدند. Workflow `tful5Cg4acuqsUTJ`، revision `16094e51-567f-47ea-9d71-987fd541ae68`؛ هم‌پوشانی واقعی executionها ۹۱٬۸۷۸ ms؛ verdict برابر `PASS`. گزارش جزئی در `deploy/docker/acceptance-2026-12-04.fa.md` ثبت شد.
-- CI روی کد اصلاح لاگ Analytics در commit `b3464aaccc17ef6e0e3384e3878aae59678f1db4` موفق است (run `47362602146`؛ compile و همهٔ تست‌ها موفق). دو commit اخیر شامل اصلاح `server.py` و regression contract test هستند.
+- CI روی کد logging در commit `0c1f2116ffe804c346fd2d82fce2ca8c61cfc9fd` موفق است (run `47364576904`؛ compile و همهٔ تست‌ها موفق). این نسخه logging خطاهای Analytics را اصلاح و correlation رابط فارسی با trace n8n را ثبت می‌کند.
 
 ## موارد باز و معیار بستن
 
@@ -34,9 +34,9 @@
 
 ### ۲. تکمیل قابلیت‌های محصول
 
-**باز: تأیید Runtime پس از اصلاح مسیر خطا و تصمیم دربارهٔ لاگ UI.** آزمون لاگ‌های موفق، دو مسیر MCP را با traceهای `nx-11` و `nx-12` به‌درستی به رخدادهای شروع/پایان/تکمیل مرتبط کرد. آزمون شکست کنترل‌شده با شناسهٔ `obs-audit-5b4be125e8084232a5ebb447b84ff512` پاسخ `INVALID_FIELD` داد، اما لاگ آن را به‌اشتباه فقط به‌صورت `Analytics request accepted/completed` در سطح `INFO` ثبت کرد. در `server.py` این رفتار اصلاح شد: نتیجهٔ خطادار اکنون باید به‌صورت `Analytics request rejected` در سطح `WARNING` با `error_code`، `request_id` و مدت اجرا ثبت شود. regression contract test افزوده و CI روی commit `b3464aaccc17ef6e0e3384e3878aae59678f1db4` موفق شده است؛ هنوز نسخهٔ جدید MCP در Compose محلی بازسازی و همان probe دوباره اجرا نشده است. UI شناسهٔ correlation را به workflow ارسال نمی‌کند؛ پاسخ UI traceId تولیدشده در n8n را برمی‌گرداند، اما لاگ ساختاریافته‌ای که این دو شناسه را در یک رویداد پیوند دهد وجود ندارد.
+**باز: Runtime رابط فارسی روی نسخهٔ جدید.** لاگ‌های runtime قبلی برای traceهای `nx-11` و `nx-12` correlation رخدادهای MCP را تأیید کردند. پس از اصلاح سرور، probe خطادار با request ID `obs-audit-d0e24bb1083f42a796f460e7d1a9588a` پاسخ `INVALID_FIELD` داد و رخداد `Analytics request rejected` را با همان ID، سطح `WARNING` و مدت `200.139 ms` ثبت کرد. در نسخهٔ کد `0c1f211...` برای UI نیز middleware، هدر پاسخ `X-Request-ID`، رخداد HTTP JSON و رخداد `UI chat completed` شامل request_id و trace_id پیاده‌سازی شده و regression test آن به CI اضافه شده است؛ CI run `47364576904` موفق بود. هنوز image رابط در Compose بازسازی نشده و correlation واقعی UI→n8n→MCP روی این نسخه ثبت نشده است.
 
-**معیار بستن:** MCP در Compose از نسخهٔ اصلاح‌شده ساخته شود؛ اجرای موفق و خطادار به ترتیب با لاگ‌های `completed` و `rejected` و شناسهٔ یکسان تأیید شوند. سپس تصمیم ثبت شود که برای دامنهٔ تک‌میزبان محلی، traceId پاسخ UI و شناسهٔ n8n/MCP برای عیب‌یابی کافی است یا لازم است UI نیز access log ساختاریافتهٔ correlation تولید کند. Docker healthcheckها و لاگ‌خوانی محلی می‌توانند جای metrics و هشدار بیرونی را به‌عنوان محدودیت پذیرفته‌شده بگیرند.
+**معیار بستن:** UI image بازسازی شود؛ یک پرسش واقعی از UI اجرا گردد؛ هدر `X-Request-ID` پاسخ و لاگ `UI chat completed` شامل همان request ID و trace ID دریافت‌شده از n8n تأیید شود؛ سپس وجود همان trace ID در لاگ موفق MCP کنترل شود. برای دامنهٔ local-only، نبود metrics/هشدار بیرونی محدودیت پذیرفته‌شده است؛ healthcheckها و JSON logs محلی معیار عملیاتی این نسخه‌اند.
 
 ### ۳. زیرساخت و استقرار محلی
 
@@ -52,7 +52,7 @@
 
 ## ترتیب کارهای باقی‌مانده
 
-1. همگام‌سازی و ساخت دوبارهٔ MCP محلی روی اصلاح `b3464aac...` و اجرای مجدد probe خطای `INVALID_FIELD`؛ سپس تعیین تکلیف logging رابط UI برای دامنهٔ محلی.
+1. بازسازی UI در Compose و آزمون correlation واقعی یک اجرای UI→n8n→MCP روی نسخهٔ `0c1f211...`.
 2. تفکیک اجرای Development ایزوله از Local Production و آزمون راه‌اندازی پس از reboot ویندوز؛ حفظ دامنهٔ loopback-only و TLS داخلی.
 3. تثبیت SHA کد/پیکربندی، اجرای CI و E2E روی همان revision، ساخت Release Manifest و tag.
 
