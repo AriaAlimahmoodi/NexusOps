@@ -1,4 +1,4 @@
-# بررسی آمادگی پیش از توسعهٔ نهایی NexusOps — ۴ دسامبر ۲۰۲۶
+# بررسی آمادگی پیش از توسعهٔ نهایی NexusOps — ۵ دسامبر ۲۰۲۶
 
 دامنهٔ این بررسی، شاخهٔ پیش‌فرض `nexusops-development` و شواهد پذیرش ثبت‌شده تا ۴ دسامبر ۲۰۲۶ است. کاربر مقصد استقرار را همین PC ویندوز، فقط محلی تعیین کرد. بنابراین انتشار عمومی، دسترسی شبکهٔ بیرونی و TLS ورودی اینترنتی خارج از دامنهٔ این پذیرش است.
 
@@ -9,12 +9,14 @@
 | ۱. تثبیت مخزن و نسخه | بسته | شاخهٔ پیش‌فرض `nexusops-development` است؛ tree شاخه `node_modules` tracked ندارد؛ lockfileها، README و قرارداد انتشار موجودند؛ CI روی SHA مشخص موفق است. |
 | ۲. قابلیت‌های محصول | بسته با محدودیت پذیرفته‌شده | State پایدار رابط فارسی، قراردادهای Registry/Preflight و مسیرهای اصلی محصول شواهد قبولی دارند. Correlation runtime UI→trace→MCP تأیید شد؛ n8n کانتینری برای همان trace لاگ هم‌بسته‌ای ارائه نکرد. |
 | ۳. زیرساخت و استقرار محلی | بسته برای استقرار محلی همین PC | تفکیک Development/Local Production و reboot خودکار ویندوز پذیرفته شدند؛ بعد از ورود، سرویس‌ها سالم، شمارش‌ها ثابت و چت زنده موفق بود. |
-| ۴. پذیرش نسخهٔ نهایی | بیشتر آزمون‌های محلی پذیرفته؛ Release نهایی باز | CI، E2E واقعی و synthetic، restart/recovery سرویس‌ها، حفظ Session و هم‌زمانی در Session واحد Compose موفق‌اند. Release Manifest نسخهٔ نهایی و tag انتشار هنوز ایجاد نشده‌اند. |
+| ۴. پذیرش نسخهٔ نهایی | شواهد پذیرش کامل؛ tag انتشار باقی است | CI روی commit حاوی Release Manifest موفق است؛ E2E، هم‌زمانی، بازیابی و reboot میزبان پذیرفته شده‌اند. تنها اقدام باقی‌مانده ساخت tag تاییدشده است. |
 
 ## شواهد بسته‌شده
 
 - شاخهٔ پیش‌فرض مخزن `nexusops-development` است و `main` به‌عنوان تاریخچه نگه داشته شده است.
 - بررسی tree روی SHA شاخهٔ توسعه: `TRACKED_NODE_MODULES_COUNT=0`.
+- Release Manifest محلی در `docs/releases/nexusops-local-2026-12-05.fa.json` ثبت شد؛ commit آن `b4e461af45d0c1a3d89fbe118db5ad69cda1ec09` است.
+- CI روی همان commit حاوی Manifest با run `47422114475` و نتیجهٔ `success` پایان یافت. آزمون‌های Runtime روی کد/پیکربندی `4d8443a36db22f7636608f1f4c1dac5520603a40` انجام شدند؛ مقایسهٔ GitHub نشان می‌دهد تغییرات تا commit حاوی Manifest فقط مستندات بوده‌اند و کد/پیکربندی Runtime تغییر نکرده است.
 - Python با lockfile دارای hash و n8n با `package-lock.json` تثبیت شده‌اند؛ README، ساختار مخزن و `docs/release-contract.fa.md` موجودند.
 - GitHub Actions run `47357194436` روی commit `cd34c761f514a646ca7e2add71effcf746a84c6b` با نتیجهٔ موفق پایان یافت؛ job کامپایل و تست‌ها موفق بودند.
 - State رابط فارسی بین چند process و پس از restart با commit `a535a583d1a067f977b3a522f915e00702474833` پذیرفته شده است.
@@ -47,12 +49,14 @@
 برای دامنهٔ local-only، هیچ endpoint پروژه روی شبکهٔ بیرونی منتشر نمی‌شود؛ TLS ورودی اینترنتی و secret manager ابری لازم نیست. Secretهای Dev و Local Production در فایل‌های جدا و خارج از Git هستند. معیارهای مرحلهٔ ۳ برای همین PC محلی محقق شدند.
 ### ۴. پذیرش نسخهٔ نهایی
 
-**باز: Release Manifest و tag.** CI روی commit `cd34c761f514a646ca7e2add71effcf746a84c6b` موفق است و پذیرش‌های E2E، بازیابی، restart و concurrency در Compose شواهد دارند. برای نسخهٔ واحد نهایی باید همهٔ شواهد به یک SHA کد و پیکربندی وصل شوند؛ Release Manifest و tag انتشار هنوز ثبت نشده‌اند. آزمون reboot میزبان نیز به مرحلهٔ ۳ وابسته است.
+**وضعیت: شواهد پذیرش کامل؛ tag انتشار باقی است.** Release Manifest در `docs/releases/nexusops-local-2026-12-05.fa.json` ثبت شده است. CI run `47422114475` روی commit دقیق Manifest یعنی `b4e461af45d0c1a3d89fbe118db5ad69cda1ec09` موفق شد. کد و پیکربندی نهایی با commit Runtime آزموده‌شده `4d8443a36db22f7636608f1f4c1dac5520603a40` برابرند؛ همهٔ تغییرات بعدی تا commit Manifest مستنداتی بوده‌اند.
 
-**معیار بستن:** پس از تثبیت پیکربندی و کد، CI و E2E روی همان SHA اجرا شوند؛ Release Manifest شامل SHA کد/پیکربندی، CI run، Compose و image versions/digests، شناسه و revision workflow، شناسه و hash بکاپ، hash داده‌های پذیرفته‌شده، نتایج restart/concurrency/reboot و محدودیت‌های «local-only» ثبت شود؛ سپس tag نسخه ساخته شود.
+آزمون‌های E2E روی Compose برای دادهٔ synthetic و واقعی، هم‌زمانی دو درخواست در Session واحد n8n، restart سرویس‌ها، بازیابی Elasticsearch و reboot دوم Windows موفق شدند. گزارش reboot دوم trace `nx-17`، HTTP 200، یک نتیجهٔ موفق و صفر خطا را ثبت کرد؛ شمارش‌های Elasticsearch نیز با baseline تطبیق داشتند.
+
+**اقدام نهایی:** ساخت و push کردن tag امضادار/توضیح‌دار `local-2026.12.05` روی commit Manifest `b4e461af45d0c1a3d89fbe118db5ad69cda1ec09`. پس از تأیید tag در GitHub، مرحلهٔ ۴ بسته می‌شود.
 
 ## ترتیب کارهای باقی‌مانده
 
-1. تثبیت SHA کد/پیکربندی، اجرای CI و E2E روی همان revision، ساخت Release Manifest و tag.
+1. ساخت و push کردن tag `local-2026.12.05` روی commit Manifest پس از CI موفق.
 
-مرحله‌های ۱ تا ۳ برای استقرار محلی همین PC بسته شده‌اند. مرحلهٔ ۴ هنوز باز است: پذیرش نهایی باید همهٔ شواهد را به یک SHA کد/پیکربندی وصل کند و Release Manifest و tag نسخه را ثبت کند.
+مرحله‌های ۱ تا ۳ برای استقرار محلی همین PC بسته شده‌اند. مرحلهٔ ۴ از نظر CI، Runtime، E2E و Release Manifest تکمیل شده است؛ فقط tag نسخه باید روی commit `b4e461af45d0c1a3d89fbe118db5ad69cda1ec09` ساخته و در GitHub push شود.
