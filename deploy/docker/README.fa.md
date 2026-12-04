@@ -15,6 +15,26 @@ docker compose --env-file .env.docker ps -a
 
 رابط از `http://127.0.0.1:18018` و n8n از `http://localhost:15678` در دسترس‌اند. پورت‌های داخلی MCP و Elasticsearch منتشر نمی‌شوند. پورت‌های پیش‌فرض این محیط با نصب ویندوز فعلی متفاوت‌اند. فضای دادهٔ Elasticsearch، وضعیت n8n و SQLite رابط در volumeهای جدا نگه داشته می‌شوند. برای نگه داشتن آن‌ها هنگام توقف، از `docker compose --env-file .env.docker stop` استفاده کنید.
 
+## اجرای Development ایزوله
+
+محیط Development باید project، volumeها، پورت‌ها و image برنامهٔ جدا از اجرای پایدار داشته باشد. فایل `.env.docker.dev` باید secretهای مستقل داشته باشد؛ آن را از `.env.docker` کپی نکنید. نمونهٔ env در ریشهٔ مخزن است و فایل واقعی در Git نادیده گرفته می‌شود.
+
+برای ساخت فایل secret محلی و اعتبارسنجی پیکربندی، از دستورالعمل جداگانهٔ پذیرش Windows استفاده کنید. اجرای Compose محیط توسعه با project name صریح و فایل overlay انجام می‌شود:
+
+```powershell
+docker compose --env-file .env.docker.dev -f compose.yaml -f compose.dev.yaml -p nexusops-dev config --quiet
+docker compose --env-file .env.docker.dev -f compose.yaml -f compose.dev.yaml -p nexusops-dev up -d --build --wait --wait-timeout 240
+docker compose --env-file .env.docker.dev -f compose.yaml -f compose.dev.yaml -p nexusops-dev ps -a
+```
+
+این project نام image برنامه را به `nexusops-dev-app`، پورت‌های UI/n8n را به 28018/25678 و نام volumeها را به پیشوند `nexusops-dev` جدا می‌کند. سرویس Elasticsearch Development تازه و مستقل است و دادهٔ Local Production را وارد نمی‌کند. برای توقف Development بدون حذف داده‌ها:
+
+```powershell
+docker compose --env-file .env.docker.dev -f compose.yaml -f compose.dev.yaml -p nexusops-dev stop
+```
+
+برای Local Production، فرمان‌های بخش‌های بالا را با `.env.docker` و project name `nexusops-local` اجرا کنید. هیچ‌گاه برای پاک‌سازی محیط از `down -v` استفاده نکنید؛ این گزینه volumeهای داده را حذف می‌کند.
+
 ## اتصال Ollama
 
 دسترسی مدل را از کانتینر n8n بررسی کنید:
