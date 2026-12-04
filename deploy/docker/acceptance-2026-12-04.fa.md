@@ -67,6 +67,20 @@ SHA-256 آرشیو آزمایشی منتشرشده: `82f9db9fea80ceed4ab9b193b97
 - MCP رخدادهای `Analytics request accepted` و `Analytics request completed` را با request_id برابر `nx-15` برای `university_graduates/count` ثبت کرد؛ زمان اجرای ابزار ۱٬۲۲۸٫۵۴۷ ms بود. بنابراین correlation عملیاتی UI→trace عبوری از n8n→MCP با شناسه‌های runtime تأیید شد.
 - در بازهٔ بررسی‌شده، کانتینر n8n خط لاگ هم‌بسته‌ای با این شناسه‌ها برنگرداند. اتصال n8n در این آزمون از trace برگشتی UI و رخدادهای MCP نتیجه‌گیری شد؛ جزئیات اجرای n8n برای همین trace به‌طور مستقل از SQLite/API استخراج نشده است. این محدودیت شواهد در پذیرش ثبت می‌شود.
 
+## تفکیک Development از Local Production
+
+پروفایل Dev روی همین PC با `-p nexusops-dev` و overlay فایل `compose.dev.yaml` از Production جدا اجرا شد.
+
+- همهٔ سرویس‌های Dev در اجرای نخست healthy شدند؛ image برنامه `nexusops-dev-app` بود، UI روی loopback port 28018 و n8n روی 25678 منتشر شد.
+- در بررسی metadata، برچسب همهٔ کانتینرهای Dev برابر project `nexusops-dev` بود.
+- volumeهای Dev: `nexusops-dev_es-ca`, `nexusops-dev_es-data`, `nexusops-dev_es-node-tls`, `nexusops-dev_n8n-data`, `nexusops-dev_ui-state`.
+- volumeهای Production با پیشوند `nexusops-local_` بودند؛ اشتراک volume برابر صفر بود.
+- Elasticsearch محیط Dev پس از راه‌اندازی مجدد healthy شد و فهرست ایندکس‌های پروژه خالی بود؛ هیچ دادهٔ پروژه‌ای در Dev دیده نشد.
+- شمارش `university_graduates_synthetic` در Local Production پس از آزمون همچنان ۱۲۵۶ بود و شناسهٔ کانتینرهای در حال اجرای Production تغییر نکرد.
+- در هر دو اجرا، سرویس‌های Dev با `stop` متوقف شدند؛ volumeهای Dev حذف نشدند.
+
+نتیجه: جداسازی پیکربندی، image، project، volume، پورت و دادهٔ آزمایشی Development از Local Production برای این پروفایل پذیرفته شد. راه‌اندازی خودکار پس از reboot ویندوز هنوز آزموده نشده است.
+
 ## وضعیت
 
 پذیرش Docker Compose برای داده‌های فعالِ پروژه، مسیر پرسش‌وپاسخ واقعی و آزمایشی، ماندگاری پس از restart، هم‌زمانی دو درخواست در Session واحد و correlation مشاهده‌پذیری UI/MCP تکمیل شد. سرویس Ollama عمداً روی میزبان ویندوز و متصل به GPU باقی مانده است. این پذیرش به معنی انتشار عمومی یا انتقال داده‌های تاریخی و خارج از فهرست رسمی پروژه نیست.
