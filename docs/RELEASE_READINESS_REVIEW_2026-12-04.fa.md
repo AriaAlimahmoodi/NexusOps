@@ -8,7 +8,7 @@
 |---|---|---|
 | ۱. تثبیت مخزن و نسخه | بسته | شاخهٔ پیش‌فرض `nexusops-development` است؛ tree شاخه `node_modules` tracked ندارد؛ lockfileها، README و قرارداد انتشار موجودند؛ CI روی SHA مشخص موفق است. |
 | ۲. قابلیت‌های محصول | بسته با محدودیت پذیرفته‌شده | State پایدار رابط فارسی، قراردادهای Registry/Preflight و مسیرهای اصلی محصول شواهد قبولی دارند. Correlation runtime UI→trace→MCP تأیید شد؛ n8n کانتینری برای همان trace لاگ هم‌بسته‌ای ارائه نکرد. |
-| ۳. زیرساخت و استقرار محلی | جداسازی Development پذیرفته؛ reboot باز | اجرای Dev با project/image/volume/port/secret مستقل روی همین PC تأیید شد؛ Local Production بدون تغییر ماند و شمارش فارغ‌التحصیلان ۱۲۵۶ بود. بازیابی خودکار پس از reboot هنوز آزموده نشده است. |
+| ۳. زیرساخت و استقرار محلی | بسته برای استقرار محلی همین PC | تفکیک Development/Local Production و reboot خودکار ویندوز پذیرفته شدند؛ بعد از ورود، سرویس‌ها سالم، شمارش‌ها ثابت و چت زنده موفق بود. |
 | ۴. پذیرش نسخهٔ نهایی | بیشتر آزمون‌های محلی پذیرفته؛ Release نهایی باز | CI، E2E واقعی و synthetic، restart/recovery سرویس‌ها، حفظ Session و هم‌زمانی در Session واحد Compose موفق‌اند. Release Manifest نسخهٔ نهایی و tag انتشار هنوز ایجاد نشده‌اند. |
 
 ## شواهد بسته‌شده
@@ -40,11 +40,11 @@
 
 ### ۳. زیرساخت و استقرار محلی
 
-**باز: راه‌اندازی خودکار پس از reboot ویندوز.** جداسازی Development در commit `5f3ea72d1302d92f08c406c8e4b5d087e28b6a39` پیاده‌سازی و روی همین PC پذیرفته شد. کانتینرهای Development برچسب project برابر `nexusops-dev` داشتند و از image `nexusops-dev-app`، پورت‌های 28018/25678 و volumeهای با پیشوند `nexusops-dev_` استفاده کردند. volumeهای Local Production پیشوند `nexusops-local_` داشتند؛ اشتراک volume صفر بود. Elasticsearch محیط Dev healthy شد و ایندکس دادهٔ پروژه‌ای نداشت. شمارش فارغ‌التحصیلان در Production همچنان ۱۲۵۶ ماند و شناسهٔ کانتینرهای در حال اجرای Production تغییر نکرد. سرویس‌های Dev متوقف شدند و volumeها باقی ماندند. جزئیات در `deploy/docker/acceptance-2026-12-04.fa.md` ثبت شد.
+**وضعیت: بسته برای استقرار محلی همین PC.** جداسازی Development در commit `5f3ea72d1302d92f08c406c8e4b5d087e28b6a39` پیاده‌سازی و روی همین PC پذیرفته شد. کانتینرهای Development برچسب project برابر `nexusops-dev` داشتند و از image `nexusops-dev-app`، پورت‌های 28018/25678 و volumeهای با پیشوند `nexusops-dev_` استفاده کردند. volumeهای Local Production پیشوند `nexusops-local_` داشتند؛ اشتراک volume صفر بود. Elasticsearch محیط Dev healthy شد و ایندکس دادهٔ پروژه‌ای نداشت. شمارش فارغ‌التحصیلان در Production همچنان ۱۲۵۶ ماند و شناسهٔ کانتینرهای در حال اجرای Production تغییر نکرد. سرویس‌های Dev متوقف شدند و volumeها باقی ماندند.
 
-برای دامنهٔ local-only، هیچ endpoint پروژه روی شبکهٔ بیرونی منتشر نمی‌شود؛ TLS ورودی اینترنتی و secret manager ابری لازم نیست. Secretهای Dev و Local Production در فایل‌های جدا و خارج از Git هستند. هنوز راه‌اندازی خودکار Docker Desktop، Local Production و Ollama پس از reboot ویندوز آزموده نشده است.
+بازیابی پس از reboot در تلاش اول به‌علت اجرا نشدن Docker Desktop پس از ورود خودکار شکست خورد. گزینهٔ شروع هنگام ورود فعال شد و آزمون reboot تکرار شد؛ در آزمون دوم Docker Engine نسخهٔ `29.9.3` خودکار آماده شد و کانتینرهای `ui`, `mcp`, `n8n`, و `elasticsearch` همگی healthy شدند. Ollama و مدل‌های `bge-m3:latest`, `qwen3:4b` نیز آماده بودند. شمارش هشت alias فعال با baseline برابر ماند و آزمون چت trace `nx-17`، HTTP 200، یک نتیجهٔ موفق و صفر خطا ثبت کرد. گزارش‌های Runtime در `deploy/docker/acceptance-2026-12-04.fa.md` موجودند.
 
-**معیار بستن:** در حالی که Local Production با restart policy فعال و Docker Desktop برای شروع در ورود کاربر تنظیم شده است، ویندوز reboot شود. پیش از هر اجرای دستی Compose، وضعیت Docker Desktop، کانتینرهای Production، UI/n8n، MCP/Elasticsearch و Ollama ثبت شود. یک درخواست چت موفق و شمارش دادهٔ Production پس از boot تأیید شود. secretها نباید در خروجی گزارش یا لاگ چاپ شوند.
+برای دامنهٔ local-only، هیچ endpoint پروژه روی شبکهٔ بیرونی منتشر نمی‌شود؛ TLS ورودی اینترنتی و secret manager ابری لازم نیست. Secretهای Dev و Local Production در فایل‌های جدا و خارج از Git هستند. معیارهای مرحلهٔ ۳ برای همین PC محلی محقق شدند.
 ### ۴. پذیرش نسخهٔ نهایی
 
 **باز: Release Manifest و tag.** CI روی commit `cd34c761f514a646ca7e2add71effcf746a84c6b` موفق است و پذیرش‌های E2E، بازیابی، restart و concurrency در Compose شواهد دارند. برای نسخهٔ واحد نهایی باید همهٔ شواهد به یک SHA کد و پیکربندی وصل شوند؛ Release Manifest و tag انتشار هنوز ثبت نشده‌اند. آزمون reboot میزبان نیز به مرحلهٔ ۳ وابسته است.
@@ -53,7 +53,6 @@
 
 ## ترتیب کارهای باقی‌مانده
 
-1. آزمون راه‌اندازی خودکار Docker Desktop، Local Production و Ollama پس از reboot ویندوز؛ حفظ دامنهٔ loopback-only و TLS داخلی.
-2. تثبیت SHA کد/پیکربندی، اجرای CI و E2E روی همان revision، ساخت Release Manifest و tag.
+1. تثبیت SHA کد/پیکربندی، اجرای CI و E2E روی همان revision، ساخت Release Manifest و tag.
 
-تا بستن این موارد، استقرار محلی Compose پذیرفته شده، اما نسخهٔ محلی پایدار پس از reboot و بستهٔ Release نهایی هنوز پذیرفته نشده است.
+مرحله‌های ۱ تا ۳ برای استقرار محلی همین PC بسته شده‌اند. مرحلهٔ ۴ هنوز باز است: پذیرش نهایی باید همهٔ شواهد را به یک SHA کد/پیکربندی وصل کند و Release Manifest و tag نسخه را ثبت کند.
