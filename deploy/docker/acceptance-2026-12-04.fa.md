@@ -81,6 +81,20 @@ SHA-256 آرشیو آزمایشی منتشرشده: `82f9db9fea80ceed4ab9b193b97
 
 نتیجه: جداسازی پیکربندی، image، project، volume، پورت و دادهٔ آزمایشی Development از Local Production برای این پروفایل پذیرفته شد. راه‌اندازی خودکار پس از reboot ویندوز هنوز آزموده نشده است.
 
+## راه‌اندازی خودکار و بازیابی پس از reboot ویندوز
+
+آزمون اول پس از reboot نشان داد Docker Engine هنوز بالا نیامده است. Docker Desktop سپس دستی اجرا شد؛ چهار کانتینر Production با restart policy `unless-stopped` سالم شدند، داده‌ها دست‌نخورده ماندند و آزمون زندهٔ UI/MCP نیز موفق بود. گزینهٔ شروع Docker Desktop هنگام ورود به ویندوز فعال شد و آزمون reboot دوباره انجام گرفت، بدون بازکردن دستی Docker Desktop.
+
+شواهد reboot دوم، گزارش `NexusOps-Phase3-after-second-reboot.json`:
+
+- Docker Engine نسخهٔ `29.9.3` پس از ورود خودکار آماده بود.
+- کانتینرهای `ui`, `mcp`, `n8n`, و `elasticsearch` همگی `healthy` شدند؛ پورت‌های UI و n8n فقط روی loopback ویندوز bind بودند.
+- UI و n8n readiness هر دو HTTP 200 بودند.
+- مدل‌های Ollama `bge-m3:latest` و `qwen3:4b` در دسترس بودند.
+- شمارش هر هشت alias ثبت‌شده با baseline پیش از reboot تطبیق داشت: graduates=1256، courses=367، graduate links=8256، skill mapping=633، synthetic jobs=600، real JobVision jobs=29900، real curriculum=380 و real course evidence=2.
+- آزمون زندهٔ چت HTTP 200 داد؛ trace `nx-17`، یک نتیجهٔ موفق، صفر خطا و پاسخ شمارش 1256 ثبت شد. request ID ارسالی و بازگشتی یکسان بود: `post-reboot-eef294800152404b9cf0f97d373a7387`.
+
+نتیجه: راه‌اندازی خودکار Docker Desktop پس از ورود به ویندوز، restart policy کانتینرها، ماندگاری داده و مسیر زندهٔ UI تا Elasticsearch/Ollama در دامنهٔ همین PC محلی پذیرفته شد.
 ## وضعیت
 
-پذیرش Docker Compose برای داده‌های فعالِ پروژه، مسیر پرسش‌وپاسخ واقعی و آزمایشی، ماندگاری پس از restart، هم‌زمانی دو درخواست در Session واحد و correlation مشاهده‌پذیری UI/MCP تکمیل شد. سرویس Ollama عمداً روی میزبان ویندوز و متصل به GPU باقی مانده است. این پذیرش به معنی انتشار عمومی یا انتقال داده‌های تاریخی و خارج از فهرست رسمی پروژه نیست.
+پذیرش Docker Compose برای داده‌های فعالِ پروژه، مسیر پرسش‌وپاسخ واقعی و آزمایشی، ماندگاری پس از restart و reboot ویندوز، تفکیک Development/Local Production، هم‌زمانی دو درخواست در Session واحد و correlation مشاهده‌پذیری UI/MCP تکمیل شد. سرویس Ollama عمداً روی میزبان ویندوز و متصل به GPU باقی مانده است. این پذیرش به معنی انتشار عمومی یا انتقال داده‌های تاریخی و خارج از فهرست رسمی پروژه نیست.
