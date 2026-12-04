@@ -7,7 +7,7 @@
 | مرحله | وضعیت | نتیجه |
 |---|---|---|
 | ۱. تثبیت مخزن و نسخه | بسته | شاخهٔ پیش‌فرض `nexusops-development` است؛ tree شاخه `node_modules` tracked ندارد؛ lockfileها، README و قرارداد انتشار موجودند؛ CI روی SHA مشخص موفق است. |
-| ۲. قابلیت‌های محصول | جزئی بسته | State پایدار رابط فارسی، قراردادهای Registry/Preflight و مسیرهای اصلی محصول شواهد قبولی دارند. Observability سراسری هنوز کامل و مستند نشده است. |
+| ۲. قابلیت‌های محصول | بسته با محدودیت پذیرفته‌شده | State پایدار رابط فارسی، قراردادهای Registry/Preflight و مسیرهای اصلی محصول شواهد قبولی دارند. Correlation runtime UI→trace→MCP تأیید شد؛ n8n کانتینری برای همان trace لاگ هم‌بسته‌ای ارائه نکرد. |
 | ۳. زیرساخت و استقرار محلی | Compose پذیرفته؛ جداسازی محیط و شروع پس از reboot باز | TLS داخلی Elasticsearch، bind loopback، volumeها، healthcheckها، restart policy و secretهای محلی کار می‌کنند. پروفایل Development/Production و بازیابی خودکار پس از راه‌اندازی ویندوز هنوز باید تعیین و آزموده شوند. |
 | ۴. پذیرش نسخهٔ نهایی | بیشتر آزمون‌های محلی پذیرفته؛ Release نهایی باز | CI، E2E واقعی و synthetic، restart/recovery سرویس‌ها، حفظ Session و هم‌زمانی در Session واحد Compose موفق‌اند. Release Manifest نسخهٔ نهایی و tag انتشار هنوز ایجاد نشده‌اند. |
 
@@ -34,9 +34,9 @@
 
 ### ۲. تکمیل قابلیت‌های محصول
 
-**باز: Runtime رابط فارسی روی نسخهٔ جدید.** لاگ‌های runtime قبلی برای traceهای `nx-11` و `nx-12` correlation رخدادهای MCP را تأیید کردند. پس از اصلاح سرور، probe خطادار با request ID `obs-audit-d0e24bb1083f42a796f460e7d1a9588a` پاسخ `INVALID_FIELD` داد و رخداد `Analytics request rejected` را با همان ID، سطح `WARNING` و مدت `200.139 ms` ثبت کرد. در نسخهٔ کد `0c1f211...` برای UI نیز middleware، هدر پاسخ `X-Request-ID`، رخداد HTTP JSON و رخداد `UI chat completed` شامل request_id و trace_id پیاده‌سازی شده و regression test آن به CI اضافه شده است؛ CI run `47364576904` موفق بود. هنوز image رابط در Compose بازسازی نشده و correlation واقعی UI→n8n→MCP روی این نسخه ثبت نشده است.
+**وضعیت: بسته با محدودیت پذیرفته‌شده.** آزمون روی image بازسازی‌شدهٔ Compose با درخواست «How many synthetic graduates are there?» موفق شد: HTTP 200، پاسخ ۱۲۵۶، یک نتیجهٔ موفق و صفر خطا. شناسهٔ ارسالی و هدر بازگشتی هر دو `obs-ui-recheck-392184b846164087898e32163da930e9` بودند؛ trace برابر `nx-15` بود. لاگ UI رخداد `UI chat completed` را با همان request ID و trace ثبت کرد و رخداد `UI request completed` را برای `POST /api/chat` با HTTP 200 ثبت کرد. MCP رخدادهای `Analytics request accepted` و `Analytics request completed` را با request_id برابر `nx-15` برای `university_graduates/count` ثبت کرد؛ زمان اجرای ابزار ۱٬۲۲۸٫۵۴۷ ms بود. بنابراین correlation عملیاتی UI→trace→MCP روی این نسخه تأیید شد.
 
-**معیار بستن:** UI image بازسازی شود؛ یک پرسش واقعی از UI اجرا گردد؛ هدر `X-Request-ID` پاسخ و لاگ `UI chat completed` شامل همان request ID و trace ID دریافت‌شده از n8n تأیید شود؛ سپس وجود همان trace ID در لاگ موفق MCP کنترل شود. برای دامنهٔ local-only، نبود metrics/هشدار بیرونی محدودیت پذیرفته‌شده است؛ healthcheckها و JSON logs محلی معیار عملیاتی این نسخه‌اند.
+**محدودیت پذیرفته‌شده:** در بازهٔ بررسی‌شده، کانتینر n8n خط لاگ هم‌بسته‌ای با شناسه‌های این درخواست برنگرداند؛ جزئیات اجرای n8n برای trace `nx-15` مستقلاً از SQLite/API استخراج نشد. trace برگشتی UI و رخدادهای MCP شواهد اتصال مسیر هستند، اما جای گزارش جزئی execution n8n را نمی‌گیرند. برای دامنهٔ local-only، metrics و هشدار بیرونی خارج از دامنه‌اند؛ healthcheckها و JSON logs محلی موجودند.
 
 ### ۳. زیرساخت و استقرار محلی
 
@@ -52,8 +52,7 @@
 
 ## ترتیب کارهای باقی‌مانده
 
-1. بازسازی UI در Compose و آزمون correlation واقعی یک اجرای UI→n8n→MCP روی نسخهٔ `0c1f211...`.
-2. تفکیک اجرای Development ایزوله از Local Production و آزمون راه‌اندازی پس از reboot ویندوز؛ حفظ دامنهٔ loopback-only و TLS داخلی.
-3. تثبیت SHA کد/پیکربندی، اجرای CI و E2E روی همان revision، ساخت Release Manifest و tag.
+1. تفکیک اجرای Development ایزوله از Local Production و آزمون راه‌اندازی پس از reboot ویندوز؛ حفظ دامنهٔ loopback-only و TLS داخلی.
+2. تثبیت SHA کد/پیکربندی، اجرای CI و E2E روی همان revision، ساخت Release Manifest و tag.
 
 تا بستن این موارد، استقرار محلی Compose پذیرفته شده، اما نسخهٔ محلی پایدار پس از reboot و بستهٔ Release نهایی هنوز پذیرفته نشده است.
