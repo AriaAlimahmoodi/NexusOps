@@ -1,4 +1,4 @@
-# بررسی آمادگی پیش از توسعهٔ نهایی NexusOps — ۵ دسامبر ۲۰۲۶
+# گزارش نهایی آمادگی و پذیرش NexusOps — ۵ دسامبر ۲۰۲۶
 
 دامنهٔ این بررسی، شاخهٔ پیش‌فرض `nexusops-development` و شواهد پذیرش ثبت‌شده تا ۴ دسامبر ۲۰۲۶ است. کاربر مقصد استقرار را همین PC ویندوز، فقط محلی تعیین کرد. بنابراین انتشار عمومی، دسترسی شبکهٔ بیرونی و TLS ورودی اینترنتی خارج از دامنهٔ این پذیرش است.
 
@@ -9,7 +9,7 @@
 | ۱. تثبیت مخزن و نسخه | بسته | شاخهٔ پیش‌فرض `nexusops-development` است؛ tree شاخه `node_modules` tracked ندارد؛ lockfileها، README و قرارداد انتشار موجودند؛ CI روی SHA مشخص موفق است. |
 | ۲. قابلیت‌های محصول | بسته با محدودیت پذیرفته‌شده | State پایدار رابط فارسی، قراردادهای Registry/Preflight و مسیرهای اصلی محصول شواهد قبولی دارند. Correlation runtime UI→trace→MCP تأیید شد؛ n8n کانتینری برای همان trace لاگ هم‌بسته‌ای ارائه نکرد. |
 | ۳. زیرساخت و استقرار محلی | بسته برای استقرار محلی همین PC | تفکیک Development/Local Production و reboot خودکار ویندوز پذیرفته شدند؛ بعد از ورود، سرویس‌ها سالم، شمارش‌ها ثابت و چت زنده موفق بود. |
-| ۴. پذیرش نسخهٔ نهایی | شواهد پذیرش کامل؛ tag انتشار باقی است | CI روی commit حاوی Release Manifest موفق است؛ E2E، هم‌زمانی، بازیابی و reboot میزبان پذیرفته شده‌اند. تنها اقدام باقی‌مانده ساخت tag تاییدشده است. |
+| ۴. پذیرش نسخهٔ نهایی | بسته | CI روی commit حاوی Release Manifest موفق است؛ E2E، هم‌زمانی، بازیابی و reboot میزبان پذیرفته شدند؛ tag توضیح‌دار در GitHub به commit Manifest اشاره می‌کند. |
 
 ## شواهد بسته‌شده
 
@@ -28,7 +28,7 @@
 - پس از restart Compose، دو درخواست از یک Session تازهٔ n8n موفق شدند: شمارش فارغ‌التحصیلان و رفع ابهام C002. Session یکسان، traceهای متمایز `nx-11` و `nx-12`، پاسخ‌های بدون اختلاط و یک revision یکسان تأیید شدند. Workflow `tful5Cg4acuqsUTJ`، revision `16094e51-567f-47ea-9d71-987fd541ae68`؛ هم‌پوشانی واقعی executionها ۹۱٬۸۷۸ ms؛ verdict برابر `PASS`. گزارش جزئی در `deploy/docker/acceptance-2026-12-04.fa.md` ثبت شد.
 - CI روی کد logging در commit `0c1f2116ffe804c346fd2d82fce2ca8c61cfc9fd` موفق است (run `47364576904`؛ compile و همهٔ تست‌ها موفق). این نسخه logging خطاهای Analytics را اصلاح و correlation رابط فارسی با trace n8n را ثبت می‌کند.
 
-## موارد باز و معیار بستن
+## نتیجهٔ مراحل و محدودیت‌های پذیرفته‌شده
 
 ### ۱. تثبیت مخزن و نسخه
 
@@ -49,14 +49,14 @@
 برای دامنهٔ local-only، هیچ endpoint پروژه روی شبکهٔ بیرونی منتشر نمی‌شود؛ TLS ورودی اینترنتی و secret manager ابری لازم نیست. Secretهای Dev و Local Production در فایل‌های جدا و خارج از Git هستند. معیارهای مرحلهٔ ۳ برای همین PC محلی محقق شدند.
 ### ۴. پذیرش نسخهٔ نهایی
 
-**وضعیت: شواهد پذیرش کامل؛ tag انتشار باقی است.** Release Manifest در `docs/releases/nexusops-local-2026-12-05.fa.json` ثبت شده است. CI run `47422114475` روی commit دقیق Manifest یعنی `b4e461af45d0c1a3d89fbe118db5ad69cda1ec09` موفق شد. کد و پیکربندی نهایی با commit Runtime آزموده‌شده `4d8443a36db22f7636608f1f4c1dac5520603a40` برابرند؛ همهٔ تغییرات بعدی تا commit Manifest مستنداتی بوده‌اند.
+**وضعیت: بسته.** Release Manifest در `docs/releases/nexusops-local-2026-12-05.fa.json` ثبت شد. CI run `47422114475` روی commit دقیق Manifest یعنی `b4e461af45d0c1a3d89fbe118db5ad69cda1ec09` موفق است. آزمون‌های E2E روی دادهٔ synthetic و واقعی، هم‌زمانی دو درخواست در Session واحد n8n، restart سرویس‌ها، بازیابی Elasticsearch و reboot دوم Windows موفق شدند. گزارش reboot دوم trace `nx-17`، HTTP 200، یک نتیجهٔ موفق و صفر خطا و برابری شمارش‌های Elasticsearch با baseline را ثبت می‌کند.
 
-آزمون‌های E2E روی Compose برای دادهٔ synthetic و واقعی، هم‌زمانی دو درخواست در Session واحد n8n، restart سرویس‌ها، بازیابی Elasticsearch و reboot دوم Windows موفق شدند. گزارش reboot دوم trace `nx-17`، HTTP 200، یک نتیجهٔ موفق و صفر خطا را ثبت کرد؛ شمارش‌های Elasticsearch نیز با baseline تطبیق داشتند.
+Tag توضیح‌دار `local-2026.12.05` در GitHub تأیید شد: ref object `6c057c906623aa833e70b4c97694bb78539dd335` به commit حاوی Manifest یعنی `b4e461af45d0c1a3d89fbe118db5ad69cda1ec09` اشاره می‌کند. tag امضای رمزنگاری‌شده ندارد؛ این محدودیت ثبت‌شده است.
 
-**اقدام نهایی:** ساخت و push کردن tag امضادار/توضیح‌دار `local-2026.12.05` روی commit Manifest `b4e461af45d0c1a3d89fbe118db5ad69cda1ec09`. پس از تأیید tag در GitHub، مرحلهٔ ۴ بسته می‌شود.
+CI run `47422419502` روی commit مستنداتی `e6a4f18f500b2cacc82cd10205d856f233985b15` نیز موفق است. هیچ اقدام پذیرش انتشار محلی باقی نمانده است.
 
-## ترتیب کارهای باقی‌مانده
+## موارد باز
 
-1. ساخت و push کردن tag `local-2026.12.05` روی commit Manifest پس از CI موفق.
+مورد باز برای دامنهٔ این پذیرش وجود ندارد. محدودیت‌های پذیرفته‌شده شامل دامنهٔ تک‌میزبان local-only، اجرای Ollama روی میزبان برای استفاده از GPU، نبود لاگ مستقل n8n برای correlation یک trace و unsigned بودن tag هستند.
 
-مرحله‌های ۱ تا ۳ برای استقرار محلی همین PC بسته شده‌اند. مرحلهٔ ۴ از نظر CI، Runtime، E2E و Release Manifest تکمیل شده است؛ فقط tag نسخه باید روی commit `b4e461af45d0c1a3d89fbe118db5ad69cda1ec09` ساخته و در GitHub push شود.
+مرحله‌های ۱ تا ۴ برای استقرار محلی همین PC بسته شده‌اند. نسخهٔ پذیرفته‌شده با tag `local-2026.12.05` مشخص است.
