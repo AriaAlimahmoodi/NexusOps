@@ -1,6 +1,8 @@
 """Local Persian UI for existing and newly published datasets."""
+import logging
 import os
 import re
+import time
 from urllib.parse import urlsplit
 from pathlib import Path
 from threading import Lock
@@ -23,8 +25,10 @@ from tools.dataset_registry import get_dataset_index
 from tools.computational_engine.service import answer, is_purdue_question, uses_local_evidence
 from tools.persian_ui import datasets
 from tools.persian_ui.temporary_items import TemporaryItems
+from tools.runtime.runtime_logging import configure_component_logging, resolve_request_id
 
 STATIC = Path(__file__).with_name("static")
+ui_logger = configure_component_logging("nexusops.ui")
 PUBLICATION_LOCK = Lock()
 COURSE_SKILL_QUESTION = re.compile(
     r"کدام\s+درس[\s‌-]*ها(?:یی?)?\s+(?P<skill>.+?)\s+(?:را\s+)?"
@@ -151,6 +155,39 @@ def create_app(client_factory=elasticsearch_client):
             raise ValueError("NEXUSOPS_N8N_CHAT_URL must be a Production chat URL.")
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "[::1]", "testserver"])
+
+    @app.middleware("http")
+    async def request_observability(http_request: Request, call_next):
+        request_id = resolve_request_id(http_request.headers)
+        http_request.state.request_id = request_id
+        started_at = time.perf_counter()
+        try:
+            response = await call_next(http_request)
+        except Exception as exc:
+            ui_logger.exception(
+                "UI request failed",
+                extra={
+                    "request_id": request_id,
+                    "http_method": http_request.method,
+                    "http_path": http_request.url.path,
+                    "http_status": 500,
+                    "error_type": type(exc).__name__,
+                    "duration_ms": round((time.perf_counter() - started_at) * 1000, 3),
+                },
+            )
+            raise
+        response.headers["X-Request-ID"] = request_id
+        ui_logger.info(
+            "UI request completed",
+            extra={
+                "request_id": request_id,
+                "http_method": http_request.method,
+                "http_path": http_request.url.path,
+                "http_status": response.status_code,
+                "duration_ms": round((time.perf_counter() - started_at) * 1000, 3),
+            },
+        )
+        return response
     app.mount("/assets", StaticFiles(directory=STATIC), name="assets")
     state_file = Path(os.getenv("NEXUSOPS_UI_STATE_FILE") or (
         Path.home() / ".nexusops" / "persian-ui-state.sqlite3"
@@ -212,16 +249,26 @@ def create_app(client_factory=elasticsearch_client):
         return {"dataset_id": dataset_id, "row_count": document["row_count"]}
 
     @app.post("/api/chat")
-    def chat(request: ChatQuestion):
+    def chat(request: ChatQuestion, http_request: Request):
         question = request.question.strip()
         if not question:
             raise HTTPException(422, "متن سؤال را وارد کنید.")
+        request_id = getattr(http_request.state, "request_id", None)
         try:
             if request.dataset_id:
                 with client_factory() as client:
                     return datasets.answer_dataset(client, request.dataset_id, question)
             if n8n_url:
-                return ask_n8n(n8n_url, question)
+                result = ask_n8n(n8n_url, question)
+                evidence = result.get("evidence") if isinstance(result, dict) else {}
+                ui_logger.info(
+                    "UI chat completed",
+                    extra={
+                        "request_id": request_id,
+                        "trace_id": evidence.get("trace_id") if isinstance(evidence, dict) else None,
+                    },
+                )
+                return result
             if is_purdue_question(question):
                 return answer(None, question)
             if is_course_discovery(question):
