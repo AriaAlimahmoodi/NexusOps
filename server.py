@@ -575,11 +575,12 @@ async def analytics_query_tool(
             },
         )
         result = await run_sync_function("analytics_query", run_analytics_query, arguments)
+        analytics_error_code = None
         if isinstance(result, dict) and result.get("status") == "error":
             raw_error = result.get("error") or {}
             if not isinstance(raw_error, dict):
                 raw_error = {"message": str(raw_error)}
-            error_code = raw_error.get("code", "ANALYTICS_ERROR")
+            analytics_error_code = raw_error.get("code", "ANALYTICS_ERROR")
             error_message = raw_error.get(
                 "message",
                 "The analytics operation could not be completed.",
@@ -592,7 +593,7 @@ async def analytics_query_tool(
             result = build_analytics_error_response(
                 dataset_id=dataset_id,
                 operation=operation,
-                code=error_code,
+                code=analytics_error_code,
                 message=error_message,
                 details=error_details,
                 request_id=request_id,
@@ -603,15 +604,28 @@ async def analytics_query_tool(
             if isinstance(metadata, dict):
                 metadata["request_id"] = request_id
 
-        logger.info(
-            "Analytics request completed",
-            extra={
-                "request_id": request_id,
-                "dataset_id": dataset_id,
-                "operation": operation,
-                "duration_ms": round((time.perf_counter() - started_at) * 1000, 3),
-            },
-        )
+        duration_ms = round((time.perf_counter() - started_at) * 1000, 3)
+        if analytics_error_code is not None:
+            logger.warning(
+                "Analytics request rejected",
+                extra={
+                    "request_id": request_id,
+                    "dataset_id": dataset_id,
+                    "operation": operation,
+                    "error_code": analytics_error_code,
+                    "duration_ms": duration_ms,
+                },
+            )
+        else:
+            logger.info(
+                "Analytics request completed",
+                extra={
+                    "request_id": request_id,
+                    "dataset_id": dataset_id,
+                    "operation": operation,
+                    "duration_ms": duration_ms,
+                },
+            )
         return json.dumps(result, ensure_ascii=False, indent=2)
 
     except AnalyticsServiceError as exc:
