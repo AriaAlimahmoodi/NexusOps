@@ -1,0 +1,9 @@
+services:
+  es-bootstrap:
+    image: nexusops-dev-app
+
+  mcp:
+    image: nexusops-dev-app
+
+  ui:
+    image: nexusops-dev-app
