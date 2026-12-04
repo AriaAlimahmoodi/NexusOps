@@ -38,3 +38,14 @@ def test_domain_analytics_tool_has_explicit_evidence_boundaries():
     assert "course_effectiveness" in source
     assert "does not perform cross-index JOINs" in source
     assert "not causal educational" in source
+
+def test_analytics_error_results_are_logged_as_rejections_with_correlation():
+    source = (Path(__file__).resolve().parents[1] / "server.py").read_text(
+        encoding="utf-8"
+    )
+
+    assert 'if analytics_error_code is not None:' in source
+    assert '"Analytics request rejected"' in source
+    assert '"error_code": analytics_error_code' in source
+    assert '"duration_ms": duration_ms' in source
+    assert '"Analytics request completed"' in source
