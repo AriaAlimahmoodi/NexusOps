@@ -9,7 +9,7 @@ from collections import Counter
 from collections.abc import Iterable, Mapping
 from typing import Any
 
-from tools.data_ingestion import validate_collection_manifest
+from tools.data_governance import validate_collection_manifest
 from tools.data_normalization import normalize_real_record
 from tools.dataset_registry import get_dataset_profile
 

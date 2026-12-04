@@ -1,6 +1,8 @@
 """Auditable market observations, course evidence and competency gaps."""
 from calendar import monthrange
 from fractions import Fraction
+from functools import lru_cache
+import json
 from hashlib import sha256
 import re
 import unicodedata
@@ -9,7 +11,7 @@ from tools.computational_engine.course_alignment import TITLE_PATTERNS
 from tools.computational_engine.curriculum import MetricDefinition
 from tools.computational_engine.fpga_course_evidence import course_evidence_report
 from tools.computational_engine.gap_priority import compute_gap_priority
-from tools.computational_engine.jobvision_fpga import load_snapshot
+from tools.computational_engine.jobvision_fpga import SNAPSHOT, load_snapshot
 from tools.computational_engine.skill_ids import ALIAS_VERSION, PERSIAN_CHARACTERS, canonical
 
 VERSION = "1.0.0"
@@ -153,3 +155,20 @@ INDICATOR_REQUEST = re.compile(r"\b(?:skill indicators|competency gaps?)\b|شا�
 def is_indicator_question(question):
     normalized = " ".join(unicodedata.normalize("NFKC", question).translate(PERSIAN_CHARACTERS).split())
     return bool(INDICATOR_REQUEST.search(normalized) and re.search(r"\bFPGA\b|اف پی جی ای", normalized, re.I))
+
+
+@lru_cache(maxsize=1)
+def verified_course_report(csv_path):
+    """Use the pinned, hash-verified market snapshot for this server process."""
+    from scripts.profile_jobvision_role import profile
+
+    review = SNAPSHOT.with_name("jhu-525.677.81-assessments.json")
+    assessments = json.loads(review.read_text(encoding="utf-8"))
+    report = fpga_indicators(role_profile=profile(csv_path, "fpga"), assessments=assessments)
+    report["competency_scope"] = {
+        "institution": "Johns Hopkins University",
+        "course_id": "525.677.81",
+        "term": "Fall 2026",
+        "assessment_reference": "configs/evidence/" + review.name,
+    }
+    return report

@@ -7,6 +7,7 @@ from uuid import uuid4
 
 from elasticsearch import NotFoundError
 
+from tools.computational_engine.indicators import POSTING_IDS_SHA256, verified_course_report
 from tools.computational_engine.jobvision_fpga import load_snapshot
 
 ALIAS = "nexusops_real_fpga_evidence"
@@ -30,7 +31,6 @@ def validate_report(report):
     skills = {row["skill_id"]: row for row in report["skills"]}
     if len(report["skills"]) != 5 or set(skills) != {"fpga", "vhdl", "verilog", "matlab", "systemverilog"}:
         raise ValueError("The reviewed five-skill set is required.")
-    from tools.computational_engine.indicators import POSTING_IDS_SHA256
 
     for skill, row in skills.items():
         demand = row["market_demand"]
@@ -47,9 +47,7 @@ def validate_report(report):
 
 
 def stage_payload(csv_path):
-    from tools.computational_engine.service import _verified_course_report
-
-    report = _verified_course_report(Path(csv_path).resolve())
+    report = verified_course_report(Path(csv_path).resolve())
     validate_report(report)
     return (json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8")
 

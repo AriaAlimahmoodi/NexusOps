@@ -8,48 +8,9 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from tools.data_governance import _timestamp
+from tools.data_governance import MANIFEST_REQUIRED_FIELDS, validate_collection_manifest
 from tools.data_normalization import normalize_real_record
 from tools.dataset_registry import get_dataset_index, get_dataset_profile
-
-
-MANIFEST_REQUIRED_FIELDS = (
-    "collection_batch", "source_name", "source_url", "publisher",
-    "retrieved_at", "geographic_scope", "license",
-    "collection_method", "limitations",
-)
-
-
-def validate_collection_manifest(manifest, records):
-    issues = []
-    for field in MANIFEST_REQUIRED_FIELDS:
-        value = manifest.get(field)
-        if not isinstance(value, str) or not value.strip():
-            issues.append({
-                "code": "MISSING_MANIFEST_FIELD",
-                "field": field,
-                "message": f"Collection manifest field '{field}' is required.",
-            })
-    retrieved_at = manifest.get("retrieved_at")
-    if retrieved_at and _timestamp(retrieved_at) is None:
-        issues.append({
-            "code": "INVALID_MANIFEST_TIMESTAMP",
-            "field": "retrieved_at",
-            "message": "'retrieved_at' must be ISO-8601 with an explicit timezone.",
-        })
-    batch_id = manifest.get("collection_batch")
-    if isinstance(batch_id, str) and batch_id.strip():
-        for position, record in enumerate(records):
-            if not isinstance(record, Mapping):
-                continue
-            if record.get("collection_batch") != batch_id:
-                issues.append({
-                    "code": "COLLECTION_BATCH_MISMATCH",
-                    "field": "collection_batch",
-                    "record_id": str(record.get("id") or position),
-                    "message": "Every record must match the manifest collection_batch.",
-                })
-    return issues
 
 
 def prepare_real_records(dataset_id, records, manifest):
