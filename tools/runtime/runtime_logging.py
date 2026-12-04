@@ -29,6 +29,10 @@ class JsonLogFormatter(logging.Formatter):
 
     _CONTEXT_FIELDS = (
         "request_id",
+        "trace_id",
+        "http_method",
+        "http_path",
+        "http_status",
         "conversation_ref",
         "tool_name",
         "dataset_id",
@@ -70,3 +74,16 @@ def configure_logging() -> None:
     root.handlers.clear()
     root.addHandler(handler)
     root.setLevel(os.getenv("NEXUSOPS_LOG_LEVEL", "INFO").upper())
+
+
+def configure_component_logging(name: str) -> logging.Logger:
+    """Configure an idempotent JSON stream handler for one component logger."""
+    logger = logging.getLogger(name)
+    logger.setLevel(os.getenv("NEXUSOPS_LOG_LEVEL", "INFO").upper())
+    logger.propagate = False
+    if not any(getattr(handler, "_nexusops_json_handler", False) for handler in logger.handlers):
+        handler = logging.StreamHandler()
+        handler.setFormatter(JsonLogFormatter())
+        handler._nexusops_json_handler = True
+        logger.addHandler(handler)
+    return logger
