@@ -1,4 +1,5 @@
 #!/bin/bash
+# This script is mounted directly into the Linux certificate container.
 set -euo pipefail
 
 if [[ -f /node-tls/node.crt && -f /node-tls/node.key && -f /public-ca/ca.crt ]]; then

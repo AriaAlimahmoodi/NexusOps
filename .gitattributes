@@ -1,0 +1,2 @@
+# Linux shell scripts are bind-mounted into Docker from Windows checkouts.
+*.sh text eol=lf
