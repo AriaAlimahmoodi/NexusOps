@@ -1,0 +1,139 @@
+name: nexusops-local
+
+x-app: &app
+  image: nexusops-local-app
+  build: .
+x-es-client: &es-client
+  ELASTICSEARCH_URL: https://elasticsearch:9200
+  ELASTICSEARCH_VERIFY_CERTS: "true"
+  ELASTICSEARCH_CA_CERTS: /run/es-ca/ca.crt
+
+services:
+  certificates:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.5.5
+    user: "0:0"
+    entrypoint: ["/bin/bash", "/setup/create-es-certificates.sh"]
+    volumes:
+      - ./deploy/docker/create-es-certificates.sh:/setup/create-es-certificates.sh:ro
+      - es-node-tls:/node-tls
+      - es-ca:/public-ca
+
+  elasticsearch:
+    restart: unless-stopped
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.5.5
+    depends_on:
+      certificates:
+        condition: service_completed_successfully
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "true"
+      xpack.security.autoconfiguration.enabled: "false"
+      xpack.security.http.ssl.enabled: "true"
+      xpack.security.http.ssl.key: tls/node.key
+      xpack.security.http.ssl.certificate: tls/node.crt
+      xpack.security.transport.ssl.enabled: "true"
+      xpack.security.transport.ssl.key: tls/node.key
+      xpack.security.transport.ssl.certificate: tls/node.crt
+      xpack.security.transport.ssl.certificate_authorities: ca/ca.crt
+      ELASTIC_PASSWORD: ${NEXUSOPS_ES_ADMIN_PASSWORD:?Set NEXUSOPS_ES_ADMIN_PASSWORD}
+      ES_JAVA_OPTS: -Xms1g -Xmx1g
+    volumes:
+      - es-data:/usr/share/elasticsearch/data
+      - es-node-tls:/usr/share/elasticsearch/config/tls:ro
+      - es-ca:/usr/share/elasticsearch/config/ca:ro
+    healthcheck:
+      test: ["CMD-SHELL", "test \"$$(curl -sS --cacert config/ca/ca.crt -o /dev/null -w '%{http_code}' https://localhost:9200/)\" = 401"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  es-bootstrap:
+    <<: *app
+    command: ["python", "-m", "deploy.docker.bootstrap_elasticsearch"]
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    environment:
+      <<: *es-client
+      ELASTICSEARCH_PASSWORD: ${NEXUSOPS_ES_ADMIN_PASSWORD:?Set NEXUSOPS_ES_ADMIN_PASSWORD}
+      NEXUSOPS_ES_MCP_PASSWORD: ${NEXUSOPS_ES_MCP_PASSWORD:?Set NEXUSOPS_ES_MCP_PASSWORD}
+      NEXUSOPS_ES_UI_PASSWORD: ${NEXUSOPS_ES_UI_PASSWORD:?Set NEXUSOPS_ES_UI_PASSWORD}
+    volumes:
+      - es-ca:/run/es-ca:ro
+
+  mcp:
+    restart: unless-stopped
+    <<: *app
+    command: ["python", "server.py"]
+    depends_on:
+      es-bootstrap:
+        condition: service_completed_successfully
+    environment:
+      <<: *es-client
+      ELASTICSEARCH_USERNAME: nexusops_mcp_reader
+      ELASTICSEARCH_PASSWORD: ${NEXUSOPS_ES_MCP_PASSWORD:?Set NEXUSOPS_ES_MCP_PASSWORD}
+      NEXUSOPS_MCP_HOST: 0.0.0.0
+      NEXUSOPS_MCP_PORT: "8001"
+      NEXUSOPS_MCP_ALLOWED_HOSTS: mcp:8001
+    volumes:
+      - es-ca:/run/es-ca:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8001), 2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  n8n:
+    restart: unless-stopped
+    image: docker.n8n.io/n8nio/n8n:2.45.6
+    depends_on:
+      mcp:
+        condition: service_healthy
+    environment:
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?Set N8N_ENCRYPTION_KEY}
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_HOST: localhost
+      N8N_PROTOCOL: http
+      WEBHOOK_URL: http://localhost:${NEXUSOPS_N8N_PORT:-15678}/
+    ports:
+      - "127.0.0.1:${NEXUSOPS_N8N_PORT:-15678}:5678"
+    volumes:
+      - n8n-data:/home/node/.n8n
+      - ./deploy/docker/generated:/imports:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5678/healthz/readiness').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 24
+
+  ui:
+    restart: unless-stopped
+    <<: *app
+    command: ["python", "-m", "scripts.run_persian_ui", "--host", "0.0.0.0", "--port", "8018", "--workers", "2"]
+    depends_on:
+      n8n:
+        condition: service_healthy
+    environment:
+      <<: *es-client
+      ELASTICSEARCH_USERNAME: nexusops_ui
+      ELASTICSEARCH_PASSWORD: ${NEXUSOPS_ES_UI_PASSWORD:?Set NEXUSOPS_ES_UI_PASSWORD}
+      NEXUSOPS_UI_STATE_FILE: /state/ui.sqlite3
+      NEXUSOPS_N8N_CHAT_URL: http://n8n:5678/webhook/bb04e460-7b14-4e42-aab0-a907c8d614c6/chat
+    ports:
+      - "127.0.0.1:${NEXUSOPS_UI_PORT:-18018}:8018"
+    volumes:
+      - es-ca:/run/es-ca:ro
+      - ui-state:/state
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8018/', timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  es-node-tls:
+  es-ca:
+  es-data:
+  n8n-data:
+  ui-state:

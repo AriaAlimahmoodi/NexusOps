@@ -9,3 +9,7 @@ data/raw/
 
 # Install JavaScript dependencies from the lockfile with npm ci.
 node_modules/
+
+# Local Compose settings and generated n8n import files.
+.env.docker
+deploy/docker/generated/

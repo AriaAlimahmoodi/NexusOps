@@ -40,3 +40,5 @@ npm ci --prefix n8n-local
 بررسی‌های دستی را از ریشه به‌صورت ماژول اجرا کنید، برای مثال `python -m scripts.diagnostics.test_result_formatter_manual`. آزمون‌های CI در `tests/` اجرا می‌شوند.
 
 `server.py` نقطهٔ ورود MCP است. مسیرهای قدیمی import و اجرای کلاینت تعاملی برای سازگاری حفظ شده‌اند. پیاده‌سازی Agent و پیکربندی Runtime در زیرپوشه‌های متناظر `tools/` نگهداری می‌شوند.
+
+[راهنمای اجرای محلی با Docker Compose](deploy/docker/README.fa.md)

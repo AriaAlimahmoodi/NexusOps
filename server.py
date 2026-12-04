@@ -825,10 +825,22 @@ async def fetch_remotive_jobs_tool(
 
 
 if __name__ == "__main__":
+    from mcp.server.transport_security import TransportSecuritySettings
+
     configure_logging()
+    host = os.getenv("NEXUSOPS_MCP_HOST", "127.0.0.1")
+    allowed_hosts = os.getenv("NEXUSOPS_MCP_ALLOWED_HOSTS")
+    transport_security = None
+    if allowed_hosts:
+        transport_security = TransportSecuritySettings(
+            enable_dns_rebinding_protection=True,
+            allowed_hosts=[item.strip() for item in allowed_hosts.split(",") if item.strip()],
+            allowed_origins=[],
+        )
     server.run(
         transport="streamable-http",
-        host="127.0.0.1",
+        host=host,
         port=int(os.getenv("NEXUSOPS_MCP_PORT", "8000")),
+        transport_security=transport_security,
         streamable_http_path="/mcp",
     )
