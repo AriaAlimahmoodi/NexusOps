@@ -5,7 +5,7 @@ when a local CSV is supplied, measures row-level consistency of bilingual
 column candidates. It never changes schemas, source data, or ingestion state.
 
 Example:
-    python -m scripts.audit_source_semantic_coverage jobvision-source-profile.json \
+    python -m scripts.audit_source_semantic_coverage docs/reports/jobvision/jobvision-source-profile.json \
         --csv "D:/data/JobVision_Jobposts_Dataset.csv" \
         --output jobvision-semantic-coverage-audit.json
 """

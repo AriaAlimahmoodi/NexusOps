@@ -82,9 +82,7 @@ def test_build_content_audit_uses_existing_ten_pair_inventory(tmp_path):
     from scripts.audit_bilingual_content import build_content_audit
     from scripts.audit_source_semantic_coverage import build_audit
 
-    profile_path = Path("jobvision-source-profile.json")
-    if not profile_path.is_file():
-        return
+    profile_path = (Path(__file__).resolve().parents[1] / "docs/reports/jobvision/jobvision-source-profile.json")
     profile = json.loads(profile_path.read_text(encoding="utf-8"))
     headers = list(profile["columns"])
     pair_inventory = build_audit(profile)["bilingual_pair_candidates"]

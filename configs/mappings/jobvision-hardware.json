@@ -52,6 +52,6 @@
     "mapping_id": "jobvision-hardware-candidates-v1",
     "reviewed_by": "NexusOps implementation review",
     "reviewed_at": "2026-11-20T00:00:00Z",
-    "review_reference": "jobvision-record-grain-audit-v1.json and jobvision-source-profile.json"
+    "review_reference": "docs/reports/jobvision/jobvision-record-grain-audit-v1.json and docs/reports/jobvision/jobvision-source-profile.json"
   }
 }

@@ -9,7 +9,7 @@ from pathlib import Path
 # NexusOps - Comprehensive End-to-End Test
 # ============================================================
 
-PROJECT_ROOT = Path(__file__).resolve().parent
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 MAIN_FILE = PROJECT_ROOT / "llm_mcp_client.py"
 
 MCP_HOST = "127.0.0.1"

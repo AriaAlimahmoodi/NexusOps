@@ -5,7 +5,7 @@ Persian/English value pairs and comma-delimited token alignment. It does not
 modify source files, schemas, or Elasticsearch data.
 
 Example:
-    python -m scripts.audit_bilingual_content jobvision-source-profile.json \\
+    python -m scripts.audit_bilingual_content docs/reports/jobvision/jobvision-source-profile.json \\
         --csv "D:/data/JobVision_Jobposts_Dataset.csv" \\
         --output jobvision-bilingual-content-audit.json
 """

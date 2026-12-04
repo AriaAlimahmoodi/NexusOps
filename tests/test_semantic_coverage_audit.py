@@ -37,9 +37,7 @@ def test_build_audit_covers_all_profile_columns_without_csv():
     import json
     from pathlib import Path
 
-    profile_path = Path("jobvision-source-profile.json")
-    if not profile_path.is_file():
-        return
+    profile_path = (Path(__file__).resolve().parents[1] / "docs/reports/jobvision/jobvision-source-profile.json")
     profile = json.loads(profile_path.read_text(encoding="utf-8"))
     report = build_audit(profile)
     assert len(report["field_reviews"]) == 43
@@ -53,7 +51,7 @@ def test_build_audit_reads_csv_and_checks_bilingual_pairs(tmp_path):
     import csv
     import json
 
-    profile = json.loads(Path("jobvision-source-profile.json").read_text(encoding="utf-8"))
+    profile = json.loads((Path(__file__).resolve().parents[1] / "docs/reports/jobvision/jobvision-source-profile.json").read_text(encoding="utf-8"))
     headers = list(profile["columns"])
     csv_path = tmp_path / "source.csv"
     rows = [

@@ -25,10 +25,14 @@ npm ci --prefix n8n-local
 | `server.py` | ورودی سرور MCP |
 | `tools/` | Registry، موتورهای تحلیل و داده، adapterها و رابط فارسی |
 | `scripts/` | راه‌اندازی، ingestion و ابزارهای بررسی |
+| `scripts/diagnostics/` | بررسی‌های دستی قدیمی، شامل موارد وابسته به سرویس زنده |
 | `workflows/` | تعریف گردش‌کار عملیاتی و آزمون‌های n8n |
 | `configs/` | پروفایل‌ها، نگاشت‌ها و تنظیمات نسخه‌پذیر |
 | `tests/` | آزمون‌های خودکار Python |
 | `docs/` | تصمیم‌های معماری، شرح داده و شواهد پذیرش |
+| `docs/reports/jobvision/` | گزارش‌های ثبت‌شدهٔ ممیزی و پروفایل منبع JobVision |
 | `n8n-local/` | manifest و lockfile نصب محلی n8n |
 
 [راهنمای مشارکت و قفل وابستگی‌ها](CONTRIBUTING.md) · [شواهد ممیزی و پذیرش](docs/verification/)
+
+بررسی‌های دستی را از ریشه به‌صورت ماژول اجرا کنید، برای مثال `python -m scripts.diagnostics.test_result_formatter_manual`. آزمون‌های CI در `tests/` اجرا می‌شوند.

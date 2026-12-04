@@ -1,7 +1,7 @@
 """CLI for reviewing semantic matches between a profiled source and NexusOps datasets.
 
 Run from the repository root:
-    python -m scripts.match_source_semantics jobvision-source-profile.json
+    python -m scripts.match_source_semantics docs/reports/jobvision/jobvision-source-profile.json
 """
 from __future__ import annotations
 
