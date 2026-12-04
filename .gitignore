@@ -12,4 +12,5 @@ node_modules/
 
 # Local Compose settings and generated n8n import files.
 .env.docker
+.env.docker.dev
 deploy/docker/generated/
