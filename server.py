@@ -12,7 +12,7 @@ from tools.source_connectors import (
     ESCOClient,
     RemotiveClient,
 )
-from runtime_logging import configure_logging, resolve_request_id
+from tools.runtime.runtime_logging import configure_logging, resolve_request_id
 from typing import Any, Literal
 from pydantic import BaseModel, Field
 from tools.analytics_engine.analytics_service import AnalyticsServiceError

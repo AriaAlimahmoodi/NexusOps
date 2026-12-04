@@ -1,24 +1,13 @@
-
+"""Compatibility entry point for the MCP inspection diagnostic."""
 import asyncio
+from pathlib import Path
+import sys
 
-from mcp import ClientSession
-from mcp.client.streamable_http import streamable_http_client
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 
-async def main():
-    async with streamable_http_client(
-        "http://127.0.0.1:8000/mcp"
-    ) as (read_stream, write_stream):
-        async with ClientSession(read_stream, write_stream) as session:
-            await session.initialize()
-
-            result = await session.list_tools()
-            tool = result.tools[0]
-
-            print("Tool type:", type(tool))
-            print("Tool fields:", type(tool).model_fields.keys())
-            print("Tool data:", tool.model_dump())
-
+from scripts.diagnostics.inspect_mcp import main
 
 if __name__ == "__main__":
     asyncio.run(main())
