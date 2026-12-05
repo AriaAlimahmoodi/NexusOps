@@ -291,3 +291,24 @@ def test_error_reply_is_bilingual_and_never_converts_execution_errors_to_zero():
     assert 'p.language==="en"' in code
     assert "This does not mean that the result is zero" in code
     assert "این خطا به معنی صفر بودن نتایج نیست" in code
+
+def test_national_curriculum_lookup_formats_course_details_and_syllabus():
+    code = _node(_workflow(), "Format Result")["parameters"]["jsCode"]
+
+    assert 'args?.dataset_id === "national_curriculum_catalog"' in code
+    for token in (
+        'row.course_id',
+        'row.course_name_fa',
+        'row.course_name_en',
+        'row.syllabus_text_fa',
+        'row.syllabus_source_pages',
+        '### سرفصل و محتوای ثبت‌شده',
+        '### Recorded syllabus and course content',
+    ):
+        assert token in code
+
+    national_branch = code.split(
+        'if (args?.dataset_id === "national_curriculum_catalog")', 1
+    )[1].split("// ---------------- Analytics AGGREGATE Renderer", 1)[0]
+    assert 'markdownTable(columns, rows.slice(0, MAX_SHOWN))' not in national_branch
+
