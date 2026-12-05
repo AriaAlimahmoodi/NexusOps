@@ -310,3 +310,16 @@ def test_national_curriculum_lookup_formats_course_details_and_syllabus():
     assert "tableMarkdown: details.length" in code
     assert "details.join" in code
 
+
+def test_quoted_national_course_title_routes_to_real_catalog_with_optional_track_filters():
+    code = _node(_workflow(), "Validate Plan")["parameters"]["jsCode"]
+    for token in (
+        "const nationalCourseTitleMatch=q.match(",
+        "if(officialCurriculumIntent&&nationalCourseTitleMatch",
+        'field:"course_name_fa",operator:"eq",value:normalize(nationalCourseTitleMatch[1])',
+        'field:"specialization_fa",operator:"eq",value:requestedSpecialization.canonical',
+        'field:"study_level",operator:"eq",value:"master"',
+        'dataset_id:"national_curriculum_catalog"',
+        'data_classification:"real"',
+    ):
+        assert token in code
