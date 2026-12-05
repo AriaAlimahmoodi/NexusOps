@@ -8,6 +8,7 @@ the stated follow-up window.
 from __future__ import annotations
 
 import random
+from datetime import datetime, timezone
 from collections import Counter
 
 GENERATOR = "tools.synthetic_graduate_outcomes.build_synthetic_graduate_outcomes"
@@ -138,6 +139,7 @@ def _scenario_status(rng: random.Random, scenario_id: str) -> str:
 def build_synthetic_graduate_outcomes() -> dict:
     """Return 10,000 fictional outcome records balanced by cohort and track."""
     rng = random.Random(SEED)
+    observed_at = datetime.now(timezone.utc).isoformat()
     records = []
     scenario_counts = Counter()
     status_counts = Counter()
@@ -215,6 +217,7 @@ def build_synthetic_graduate_outcomes() -> dict:
             "scenario_track_id": track,
             "data_classification": "synthetic",
             "collection_batch": COLLECTION_BATCH,
+            "observed_at": observed_at,
             "generation_version": GENERATION_VERSION,
             "generator": GENERATOR,
             "source": (
