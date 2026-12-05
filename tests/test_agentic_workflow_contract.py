@@ -316,10 +316,18 @@ def test_quoted_national_course_title_routes_to_real_catalog_with_optional_track
     for token in (
         "const nationalCourseTitleMatch=q.match(",
         "if(officialCurriculumIntent&&nationalCourseTitleMatch",
-        'field:"course_name_fa",operator:"eq",value:normalize(nationalCourseTitleMatch[1])',
+        'field:"course_name_search",operator:"eq",value:normalize(nationalCourseTitleMatch[1])',
         'field:"specialization_fa",operator:"eq",value:requestedSpecialization.canonical',
         'field:"study_level",operator:"eq",value:"master"',
         'dataset_id:"national_curriculum_catalog"',
         'data_classification:"real"',
     ):
         assert token in code
+
+
+def test_national_course_title_route_uses_registered_normalized_search_field():
+    workflow = _workflow()
+    validator = _node(workflow, "Validate Plan")["parameters"]["jsCode"]
+    prepare = _node(workflow, "Prepare Input")["parameters"]["jsCode"]
+    assert 'field:"course_name_search",operator:"eq",value:normalize(nationalCourseTitleMatch[1])' in validator
+    assert 'course_name_search:d(["نام درس فارسی"])' in prepare
