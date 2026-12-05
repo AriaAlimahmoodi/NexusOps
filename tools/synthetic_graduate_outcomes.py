@@ -119,6 +119,7 @@ TRACK_FIELDS = {
 }
 JOB_TITLES = {
     "software_development": ("Software Developer", "Software Engineer"),
+    "data_analysis": ("Data Analyst", "Business Intelligence Analyst"),
     "software_testing": ("Software Test Engineer", "QA Analyst"),
     "systems_engineering": ("Systems Engineer", "Platform Engineer"),
     "ai_data": ("AI Engineer", "Machine Learning Engineer"),
