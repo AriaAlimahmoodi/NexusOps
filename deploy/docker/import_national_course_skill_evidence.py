@@ -27,7 +27,7 @@ EXPECTED_SOURCE_DOCUMENTS = {
     "bs-cse.pdf": "4408feb09daf981e6006e1f10f7c690678fc91831c8a80a58361f894892e5a67",
     "grad-cse.pdf": "e890eedc2e85eef33c4a9352a0e01d2cc8340e14df4d87b923cf835c2d0c75bd",
 }
-TAXONOMY_VERSION = "iran-ce-curriculum-literal-terms-v1"
+TAXONOMY_VERSION = "iran-ce-curriculum-expanded-literal-terms-v2"
 
 # The match vocabulary is deliberately explicit. No embedding, semantic model,
 # course-title-only inference, or bibliography-only match is used.
@@ -118,6 +118,153 @@ SKILLS = {
         "Blockchain", "زنجیره بلوکی",
         ("blockchain", "زنجیره بلوکی"),
     ),
+    "data_structures": (
+        "Data structures", "ساختمان داده",
+        ("data structure", "data structures", "ساختمان داده", "ساختار داده"),
+    ),
+    "computational_complexity": (
+        "Computational complexity", "پیچیدگی محاسباتی",
+        ("computational complexity", "algorithmic complexity", "پیچیدگی محاسباتی",
+         "پیچیدگی الگوریتم", "تحلیل پیچیدگی"),
+    ),
+    "parallel_computing": (
+        "Parallel computing", "رایانش موازی",
+        ("parallel computing", "parallel processing", "parallel algorithm",
+         "پردازش موازی", "رایانش موازی", "محاسبات موازی"),
+    ),
+    "software_testing": (
+        "Software testing", "آزمون نرم‌افزار",
+        ("software testing", "software test", "آزمون نرم افزار",
+         "تست نرم افزار", "تضمین کیفیت نرم افزار"),
+    ),
+    "web_development": (
+        "Web development", "توسعه وب",
+        ("web development", "برنامه نویسی وب", "برنامه سازی وب",
+         "توسعه وب", "برنامه نویسی تحت وب"),
+    ),
+    "cryptography": (
+        "Cryptography", "رمزنگاری",
+        ("cryptography", "cryptographic", "رمزنگاری", "رمزنگاری متقارن",
+         "رمزنگاری نامتقارن"),
+    ),
+    "privacy": (
+        "Privacy", "حریم خصوصی",
+        ("privacy", "حریم خصوصی", "حفاظت از حریم خصوصی"),
+    ),
+    "authentication": (
+        "Authentication", "احراز هویت",
+        ("authentication", "احراز هویت", "احراز اصالت"),
+    ),
+    "digital_design": (
+        "Digital design", "طراحی دیجیتال",
+        ("digital design", "logic design", "طراحی دیجیتال",
+         "طراحی سیستم های دیجیتال", "مدار منطقی"),
+    ),
+    "computer_architecture": (
+        "Computer architecture", "معماری کامپیوتر",
+        ("computer architecture", "computer organization", "معماری کامپیوتر",
+         "معماری سیستم های کامپیوتری", "معماری پردازنده"),
+    ),
+    "real_time_systems": (
+        "Real-time systems", "سیستم‌های بلادرنگ",
+        ("real time system", "real-time system", "سیستم های بلادرنگ",
+         "سیستم بلادرنگ", "سیستم های بی درنگ", "سیستم بیدرنگ"),
+    ),
+    "microprocessors": (
+        "Microprocessors", "ریزپردازنده",
+        ("microprocessor", "microprocessors", "ریزپردازنده",
+         "میکروپردازنده"),
+    ),
+    "wireless_networks": (
+        "Wireless networks", "شبکه‌های بی‌سیم",
+        ("wireless network", "wireless networks", "شبکه بی سیم",
+         "شبکه های بی سیم", "شبکه حسگر بی سیم"),
+    ),
+    "distributed_systems": (
+        "Distributed systems", "سیستم‌های توزیع‌شده",
+        ("distributed system", "distributed systems",
+         "سیستم توزیع شده", "سیستم های توزیع شده", "رایانش توزیع شده"),
+    ),
+    "requirements_engineering": (
+        "Requirements engineering", "مهندسی نیازمندی‌ها",
+        ("requirements engineering", "software requirements",
+         "مهندسی نیازمندی", "نیازمندی های نرم افزار", "تحلیل نیازمندی"),
+    ),
+    "system_design": (
+        "System design", "طراحی سیستم",
+        ("system design", "systems design", "طراحی سیستم",
+         "طراحی و تحلیل سیستم"),
+    ),
+    "project_management": (
+        "Project management", "مدیریت پروژه",
+        ("project management", "مدیریت پروژه", "برنامه ریزی پروژه"),
+    ),
+    "reliability_engineering": (
+        "Reliability engineering", "مهندسی قابلیت اطمینان",
+        ("reliability engineering", "reliability analysis",
+         "قابلیت اطمینان", "تحلیل قابلیت اطمینان"),
+    ),
+    "verification_validation": (
+        "Verification and validation", "تأیید و اعتبارسنجی",
+        ("verification and validation", "verification", "validation",
+         "تأیید و اعتبارسنجی", "تست و اعتبارسنجی", "صحت سنجی"),
+    ),
+    "computer_graphics": (
+        "Computer graphics", "گرافیک کامپیوتری",
+        ("computer graphics", "گرافیک کامپیوتری", "گرافیک رایانه ای"),
+    ),
+    "signal_processing": (
+        "Signal processing", "پردازش سیگنال",
+        ("signal processing", "پردازش سیگنال", "پردازش سیگنالهای دیجیتال"),
+    ),
+    "data_visualization": (
+        "Data visualization", "بصری‌سازی داده",
+        ("data visualization", "visualization of data", "بصری سازی داده",
+         "مصورسازی داده", "نمایش بصری داده"),
+    ),
+    "big_data": (
+        "Big data", "کلان‌داده",
+        ("big data", "کلان داده", "داده های حجیم", "پردازش کلان داده"),
+    ),
+    "data_warehousing": (
+        "Data warehousing", "انبار داده",
+        ("data warehousing", "data warehouse", "انبار داده",
+         "انبارهای داده"),
+    ),
+    "optimization": (
+        "Optimization", "بهینه‌سازی",
+        ("optimization", "بهینه سازی", "الگوریتم سیمپلکس",
+         "برنامه ریزی خطی"),
+    ),
+    "computer_arithmetic": (
+        "Computer arithmetic", "حساب کامپیوتری",
+        ("computer arithmetic", "arithmetic circuits", "حساب کامپیوتری",
+         "محاسبات کامپیوتری", "اعداد دودویی"),
+    ),
+    "sensors_actuators": (
+        "Sensors and actuators", "حسگرها و عملگرها",
+        ("sensors and actuators", "sensor", "actuator", "حسگر",
+         "سنسور", "عملگر"),
+    ),
+    "software_architecture": (
+        "Software architecture", "معماری نرم‌افزار",
+        ("software architecture", "معماری نرم افزار",
+         "معماری لایه ای نرم افزار"),
+    ),
+    "version_control": (
+        "Version control", "کنترل نسخه",
+        ("version control", "git", "کنترل نسخه", "مدیریت نسخه"),
+    ),
+    "professional_ethics": (
+        "Professional ethics", "اخلاق حرفه‌ای",
+        ("professional ethics", "engineering ethics",
+         "اخلاق حرفه ای", "اخلاق مهندسی"),
+    ),
+    "technical_communication": (
+        "Technical communication", "ارتباطات فنی",
+        ("technical communication", "technical writing",
+         "گزارش نویسی فنی", "ارتباطات فنی"),
+    ),
 }
 _TRANSLATION = str.maketrans({"ي": "ی", "ك": "ک", "ۀ": "ه", "ة": "ه"})
 
@@ -175,12 +322,20 @@ def _source_records(client) -> list[dict]:
     return records
 
 
+def _evidence_identity(document: dict) -> tuple[str, str, str]:
+    return (
+        document["program_id"],
+        document["course_id"],
+        document["skill_id"],
+    )
+
+
 def build_evidence(records: list[dict]) -> tuple[list[dict], dict]:
     observed_at = datetime.now(timezone.utc).isoformat()
     source_digest = hashlib.sha256(
         "|".join(sorted(EXPECTED_SOURCE_DOCUMENTS.values())).encode("ascii")
     ).hexdigest()
-    collection_batch = f"nce-skill-evidence-v1-{source_digest[:16]}"
+    collection_batch = f"nce-skill-evidence-v2-{source_digest[:16]}"
     evidence = []
     by_skill = Counter()
     by_level = Counter()
@@ -400,14 +555,41 @@ def main() -> None:
     client = get_elasticsearch_client()
     try:
         records = _source_records(client)
-        documents, report = build_evidence(records)
+        generated_documents, report = build_evidence(records)
         old_targets = _existing_targets(client)
         existing_documents = _existing_documents(client)
+        existing_identities = {
+            _evidence_identity(source)
+            for _, source in existing_documents
+            if all(source.get(key) for key in ("program_id", "course_id", "skill_id"))
+        }
+        documents = [
+            document for document in generated_documents
+            if _evidence_identity(document) not in existing_identities
+        ]
+        new_by_skill = Counter(document["skill_id"] for document in documents)
+        new_by_level = Counter(document["study_level"] for document in documents)
+        new_by_track = Counter(
+            document["specialization"] or "bachelor" for document in documents
+        )
+        report["source_matching_candidate_count"] = len(generated_documents)
+        report["already_present_candidate_count"] = (
+            len(generated_documents) - len(documents)
+        )
+        report["candidate_evidence_count"] = len(documents)
+        report["candidate_course_count"] = len({
+            document["course_id"] for document in documents
+        })
+        report["candidate_skill_count"] = len(new_by_skill)
+        report["candidate_counts_by_skill"] = dict(sorted(new_by_skill.items()))
+        report["candidate_counts_by_level"] = dict(sorted(new_by_level.items()))
+        report["candidate_counts_by_track"] = dict(sorted(new_by_track.items()))
         report["existing_alias_targets"] = old_targets
         report["existing_document_count"] = len(existing_documents)
         report["existing_documents_will_be_retained"] = True
         report["expected_total_after_publish"] = len(existing_documents) + len(documents)
         report["old_indices_will_be_preserved"] = True
+        report["duplicate_course_skill_edges_are_skipped"] = True
 
         if not args.publish:
             print(json.dumps({"status": "DRY_RUN_VALIDATED", **report}, ensure_ascii=False, indent=2))
