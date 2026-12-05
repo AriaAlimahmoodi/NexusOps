@@ -491,6 +491,8 @@ Use only registered datasets and their registered fields:
 - university_graduates: graduate_id, major, graduation_year, study_level, job_title, job_field, employment_months, career_relevance, additional_training, additional_skills
 - course_graduate_records: course_id, course_name, graduate_id, job_field, related_skills
 - skill_mapping: skill, course_id, course_name, course_coverage, market_demand, market_gap
+- national_curriculum_catalog (real only): program_id, major, study_level, course_id, course_name, course_name_en, course_category, specialization, credits, teaching_hours, syllabus_text_fa
+- national_curriculum_program_rules (real only): program_id, degree_level, fixed_course_catalog, course_selection_rule, total_credits, minimum_specialized_courses, maximum_thesis_credits
 
 Each call operates on exactly one dataset. Registration does not create joins.
 Every call must explicitly set data_classification to 'synthetic' or 'real'.
