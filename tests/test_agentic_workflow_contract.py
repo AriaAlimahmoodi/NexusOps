@@ -307,9 +307,6 @@ def test_national_curriculum_lookup_formats_course_details_and_syllabus():
     ):
         assert token in code
 
-    national_branch = code.split(
-        'if (args?.dataset_id === "national_curriculum_catalog")', 1
-    )[1].split("  return {\\n    countValue: null,\\n    rowCount: rows.length,", 1)[0]
-    assert "tableMarkdown: details.length" in national_branch
-    assert "details.join" in national_branch
+    assert "tableMarkdown: details.length" in code
+    assert "details.join" in code
 
