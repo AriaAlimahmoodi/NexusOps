@@ -32,6 +32,7 @@ NATIONAL_CURRICULUM_PROFILE = {
         "course_id_type": _DIMENSION,
         "course_name": _DIMENSION,
         "course_name_fa": _DIMENSION,
+        "course_name_search": _DIMENSION,
         "course_name_en": _DIMENSION,
         "course_type": _DIMENSION,
         "course_category": _DIMENSION,
