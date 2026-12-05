@@ -1,6 +1,6 @@
 import pytest
 
-from tools.dataset_registry import get_dataset_index
+from tools.dataset_registry import get_dataset_index, get_dataset_profile
 
 
 class FakeIndices:
@@ -202,6 +202,8 @@ def test_generic_search_uses_classified_registered_indexes_and_filters(
     expected_indexes = [
         get_dataset_index(dataset_id, "synthetic")
         for dataset_id in search.INDEX_FIELDS
+        if not get_dataset_profile(dataset_id).get("supported_classifications")
+        or "synthetic" in get_dataset_profile(dataset_id)["supported_classifications"]
     ]
     assert client.indices.checked == expected_indexes
     assert [call["index"] for call in client.search_calls] == expected_indexes
@@ -267,6 +269,10 @@ def test_course_identifier_search_checks_only_relevant_synthetic_indexes(
         get_dataset_index(dataset_id, "synthetic")
         for dataset_id, fields in search.INDEX_FIELDS.items()
         if "course_id" in fields
+        and (
+            not get_dataset_profile(dataset_id).get("supported_classifications")
+            or "synthetic" in get_dataset_profile(dataset_id)["supported_classifications"]
+        )
     ]
     assert client.indices.checked == expected
     assert result["data_source"]["indexes"] == expected
