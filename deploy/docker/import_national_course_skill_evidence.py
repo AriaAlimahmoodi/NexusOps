@@ -602,7 +602,7 @@ def main() -> None:
         )
         report["source_matching_candidate_count"] = len(generated_documents)
         report["already_present_candidate_count"] = (
-            len(generated_documents) - len(new_candidates) - len(excluded_candidates)
+            len(generated_documents) - len(new_candidates)
         )
         report["pre_review_new_candidate_count"] = len(new_candidates)
         report["reviewed_excluded_candidate_count"] = len(excluded_candidates)
