@@ -19,6 +19,7 @@ EXPECTED_DATASETS = {
     "course_skill_evidence",
     "national_curriculum_catalog",
     "national_curriculum_program_rules",
+    "iranitjobs2021_market",
 }
 
 
