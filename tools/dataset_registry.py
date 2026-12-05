@@ -2,6 +2,7 @@ from copy import deepcopy
 
 from tools.datasets.course_graduate_records import COURSE_GRADUATE_RECORDS_PROFILE
 from tools.datasets.curriculum_catalog import COURSE_EVIDENCE_PROFILE, CURRICULUM_CATALOG_PROFILE
+from tools.datasets.national_curriculum import NATIONAL_CURRICULUM_PROFILE, NATIONAL_PROGRAM_RULES_PROFILE
 from tools.datasets.job_postings import JOB_POSTINGS_PROFILE
 from tools.datasets.labor_market import LABOR_MARKET_PROFILE
 from tools.datasets.skill_mapping import SKILL_MAPPING_PROFILE
@@ -20,6 +21,8 @@ DATASET_PROFILES = {
         SKILL_MAPPING_PROFILE,
         COURSE_EVIDENCE_PROFILE,
         CURRICULUM_CATALOG_PROFILE,
+        NATIONAL_CURRICULUM_PROFILE,
+        NATIONAL_PROGRAM_RULES_PROFILE,
     )
 }
 
@@ -77,6 +80,11 @@ def validate_dataset_field(
 def get_dataset_index(dataset_id: str, classification: str) -> str:
     """Resolve the isolated Elasticsearch index for a registered data class."""
     profile = get_dataset_profile(dataset_id)
+    supported = profile.get("supported_classifications")
+    if supported and classification not in supported:
+        raise ValueError(
+            f"Dataset '{dataset_id}' does not support {classification} data."
+        )
     if classification == "synthetic":
         index = profile.get("index")
         other_index = profile.get("real_index")
