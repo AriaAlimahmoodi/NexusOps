@@ -35,7 +35,7 @@ SKILLS = {
     "python": ("Python", "پایتون", ("python", "پایتون")),
     "cpp": ("C++", "سی‌پلاس‌پلاس", ("c++", "سی پلاس پلاس")),
     "java": ("Java", "جاوا", ("java", "جاوا")),
-    "matlab": ("MATLAB", "متلب", ("matlab")),
+    "matlab": ("MATLAB", "متلب", ("matlab",)),
     "vhdl": ("VHDL", "VHDL", ("vhdl",)),
     "verilog": ("Verilog", "Verilog", ("verilog",)),
     "fpga": ("FPGA", "FPGA", ("fpga",)),
