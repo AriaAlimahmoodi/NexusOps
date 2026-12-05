@@ -45,6 +45,13 @@ CONTRACTS = {
                 "roles": ["metric", "filter", "sort"],
                 "aggregations": ["avg", "min", "max"],
             },
+            "scenario_id": KEYWORD_DIMENSION,
+            "scenario_track_id": KEYWORD_DIMENSION,
+            "time_to_first_job_months": {
+                "type": "integer",
+                "roles": ["metric", "filter", "sort"],
+                "aggregations": ["avg", "min", "max"],
+            },
         },
         "required_fields": [
             "graduate_id", "major", "graduation_year", "study_level",
@@ -54,10 +61,12 @@ CONTRACTS = {
         "nullable_fields": [
             "employment_months", "career_relevance", "job_title",
             "job_field", "additional_training", "follow_up_months",
+            "scenario_id", "scenario_track_id", "time_to_first_job_months",
         ],
         "ranges": {
             "employment_months": {"min": 0},
             "follow_up_months": {"min": 0},
+            "time_to_first_job_months": {"min": 1, "max": 24},
             "career_relevance": {"min": 0, "max": 1},
         },
     },
