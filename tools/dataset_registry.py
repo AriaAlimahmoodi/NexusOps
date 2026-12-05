@@ -4,6 +4,7 @@ from tools.datasets.course_graduate_records import COURSE_GRADUATE_RECORDS_PROFI
 from tools.datasets.curriculum_catalog import COURSE_EVIDENCE_PROFILE, CURRICULUM_CATALOG_PROFILE
 from tools.datasets.national_curriculum import NATIONAL_CURRICULUM_PROFILE, NATIONAL_PROGRAM_RULES_PROFILE
 from tools.datasets.job_postings import JOB_POSTINGS_PROFILE
+from tools.datasets.iranitjobs2021 import IRANITJOBS2021_PROFILE
 from tools.datasets.labor_market import LABOR_MARKET_PROFILE
 from tools.datasets.skill_mapping import SKILL_MAPPING_PROFILE
 from tools.datasets.university_courses import UNIVERSITY_COURSES_PROFILE
@@ -15,6 +16,7 @@ DATASET_PROFILES = {
     for profile in (
         LABOR_MARKET_PROFILE,
         JOB_POSTINGS_PROFILE,
+        IRANITJOBS2021_PROFILE,
         UNIVERSITY_COURSES_PROFILE,
         UNIVERSITY_GRADUATES_PROFILE,
         COURSE_GRADUATE_RECORDS_PROFILE,
