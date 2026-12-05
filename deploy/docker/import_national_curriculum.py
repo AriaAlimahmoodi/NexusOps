@@ -18,6 +18,7 @@ from uuid import uuid4
 from elasticsearch.helpers import bulk
 
 from tools.dataset_registry import canonical_mapping
+from tools.datasets.alias_migration import build_alias_swap_actions
 from tools.datasets.text_normalization import normalize_official_text
 from tools.runtime.config import get_elasticsearch_client
 
@@ -37,6 +38,14 @@ EXPECTED_TRACK_COUNTS = {
 }
 COURSE_ALIAS = "curriculum_catalog_national_real"
 RULES_ALIAS = "curriculum_program_rules_national_real"
+
+
+def _existing_alias_targets(client, alias: str) -> list[str]:
+    if client.indices.exists_alias(name=alias):
+        return sorted(client.indices.get_alias(name=alias))
+    if client.indices.exists(index=alias):
+        raise ValueError(f"Destination {alias} exists as a concrete index; refusing to replace it.")
+    return []
 
 
 def load_and_validate(path: Path) -> tuple[dict, list[dict], list[dict]]:
@@ -190,10 +199,16 @@ def _targets(batch: str) -> tuple[str, str]:
     )
 
 
-def publish(client, payload: dict, courses: list[dict], rules: list[dict]) -> dict:
-    for alias in (COURSE_ALIAS, RULES_ALIAS):
-        if client.indices.exists_alias(name=alias) or client.indices.exists(index=alias):
-            raise ValueError(f"Destination {alias} already exists; refusing to replace it.")
+def publish(
+    client, payload: dict, courses: list[dict], rules: list[dict], *, replace_existing: bool = False
+) -> dict:
+    aliases = (COURSE_ALIAS, RULES_ALIAS)
+    old_targets = {alias: _existing_alias_targets(client, alias) for alias in aliases}
+    if any(old_targets.values()) and not replace_existing:
+        raise ValueError(
+            "A destination alias already exists; pass --replace-existing to atomically "
+            "rebind it while preserving its old physical index."
+        )
 
     course_index, rules_index = _targets(payload["collection_batch"])
     created = []
@@ -224,10 +239,10 @@ def publish(client, payload: dict, courses: list[dict], rules: list[dict]) -> di
             if check != len(documents):
                 raise RuntimeError(f"Classification check failed for {index}")
 
-        client.indices.update_aliases(actions=[
-            {"add": {"index": course_index, "alias": COURSE_ALIAS, "is_write_index": False}},
-            {"add": {"index": rules_index, "alias": RULES_ALIAS, "is_write_index": False}},
-        ])
+        client.indices.update_aliases(actions=build_alias_swap_actions(
+            old_targets,
+            {COURSE_ALIAS: course_index, RULES_ALIAS: rules_index},
+        ))
     except Exception:
         # Keep any staged indexes for inspection; never delete or overwrite data automatically.
         raise
@@ -252,15 +267,24 @@ def main() -> None:
         action="store_true",
         help="Create versioned indexes and publish new aliases. Default is read-only dry-run.",
     )
+    parser.add_argument(
+        "--replace-existing",
+        action="store_true",
+        help=(
+            "Atomically move existing national aliases to new validated indexes. "
+            "Old physical indexes are preserved and never deleted."
+        ),
+    )
     args = parser.parse_args()
     payload, courses, rules = load_and_validate(args.input)
 
     client = get_elasticsearch_client()
     try:
-        aliases = {
-            name: bool(client.indices.exists_alias(name=name) or client.indices.exists(index=name))
+        existing_targets = {
+            name: _existing_alias_targets(client, name)
             for name in (COURSE_ALIAS, RULES_ALIAS)
         }
+        aliases = {name: bool(targets) for name, targets in existing_targets.items()}
         if not args.publish:
             print(json.dumps({
                 "status": "DRY_RUN_VALIDATED",
@@ -269,13 +293,21 @@ def main() -> None:
                 "course_counts_by_track": dict(Counter(r["specialization"] for r in courses if r["study_level"] == "master")),
                 "program_rules_records": len(rules),
                 "existing_destinations": aliases,
+                "existing_alias_targets": existing_targets,
+                "replace_existing_requested": args.replace_existing,
+                "old_indices_will_be_preserved": True,
                 "collection_batch": payload["collection_batch"],
             }, ensure_ascii=False, indent=2))
-            if any(aliases.values()):
-                raise SystemExit("A destination alias/index already exists; inspect before publishing.")
+            if any(aliases.values()) and not args.replace_existing:
+                raise SystemExit(
+                    "A destination alias already exists; rerun dry-run with --replace-existing "
+                    "to review the planned atomic alias migration."
+                )
             return
 
-        result = publish(client, payload, courses, rules)
+        result = publish(
+            client, payload, courses, rules, replace_existing=args.replace_existing
+        )
         print(json.dumps(result, ensure_ascii=False, indent=2))
     finally:
         client.close()
