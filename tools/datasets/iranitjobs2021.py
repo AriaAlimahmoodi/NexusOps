@@ -31,7 +31,7 @@ IRANITJOBS2021_PROFILE = {
         "source_url": _KEYWORD,
         "company_name": _KEYWORD,
         "company_type": _KEYWORD,
-        "published_at": {"type": "date", "roles": ["dimension", "filter", "group_by"]},
+        "ad_posted_at": {"type": "date", "roles": ["dimension", "filter", "group_by"]},
         "ad_date_raw": _KEYWORD,
         "date_quality_status": _KEYWORD,
         "ad_title": _KEYWORD,
