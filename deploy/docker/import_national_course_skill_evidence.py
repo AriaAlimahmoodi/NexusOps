@@ -35,7 +35,7 @@ SKILLS = {
     "python": ("Python", "پایتون", ("python", "پایتون")),
     "cpp": ("C++", "سی‌پلاس‌پلاس", ("c++", "سی پلاس پلاس")),
     "java": ("Java", "جاوا", ("java", "جاوا")),
-    "matlab": ("MATLAB", "متلب", ("matlab", "متلب")),
+    "matlab": ("MATLAB", "متلب", ("matlab")),
     "vhdl": ("VHDL", "VHDL", ("vhdl",)),
     "verilog": ("Verilog", "Verilog", ("verilog",)),
     "fpga": ("FPGA", "FPGA", ("fpga",)),
@@ -282,12 +282,42 @@ def _existing_targets(client) -> list[str]:
     return []
 
 
-def _publish(client, documents: list[dict], report: dict, replace_existing: bool) -> dict:
+def _existing_documents(client) -> list[tuple[str, dict]]:
+    if not client.indices.exists_alias(name=DESTINATION_ALIAS):
+        return []
+    allowed_fields = set(
+        canonical_mapping("course_skill_evidence")["properties"]
+    )
+    documents = []
+    for hit in scan(
+        client,
+        index=DESTINATION_ALIAS,
+        query={"query": {"match_all": {}}},
+    ):
+        source = hit["_source"]
+        unexpected = set(source) - allowed_fields
+        if unexpected:
+            raise RuntimeError(
+                "Existing evidence contains fields absent from the expanded "
+                f"strict mapping: {sorted(unexpected)}. Preserve and review these "
+                "records before migration."
+            )
+        documents.append((hit["_id"], source))
+    return documents
+
+
+def _publish(
+    client,
+    documents: list[dict],
+    existing_documents: list[tuple[str, dict]],
+    report: dict,
+    replace_existing: bool,
+) -> dict:
     old_targets = _existing_targets(client)
     if old_targets and not replace_existing:
         raise RuntimeError(
             f"{DESTINATION_ALIAS} exists; use --replace-existing after reviewing "
-            "the dry-run. Previous indices will be preserved."
+            "the dry-run. Previous physical indices and visible records are preserved."
         )
 
     suffix = uuid4().hex[:8]
@@ -300,18 +330,30 @@ def _publish(client, documents: list[dict], report: dict, replace_existing: bool
         mappings=canonical_mapping("course_skill_evidence"),
     )
     actions = []
+    used_ids = set()
+    for old_id, old_source in existing_documents:
+        if old_id in used_ids:
+            raise RuntimeError(f"Duplicate existing Elasticsearch document ID: {old_id}")
+        used_ids.add(old_id)
+        actions.append({"_index": index, "_id": old_id, "_source": old_source})
+
     for document in documents:
         identity = "|".join((
             document["program_id"], document["course_id"], document["skill_id"]
         ))
-        actions.append({
-            "_index": index,
-            "_id": hashlib.sha256(identity.encode("utf-8")).hexdigest(),
-            "_source": document,
-        })
+        doc_id = hashlib.sha256(identity.encode("utf-8")).hexdigest()
+        if doc_id in used_ids:
+            raise RuntimeError(
+                "A new national evidence edge collides with an existing evidence ID; "
+                "nothing was swapped."
+            )
+        used_ids.add(doc_id)
+        actions.append({"_index": index, "_id": doc_id, "_source": document})
+
     bulk(client, actions, raise_on_error=True, raise_on_exception=True)
     client.indices.refresh(index=index)
 
+    expected_count = len(existing_documents) + len(documents)
     count = client.count(index=index)["count"]
     real_count = client.count(
         index=index, query={"term": {"data_classification": "real"}}
@@ -319,10 +361,10 @@ def _publish(client, documents: list[dict], report: dict, replace_existing: bool
     source_phrase_count = client.count(
         index=index, query={"exists": {"field": "source_phrase"}}
     )["count"]
-    if count != len(documents) or real_count != count or source_phrase_count != count:
+    if count != expected_count or real_count != count or source_phrase_count != count:
         raise RuntimeError(
-            f"Staged index validation failed: count={count}, real={real_count}, "
-            f"with_source_phrase={source_phrase_count}."
+            f"Staged index validation failed: count={count}, expected={expected_count}, "
+            f"real={real_count}, with_source_phrase={source_phrase_count}."
         )
 
     client.indices.update_aliases(actions=build_alias_swap_actions(
@@ -334,13 +376,14 @@ def _publish(client, documents: list[dict], report: dict, replace_existing: bool
         "alias": DESTINATION_ALIAS,
         "index": index,
         "document_count": count,
+        "new_candidate_count": len(documents),
+        "retained_existing_document_count": len(existing_documents),
         "preserved_old_indices": old_targets,
         "collection_batch": report["collection_batch"],
         "taxonomy_version": TAXONOMY_VERSION,
         "review_status": "needs_human_review",
         "alignment_status": "not_yet_market_aligned",
     }
-
 
 def main() -> None:
     parser = argparse.ArgumentParser()
@@ -359,7 +402,11 @@ def main() -> None:
         records = _source_records(client)
         documents, report = build_evidence(records)
         old_targets = _existing_targets(client)
+        existing_documents = _existing_documents(client)
         report["existing_alias_targets"] = old_targets
+        report["existing_document_count"] = len(existing_documents)
+        report["existing_documents_will_be_retained"] = True
+        report["expected_total_after_publish"] = len(existing_documents) + len(documents)
         report["old_indices_will_be_preserved"] = True
 
         if not args.publish:
@@ -372,7 +419,9 @@ def main() -> None:
             return
 
         print(json.dumps(
-            _publish(client, documents, report, args.replace_existing),
+            _publish(
+                client, documents, existing_documents, report, args.replace_existing
+            ),
             ensure_ascii=False,
             indent=2,
         ))
