@@ -17,6 +17,8 @@ EXPECTED_DATASETS = {
     "skill_mapping",
     "curriculum_catalog",
     "course_skill_evidence",
+    "national_curriculum_catalog",
+    "national_curriculum_program_rules",
 }
 
 
@@ -64,6 +66,13 @@ def test_registered_profiles_separate_synthetic_and_real_indexes():
     from tools.dataset_registry import get_dataset_index
 
     for dataset_id, profile in DATASET_PROFILES.items():
+        if profile.get("supported_classifications") == ["real"]:
+            assert profile["data_classification"] == "real"
+            assert get_dataset_index(dataset_id, "real") == profile["real_index"]
+            with pytest.raises(ValueError, match="does not support synthetic"):
+                get_dataset_index(dataset_id, "synthetic")
+            continue
+
         assert profile["data_classification"] == "synthetic"
         assert profile["real_index"] == f"{dataset_id}_real"
         expected_index = (
@@ -168,3 +177,21 @@ def test_dataset_index_resolution_requires_classification_and_isolated_target(
     )
     with pytest.raises(ValueError, match="no isolated synthetic index"):
         registry.get_dataset_index("missing_synthetic", "synthetic")
+
+
+def test_national_curriculum_profiles_have_fulltext_and_real_only_contracts():
+    from tools.dataset_registry import canonical_mapping, get_dataset_profile
+
+    catalog = get_dataset_profile("national_curriculum_catalog")
+    assert catalog["supported_classifications"] == ["real"]
+    assert catalog["index"] is None
+    assert catalog["real_index"] == "curriculum_catalog_national_real"
+    assert catalog["fields"]["syllabus_text_fa"]["type"] == "text"
+    assert "source_document_sha256" in canonical_mapping(
+        "national_curriculum_catalog"
+    )["properties"]
+
+    rules = get_dataset_profile("national_curriculum_program_rules")
+    assert rules["supported_classifications"] == ["real"]
+    assert rules["real_index"] == "curriculum_program_rules_national_real"
+    assert rules["fields"]["fixed_course_catalog"]["type"] == "boolean"
