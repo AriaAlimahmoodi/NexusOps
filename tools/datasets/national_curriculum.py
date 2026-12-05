@@ -22,6 +22,7 @@ NATIONAL_CURRICULUM_PROFILE = {
     "document_id_fields": ["collection_batch", "program_id", "course_id"],
     "provenance_contract": _PROVENANCE,
     "fields": {
+        "record_type": _DIMENSION,
         "program_id": _DIMENSION,
         "program_name_fa": _DIMENSION,
         "major": _DIMENSION,
@@ -71,6 +72,7 @@ NATIONAL_PROGRAM_RULES_PROFILE = {
     "document_id_fields": ["collection_batch", "program_id"],
     "provenance_contract": _PROVENANCE,
     "fields": {
+        "record_type": _DIMENSION,
         "program_id": _DIMENSION,
         "program_name_fa": _DIMENSION,
         "degree_level": _DIMENSION,
@@ -79,7 +81,12 @@ NATIONAL_PROGRAM_RULES_PROFILE = {
         "course_selection_rule": _TEXT,
         "stated_course_selection_reference": _TEXT,
         "credits_note": _TEXT,
+        "interpretation_status": _DIMENSION,
         "total_credits": _INTEGER,
+        "required_credits": _INTEGER,
+        "elective_credits": _INTEGER,
+        "thesis_credits": _INTEGER,
+        "seminar_credits_stated_separately": _INTEGER,
         "minimum_specialized_courses": _INTEGER,
         "specialized_course_credits_each": _INTEGER,
         "maximum_thesis_credits": _INTEGER,
@@ -90,12 +97,15 @@ NATIONAL_PROGRAM_RULES_PROFILE = {
     },
     "validation": {
         "required_fields": [
-            "program_id", "degree_level", "fixed_course_catalog",
-            "course_selection_rule", "total_credits",
+            "record_type", "program_id", "degree_level", "fixed_course_catalog",
             "source_document_sha256",
         ],
         "expected_numeric_ranges": {
             "total_credits": {"min": 0},
+            "required_credits": {"min": 0},
+            "elective_credits": {"min": 0},
+            "thesis_credits": {"min": 0},
+            "seminar_credits_stated_separately": {"min": 0},
             "minimum_specialized_courses": {"min": 0},
             "specialized_course_credits_each": {"min": 0},
             "maximum_thesis_credits": {"min": 0},
