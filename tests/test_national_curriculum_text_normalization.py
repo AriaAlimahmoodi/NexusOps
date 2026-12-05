@@ -2,7 +2,7 @@ from tools.datasets.text_normalization import normalize_official_text
 
 
 def test_normalizes_arabic_presentation_forms_from_pdf_extraction():
-    extracted = "\\ufb90\\ufe8e\\u0631\\ufeb7\\ufee8\\ufe8e\\ufeb3\\ufbfd"
+    extracted = "\ufb90\ufe8e\u0631\ufeb7\ufee8\ufe8e\ufeb3\ufbfd"
 
     assert normalize_official_text(extracted) == "کارشناسی"
 
