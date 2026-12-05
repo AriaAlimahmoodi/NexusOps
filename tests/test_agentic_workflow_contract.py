@@ -309,6 +309,7 @@ def test_national_curriculum_lookup_formats_course_details_and_syllabus():
 
     national_branch = code.split(
         'if (args?.dataset_id === "national_curriculum_catalog")', 1
-    )[1].split("// ---------------- Analytics AGGREGATE Renderer", 1)[0]
-    assert 'markdownTable(columns, rows.slice(0, MAX_SHOWN))' not in national_branch
+    )[1].split("  return {\\n    countValue: null,\\n    rowCount: rows.length,", 1)[0]
+    assert "tableMarkdown: details.length" in national_branch
+    assert "details.join" in national_branch
 
