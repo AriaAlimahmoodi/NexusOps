@@ -13,7 +13,7 @@ def normalize_official_text(value: str) -> str:
 def normalize_search_key(value: str) -> str:
     """Create a stable keyword for matching normalized Persian course titles."""
     normalized = normalize_official_text(value)
-    normalized = normalized.replace("\\u200c", "").replace("\\u200d", "")
-    normalized = normalized.replace("\\u200e", "").replace("\\u200f", "")
-    normalized = normalized.replace("\\u0640", "")
+    normalized = normalized.replace("\u200c", "").replace("\u200d", "")
+    normalized = normalized.replace("\u200e", "").replace("\u200f", "")
+    normalized = normalized.replace("\u0640", "")
     return " ".join(normalized.casefold().split())
