@@ -3,7 +3,7 @@
 The source workbook is never committed by this importer. Dry-run is the default.
 Repeated date/title/location combinations are preserved; only exact duplicate
 source rows are rejected. Invalid dates remain in ad_date_raw and are excluded
-from published_at rather than guessed or corrected.
+from ad_posted_at rather than guessed or corrected.
 """
 from __future__ import annotations
 
@@ -148,9 +148,9 @@ def load_and_validate(path: Path) -> tuple[str, list[dict], dict]:
     batch = f"iranitjobs2021-{source_sha[:16]}"
 
     for excel_row, source_row in raw_rows:
-        ad_date_raw, published_at, date_status = _date_values(source_row["Ad date"])
-        if published_at:
-            date_years[published_at[:4]] += 1
+        ad_date_raw, ad_posted_at, date_status = _date_values(source_row["Ad date"])
+        if ad_posted_at:
+            date_years[ad_posted_at[:4]] += 1
         elif date_status == "out_of_range":
             out_of_range_dates.append({
                 "source_row_number": excel_row,
@@ -174,7 +174,7 @@ def load_and_validate(path: Path) -> tuple[str, list[dict], dict]:
             "source_file": path.name,
             "company_name": _text(source_row["Company name"]),
             "company_type": _text(source_row["Company type"]),
-            "published_at": published_at,
+            "ad_posted_at": ad_posted_at,
             "ad_date_raw": ad_date_raw,
             "date_quality_status": date_status,
             "ad_title": _text(source_row["Ad title"]),
