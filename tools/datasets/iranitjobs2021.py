@@ -28,6 +28,7 @@ IRANITJOBS2021_PROFILE = {
         "source_row_number": {"type": "integer", "roles": ["filter"]},
         "source_document_sha256": _KEYWORD,
         "source_file": _KEYWORD,
+        "source_url": _KEYWORD,
         "company_name": _KEYWORD,
         "company_type": _KEYWORD,
         "published_at": {"type": "date", "roles": ["dimension", "filter", "group_by"]},
