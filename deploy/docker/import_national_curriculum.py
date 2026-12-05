@@ -19,7 +19,7 @@ from elasticsearch.helpers import bulk
 
 from tools.dataset_registry import canonical_mapping
 from tools.datasets.alias_migration import build_alias_swap_actions
-from tools.datasets.text_normalization import normalize_official_text
+from tools.datasets.text_normalization import normalize_official_text, normalize_search_key
 from tools.runtime.config import get_elasticsearch_client
 
 EXPECTED_SOURCE_HASHES = {
@@ -96,19 +96,20 @@ def load_and_validate(path: Path) -> tuple[dict, list[dict], list[dict]]:
         courses.append({
             "record_type": "course_membership",
             "program_id": row["program_id"],
-            "program_name_fa": row["program_name_fa"],
-            "major": row["major"],
+            "program_name_fa": normalize_official_text(row["program_name_fa"]),
+            "major": normalize_official_text(row["major"]),
             "study_level": row["study_level"],
             "level": row["level"],
             "course_id": row["course_id"],
             "course_id_type": row["course_id_type"],
-            "course_name": row["course_name_fa"],
-            "course_name_fa": row["course_name_fa"],
+            "course_name": normalize_official_text(row["course_name_fa"]),
+            "course_name_fa": normalize_official_text(row["course_name_fa"]),
+            "course_name_search": normalize_search_key(row["course_name_fa"]),
             "course_name_en": row["course_name_en"],
             "course_type": category,
             "course_category": category,
             "specialization": row.get("specialization"),
-            "specialization_fa": row.get("specialization_fa"),
+            "specialization_fa": normalize_official_text(row["specialization_fa"]) if row.get("specialization_fa") else None,
             "credits": row["credits"],
             "teaching_hours": row.get("teaching_hours"),
             "syllabus_text_fa": normalize_official_text(row["syllabus_text_fa"]),
