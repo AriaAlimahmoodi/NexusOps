@@ -29,6 +29,26 @@ EXPECTED_SOURCE_DOCUMENTS = {
 }
 TAXONOMY_VERSION = "iran-ce-curriculum-expanded-literal-terms-v2"
 
+# Exclusions accepted in the course-skill candidate review workbook.
+# Identity order: (program_id, course_id, skill_id).
+REVIEWED_EXCLUDED_CANDIDATES = {
+    (
+        "iran_national_computer_engineering_bsc",
+        "CSE-101",
+        "sensors_actuators",
+    ): "Matched 'عملگر' refers to logical operators in programming, not physical actuators.",
+    (
+        "iran_national_computer_engineering_bsc",
+        "CSE-310",
+        "system_design",
+    ): "The matched text concerns data-center cooling/infrastructure design.",
+    (
+        "iran_national_computer_engineering_msc_software",
+        "NCE-MSC-SOFTWARE-P125",
+        "system_design",
+    ): "The matched text concerns business-process feedback-system design; the intended skill link is insufficiently clear.",
+}
+
 # The match vocabulary is deliberately explicit. No embedding, semantic model,
 # course-title-only inference, or bibliography-only match is used.
 SKILLS = {
@@ -563,9 +583,17 @@ def main() -> None:
             for _, source in existing_documents
             if all(source.get(key) for key in ("program_id", "course_id", "skill_id"))
         }
-        documents = [
+        new_candidates = [
             document for document in generated_documents
             if _evidence_identity(document) not in existing_identities
+        ]
+        excluded_candidates = [
+            document for document in new_candidates
+            if _evidence_identity(document) in REVIEWED_EXCLUDED_CANDIDATES
+        ]
+        documents = [
+            document for document in new_candidates
+            if _evidence_identity(document) not in REVIEWED_EXCLUDED_CANDIDATES
         ]
         new_by_skill = Counter(document["skill_id"] for document in documents)
         new_by_level = Counter(document["study_level"] for document in documents)
@@ -574,8 +602,21 @@ def main() -> None:
         )
         report["source_matching_candidate_count"] = len(generated_documents)
         report["already_present_candidate_count"] = (
-            len(generated_documents) - len(documents)
+            len(generated_documents) - len(new_candidates) - len(excluded_candidates)
         )
+        report["pre_review_new_candidate_count"] = len(new_candidates)
+        report["reviewed_excluded_candidate_count"] = len(excluded_candidates)
+        report["reviewed_excluded_candidates"] = [
+            {
+                "program_id": document["program_id"],
+                "course_id": document["course_id"],
+                "skill_id": document["skill_id"],
+                "reason": REVIEWED_EXCLUDED_CANDIDATES[
+                    _evidence_identity(document)
+                ],
+            }
+            for document in excluded_candidates
+        ]
         report["candidate_evidence_count"] = len(documents)
         report["candidate_course_count"] = len({
             document["course_id"] for document in documents
