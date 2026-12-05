@@ -18,6 +18,7 @@ from uuid import uuid4
 from elasticsearch.helpers import bulk
 
 from tools.dataset_registry import canonical_mapping
+from tools.datasets.text_normalization import normalize_official_text
 from tools.runtime.config import get_elasticsearch_client
 
 EXPECTED_SOURCE_HASHES = {
@@ -101,7 +102,7 @@ def load_and_validate(path: Path) -> tuple[dict, list[dict], list[dict]]:
             "specialization_fa": row.get("specialization_fa"),
             "credits": row["credits"],
             "teaching_hours": row.get("teaching_hours"),
-            "syllabus_text_fa": row["syllabus_text_fa"],
+            "syllabus_text_fa": normalize_official_text(row["syllabus_text_fa"]),
             "syllabus_source_pages": row["syllabus_source_pages"],
             "pdf_page_start": row["pdf_page_start"],
             "pdf_page_end": row["pdf_page_end"],
