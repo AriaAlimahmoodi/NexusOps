@@ -285,23 +285,22 @@ def test_empty_offset_page_before_total_resumes_at_same_offset(tmp_path, monkeyp
     assert result["records_saved_total"] == 2
 
 
-def test_remotive_config_reuses_completed_snapshot(tmp_path, monkeypatch):
-    from pathlib import Path
+def test_single_request_config_reuses_completed_snapshot(tmp_path, monkeypatch):
     from tools.source_engine.raw_reader import iter_raw_api_records
 
-    config = load_source_config(
-        Path(__file__).resolve().parents[1] / "configs/sources/remotive_jobs.json"
-    )
+    config_path = tmp_path / "source.json"
+    config_path.write_text(json.dumps(cfg("none")), encoding="utf-8")
+    config = load_source_config(config_path)
     urls = []
-    job = {"id": 17, "url": "https://remotive.com/example"}
+    record = {"id": 17}
 
     def fetch(config, url):
         urls.append(url)
-        return {"jobs": [job]}
+        return {"data": {"items": [record]}}
 
     monkeypatch.setattr(runner, "_request", fetch)
     for _ in range(2):
         result = acquire_api_source(config, output_root=tmp_path)
         assert result["status"] == "completed"
-    assert urls == ["https://remotive.com/api/remote-jobs"]
-    assert list(iter_raw_api_records(tmp_path / config["id"], config)) == [job]
+    assert urls == ["https://api.example.test/items?lang=en"]
+    assert list(iter_raw_api_records(tmp_path / config["id"], config)) == [record]
