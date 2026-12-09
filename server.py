@@ -276,7 +276,7 @@ def _skill_evidence(question):
     from tools.computational_engine.service import answer, uses_local_evidence
     if uses_local_evidence(question):
         return answer(None, question)
-    from config import get_elasticsearch_client
+    from config import get_serving_elasticsearch_client as get_elasticsearch_client
     with get_elasticsearch_client() as client:
         return answer(client, question)
 
