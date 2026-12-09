@@ -9,8 +9,6 @@ from tools.datasets.labor_market import LABOR_MARKET_PROFILE
 from tools.datasets.skill_mapping import SKILL_MAPPING_PROFILE
 from tools.datasets.university_courses import UNIVERSITY_COURSES_PROFILE
 from tools.datasets.university_graduates import UNIVERSITY_GRADUATES_PROFILE
-
-
 DATASET_PROFILES = {
     profile["dataset_id"]: profile
     for profile in (
@@ -25,6 +23,7 @@ DATASET_PROFILES = {
         CURRICULUM_CATALOG_PROFILE,
         NATIONAL_CURRICULUM_PROFILE,
         NATIONAL_PROGRAM_RULES_PROFILE,
+
     )
 }
 
@@ -44,17 +43,75 @@ def get_dataset_profile(dataset_id: str) -> dict:
 
 
 def list_registered_datasets() -> list[dict]:
-    """Return basic information about all registered datasets."""
-    return [
-        {
+    """Return every registered field and each classification-specific target."""
+    datasets = []
+    for profile in DATASET_PROFILES.values():
+        item = {
             "dataset_id": profile["dataset_id"],
             "index": profile["index"],
             "description": profile["description"],
             "data_classification": profile.get("data_classification", "unspecified"),
             "real_index": profile.get("real_index"),
+            "fields": deepcopy(profile.get("fields", {})),
         }
-        for profile in DATASET_PROFILES.values()
-    ]
+        classifications = profile.get("supported_classifications", ("synthetic", "real"))
+        targets = []
+        for classification in classifications:
+            try:
+                target = get_dataset_index(profile["dataset_id"], classification)
+            except ValueError:
+                continue
+            targets.append({"classification": classification, "index": target})
+        item["query_targets"] = targets
+        datasets.append(item)
+    return datasets
+
+
+# These are inputs to one market computation. Classification and source names
+# remain record metadata; callers must not filter this list by classification.
+_UNIFIED_MARKET_SOURCES = (
+    {
+        "source_id": "jobvision_real",
+        "source_name": "JobVision market postings",
+        "dataset_id": "job_postings",
+        "index": "job_postings_real",
+        "classification": "real",
+        "grain": "posting",
+        "fields": ["posting_id", "skills", "raw_skill_labels", "posting_title", "job_field", "activation_month", "source", "collection_batch"],
+    },
+    {
+        "source_id": "jobvision_synthetic",
+        "source_name": "Synthetic scenario postings",
+        "dataset_id": "job_postings",
+        "index": "job_postings_synthetic",
+        "classification": "synthetic",
+        "grain": "posting",
+        "fields": ["posting_id", "skills", "raw_skill_labels", "posting_title", "job_field", "activation_month", "source", "collection_batch"],
+    },
+    {
+        "source_id": "iranitjobs2021_real",
+        "source_name": "IranITJobs2021",
+        "dataset_id": "iranitjobs2021_market",
+        "index": "iranitjobs2021_market_real",
+        "classification": "real",
+        "grain": "posting",
+        "fields": ["posting_id", "source_row_number", "ad_title", "keywords_raw", "ad_text", "source", "collection_batch"],
+    },
+    {
+        "source_id": "manual_market_fixture_synthetic",
+        "source_name": "Owner-authored synthetic market fixture",
+        "dataset_id": "labor_market",
+        "index": "labor_market",
+        "classification": "synthetic",
+        "grain": "skill_demand_observation",
+        "fields": ["market_record_id", "skill", "demand_score", "frequency", "job_title", "job_field", "source", "collection_batch", "time_granularity"],
+    },
+)
+
+
+def get_unified_market_sources() -> list[dict]:
+    """Return every configured market input for a single pooled analysis."""
+    return deepcopy(list(_UNIFIED_MARKET_SOURCES))
 
 
 def validate_dataset_field(
@@ -107,6 +164,8 @@ def get_dataset_query_fields(profile: dict, classification: str) -> dict:
     """Expose registered real-data provenance for querying, outside analytical profiles."""
     fields = dict(profile.get("fields", {}))
     if classification == "real":
+        for name in profile.get("synthetic_only_query_fields", []):
+            fields.pop(name, None)
         required = profile.get("provenance_contract", {}).get("required_fields", [])
         for name in ("source", "collection_batch", "time_granularity"):
             if name in required:

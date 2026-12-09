@@ -45,145 +45,42 @@ def _classification_values(query):
     return values
 
 
-def test_top_skill_gaps_requires_synthetic_alias_and_classification_filter(monkeypatch):
+def test_top_skill_gaps_uses_pooled_national_gap_tool(monkeypatch):
     import tools.analytics as analytics
+    import tools.national_curriculum_gaps as gaps
 
-    client = FakeElasticsearch()
-    monkeypatch.setattr(analytics, "get_elasticsearch_client", lambda: client)
+    calls = []
+    expected = {"analysis": "national_curriculum_market_gaps", "results": [{"skill": "python"}]}
+    def fake(limit=10):
+        calls.append(limit)
+        return expected
+    monkeypatch.setattr(gaps, "get_top_national_curriculum_gaps", fake)
 
     result = analytics.get_top_skill_gaps(data_classification="synthetic")
-
-    call = client.search_calls[0]
-    assert call["index"] == get_dataset_index("skill_mapping", "synthetic")
-    assert call["index"] != get_dataset_index("skill_mapping", "real")
-    assert _classification_values(call["query"]) == ["synthetic"]
-    assert call["size"] == 0
-    assert call["aggs"]["top_skills"]["terms"]["field"] == "skill"
-    assert call["aggs"]["top_skills"]["terms"]["order"] == [
-        {"maximum_market_gap": "desc"},
-        {"_key": "asc"},
-    ]
-    assert result["analysis"] == "top_skill_gaps"
-    assert result["ranking_unit"] == "skill"
-    assert result["ranking_metric"] == "maximum_market_gap_across_associated_courses"
-    assert client.closed
+    assert result == expected
+    assert calls == [10]
 
 
-def test_top_skill_gaps_returns_unique_skill_buckets_and_max_gap_witnesses(
-    monkeypatch,
-):
+
+def test_top_skill_gaps_forwards_limit_and_ignores_legacy_classification(monkeypatch):
     import tools.analytics as analytics
+    import tools.national_curriculum_gaps as gaps
 
-    client = FakeElasticsearch()
-    client.response = {
-        "aggregations": {
-            "top_skills": {
-                "buckets": [
-                    {
-                        "key": "algorithms",
-                        "maximum_market_gap": {"value": 4.41},
-                        "representative_course": {
-                            "hits": {
-                                "hits": [{
-                                    "_source": {
-                                        "course_id": "SYN-IR-FUM-MSC-SW-C002",
-                                        "course_name": "Advanced Algorithms",
-                                        "course_coverage": 0.59,
-                                        "market_demand": 5.0,
-                                        "market_gap": 4.41,
-                                    }
-                                }]
-                            }
-                        },
-                    },
-                    {
-                        "key": "databases",
-                        "maximum_market_gap": {"value": 3.04},
-                        "representative_course": {
-                            "hits": {
-                                "hits": [{
-                                    "_source": {
-                                        "course_id": "SYN-IR-SUT-MSC-SW-C020",
-                                        "course_name": "Semantic Web",
-                                        "course_coverage": 1.96,
-                                        "market_demand": 5.0,
-                                        "market_gap": 3.04,
-                                    }
-                                }]
-                            }
-                        },
-                    },
-                ]
-            }
-        }
-    }
-    monkeypatch.setattr(analytics, "get_elasticsearch_client", lambda: client)
+    calls = []
+    expected = {"analysis": "national_curriculum_market_gaps", "results": [{"skill": "networking", "market_gap": 12.5}]}
+    def fake(limit=10):
+        calls.append(limit)
+        return expected
+    monkeypatch.setattr(gaps, "get_top_national_curriculum_gaps", fake)
 
-    result = analytics.get_top_skill_gaps(
-        limit=2,
-        data_classification="synthetic",
-    )
-
-    assert [row["ranked_skill"] for row in result["results"]] == [
-        "algorithms",
-        "databases",
-    ]
-    assert len({row["ranked_skill"] for row in result["results"]}) == 2
-    assert result["results"][0]["market_gap"] == 4.41
-    assert result["results"][0]["associated_course_id"] == "SYN-IR-FUM-MSC-SW-C002"
-    assert client.closed
+    result = analytics.get_top_skill_gaps(limit=2, data_classification="synthetic")
+    assert result == expected
+    assert calls == [2]
 
 
-def test_market_skill_analytics_use_classified_synthetic_targets(monkeypatch):
-    import tools.analytics as analytics
-    import tools.market_skills as market_skills
-
-    top_client = FakeElasticsearch()
-    top_client.response = {"aggregations": {"top_skills": {"buckets": []}}}
-    monkeypatch.setattr(analytics, "get_elasticsearch_client", lambda: top_client)
-    analytics.get_top_market_skills(data_classification="synthetic")
-    top_call = top_client.search_calls[0]
-    assert top_call["index"] == get_dataset_index("labor_market", "synthetic")
-    assert _classification_values(top_call["query"]) == ["synthetic"]
-
-    details_client = FakeElasticsearch()
-    details_client.response = {"aggregations": {"skills": {"buckets": []}}}
-    monkeypatch.setattr(
-        market_skills,
-        "get_elasticsearch_client",
-        lambda: details_client,
-    )
-    market_skills.get_market_skill_details(
-        ["Python"],
-        data_classification="synthetic",
-    )
-    details_call = details_client.search_calls[0]
-    assert details_call["index"] == get_dataset_index("labor_market", "synthetic")
-    assert _classification_values(details_call["query"]) == ["synthetic"]
 
 
-def test_top_skill_gaps_fails_closed_without_classification_or_synthetic_index(
-    monkeypatch,
-):
-    import tools.analytics as analytics
 
-    monkeypatch.setattr(
-        analytics,
-        "get_elasticsearch_client",
-        lambda: pytest.fail("No client should be opened"),
-    )
-    with pytest.raises(ValueError, match="explicitly 'synthetic'"):
-        analytics.get_top_skill_gaps()
-
-    monkeypatch.setattr(
-        analytics,
-        "get_dataset_index",
-        lambda *_args, **_kwargs: (_ for _ in ()).throw(
-            ValueError("synthetic index is unavailable")
-        ),
-    )
-    with pytest.raises(ValueError, match="synthetic index is unavailable"):
-        analytics.get_top_skill_gaps(data_classification="synthetic")
 
 
 def test_generic_search_uses_classified_registered_indexes_and_filters(

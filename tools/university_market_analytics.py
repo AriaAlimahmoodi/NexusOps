@@ -1,7 +1,8 @@
 """Evidence-grounded university and labor-market analytics.
 
-This domain layer orchestrates the existing single-dataset analytics engine.
-It deliberately avoids cross-index joins and labels proxy measures explicitly.
+This domain layer orchestrates single-dataset analytics and pooled domain
+calculations. Pooled calculations combine compatible source records without
+asserting record-level joins, and label proxy measures explicitly.
 """
 from __future__ import annotations
 
@@ -10,6 +11,7 @@ from typing import Any
 from tools.analytics_tool import run_analytics_query
 from tools.dataset_registry import get_dataset_profile
 from tools.search import SHORT_COURSE_ID_PATTERN, resolve_course_identifier
+from tools.unified_curriculum_gaps import get_unified_curriculum_skill_gaps
 
 
 ANALYSIS_TYPES = {
@@ -109,72 +111,73 @@ def _run_aggregate(
     }
 
 
-def _skill_demand(limit: int) -> dict[str, Any]:
-    result = _run_aggregate(
-        "job_postings",
-        ["skills"],
-        [{"function": "count_documents", "alias": "synthetic_posting_count"}],
-        limit=limit,
-        sort=[{"field": "synthetic_posting_count", "order": "desc"}],
-    )
-    result["analysis_type"] = "skill_demand"
-    if result.get("status") == "success":
-        for row in result.get("rows", []):
-            if "skills" in row and "skill" not in row:
-                row["skill"] = row.pop("skills")
-        result["results"] = result.get("rows", [])
-    result["interpretation"] = (
-        "This count summarizes skill mentions in explicitly synthetic scenario postings. "
-        "It is not an estimate or sample of Iran's labor market."
-    )
+def _skill_demand(limit: int, include_sources: bool = False) -> dict[str, Any]:
+    from tools.unified_market_analytics import get_top_market_skills
+
+    try:
+        report = get_top_market_skills(min(limit, 50), include_sources=include_sources)
+    except Exception:
+        return {
+            "status": "error",
+            "analysis_type": "skill_demand",
+            "error": {
+                "code": "UNIFIED_MARKET_INPUT_UNAVAILABLE",
+                "message": "The pooled market analysis could not read all configured inputs.",
+            },
+            "rows": [],
+            "results": [],
+        }
+    rows = report.get("results", [])
+    result = {
+        "status": "success",
+        "analysis_type": "skill_demand",
+        "rows": rows,
+        "results": rows,
+        "metadata": {
+            "ranking_metric": report.get("ranking_metric"),
+            "method": report.get("method"),
+            "returned_records": len(rows),
+        },
+        "warnings": (
+            ["The market skill tool returns at most 50 skills."] if limit > 50 else []
+        ),
+        "interpretation": (
+            "رتبه‌بندی از یک مجموعهٔ تجمیعی ساخته می‌شود. فراوانی، تعداد اشاره‌های آگهی به‌علاوهٔ "
+            "مقادیر فراوانی ثبت‌شده است؛ دوره‌های زمانی منابع لزوماً یکسان نیستند."
+        ),
+    }
+    if include_sources and "source_details" in report:
+        result["source_details"] = report["source_details"]
     return result
 
 
-def _skill_gaps(limit: int) -> dict[str, Any]:
-    result = _run_aggregate(
-        "skill_mapping",
-        ["skill", "course_id", "course_name"],
-        [
-            {"function": "avg", "field": "course_coverage", "alias": "average_course_coverage"},
-            {"function": "avg", "field": "market_demand", "alias": "average_market_demand"},
-            {"function": "avg", "field": "market_gap", "alias": "average_market_gap"},
-        ],
-        limit=1000,
-    )
-    result["analysis_type"] = "skill_gaps"
-    if result.get("status") == "success":
-        rows = result.get("rows", [])
-        rows.sort(
-            key=lambda row: (
-                -(row.get("average_market_gap")
-                  if isinstance(row.get("average_market_gap"), (int, float))
-                  else float("-inf")),
-                str(row.get("skill") or ""),
-                str(row.get("course_id") or ""),
-                str(row.get("course_name") or ""),
-            )
-        )
-        result["rows"] = rows[:limit]
-        result["results"] = result["rows"]
-        result["metadata"] = {
-            **(result.get("metadata") or {}),
-            "ranking": {
-                "scope": "global_flattened_skill_course_rows",
-                "field": "average_market_gap",
-                "order": "desc",
-                "applied_by": "domain_layer",
-                "candidate_rows": len(rows),
-                "returned_rows": len(result["rows"]),
+def _skill_gaps(limit: int, include_sources: bool = False) -> dict[str, Any]:
+    try:
+        result = get_unified_curriculum_skill_gaps(limit)
+    except Exception as exc:
+        return {
+            "status": "error",
+            "analysis_type": "skill_gaps",
+            "dataset_id": "unified_market_and_curriculum_sources",
+            "rows": [],
+            "results": [],
+            "error": {
+                "code": "UNIFIED_SKILL_GAP_ANALYSIS_FAILED",
+                "message": str(exc),
             },
+            "limitations": [
+                "The pooled market and registered curriculum evidence could not be combined; no ranking was produced."
+            ],
         }
-        if len(rows) > limit:
-            result.setdefault("warnings", []).append(
-                f"Global skill-gap ranking returned the top {limit} of {len(rows)} fetched skill/course combinations."
-            )
-    result["interpretation"] = (
-        "Gap scores compare synthetic posting demand with coverage in the synthetic course catalog. "
-        "They describe a reproducible demo scenario, not Iranian labor demand."
-    )
+    result["analysis_type"] = "skill_gaps"
+    rows = result.get("rows")
+    if not isinstance(rows, list):
+        rows = result.get("results") if isinstance(result.get("results"), list) else []
+    result["rows"] = rows
+    result["results"] = rows
+    if not include_sources:
+        result.pop("market_source_details", None)
+        result.pop("curriculum_source_details", None)
     return result
 
 
@@ -395,23 +398,25 @@ def _build_curriculum_recommendations(gaps: dict[str, Any]) -> list[dict[str, An
         recommendations.append({
             "priority_rank": rank,
             "skill": row.get("skill"),
-            "associated_course_id": row.get("course_id"),
-            "associated_course_name": row.get("course_name"),
-            "market_gap": row.get("average_market_gap"),
-            "market_demand": row.get("average_market_demand"),
-            "course_coverage": row.get("average_course_coverage"),
+            "associated_course_id": row.get("representative_course_id"),
+            "associated_course_name": row.get("representative_course_name"),
+            "market_gap": row.get("market_gap_percentage_points"),
+            "market_demand": row.get("market_frequency_share_pct"),
+            "course_coverage": row.get("course_documentation_coverage_pct"),
+            "courses_with_skill": row.get("courses_with_skill"),
+            "course_count": row.get("course_count"),
             "recommended_action": (
-                "بازبینی محتوای درس مرتبط و ارزیابی امکان تقویت پوشش این مهارت "
-                "با توجه به شکاف ثبت‌شده بازار."
+                "بازبینی شواهد برنامهٔ درسی و ارزیابی امکان تقویت پوشش این مهارت "
+                "با توجه به سهم بازار و میزان پوشش مستند."
             ),
-            "evidence_basis": "skill_mapping: market_gap, market_demand, course_coverage, course_id, course_name",
+            "evidence_basis": "pooled market frequency and unified curriculum skill evidence",
         })
     return recommendations
 
 
 def _curriculum_recommendations(limit: int) -> dict[str, Any]:
     gaps = _skill_gaps(limit)
-    if gaps.get("status") != "success":
+    if gaps.get("status") not in {"success", "partial_success"}:
         return {
             "status": "error",
             "analysis_type": "curriculum_recommendations",
@@ -423,7 +428,7 @@ def _curriculum_recommendations(limit: int) -> dict[str, Any]:
 
     recommendations = _build_curriculum_recommendations(gaps)
     return {
-        "status": "success",
+        "status": gaps.get("status", "success"),
         "analysis_type": "curriculum_recommendations",
         "title": "پیشنهادهای اولویت‌بندی‌شده برای بازبینی برنامه درسی",
         "sections": {"skill_gaps": gaps},
@@ -431,10 +436,11 @@ def _curriculum_recommendations(limit: int) -> dict[str, Any]:
         "data_source": gaps.get("data_source"),
         "results": recommendations,
         "methodology": (
-            "اولویت‌ها بر اساس ترتیب نزولی average_market_gap در داده‌های skill_mapping تعیین شده‌اند؛ "
+            "اولویت‌ها بر اساس اختلاف سهم فراوانی بازار تجمیع‌شده و پوشش مستند دروس تعیین شده‌اند؛ "
             "پیشنهادها نیازمند ارزیابی تخصصی آموزشی پیش از تصویب تغییر برنامه درسی هستند."
         ),
         "limitations": [
+            *gaps.get("limitations", []),
             "این خروجی پیشنهاد تصمیم‌یار است و جایگزین داوری متخصصان برنامه‌ریزی درسی نیست.",
             "هیچ درس جدیدی بدون شواهد مستقیم در داده‌ها پیشنهاد یا ساخته نشده است.",
         ],
@@ -446,6 +452,7 @@ def analyze_university_market(
     limit: int = 10,
     major: str | None = None,
     course_id: str | None = None,
+    include_sources: bool = False,
 ) -> dict[str, Any]:
     """Run one domain analysis or a coordinated management report."""
     if analysis_type not in ANALYSIS_TYPES:
@@ -468,11 +475,13 @@ def analyze_university_market(
         return {"status": "error", "error": {"code": "INVALID_MAJOR", "message": "major must be a non-empty string."}}
     if course_id is not None and (not isinstance(course_id, str) or not course_id.strip()):
         return {"status": "error", "error": {"code": "INVALID_COURSE_ID", "message": "course_id must be a non-empty string."}}
+    if not isinstance(include_sources, bool):
+        return {"status": "error", "error": {"code": "INVALID_INCLUDE_SOURCES", "message": "include_sources must be a boolean."}}
 
     if analysis_type == "skill_demand":
-        return _skill_demand(limit)
+        return _skill_demand(limit, include_sources)
     if analysis_type == "skill_gaps":
-        return _skill_gaps(limit)
+        return _skill_gaps(limit, include_sources)
     if analysis_type == "major_comparison":
         return _major_comparison(limit, major)
     if analysis_type == "course_effectiveness":
@@ -480,7 +489,7 @@ def analyze_university_market(
     if analysis_type == "curriculum_recommendations":
         return _curriculum_recommendations(limit)
     if analysis_type == "skill_trends":
-        snapshot = _skill_demand(limit)
+        snapshot = _skill_demand(limit, include_sources)
         if snapshot.get("status") != "success":
             return {"status": "error", "analysis_type": "skill_trends", "snapshot": snapshot}
         return {
@@ -499,8 +508,8 @@ def analyze_university_market(
         }
 
     sections = {
-        "skill_demand": _skill_demand(limit),
-        "skill_gaps": _skill_gaps(limit),
+        "skill_demand": _skill_demand(limit, include_sources),
+        "skill_gaps": _skill_gaps(limit, include_sources),
         "major_comparison": _major_comparison(limit, major),
         "course_effectiveness": _course_effectiveness(limit, course_id),
     }
@@ -513,7 +522,7 @@ def analyze_university_market(
     gaps_for_recommendations = sections["skill_gaps"]
     recommendations = (
         _build_curriculum_recommendations(gaps_for_recommendations)
-        if gaps_for_recommendations.get("status") == "success"
+        if gaps_for_recommendations.get("status") in {"success", "partial_success"}
         else []
     )
     if failures == 0 and partial_successes == 0:

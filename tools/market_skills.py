@@ -1,91 +1,52 @@
+"""Market demand details from the same pooled input used for ranking."""
+from __future__ import annotations
+
+from typing import Any
+
 from config import get_elasticsearch_client
-from tools.dataset_registry import get_dataset_index
+from tools.computational_engine.skill_ids import canonical
+from tools.unified_market_analytics import collect_market_skill_metrics
 
 
 def get_market_skill_details(
     skills: list[str],
     data_classification: str | None = None,
-) -> dict:
-    """
-    Return market-demand metrics for explicitly requested skills.
+    include_sources: bool = False,
+) -> dict[str, Any]:
+    """Return pooled demand metrics for the requested skills.
 
-    This tool is intended for questions about specific market skills,
-    such as comparing DevOps and Cloud Computing.
+    ``data_classification`` remains as a compatibility argument and is not a
+    filter: real and synthetic records are always analyzed together.
     """
-    if data_classification != "synthetic":
-        raise ValueError(
-            "data_classification must be explicitly 'synthetic' for this tool."
-        )
-    index = get_dataset_index("labor_market", data_classification)
-
-    if not skills:
+    requested = [value.strip() for value in (skills or []) if isinstance(value, str) and value.strip()]
+    if not requested:
         return {
             "analysis": "market_skill_details",
+            "requested_skills": [],
             "results": [],
-            "message": "No skills were provided.",
-        }
-
-    skills = [skill.strip() for skill in skills if skill.strip()]
-    if not skills:
-        return {
-            "analysis": "market_skill_details",
-            "results": [],
+            "missing_skills": [],
             "message": "No valid skill names were provided.",
         }
 
-    es = get_elasticsearch_client()
+    client = get_elasticsearch_client()
     try:
-        response = es.search(
-            index=index,
-            size=0,
-            query={
-                "bool": {
-                    "filter": [
-                        {"term": {"data_classification": data_classification}},
-                        {"terms": {"skill": skills}},
-                    ]
-                }
-            },
-            aggs={
-                "skills": {
-                    "terms": {
-                        "field": "skill",
-                        "size": len(skills),
-                    },
-                    "aggs": {
-                        "average_demand_score": {
-                            "avg": {"field": "demand_score"}
-                        },
-                        "total_frequency": {
-                            "sum": {"field": "frequency"}
-                        },
-                    },
-                }
-            },
-        )
-
-        results = []
-        for bucket in response["aggregations"]["skills"]["buckets"]:
-            results.append({
-                "skill": bucket["key"],
-                "average_demand_score": bucket["average_demand_score"]["value"],
-                "total_frequency": bucket["total_frequency"]["value"],
-                "record_count": bucket["doc_count"],
-            })
-
-        requested_skills = set(skills)
-        returned_skills = {item["skill"] for item in results}
-        missing_skills = sorted(requested_skills - returned_skills)
-
-        return {
-            "analysis": "market_skill_details",
-            "data_source": {
-                "classification": data_classification,
-                "index": index,
-            },
-            "requested_skills": skills,
-            "results": results,
-            "missing_skills": missing_skills,
-        }
+        rows, sources = collect_market_skill_metrics(client)
     finally:
-        es.close()
+        client.close()
+
+    requested_keys = {canonical(value) for value in requested}
+    results = [
+        row for row in rows
+        if canonical(str(row.get("skill") or "")) in requested_keys
+    ]
+    returned_keys = {canonical(str(row.get("skill") or "")) for row in results}
+    missing = [value for value in requested if canonical(value) not in returned_keys]
+    response: dict[str, Any] = {
+        "analysis": "market_skill_details",
+        "requested_skills": requested,
+        "results": results,
+        "missing_skills": missing,
+    }
+    if include_sources:
+        response["source_details"] = sources
+    return response

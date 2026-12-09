@@ -25,63 +25,100 @@ def _success(dataset_id, rows):
     }
 
 
-def test_skill_demand_counts_synthetic_job_postings_by_skill(monkeypatch):
+def _unified_gap_result(status="success"):
+    rows = [{
+        "skill": "Python",
+        "market_frequency_share_pct": 4.5,
+        "course_documentation_coverage_pct": 2.0,
+        "market_gap_percentage_points": 2.5,
+        "courses_with_skill": 1,
+        "course_count": 50,
+        "representative_course_id": "C001",
+        "representative_course_name": "برنامه‌سازی",
+    }]
+    result = {"status": status, "analysis_type": "skill_gaps", "rows": rows, "results": rows, "limitations": []}
+    if status != "success":
+        result["error"] = {"code": "BACKEND_FAILURE", "message": "gap analysis failed"}
+    return result
+
+
+def test_skill_demand_uses_pooled_market_tool_and_hides_sources_by_default(monkeypatch):
     calls = []
 
-    def fake(arguments):
-        calls.append(deepcopy(arguments))
-        return _success("job_postings", [{
-            "group": {"skills": "Python"},
-            "metrics": {"synthetic_posting_count": 8},
-        }])
+    def fake(limit, include_sources=False):
+        calls.append((limit, include_sources))
+        return {
+            "results": [{"skill": "Python", "average_demand_score": 4.1,
+                         "total_frequency": 28, "record_count": 12}],
+            "method": "pooled metric",
+            "ranking_metric": "average_demand_score",
+        }
 
-    monkeypatch.setattr(domain, "run_analytics_query", fake)
+    monkeypatch.setattr("tools.unified_market_analytics.get_top_market_skills", fake)
     result = domain.analyze_university_market("skill_demand", 7)
 
     assert result["status"] == "success"
     assert result["analysis_type"] == "skill_demand"
     assert result["rows"][0]["skill"] == "Python"
-    assert calls[0]["dataset_id"] == "job_postings"
-    assert calls[0]["group_by"] == ["skills"]
-    assert calls[0]["limit"] == 7
-    assert calls[0]["metrics"] == [
-        {"function": "count_documents", "alias": "synthetic_posting_count"}
-    ]
-    assert result["data_source"] == {
-        "classification": "synthetic", "index": "job_postings_synthetic",
-    }
-    assert "not an estimate" in result["interpretation"]
+    assert calls == [(7, False)]
+    assert "source_details" not in result
+    assert "فراوانی" in result["interpretation"]
 
 
-def test_skill_gaps_preserve_associated_course_evidence(monkeypatch):
+def test_skill_demand_can_include_source_details_only_when_requested(monkeypatch):
+    monkeypatch.setattr("tools.unified_market_analytics.get_top_market_skills", lambda limit, include_sources=False: {
+        "results": [], "method": "pooled metric", "ranking_metric": "average_demand_score",
+        **({"source_details": [{"source": "JobVision", "classification": "real"}]}
+           if include_sources else {}),
+    })
+    result = domain.analyze_university_market("skill_demand", include_sources=True)
+    assert result["source_details"] == [{"source": "JobVision", "classification": "real"}]
+
+
+def test_skill_gaps_uses_unified_unique_skill_ranking(monkeypatch):
     captured = {}
+    response = {
+        "status": "success",
+        "analysis_type": "skill_gaps",
+        "ranking_unit": "unique_skill",
+        "rows": [{
+            "skill": "Python",
+            "market_frequency_share_pct": 8.0,
+            "course_documentation_coverage_pct": 2.0,
+            "market_gap_percentage_points": 6.0,
+        }],
+        "results": [],
+    }
 
-    def fake(arguments):
-        captured.update(deepcopy(arguments))
-        return _success("skill_mapping", [{
-            "group": {
-                "skill": "Cloud Computing",
-                "course_id": "C013",
-                "course_name": "رایانش ابری",
-            },
-            "metrics": {
-                "average_course_coverage": 1.5,
-                "average_market_demand": 4.8,
-                "average_market_gap": 3.3,
-            },
-        }])
+    def fake(limit):
+        captured["limit"] = limit
+        return response
 
-    monkeypatch.setattr(domain, "run_analytics_query", fake)
-    result = domain.analyze_university_market("skill_gaps")
+    monkeypatch.setattr(domain, "get_unified_curriculum_skill_gaps", fake)
+    result = domain.analyze_university_market("skill_gaps", limit=3)
 
+    assert captured["limit"] == 3
     assert result["status"] == "success"
-    assert captured["group_by"] == ["skill", "course_id", "course_name"]
-    assert captured["limit"] == 1000
-    assert captured["sort"] == []
-    assert result["rows"][0]["course_id"] == "C013"
-    assert result["rows"][0]["average_market_gap"] == 3.3
-    assert result["metadata"]["ranking"]["scope"] == "global_flattened_skill_course_rows"
+    assert result["rows"] == result["results"]
+    assert result["ranking_unit"] == "unique_skill"
+    assert result["rows"][0]["market_gap_percentage_points"] == 6.0
 
+
+def test_skill_gap_source_inventory_is_hidden_unless_requested(monkeypatch):
+    def fake(limit):
+        return {
+            "status": "success", "rows": [], "results": [],
+            "market_source_details": [{"source": "jobvision_real"}],
+            "curriculum_source_details": [{"source": "national_curriculum_catalog_real"}],
+        }
+
+    monkeypatch.setattr(domain, "get_unified_curriculum_skill_gaps", fake)
+    ordinary = domain.analyze_university_market("skill_gaps")
+    explicit = domain.analyze_university_market("skill_gaps", include_sources=True)
+    assert "market_source_details" not in ordinary
+    assert "curriculum_source_details" not in ordinary
+    assert explicit["market_source_details"][0]["source"] == "jobvision_real"
+    assert explicit["curriculum_source_details"][0]["source"] == "national_curriculum_catalog_real"
 
 def test_major_comparison_uses_graduate_outcomes_and_optional_major_filter(monkeypatch):
     captured = {}
@@ -147,40 +184,39 @@ def test_course_effectiveness_is_reported_as_relationship_coverage_proxy(monkeyp
     assert "علّی" in result["interpretation"]
 
 
-def test_curriculum_recommendations_are_ranked_and_traceable_to_skill_mapping(monkeypatch):
-    def fake(arguments):
-        return _success("skill_mapping", [{
-            "group": {
-                "skill": "Kubernetes",
-                "course_id": "C013",
-                "course_name": "رایانش ابری",
-            },
-            "metrics": {
-                "average_course_coverage": 1.0,
-                "average_market_demand": 4.65,
-                "average_market_gap": 3.65,
-            },
-        }])
-
-    monkeypatch.setattr(domain, "run_analytics_query", fake)
+def test_curriculum_recommendations_use_pooled_market_and_unique_course_evidence(monkeypatch):
+    monkeypatch.setattr(domain, "get_unified_curriculum_skill_gaps", lambda limit: {
+        "status": "success", "analysis_type": "skill_gaps", "data_source": {
+            "classification": "pooled_real_and_synthetic"
+        }, "rows": [{
+            "skill": "Kubernetes", "market_frequency_share_pct": 8.0,
+            "course_documentation_coverage_pct": 2.0,
+            "market_gap_percentage_points": 6.0,
+            "courses_with_skill": 1, "course_count": 50,
+            "representative_course_id": "C013",
+            "representative_course_name": "رایانش ابری",
+        }], "limitations": [],
+    })
     result = domain.analyze_university_market("curriculum_recommendations")
 
+    assert result["status"] == "success"
     recommendation = result["recommendations"][0]
     assert recommendation["priority_rank"] == 1
     assert recommendation["skill"] == "Kubernetes"
     assert recommendation["associated_course_id"] == "C013"
-    assert recommendation["market_gap"] == 3.65
-    assert recommendation["evidence_basis"].startswith("skill_mapping:")
+    assert recommendation["market_gap"] == 6.0
+    assert recommendation["courses_with_skill"] == 1
+    assert recommendation["evidence_basis"].startswith("pooled market")
 
 
 def test_skill_trends_refuses_to_invent_temporal_trend(monkeypatch):
     monkeypatch.setattr(
-        domain,
-        "run_analytics_query",
-        lambda arguments: _success("job_postings", [{
-            "group": {"skill": "Python"},
-            "metrics": {"average_demand_score": 4.5, "total_frequency": 50},
-        }]),
+        "tools.unified_market_analytics.get_top_market_skills",
+        lambda limit, include_sources=False: {
+            "results": [{"skill": "Python", "average_demand_score": 4.5, "total_frequency": 50}],
+            "method": "pooled",
+            "ranking_metric": "average_demand_score",
+        },
     )
     result = domain.analyze_university_market("skill_trends")
 
@@ -221,6 +257,11 @@ def test_management_report_combines_independent_sections_without_joining(monkeyp
         }])
 
     monkeypatch.setattr(domain, "run_analytics_query", fake)
+    monkeypatch.setattr("tools.unified_market_analytics.get_top_market_skills", lambda limit, include_sources=False: {
+        "results": [{"skill": "Python", "average_demand_score": 4.5, "total_frequency": 50}],
+        "method": "pooled", "ranking_metric": "average_demand_score",
+    })
+    monkeypatch.setattr(domain, "get_unified_curriculum_skill_gaps", lambda limit: _unified_gap_result("success"))
     result = domain.analyze_university_market("management_report")
 
     assert result["status"] == "success"
@@ -228,7 +269,7 @@ def test_management_report_combines_independent_sections_without_joining(monkeyp
         "skill_demand", "skill_gaps", "major_comparison", "course_effectiveness",
     }
     assert set(datasets) == {
-        "job_postings", "skill_mapping", "university_graduates", "course_graduate_records",
+        "university_graduates", "course_graduate_records",
     }
     assert any("JOIN" in item for item in result["limitations"])
     assert result["recommendations"][0]["associated_course_id"] == "C001"
@@ -338,6 +379,10 @@ def test_aggregate_domain_sections_expose_results_alias_for_mcp_client(monkeypat
             "metrics": {"average_demand_score": 4.5, "total_frequency": 20},
         }]
     ))
+    monkeypatch.setattr("tools.unified_market_analytics.get_top_market_skills", lambda limit, include_sources=False: {
+        "results": [{"skill": "Python", "average_demand_score": 4.5, "total_frequency": 20}],
+        "method": "pooled", "ranking_metric": "average_demand_score",
+    })
     result = domain.analyze_university_market("skill_demand")
     assert result["results"] == result["rows"]
 
@@ -360,6 +405,11 @@ def test_management_report_counts_each_failed_section_once_and_ignores_warnings(
         }])
 
     monkeypatch.setattr(domain, "run_analytics_query", fake)
+    monkeypatch.setattr("tools.unified_market_analytics.get_top_market_skills", lambda limit, include_sources=False: {
+        "results": [{"skill": "Python", "average_demand_score": 4.5}],
+        "method": "pooled", "ranking_metric": "average_demand_score",
+    })
+    monkeypatch.setattr(domain, "get_unified_curriculum_skill_gaps", lambda limit: _unified_gap_result("error"))
     result = domain.analyze_university_market("management_report")
     assert result["status"] == "partial_success"
     assert result["section_failures"] == 2
@@ -393,6 +443,11 @@ def test_management_report_tracks_partial_course_section_without_counting_failur
         }])
 
     monkeypatch.setattr(domain, "run_analytics_query", fake)
+    monkeypatch.setattr("tools.unified_market_analytics.get_top_market_skills", lambda limit, include_sources=False: {
+        "results": [{"skill": "Python", "average_demand_score": 4.5}],
+        "method": "pooled", "ranking_metric": "average_demand_score",
+    })
+    monkeypatch.setattr(domain, "get_unified_curriculum_skill_gaps", lambda limit: _unified_gap_result("success"))
     result = domain.analyze_university_market("management_report")
     assert result["status"] == "partial_success"
     assert result["section_failures"] == 0
@@ -400,98 +455,19 @@ def test_management_report_tracks_partial_course_section_without_counting_failur
     assert result["sections"]["course_effectiveness"]["status"] == "partial_success"
 
 
-def test_domain_section_preserves_structured_adapter_error_details(monkeypatch):
-    class BackendFailure(Exception):
-        details = {"request": {"index": "skill_mapping"},
-                   "backend_exception": {"status_code": 400, "body": {"error": "bad request"}}}
-
-    monkeypatch.setattr(
-        domain, "run_analytics_query",
-        lambda arguments: (_ for _ in ()).throw(BackendFailure("bad request")),
-    )
-    result = domain.analyze_university_market("skill_gaps")
-    assert result["status"] == "error"
-    assert result["error"]["details"]["backend_exception"]["status_code"] == 400
-
-
-
-def test_skill_gaps_globally_ranks_flattened_rows_and_applies_requested_limit(monkeypatch):
-    captured = {}
-
-    def fake(arguments):
-        captured.update(deepcopy(arguments))
-        return _success("skill_mapping", [
-            {
-                "group": {"skill": "Python", "course_id": "C001", "course_name": "برنامه‌سازی"},
-                "metrics": {"average_course_coverage": 2.0, "average_market_demand": 4.0,
-                            "average_market_gap": 2.0},
-            },
-            {
-                "group": {"skill": "Kubernetes", "course_id": "C013", "course_name": "رایانش ابری"},
-                "metrics": {"average_course_coverage": 1.0, "average_market_demand": 4.8,
-                            "average_market_gap": 3.8},
-            },
-            {
-                "group": {"skill": "SQL", "course_id": "C005", "course_name": "پایگاه داده"},
-                "metrics": {"average_course_coverage": 2.5, "average_market_demand": 4.5,
-                            "average_market_gap": 2.0},
-            },
-        ])
-
-    monkeypatch.setattr(domain, "run_analytics_query", fake)
-    result = domain.analyze_university_market("skill_gaps", limit=2)
-
-    assert result["status"] == "success"
-    assert captured["sort"] == []
-    assert captured["limit"] == 1000
-    assert [row["skill"] for row in result["rows"]] == ["Kubernetes", "Python"]
-    assert result["results"] == result["rows"]
-    assert result["metadata"]["ranking"] == {
-        "scope": "global_flattened_skill_course_rows",
-        "field": "average_market_gap",
-        "order": "desc",
-        "applied_by": "domain_layer",
-        "candidate_rows": 3,
-        "returned_rows": 2,
+def test_skill_gaps_preserves_unified_source_error_details(monkeypatch):
+    error = {
+        "code": "UNIFIED_MARKET_INPUT_UNAVAILABLE",
+        "message": "one required market source is unavailable",
+        "details": {"source": "jobvision_real"},
     }
-
-
-def test_skill_gaps_uses_stable_tiebreakers_for_equal_market_gap(monkeypatch):
-    def fake(arguments):
-        return _success("skill_mapping", [
-            {
-                "group": {"skill": "Zeta", "course_id": "C002", "course_name": "Z"},
-                "metrics": {"average_market_gap": 2.5},
-            },
-            {
-                "group": {"skill": "Alpha", "course_id": "C001", "course_name": "A"},
-                "metrics": {"average_market_gap": 2.5},
-            },
-        ])
-
-    monkeypatch.setattr(domain, "run_analytics_query", fake)
-    result = domain.analyze_university_market("skill_gaps", limit=10)
-
-    assert [(row["skill"], row["course_id"]) for row in result["rows"]] == [
-        ("Alpha", "C001"), ("Zeta", "C002")
-    ]
-
-
-def test_skill_gaps_preserves_backend_failure_details(monkeypatch):
-    backend_error = {
-        "code": "BACKEND_FAILURE",
-        "message": "search failed",
-        "details": {"backend_exception": {"status_code": 400, "body": {"error": "bad request"}}},
-    }
-    monkeypatch.setattr(domain, "run_analytics_query", lambda arguments: {
-        "status": "error", "dataset_id": "skill_mapping", "error": backend_error,
+    monkeypatch.setattr(domain, "get_unified_curriculum_skill_gaps", lambda limit: {
+        "status": "error", "analysis_type": "skill_gaps", "error": error,
+        "rows": [], "results": [],
     })
-
     result = domain.analyze_university_market("skill_gaps")
-
     assert result["status"] == "error"
-    assert result["error"]["details"] == backend_error["details"]
-
+    assert result["error"] == error
 
 def test_course_effectiveness_metadata_matches_displayed_domain_rows(monkeypatch):
     def fake(arguments):
@@ -517,9 +493,10 @@ def test_course_effectiveness_metadata_matches_displayed_domain_rows(monkeypatch
 
 
 def test_skill_demand_does_not_describe_scenario_periods_as_a_real_trend(monkeypatch):
-    monkeypatch.setattr(domain, "run_analytics_query", lambda arguments: _success(
-        "job_postings", [{"group": {"skill": "algorithms"}, "metrics": {"synthetic_posting_count": 5}}]
-    ))
+    monkeypatch.setattr("tools.unified_market_analytics.get_top_market_skills", lambda limit, include_sources=False: {
+        "results": [{"skill": "algorithms", "average_demand_score": 2.5}],
+        "method": "pooled", "ranking_metric": "average_demand_score",
+    })
     result = domain.analyze_university_market("skill_trends")
     assert result["status"] == "limited"
     assert result["trend_status"] == "unavailable"

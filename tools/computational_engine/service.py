@@ -1,13 +1,10 @@
-"""Versioned computations over the published JobVision and Purdue pilot scopes."""
+"""Versioned computations over Iranian JobVision market data."""
 from datetime import datetime, timezone
 import math
 import re
 
 from tools.dataset_registry import get_dataset_index
-from tools.computational_engine.published_fpga import is_published_question
 from tools.computational_engine.curriculum import METRIC_REGISTRY, MetricDefinition
-from tools.computational_engine.fpga_course_evidence import is_fpga_course_question
-from tools.computational_engine.indicators import is_indicator_question
 from tools.computational_engine.jobvision_fpga import is_scope_question, market_evidence
 
 
@@ -52,8 +49,6 @@ MARKET_BATCH = "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293
 
 def plan(question):
     q = question.strip().replace("پایتون", "Python")
-    if re.search(r"\bpurdue\b|\u067e\u0631\u062f\u0648", q, re.I):
-        raise ValueError("Purdue curriculum data is outside the Iran-only deployment scope.")
     dates = re.findall(r"(?<![0-9])[0-9]{4}-(?:0[1-9]|1[0-2])(?![0-9])", q)
     trend = bool(re.search(r"trend|growth|روند|رشد", q, re.I))
     if trend and (len(dates) != 2 or dates[0] >= dates[1]):
@@ -103,101 +98,56 @@ def jobvision_fpga_demand(question):
     }
 
 
+def is_legacy_syllabus_request(question):
+    """Recognize FPGA syllabus lookups for coded courses outside the Iran catalog."""
+    return bool(
+        re.search(r"\bFPGA\b", question, re.I)
+        and re.search(r"\b[A-Z]{2,}\s*\d{2,}\b", question, re.I)
+        and re.search(r"syllabus|course\s+content|سرفصل|محتوای درس|شواهد درسی", question, re.I)
+    )
+
+
+def legacy_syllabus_unavailable(question):
+    if re.search(r"[\u0600-\u06ff]", question):
+        message = (
+            "این پرسش به شواهد سرفصلِ کد درسی خارج از کاتالوگ ملی ایران اشاره دارد؛ "
+            "چنین شاهدی در داده‌های فعلی ثبت نشده است. می‌توانم سرفصل‌های ثبت‌شده "
+            "در کاتالوگ ملی ایران یا تقاضای بازار FPGA در ایران را بررسی کنم."
+        )
+    else:
+        message = (
+            "This asks for syllabus evidence for a course code outside Iran’s national catalog; "
+            "that evidence is not present in the current data. I can check Iranian national "
+            "curriculum entries or FPGA labor-market demand in Iran."
+        )
+    return {"status": "unavailable", "answer": message, "evidence": None}
+
+
 def uses_local_evidence(question):
-    if is_published_question(question):
-        return False
-    return is_indicator_question(question) or is_fpga_course_question(question) or is_scope_question(question)
+    return (
+        is_legacy_syllabus_request(question)
+        or is_scope_question(question)
+    )
 
 
-def is_purdue_question(question):
-    return bool(re.search(r"\bpurdue\b|\u067e\u0631\u062f\u0648", question, re.I))
+
+
 
 
 def answer(client, question):
-    if is_purdue_question(question):
-        return {
-            "question": question,
-            "status": "unavailable",
-            "answer": "Purdue curriculum and graduate outcomes are outside the Iran-only deployment scope.",
-        }
-    if (
-        is_published_question(question)
-        or is_indicator_question(question)
-        or is_fpga_course_question(question)
-    ):
-        return {
-            "question": question,
-            "status": "unavailable",
-            "answer": (
-                "\u0634\u0648\u0627\u0647\u062f \u0622\u0645\u0648\u0632\u0634\u06cc FPGA "
-                "\u0628\u0631\u0627\u06cc \u0627\u06cc\u0646 "
-                "\u062f\u0631\u062e\u0648\u0627\u0633\u062a "
-                "\u062f\u0631 \u062f\u0627\u0645\u0646\u0647\u0654 "
-                "\u0627\u06cc\u0631\u0627\u0646 "
-                "\u062f\u0631 \u062f\u0633\u062a\u0631\u0633 "
-                "\u0646\u06cc\u0633\u062a."
-            ),
-        }
+    if is_legacy_syllabus_request(question):
+        return legacy_syllabus_unavailable(question)
     if is_scope_question(question):
         return jobvision_fpga_demand(question)
     if is_course_alignment(question):
         from tools.computational_engine.course_alignment import live_report
         return live_report(client)
-
     skill, dates = plan(question)
     if dates:
         return trend_report(client, skill, dates, question)
+    raise ValueError("Use the market analytics tools for Iranian market rankings and comparisons.")
 
-    skill_filter = {"term": {"skills": skill}}
-    market_index = get_dataset_index("job_postings", "real")
-    market = client.search(
-        index=market_index, size=0, track_total_hits=True,
-        allow_partial_search_results=False,
-        query={"term": {"collection_batch": MARKET_BATCH}},
-        aggs={
-            "skill": {"filter": skill_filter},
-            "missing_skills": {"filter": {"term": {"skill_count": 0}}},
-            "categories": {"terms": {"field": "job_field", "size": 10}},
-            "first_month": {
-                "terms": {"field": "activation_month", "size": 1, "order": {"_key": "asc"}}
-            },
-            "last_month": {
-                "terms": {"field": "activation_month", "size": 1, "order": {"_key": "desc"}}
-            },
-        },
-    )
-    if market["timed_out"]:
-        raise RuntimeError("Elasticsearch timed out while reading the evidence.")
 
-    market_total = market["hits"]["total"]["value"]
-    if not market_total:
-        raise ValueError("Required Iran JobVision evidence is missing from its registered alias.")
-
-    jobs = market["aggregations"]
-    posted = jobs["skill"]["doc_count"]
-    missing = jobs["missing_skills"]["doc_count"]
-    return {
-        "question": question,
-        "executed_at": now(),
-        "skill_id": skill,
-        "market": {
-            "scope": {
-                "source": "JobVision",
-                "country": "Iran",
-                "index": market_index,
-                "collection_batch": MARKET_BATCH,
-                "categories": [bucket["key"] for bucket in jobs["categories"]["buckets"]],
-                "first_activation_month": jobs["first_month"]["buckets"][0]["key"],
-                "last_activation_month": jobs["last_month"]["buckets"][0]["key"],
-            },
-            "demand_count": compute("demand_count", posted),
-            "all_postings": compute("demand_share", posted, market_total),
-            "postings_with_recorded_skills": compute(
-                "recorded_share", posted, market_total - missing
-            ),
-            "postings_without_recorded_skills": missing,
-        },
-    }
 
 
 
