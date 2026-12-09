@@ -18,7 +18,7 @@ The analytical engine must not depend directly on this module.
 
 from typing import Any
 
-from config import get_elasticsearch_client
+from config import get_serving_elasticsearch_client as get_elasticsearch_client
 from tools.dataset_registry import get_dataset_index, get_dataset_profile, get_dataset_query_fields
 
 

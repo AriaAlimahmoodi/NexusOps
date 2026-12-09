@@ -27,3 +27,11 @@ def validate_synthetic_batch(batch):
     for dataset in ("university_courses", "university_graduates", "course_graduate_records"):
         for record in batch.get(dataset, ()):
             validate_record(record)
+
+
+def retained_query(query=None):
+    """Apply the same verified program keys to serving queries before aggregation."""
+    return {"bool": {
+        "filter": [query or {"match_all": {}}],
+        "must_not": [{"terms": {"program_id": sorted(EXCLUDED_PROGRAMS)}}],
+    }}

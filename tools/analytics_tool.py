@@ -21,7 +21,7 @@ from tools.analytics_engine.models import (
     SortSpec,
 )
 from tools.adapters.elasticsearch_adapter import ElasticsearchAdapter
-from config import get_elasticsearch_client
+from config import get_serving_elasticsearch_client as get_elasticsearch_client
 
 logger = logging.getLogger("nexusops.analytics")
 

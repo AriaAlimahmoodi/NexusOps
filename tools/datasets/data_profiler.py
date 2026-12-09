@@ -20,7 +20,7 @@ It does not contain dataset-specific field names.
 
 from typing import Any
 
-from config import get_elasticsearch_client
+from config import get_serving_elasticsearch_client as get_elasticsearch_client
 from tools.dataset_registry import get_dataset_profile
 from tools.datasets.schema_discovery import discover_dataset_schema
 

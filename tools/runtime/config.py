@@ -50,7 +50,29 @@ if ELASTICSEARCH_MAX_RETRIES < 0:
     raise ValueError("ELASTICSEARCH_MAX_RETRIES cannot be negative.")
 
 
-def get_elasticsearch_client() -> Elasticsearch:
+class ServingElasticsearch(Elasticsearch):
+    def search(self, *, query=None, body=None, **kwargs):
+        from tools.retained_sources import retained_query
+
+        if body is not None:
+            body = {**body, "query": retained_query(query if query is not None else body.get("query"))}
+            return super().search(body=body, **kwargs)
+        return super().search(query=retained_query(query), **kwargs)
+
+    def count(self, *, query=None, body=None, **kwargs):
+        from tools.retained_sources import retained_query
+
+        if body is not None:
+            body = {**body, "query": retained_query(query if query is not None else body.get("query"))}
+            return super().count(body=body, **kwargs)
+        return super().count(query=retained_query(query), **kwargs)
+
+
+def get_serving_elasticsearch_client() -> Elasticsearch:
+    return get_elasticsearch_client(client_type=ServingElasticsearch)
+
+
+def get_elasticsearch_client(*, client_type=Elasticsearch) -> Elasticsearch:
     """
     Create an isolated Elasticsearch client for one operation.
 
@@ -58,7 +80,7 @@ def get_elasticsearch_client() -> Elasticsearch:
     transient transport failures and overload responses are safe.
     Callers remain responsible for closing the returned client.
     """
-    return Elasticsearch(
+    return client_type(
         ELASTICSEARCH_URL,
         basic_auth=(
             ELASTICSEARCH_USERNAME,

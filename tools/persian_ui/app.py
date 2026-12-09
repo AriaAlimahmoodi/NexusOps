@@ -67,7 +67,7 @@ def get_temporary_item(store, key):
 
 
 def elasticsearch_client():
-    from config import get_elasticsearch_client
+    from config import get_serving_elasticsearch_client as get_elasticsearch_client
 
     return get_elasticsearch_client()
 
