@@ -780,6 +780,61 @@ def create_backup(client: Any, output_path: Path, evidence_path: Path | None = N
     return result
 
 
+def _validate_recovery_lineage(client, archive, index_records):
+    from tools.retained_sources import validate_record
+
+    def validate(source):
+        try:
+            validate_record(source)
+        except ValueError as exc:
+            raise RecoveryError(str(exc)) from exc
+
+    graduates = set()
+    links = set()
+    for record in index_records:
+        index = record["index"]
+        for artifact_record in _source_records_for_index(archive, index):
+            _, _, source = _record_from_artifact(artifact_record)
+            validate(source)
+            graduate_id = source.get("graduate_id")
+            if "course_graduate_records" in index:
+                if not isinstance(graduate_id, str) or not graduate_id:
+                    raise RecoveryError("Recovery link is missing its graduate_id.")
+                links.add(graduate_id)
+            elif "university_graduates" in index and graduate_id:
+                graduates.add(graduate_id)
+
+    # A linked graduate may also exist in the active, trusted graduate alias.
+    # Check that source even when an archived copy supplies the same ID.
+    linked = sorted(links)
+    for start in range(0, len(linked), 250):
+        batch = linked[start:start + 250]
+        try:
+            live = _body(client.search(
+                index="university_graduates_synthetic",
+                query={"terms": {"graduate_id": batch}},
+                size=1000,
+                track_total_hits=True,
+                allow_partial_search_results=False,
+                source_includes=["graduate_id", "program_id"],
+            ))
+        except Exception as exc:
+            if getattr(exc, "status_code", None) == 404 and set(batch) <= graduates:
+                continue
+            raise RecoveryError("Cannot verify recovery link ownership against the active graduate alias.") from exc
+        hits = live["hits"]["hits"]
+        if live.get("timed_out") or live["hits"]["total"]["value"] != len(hits):
+            raise RecoveryError("Active graduate lookup was incomplete.")
+        resolved = set(graduates)
+        for hit in hits:
+            source = hit["_source"]
+            validate(source)
+            resolved.add(source["graduate_id"])
+        missing = set(batch) - resolved
+        if missing:
+            raise RecoveryError(f"Recovery cannot resolve {len(missing)} linked graduate IDs from archive or active alias.")
+
+
 def restore_backup(
     client: Any,
     artifact_path: Path,
@@ -809,12 +864,7 @@ def restore_backup(
         archive.close()
         raise RecoveryError("A generated restore resource name exceeds Elasticsearch limits.")
     try:
-        from tools.retained_sources import validate_record
-
-        for record in index_records:
-            for artifact_record in _source_records_for_index(archive, record["index"]):
-                _, _, source = _record_from_artifact(artifact_record)
-                validate_record(source)
+        _validate_recovery_lineage(client, archive, index_records)
         _check_destination_names(
             client,
             list(destination_indices.values()),
