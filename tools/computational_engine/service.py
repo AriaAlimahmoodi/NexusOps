@@ -127,6 +127,7 @@ def uses_local_evidence(question):
     return (
         is_legacy_syllabus_request(question)
         or is_scope_question(question)
+        or is_course_alignment(question)
     )
 
 

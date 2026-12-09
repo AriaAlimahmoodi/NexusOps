@@ -191,6 +191,74 @@ def patch_acceptance_regressions(workflow):
             code = replace(code, declaration + "\n", "")
         pre["jsCode"] = replace(code, lookup_start, "\n".join(declarations) + "\n\n" + lookup_start)
 
+    # Keep explicit temporal questions and the English explanation of the
+    # skill-gap metric away from generic ranking / unsupported-plan fallbacks.
+    acceptance_routes = r'''
+// NEXUSOPS_ACCEPTANCE_REVIEW_ROUTES_V1
+const explicitTemporalIntent = /(?:چند\s*سال\s*(?:اخیر|گذشته)|روند|رشد|افت|تغییرات\s*(?:تقاضا|بازار)|\b(?:trend|growth|decline|over time|recent years)\b)/iu.test(q);
+if (market && skill && explicitTemporalIntent) {
+  return [{json:{...i,directPlan:true,acceptanceReviewRoute:true,
+    text:JSON.stringify({tool:"analyze_university_market",arguments:{analysis_type:"skill_trends",limit:10},unsupported_reason:null,response_mode:"analysis"})}}];
+}
+const englishGapLimitation = /\bskill[- ]gap\b/i.test(q) && /\blimitation\b/i.test(q);
+if (englishGapLimitation) {
+  return [{json:{...i,directPlan:true,acceptanceReviewRoute:true,
+    text:JSON.stringify({tool:"analyze_university_market",arguments:{analysis_type:"skill_gaps",limit:5},unsupported_reason:null,response_mode:"analysis"})}}];
+}
+if (syntheticOnly && skill && has("شکاف","gap")) {
+  return [{json:{...i,directPlan:true,acceptanceReviewRoute:true,
+    text:JSON.stringify({tool:"get_top_skill_gaps",arguments:{data_classification:"synthetic",limit:3},unsupported_reason:null,response_mode:"combined"})}}];
+}
+'''
+    if "NEXUSOPS_ACCEPTANCE_REVIEW_ROUTES_V1" not in pre["jsCode"]:
+        code = pre["jsCode"]
+        anchor = "const postingRanking" if "const postingRanking" in code else "if(market&&skill&&ranking&&!realOnly){"
+        pre["jsCode"] = replace(code, anchor, acceptance_routes + "\n" + anchor)
+
+    validator = nodes["Validate Plan"]["parameters"]
+    validator_code = validator["jsCode"]
+    old_resolution = 'let data=raw.directPlan===true && extract(txt)?.tool==="compare_skill_market_curriculum" ? extract(txt) : raw.marketPostingRoute===true ? extract(txt) : (deterministicAnalyticsPlan(q) ?? extract(txt));'
+    new_resolution = 'let data=raw.acceptanceReviewRoute===true ? extract(txt) : raw.directPlan===true && extract(txt)?.tool==="compare_skill_market_curriculum" ? extract(txt) : raw.marketPostingRoute===true ? extract(txt) : (deterministicAnalyticsPlan(q) ?? extract(txt));'
+    if new_resolution not in validator_code:
+        validator["jsCode"] = replace(validator_code, old_resolution, new_resolution)
+
+    # This specialized MCP tool is synthetic-only by contract. Surface that
+    # provenance next to the table so the live acceptance test can verify it.
+    formatter = nodes["Format Result"]["parameters"]
+    provenance_render = '''result = renderTopSkillGaps(data);
+    if (result) {
+      const scopeLabel = requestLanguage === "en"
+        ? "**Data scope:** synthetic."
+        : "**دامنه داده:** synthetic (آزمایشی).";
+      result.tableMarkdown = [scopeLabel, result.tableMarkdown].filter(Boolean).join("\\n\\n");
+      result.extra = {...(result.extra ?? {}), data_classification:"synthetic"};
+    }'''
+    if '"**دامنه داده:** synthetic (آزمایشی)."' not in formatter["jsCode"]:
+        formatter["jsCode"] = replace(formatter["jsCode"], "result = renderTopSkillGaps(data);", provenance_render)
+
+    trend_annotation = r'''// NEXUSOPS_SKILL_TRENDS_LIMITATION_RENDER_V1
+const trendPayload = isObject(data?.result) ? data.result : data;
+if (selectedTool === "analyze_university_market" && trendPayload?.analysis_type === "skill_trends") {
+  const trendNotes = requestLanguage === "en"
+    ? ["**Temporal limitation:** the current result is a cross-sectional snapshot, not a time trend.",
+       "- The labor-market data has no date or period field.",
+       "- Growth or decline cannot be calculated reliably without observations from multiple periods."]
+    : ["**محدودیت زمانی:** نتیجهٔ فعلی فقط یک نمای مقطعی است و روند زمانی را نشان نمی‌دهد.",
+       "- دادهٔ بازار کار فیلد تاریخ یا دورهٔ زمانی ندارد.",
+       "- بدون مشاهدهٔ داده در چند دوره، محاسبهٔ معتبر رشد یا افت ممکن نیست."];
+  result = result ?? {countValue:null,rowCount:0,totalRecords:0,shown:0,columns:[],rows:[],tableMarkdown:"",extra:{}};
+  result.tableMarkdown = [result.tableMarkdown, ...trendNotes].filter(Boolean).join("\n\n");
+  result.extra = {...(result.extra ?? {}), analysis_type:"skill_trends",
+    trend_status:trendPayload.trend_status ?? "unavailable",
+    limitations:trendPayload.limitations ?? []};
+}
+'''
+    if "NEXUSOPS_SKILL_TRENDS_LIMITATION_RENDER_V1" not in formatter["jsCode"]:
+        formatter["jsCode"] = replace(
+            formatter["jsCode"], "const recognized = result !== null;",
+            trend_annotation + "\nconst recognized = result !== null;",
+        )
+
     critic = nodes["Analysis Critic"]
     params = critic["parameters"]
     context = '{{ $("Prepare LLM Context").first().json.contextJson }}'
@@ -204,7 +272,9 @@ def patch_acceptance_regressions(workflow):
     # The existing review validator rejects replies without a valid review object.
     critic.update(onError="continueRegularOutput", retryOnFail=True,
                   maxTries=2, waitBetweenTries=15000)
-    return {name: nodes[name] for name in ("Preplan Colloquial Skill Gaps", "Analysis Critic")}
+    return {name: nodes[name] for name in (
+        "Preplan Colloquial Skill Gaps", "Validate Plan", "Format Result", "Analysis Critic"
+    )}
 
 
 def main():
@@ -231,7 +301,8 @@ def main():
     print(f"BACKUP={backup}")
     regressions = patch_acceptance_regressions(workflow)
     edits = patch(workflow)
-    edits["Preplan Colloquial Skill Gaps"] = regressions["Preplan Colloquial Skill Gaps"]["parameters"]
+    for name in ("Preplan Colloquial Skill Gaps", "Validate Plan", "Format Result"):
+        edits[name] = regressions[name]["parameters"]
     if not edits:
         print("PYTHON_COMPARISON_ALREADY_ACTIVE")
         return
