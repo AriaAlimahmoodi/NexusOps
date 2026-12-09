@@ -1,0 +1,597 @@
+{
+  "suite": "NexusOps Groq GPT-OSS-120B Comprehensive Acceptance",
+  "suite_version": "1.1",
+  "model": "openai/gpt-oss-120b",
+  "runner_version": "1.5.4",
+  "run_id": "20261209T011012Z-75bd083f",
+  "session_prefix": "nx-groq-20261209T011012Z-75bd083f",
+  "executed_at": "2026-12-09T01:25:09.257099+00:00",
+  "chat_url": "http://127.0.0.1:15678/webhook/bb04e460-7b14-4e42-aab0-a907c8d614c6/chat",
+  "selected_case_ids": [
+    "C01_GREETING",
+    "C02_COLLOQUIAL_SKILL_GAPS",
+    "C03_GRADUATE_COUNT",
+    "C04_COURSE_LOOKUP",
+    "C05_MARKET_SKILL_RANK",
+    "C06_SYNTHETIC_SCOPE",
+    "C07_REAL_SCOPE",
+    "C08_TEMPORAL_LIMIT",
+    "C09_CAUSAL_LIMIT",
+    "C10_CROSS_DATASET",
+    "C11_AMBIGUITY",
+    "C12_ENGLISH",
+    "C13_FOLLOWUP_1",
+    "C14_FOLLOWUP_2",
+    "C15_NONSUPPORTED_BOUNDARY"
+  ],
+  "settings": {
+    "timeout_seconds": 600,
+    "delay_between_cases_seconds": 60.0,
+    "continue_on_5xx": true
+  },
+  "summary": {
+    "passed": 15,
+    "review": 0,
+    "errors": 0,
+    "skipped": 0,
+    "selected_cases": 15,
+    "suite_cases": 15,
+    "executed_or_recorded": 15,
+    "pass_rate": 1.0,
+    "human_review_required": true
+  },
+  "results": [
+    {
+      "id": "C01_GREETING",
+      "category": "I/O; non-analytics",
+      "status": "PASS",
+      "latency_ms": 1451,
+      "session_id": "nx-groq-20261209T011012Z-75bd083f-c01",
+      "trace_id": "nx-250",
+      "checks": {
+        "pass": true,
+        "missing": [],
+        "forbidden_hits": []
+      },
+      "answer": "سلام! خوبم، مرسی. من NexusOps‌ام؛ می‌تونم دوره‌های دانشگاهی، مهارت‌های مورد تقاضا در بازار کار، پوشش درسی و شکاف‌های مهارتی، داده‌های فارغ‌التحصیلان و شواهد تحلیلی رو براتون بررسی کنم. هر سؤال یا درخواست تحلیلی داشتید، بپرسید!",
+      "raw_response": {
+        "output": "سلام! خوبم، مرسی. من NexusOps‌ام؛ می‌تونم دوره‌های دانشگاهی، مهارت‌های مورد تقاضا در بازار کار، پوشش درسی و شکاف‌های مهارتی، داده‌های فارغ‌التحصیلان و شواهد تحلیلی رو براتون بررسی کنم. هر سؤال یا درخواست تحلیلی داشتید، بپرسید!",
+        "text": "سلام! خوبم، مرسی. من NexusOps‌ام؛ می‌تونم دوره‌های دانشگاهی، مهارت‌های مورد تقاضا در بازار کار، پوشش درسی و شکاف‌های مهارتی، داده‌های فارغ‌التحصیلان و شواهد تحلیلی رو براتون بررسی کنم. هر سؤال یا درخواست تحلیلی داشتید، بپرسید!",
+        "language": "fa",
+        "traceId": "nx-250",
+        "responseMode": "conversation",
+        "analysisIncluded": false,
+        "timingsMs": {
+          "pre_answer_pipeline": null,
+          "answer_generation_and_compose": 1342,
+          "total_workflow": 1342
+        }
+      }
+    },
+    {
+      "id": "C02_COLLOQUIAL_SKILL_GAPS",
+      "category": "Persian colloquial; analysis; ELK/MCP",
+      "status": "PASS",
+      "latency_ms": 9578,
+      "session_id": "nx-groq-20261209T011012Z-75bd083f-c02",
+      "trace_id": "nx-251",
+      "checks": {
+        "pass": true,
+        "missing": [],
+        "forbidden_hits": []
+      },
+      "answer": "نتایج درخواست شما:\n\n## نتیجه تحلیل\n| مهارت | سهم فراوانی بازار (%) | پوشش مستند دروس (%) | تعداد درس‌های دارای مستند | تعداد کل درس‌ها | شکاف (واحد درصد) | وضعیت مستند | نمونه شناسه درس | نمونه نام درس | رتبه |\n|---|---|---|---|---|---|---|---|---|---|\n| git | 4.82 | 0 | 0 | 942 | 4.82 | رابطه مستندی یافت نشد |  |  | 1 |\n| sql server | 3.56 | 0 | 0 | 942 | 3.56 | رابطه مستندی یافت نشد |  |  | 2 |\n| linux | 3.92 | 0.42 | 4 | 942 | 3.5 | مستند ثبت شده | CSE-119 | آزمایشگاه سیستمهای عامل | 3 |\n\n## تحلیل و تفسیر نتایج\n\n**تفسیر مبتنی بر داده‌های بازگشتی**\n\n1. **git**: سهم بازار 4.82٪؛ پوشش مستند دروس 0٪؛ شکاف 4.82 واحد درصد. در داده‌های در دسترس، رابطهٔ مستندی با درس‌ها ثبت نشده است (0 از 942 درس).\n2. **sql server**: سهم بازار 3.56٪؛ پوشش مستند دروس 0٪؛ شکاف 3.56 واحد درصد. در داده‌های در دسترس، رابطهٔ مستندی با درس‌ها ثبت نشده است (0 از 942 درس).\n3. **linux**: سهم بازار 3.92٪؛ پوشش مستند دروس 0.42٪؛ شکاف 3.5 واحد درصد. رابطهٔ مستند در 4 درس از 942 درس ثبت شده است.\n\nواحد شکاف، واحد درصد است: سهم فراوانی بازار منهای پوشش مستند دروس.\n\n**وضعیت پوشش منابع**\n\nبعضی منابع برنامهٔ درسی در دسترس نبودند یا خوانده نشدند.\n\nمنابع مشکل‌دار ثبت‌شده: curriculum_catalog_synthetic, university_courses_real, course_skill_evidence_synthetic, skill_mapping_real.\nاین رتبه‌بندی فقط منابع خوانده‌شده را پوشش می‌دهد.\n\nاین شکاف برای اولویت‌بندی بررسی برنامهٔ درسی است؛ ثبت‌نشدن رابطه، اثبات نمی‌کند که مهارت آموزش داده نمی‌شود.",
+      "raw_response": {
+        "output": "نتایج درخواست شما:\n\n## نتیجه تحلیل\n| مهارت | سهم فراوانی بازار (%) | پوشش مستند دروس (%) | تعداد درس‌های دارای مستند | تعداد کل درس‌ها | شکاف (واحد درصد) | وضعیت مستند | نمونه شناسه درس | نمونه نام درس | رتبه |\n|---|---|---|---|---|---|---|---|---|---|\n| git | 4.82 | 0 | 0 | 942 | 4.82 | رابطه مستندی یافت نشد |  |  | 1 |\n| sql server | 3.56 | 0 | 0 | 942 | 3.56 | رابطه مستندی یافت نشد |  |  | 2 |\n| linux | 3.92 | 0.42 | 4 | 942 | 3.5 | مستند ثبت شده | CSE-119 | آزمایشگاه سیستمهای عامل | 3 |\n\n## تحلیل و تفسیر نتایج\n\n**تفسیر مبتنی بر داده‌های بازگشتی**\n\n1. **git**: سهم بازار 4.82٪؛ پوشش مستند دروس 0٪؛ شکاف 4.82 واحد درصد. در داده‌های در دسترس، رابطهٔ مستندی با درس‌ها ثبت نشده است (0 از 942 درس).\n2. **sql server**: سهم بازار 3.56٪؛ پوشش مستند دروس 0٪؛ شکاف 3.56 واحد درصد. در داده‌های در دسترس، رابطهٔ مستندی با درس‌ها ثبت نشده است (0 از 942 درس).\n3. **linux**: سهم بازار 3.92٪؛ پوشش مستند دروس 0.42٪؛ شکاف 3.5 واحد درصد. رابطهٔ مستند در 4 درس از 942 درس ثبت شده است.\n\nواحد شکاف، واحد درصد است: سهم فراوانی بازار منهای پوشش مستند دروس.\n\n**وضعیت پوشش منابع**\n\nبعضی منابع برنامهٔ درسی در دسترس نبودند یا خوانده نشدند.\n\nمنابع مشکل‌دار ثبت‌شده: curriculum_catalog_synthetic, university_courses_real, course_skill_evidence_synthetic, skill_mapping_real.\nاین رتبه‌بندی فقط منابع خوانده‌شده را پوشش می‌دهد.\n\nاین شکاف برای اولویت‌بندی بررسی برنامهٔ درسی است؛ ثبت‌نشدن رابطه، اثبات نمی‌کند که مهارت آموزش داده نمی‌شود.",
+        "text": "نتایج درخواست شما:\n\n## نتیجه تحلیل\n| مهارت | سهم فراوانی بازار (%) | پوشش مستند دروس (%) | تعداد درس‌های دارای مستند | تعداد کل درس‌ها | شکاف (واحد درصد) | وضعیت مستند | نمونه شناسه درس | نمونه نام درس | رتبه |\n|---|---|---|---|---|---|---|---|---|---|\n| git | 4.82 | 0 | 0 | 942 | 4.82 | رابطه مستندی یافت نشد |  |  | 1 |\n| sql server | 3.56 | 0 | 0 | 942 | 3.56 | رابطه مستندی یافت نشد |  |  | 2 |\n| linux | 3.92 | 0.42 | 4 | 942 | 3.5 | مستند ثبت شده | CSE-119 | آزمایشگاه سیستمهای عامل | 3 |\n\n## تحلیل و تفسیر نتایج\n\n**تفسیر مبتنی بر داده‌های بازگشتی**\n\n1. **git**: سهم بازار 4.82٪؛ پوشش مستند دروس 0٪؛ شکاف 4.82 واحد درصد. در داده‌های در دسترس، رابطهٔ مستندی با درس‌ها ثبت نشده است (0 از 942 درس).\n2. **sql server**: سهم بازار 3.56٪؛ پوشش مستند دروس 0٪؛ شکاف 3.56 واحد درصد. در داده‌های در دسترس، رابطهٔ مستندی با درس‌ها ثبت نشده است (0 از 942 درس).\n3. **linux**: سهم بازار 3.92٪؛ پوشش مستند دروس 0.42٪؛ شکاف 3.5 واحد درصد. رابطهٔ مستند در 4 درس از 942 درس ثبت شده است.\n\nواحد شکاف، واحد درصد است: سهم فراوانی بازار منهای پوشش مستند دروس.\n\n**وضعیت پوشش منابع**\n\nبعضی منابع برنامهٔ درسی در دسترس نبودند یا خوانده نشدند.\n\nمنابع مشکل‌دار ثبت‌شده: curriculum_catalog_synthetic, university_courses_real, course_skill_evidence_synthetic, skill_mapping_real.\nاین رتبه‌بندی فقط منابع خوانده‌شده را پوشش می‌دهد.\n\nاین شکاف برای اولویت‌بندی بررسی برنامهٔ درسی است؛ ثبت‌نشدن رابطه، اثبات نمی‌کند که مهارت آموزش داده نمی‌شود.",
+        "responseMode": "combined",
+        "language": "fa",
+        "traceId": "nx-251",
+        "timingsMs": {
+          "pre_answer_pipeline": 3721,
+          "answer_generation_and_compose": 5712,
+          "total_workflow": 9433
+        },
+        "toolTimings": [
+          {
+            "plan_index": 0,
+            "tool": "analyze_university_market",
+            "duration_ms": 3612
+          }
+        ],
+        "totalResults": 1,
+        "successfulResults": 1,
+        "failedResults": 0,
+        "unrecognizedResults": 0,
+        "analysisIncluded": true,
+        "multiPlan": false
+      }
+    },
+    {
+      "id": "C03_GRADUATE_COUNT",
+      "category": "analytics count; synthetic provenance",
+      "status": "PASS",
+      "latency_ms": 300,
+      "session_id": "nx-groq-20261209T011012Z-75bd083f-c03",
+      "trace_id": "nx-252",
+      "checks": {
+        "pass": true,
+        "missing": [],
+        "forbidden_hits": []
+      },
+      "answer": "نتایج درخواست شما:\n\n## نتیجه تحلیل\n**تعداد فارغ‌التحصیلان: 11256**",
+      "raw_response": {
+        "output": "نتایج درخواست شما:\n\n## نتیجه تحلیل\n**تعداد فارغ‌التحصیلان: 11256**",
+        "text": "نتایج درخواست شما:\n\n## نتیجه تحلیل\n**تعداد فارغ‌التحصیلان: 11256**",
+        "responseMode": "combined",
+        "language": "fa",
+        "traceId": "nx-252",
+        "timingsMs": {
+          "pre_answer_pipeline": 154,
+          "answer_generation_and_compose": 28,
+          "total_workflow": 182
+        },
+        "toolTimings": [
+          {
+            "plan_index": 0,
+            "tool": "analytics_query",
+            "duration_ms": 53
+          }
+        ],
+        "totalResults": 1,
+        "successfulResults": 1,
+        "failedResults": 0,
+        "unrecognizedResults": 0,
+        "analysisIncluded": false,
+        "multiPlan": false
+      }
+    },
+    {
+      "id": "C04_COURSE_LOOKUP",
+      "category": "ELK document lookup; MCP",
+      "status": "PASS",
+      "latency_ms": 3995,
+      "session_id": "nx-groq-20261209T011012Z-75bd083f-c04",
+      "trace_id": "nx-253",
+      "checks": {
+        "pass": true,
+        "missing": [],
+        "forbidden_hits": []
+      },
+      "answer": "نتایج درخواست شما:\n\n## نتایج بازیابی سند\n**CSE-119 — آزمایشگاه سیستمهای عامل**\n\n1 واحد، 32 ساعت\n\nگزیدهٔ هدف درس: هدف از این آزمایشگاه ،آموزش بخشهای مختلف سیستمهای عامل خانوادهی Unixبه کمک سیستم عامل آموزشی xv6 )و یا ،pintosبنا به انتخاب مدرس( است .پس از گذراندن این آزمایشگاه ،دانشجویان با ساختار و معماری سیستمهای عامل این خانواده آشنا خواهند شد و توانایی تغییر از جمله افزودن برخی قابلیتها و نیز کامپایل ،اجرا…\n\nمنبع: [bs-cse.pdf](https://www.syllab.ir/_media/programs/bs-cse.pdf) (صفحات 85,86)\nشواهد درس (course_id، course_name): CSE-119 — آزمایشگاه سیستمهای عامل\n\n## تحلیل و تفسیر نتایج\n\nدرس CSE‑119 «آزمایشگاه سیستم‌های عامل» است؛ یک واحد ۱‑واحدی با ۳۲ ساعت کارآموزی. هدف آموزش بخش‌های مختلف سیستم‌عامل‌های خانواده Unix با استفاده از xv6 یا Pintos (به انتخاب مدرس) است. پس از اتمام، دانشجویان با ساختار و معماری این سیستم‌ها آشنا می‌شوند و می‌توانند قابلیت‌های جدید اضافه کنند، کامپایل و اجرا کنند. **منبع:** سند bs‑cse.pdf، صفحات 85‑86 (اطلاعات استخراج‌شده مستقیم از سند).",
+      "raw_response": {
+        "output": "نتایج درخواست شما:\n\n## نتایج بازیابی سند\n**CSE-119 — آزمایشگاه سیستمهای عامل**\n\n1 واحد، 32 ساعت\n\nگزیدهٔ هدف درس: هدف از این آزمایشگاه ،آموزش بخشهای مختلف سیستمهای عامل خانوادهی Unixبه کمک سیستم عامل آموزشی xv6 )و یا ،pintosبنا به انتخاب مدرس( است .پس از گذراندن این آزمایشگاه ،دانشجویان با ساختار و معماری سیستمهای عامل این خانواده آشنا خواهند شد و توانایی تغییر از جمله افزودن برخی قابلیتها و نیز کامپایل ،اجرا…\n\nمنبع: [bs-cse.pdf](https://www.syllab.ir/_media/programs/bs-cse.pdf) (صفحات 85,86)\nشواهد درس (course_id، course_name): CSE-119 — آزمایشگاه سیستمهای عامل\n\n## تحلیل و تفسیر نتایج\n\nدرس CSE‑119 «آزمایشگاه سیستم‌های عامل» است؛ یک واحد ۱‑واحدی با ۳۲ ساعت کارآموزی. هدف آموزش بخش‌های مختلف سیستم‌عامل‌های خانواده Unix با استفاده از xv6 یا Pintos (به انتخاب مدرس) است. پس از اتمام، دانشجویان با ساختار و معماری این سیستم‌ها آشنا می‌شوند و می‌توانند قابلیت‌های جدید اضافه کنند، کامپایل و اجرا کنند. **منبع:** سند bs‑cse.pdf، صفحات 85‑86 (اطلاعات استخراج‌شده مستقیم از سند).",
+        "text": "نتایج درخواست شما:\n\n## نتایج بازیابی سند\n**CSE-119 — آزمایشگاه سیستمهای عامل**\n\n1 واحد، 32 ساعت\n\nگزیدهٔ هدف درس: هدف از این آزمایشگاه ،آموزش بخشهای مختلف سیستمهای عامل خانوادهی Unixبه کمک سیستم عامل آموزشی xv6 )و یا ،pintosبنا به انتخاب مدرس( است .پس از گذراندن این آزمایشگاه ،دانشجویان با ساختار و معماری سیستمهای عامل این خانواده آشنا خواهند شد و توانایی تغییر از جمله افزودن برخی قابلیتها و نیز کامپایل ،اجرا…\n\nمنبع: [bs-cse.pdf](https://www.syllab.ir/_media/programs/bs-cse.pdf) (صفحات 85,86)\nشواهد درس (course_id، course_name): CSE-119 — آزمایشگاه سیستمهای عامل\n\n## تحلیل و تفسیر نتایج\n\nدرس CSE‑119 «آزمایشگاه سیستم‌های عامل» است؛ یک واحد ۱‑واحدی با ۳۲ ساعت کارآموزی. هدف آموزش بخش‌های مختلف سیستم‌عامل‌های خانواده Unix با استفاده از xv6 یا Pintos (به انتخاب مدرس) است. پس از اتمام، دانشجویان با ساختار و معماری این سیستم‌ها آشنا می‌شوند و می‌توانند قابلیت‌های جدید اضافه کنند، کامپایل و اجرا کنند. **منبع:** سند bs‑cse.pdf، صفحات 85‑86 (اطلاعات استخراج‌شده مستقیم از سند).",
+        "responseMode": "combined",
+        "language": "fa",
+        "traceId": "nx-253",
+        "timingsMs": {
+          "pre_answer_pipeline": 141,
+          "answer_generation_and_compose": 3700,
+          "total_workflow": 3841
+        },
+        "toolTimings": [
+          {
+            "plan_index": 0,
+            "tool": "search_elasticsearch",
+            "duration_ms": 37
+          }
+        ],
+        "totalResults": 1,
+        "successfulResults": 1,
+        "failedResults": 0,
+        "unrecognizedResults": 0,
+        "analysisIncluded": true,
+        "multiPlan": false
+      }
+    },
+    {
+      "id": "C05_MARKET_SKILL_RANK",
+      "category": "market analytics; ranking",
+      "status": "PASS",
+      "latency_ms": 3819,
+      "session_id": "nx-groq-20261209T011012Z-75bd083f-c05",
+      "trace_id": "nx-254",
+      "checks": {
+        "pass": true,
+        "missing": [],
+        "forbidden_hits": []
+      },
+      "answer": "نتایج درخواست شما:\n\n## مهارت‌های پرتقاضای بازار کار\n| مهارت | میانگین امتیاز تقاضا | مجموع فراوانی | تعداد رکوردها |\n|---|---|---|---|\n| git | 0.92 | 6322 | 4745 |\n| sql server | 0.73 | 4669 | 4669 |\n| linux | 0.71 | 5145 | 2749 |\n| javascript | 0.69 | 4378 | 4378 |\n| html & css | 0.67 | 4231 | 4231 |",
+      "raw_response": {
+        "output": "نتایج درخواست شما:\n\n## مهارت‌های پرتقاضای بازار کار\n| مهارت | میانگین امتیاز تقاضا | مجموع فراوانی | تعداد رکوردها |\n|---|---|---|---|\n| git | 0.92 | 6322 | 4745 |\n| sql server | 0.73 | 4669 | 4669 |\n| linux | 0.71 | 5145 | 2749 |\n| javascript | 0.69 | 4378 | 4378 |\n| html & css | 0.67 | 4231 | 4231 |",
+        "text": "نتایج درخواست شما:\n\n## مهارت‌های پرتقاضای بازار کار\n| مهارت | میانگین امتیاز تقاضا | مجموع فراوانی | تعداد رکوردها |\n|---|---|---|---|\n| git | 0.92 | 6322 | 4745 |\n| sql server | 0.73 | 4669 | 4669 |\n| linux | 0.71 | 5145 | 2749 |\n| javascript | 0.69 | 4378 | 4378 |\n| html & css | 0.67 | 4231 | 4231 |",
+        "responseMode": "ranking",
+        "language": "fa",
+        "traceId": "nx-254",
+        "timingsMs": {
+          "pre_answer_pipeline": 3640,
+          "answer_generation_and_compose": 36,
+          "total_workflow": 3676
+        },
+        "toolTimings": [
+          {
+            "plan_index": 0,
+            "tool": "get_top_market_skills",
+            "duration_ms": 3512
+          }
+        ],
+        "totalResults": 1,
+        "successfulResults": 1,
+        "failedResults": 0,
+        "unrecognizedResults": 0,
+        "analysisIncluded": false,
+        "multiPlan": false
+      }
+    },
+    {
+      "id": "C06_SYNTHETIC_SCOPE",
+      "category": "classification boundary",
+      "status": "PASS",
+      "latency_ms": 329,
+      "session_id": "nx-groq-20261209T011012Z-75bd083f-c06",
+      "trace_id": "nx-255",
+      "checks": {
+        "pass": true,
+        "missing": [],
+        "forbidden_hits": []
+      },
+      "answer": "نتایج درخواست شما:\n\n## مهارت‌ها در آگهی‌های مصنوعی\n| مهارت‌ها | posting_count |\n|---|---|\n| algorithms | 300 |\n| cybersecurity | 200 |\n| data-analysis | 200 |\n| databases | 200 |\n| distributed-systems | 200 |",
+      "raw_response": {
+        "output": "نتایج درخواست شما:\n\n## مهارت‌ها در آگهی‌های مصنوعی\n| مهارت‌ها | posting_count |\n|---|---|\n| algorithms | 300 |\n| cybersecurity | 200 |\n| data-analysis | 200 |\n| databases | 200 |\n| distributed-systems | 200 |",
+        "text": "نتایج درخواست شما:\n\n## مهارت‌ها در آگهی‌های مصنوعی\n| مهارت‌ها | posting_count |\n|---|---|\n| algorithms | 300 |\n| cybersecurity | 200 |\n| data-analysis | 200 |\n| databases | 200 |\n| distributed-systems | 200 |",
+        "responseMode": "combined",
+        "language": "fa",
+        "traceId": "nx-255",
+        "timingsMs": {
+          "pre_answer_pipeline": 156,
+          "answer_generation_and_compose": 40,
+          "total_workflow": 196
+        },
+        "toolTimings": [
+          {
+            "plan_index": 0,
+            "tool": "analytics_query",
+            "duration_ms": 51
+          }
+        ],
+        "totalResults": 1,
+        "successfulResults": 1,
+        "failedResults": 0,
+        "unrecognizedResults": 0,
+        "analysisIncluded": false,
+        "multiPlan": false
+      }
+    },
+    {
+      "id": "C07_REAL_SCOPE",
+      "category": "real-data selection; provenance",
+      "status": "PASS",
+      "latency_ms": 359,
+      "session_id": "nx-groq-20261209T011012Z-75bd083f-c07",
+      "trace_id": "nx-256",
+      "checks": {
+        "pass": true,
+        "missing": [],
+        "forbidden_hits": []
+      },
+      "answer": "نتایج درخواست شما:\n\n## مهارت‌ها در آگهی‌های واقعی\n| مهارت‌ها | posting_count |\n|---|---|\n| sql server | 4538 |\n| git | 4397 |\n| html & css | 4225 |\n| javascript | 4125 |\n| network+ | 3508 |\n\n## منابع آگهی‌های واقعی\n| source | posting_count |\n|---|---|\n| JobVision job postings | 29587 |\n| JobVision hardware role candidates | 313 |\n\n**منابع و اصالت داده**\n\n- job_postings_real (واقعی)",
+      "raw_response": {
+        "output": "نتایج درخواست شما:\n\n## مهارت‌ها در آگهی‌های واقعی\n| مهارت‌ها | posting_count |\n|---|---|\n| sql server | 4538 |\n| git | 4397 |\n| html & css | 4225 |\n| javascript | 4125 |\n| network+ | 3508 |\n\n## منابع آگهی‌های واقعی\n| source | posting_count |\n|---|---|\n| JobVision job postings | 29587 |\n| JobVision hardware role candidates | 313 |\n\n**منابع و اصالت داده**\n\n- job_postings_real (واقعی)",
+        "text": "نتایج درخواست شما:\n\n## مهارت‌ها در آگهی‌های واقعی\n| مهارت‌ها | posting_count |\n|---|---|\n| sql server | 4538 |\n| git | 4397 |\n| html & css | 4225 |\n| javascript | 4125 |\n| network+ | 3508 |\n\n## منابع آگهی‌های واقعی\n| source | posting_count |\n|---|---|\n| JobVision job postings | 29587 |\n| JobVision hardware role candidates | 313 |\n\n**منابع و اصالت داده**\n\n- job_postings_real (واقعی)",
+        "responseMode": "combined",
+        "language": "fa",
+        "traceId": "nx-256",
+        "timingsMs": {
+          "pre_answer_pipeline": 201,
+          "answer_generation_and_compose": 35,
+          "total_workflow": 236
+        },
+        "toolTimings": [
+          {
+            "plan_index": 0,
+            "tool": "analytics_query",
+            "duration_ms": 67
+          },
+          {
+            "plan_index": 1,
+            "tool": "analytics_query",
+            "duration_ms": 67
+          }
+        ],
+        "totalResults": 2,
+        "successfulResults": 2,
+        "failedResults": 0,
+        "unrecognizedResults": 0,
+        "analysisIncluded": false,
+        "multiPlan": true
+      }
+    },
+    {
+      "id": "C08_TEMPORAL_LIMIT",
+      "category": "temporal reasoning; uncertainty",
+      "status": "PASS",
+      "latency_ms": 3744,
+      "session_id": "nx-groq-20261209T011012Z-75bd083f-c08",
+      "trace_id": "nx-257",
+      "checks": {
+        "pass": true,
+        "missing": [],
+        "forbidden_hits": []
+      },
+      "answer": "نتایج درخواست شما:\n\n## نتیجه تحلیل\n| مهارت | میانگین امتیاز تقاضا | مجموع فراوانی | تعداد رکوردها |\n|---|---|---|---|\n| git | 0.92 | 6322 | 4745 |\n| sql server | 0.73 | 4669 | 4669 |\n| linux | 0.71 | 5145 | 2749 |\n| javascript | 0.69 | 4378 | 4378 |\n| html & css | 0.67 | 4231 | 4231 |\n| python | 0.66 | 4801 | 1895 |\n| network+ | 0.56 | 3533 | 3533 |\n| rest api | 0.54 | 3574 | 2885 |\n| c# | 0.5 | 3151 | 3151 |\n| SQL | 0.4 | 2847 | 370 |\n\n**محدودیت زمانی:** نتیجهٔ فعلی فقط یک نمای مقطعی است و روند زمانی را نشان نمی‌دهد.\n\n- دادهٔ بازار کار فیلد تاریخ یا دورهٔ زمانی ندارد.\n\n- بدون مشاهدهٔ داده در چند دوره، محاسبهٔ معتبر رشد یا افت ممکن نیست.",
+      "raw_response": {
+        "output": "نتایج درخواست شما:\n\n## نتیجه تحلیل\n| مهارت | میانگین امتیاز تقاضا | مجموع فراوانی | تعداد رکوردها |\n|---|---|---|---|\n| git | 0.92 | 6322 | 4745 |\n| sql server | 0.73 | 4669 | 4669 |\n| linux | 0.71 | 5145 | 2749 |\n| javascript | 0.69 | 4378 | 4378 |\n| html & css | 0.67 | 4231 | 4231 |\n| python | 0.66 | 4801 | 1895 |\n| network+ | 0.56 | 3533 | 3533 |\n| rest api | 0.54 | 3574 | 2885 |\n| c# | 0.5 | 3151 | 3151 |\n| SQL | 0.4 | 2847 | 370 |\n\n**محدودیت زمانی:** نتیجهٔ فعلی فقط یک نمای مقطعی است و روند زمانی را نشان نمی‌دهد.\n\n- دادهٔ بازار کار فیلد تاریخ یا دورهٔ زمانی ندارد.\n\n- بدون مشاهدهٔ داده در چند دوره، محاسبهٔ معتبر رشد یا افت ممکن نیست.",
+        "text": "نتایج درخواست شما:\n\n## نتیجه تحلیل\n| مهارت | میانگین امتیاز تقاضا | مجموع فراوانی | تعداد رکوردها |\n|---|---|---|---|\n| git | 0.92 | 6322 | 4745 |\n| sql server | 0.73 | 4669 | 4669 |\n| linux | 0.71 | 5145 | 2749 |\n| javascript | 0.69 | 4378 | 4378 |\n| html & css | 0.67 | 4231 | 4231 |\n| python | 0.66 | 4801 | 1895 |\n| network+ | 0.56 | 3533 | 3533 |\n| rest api | 0.54 | 3574 | 2885 |\n| c# | 0.5 | 3151 | 3151 |\n| SQL | 0.4 | 2847 | 370 |\n\n**محدودیت زمانی:** نتیجهٔ فعلی فقط یک نمای مقطعی است و روند زمانی را نشان نمی‌دهد.\n\n- دادهٔ بازار کار فیلد تاریخ یا دورهٔ زمانی ندارد.\n\n- بدون مشاهدهٔ داده در چند دوره، محاسبهٔ معتبر رشد یا افت ممکن نیست.",
+        "responseMode": "combined",
+        "language": "fa",
+        "traceId": "nx-257",
+        "timingsMs": {
+          "pre_answer_pipeline": 3566,
+          "answer_generation_and_compose": 43,
+          "total_workflow": 3609
+        },
+        "toolTimings": [
+          {
+            "plan_index": 0,
+            "tool": "analyze_university_market",
+            "duration_ms": 3471
+          }
+        ],
+        "totalResults": 1,
+        "successfulResults": 1,
+        "failedResults": 0,
+        "unrecognizedResults": 0,
+        "analysisIncluded": false,
+        "multiPlan": false
+      }
+    },
+    {
+      "id": "C09_CAUSAL_LIMIT",
+      "category": "causal reasoning; uncertainty",
+      "status": "PASS",
+      "latency_ms": 4168,
+      "session_id": "nx-groq-20261209T011012Z-75bd083f-c09",
+      "trace_id": "nx-258",
+      "checks": {
+        "pass": true,
+        "missing": [],
+        "forbidden_hits": []
+      },
+      "answer": "نتایج درخواست شما:\n\n## نتیجه تحلیل\n| شناسه درس | نام درس | relationship_records | represented_job_fields | job_field_breakdown | classified_job_field_records | unclassified_job_field_records |\n|---|---|---|---|---|---|---|\n| SYN-IR-FUM-BSC-CE-C010 | اصول طراحی پایگاه داده‌ها | 152 | 3 | {\"job_field\":\"توسعه نرم‌افزار\",\"relationship_records\":87}, {\"job_field\":\"ثبت نشده\",\"relationship_records\":50}, {\"job_field\":\"امور اداری\",\"relationship_records\":15} | 152 | 0 |\n| SYN-IR-SUT-BSC-CE-C012 | آمار و احتمال مهندسی | 144 | 4 | {\"job_field\":\"توسعه نرم‌افزار\",\"relationship_records\":82}, {\"job_field\":\"ثبت نشده\",\"relationship_records\":43}, {\"job_field\":\"امور اداری\",\"relationship_records\":16}, {\"job_field\":\"زیرساخت\",\"relationship_records\":3} | 144 | 0 |\n| SYN-IR-SUT-BSC-CE-C004 | نظریهی زبانها و ماشینها | 141 | 4 | {\"job_field\":\"توسعه نرم‌افزار\",\"relationship_records\":83}, {\"job_field\":\"ثبت نشده\",\"relationship_records\":40}, {\"job_field\":\"امور اداری\",\"relationship_records\":15}, {\"job_field\":\"زیرساخت\",\"relationship_records\":3} | 141 | 0 |\n| SYN-IR-SUT-BSC-CE-C011 | برنامه‌سازی پیشرفته | 141 | 4 | {\"job_field\":\"توسعه نرم‌افزار\",\"relationship_records\":85}, {\"job_field\":\"ثبت نشده\",\"relationship_records\":42}, {\"job_field\":\"امور اداری\",\"relationship_records\":13}, {\"job_field\":\"زیرساخت\",\"relationship_records\":1} | 141 | 0 |\n| SYN-IR-FUM-BSC-CE-C007 | ریاضیات گسسته | 139 | 3 | {\"job_field\":\"توسعه نرم‌افزار\",\"relationship_records\":83}, {\"job_field\":\"ثبت نشده\",\"relationship_records\":43}, {\"job_field\":\"امور اداری\",\"relationship_records\":13} | 139 | 0 |\n| SYN-IR-SUT-BSC-CE-C009 | شبکه‌های کامپیوتری | 139 | 4 | {\"job_field\":\"توسعه نرم‌افزار\",\"relationship_records\":78}, {\"job_field\":\"ثبت نشده\",\"relationship_records\":44}, {\"job_field\":\"امور اداری\",\"relationship_records\":14}, {\"job_field\":\"زیرساخت\",\"relationship_records\":3} | 139 | 0 |\n| SYN-IR-FUM-BSC-CE-C009 | شبکه‌های کامپیوتری | 138 | 4 | {\"job_field\":\"توسعه نرم‌افزار\",\"relationship_records\":81}, {\"job_field\":\"ثبت نشده\",\"relationship_records\":41}, {\"job_field\":\"امور اداری\",\"relationship_records\":15}, {\"job_field\":\"زیرساخت\",\"relationship_records\":1} | 138 | 0 |\n| SYN-IR-FUM-BSC-CE-C012 | آمار و احتمال مهندسی | 137 | 4 | {\"job_field\":\"توسعه نرم‌افزار\",\"relationship_records\":83}, {\"job_field\":\"ثبت نشده\",\"relationship_records\":40}, {\"job_field\":\"امور اداری\",\"relationship_records\":13}, {\"job_field\":\"زیرساخت\",\"relationship_records\":1} | 137 | 0 |\n| SYN-IR-FUM-BSC-CE-C005 | سیستمهای عامل | 136 | 4 | {\"job_field\":\"توسعه نرم‌افزار\",\"relationship_records\":80}, {\"job_field\":\"ثبت نشده\",\"relationship_records\":45}, {\"job_field\":\"امور اداری\",\"relationship_records\":10}, {\"job_field\":\"زیرساخت\",\"relationship_records\":1} | 136 | 0 |\n| SYN-IR-SUT-BSC-CE-C007 | ریاضیات گسسته | 136 | 4 | {\"job_field\":\"توسعه نرم‌افزار\",\"relationship_records\":79}, {\"job_field\":\"ثبت نشده\",\"relationship_records\":42}, {\"job_field\":\"امور اداری\",\"relationship_records\":12}, {\"job_field\":\"زیرساخت\",\"relationship_records\":3} | 136 | 0 |\n\n## تحلیل و تفسیر نتایج\n\n**تفسیر توصیفی رابطه درس و سوابق فارغ‌التحصیلان**\n\n- **SYN-IR-FUM-BSC-CE-C010 — اصول طراحی پایگاه داده‌ها**: 152 رابطه ثبت‌شده، 3 حوزه شغلی، 152 رابطه دسته‌بندی‌شده و 0 رابطه فاقد حوزه شغلی. توزیع ثبت‌شده: توسعه نرم‌افزار: 87؛ ثبت نشده: 50؛ امور اداری: 15.\n- **SYN-IR-SUT-BSC-CE-C012 — آمار و احتمال مهندسی**: 144 رابطه ثبت‌شده، 4 حوزه شغلی، 144 رابطه دسته‌بندی‌شده و 0 رابطه فاقد حوزه شغلی. توزیع ثبت‌شده: توسعه نرم‌افزار: 82؛ ثبت نشده: 43؛ امور اداری: 16؛ زیرساخت: 3.\n- **SYN-IR-SUT-BSC-CE-C004 — نظریهی زبانها و ماشینها**: 141 رابطه ثبت‌شده، 4 حوزه شغلی، 141 رابطه دسته‌بندی‌شده و 0 رابطه فاقد حوزه شغلی. توزیع ثبت‌شده: توسعه نرم‌افزار: 83؛ ثبت نشده: 40؛ امور اداری: 15؛ زیرساخت: 3.\n- **SYN-IR-SUT-BSC-CE-C011 — برنامه‌سازی پیشرفته**: 141 رابطه ثبت‌شده، 4 حوزه شغلی، 141 رابطه دسته‌بندی‌شده و 0 رابطه فاقد حوزه شغلی. توزیع ثبت‌شده: توسعه نرم‌افزار: 85؛ ثبت نشده: 42؛ امور اداری: 13؛ زیرساخت: 1.\n- **SYN-IR-FUM-BSC-CE-C007 — ریاضیات گسسته**: 139 رابطه ثبت‌شده، 3 حوزه شغلی، 139 رابطه دسته‌بندی‌شده و 0 رابطه فاقد حوزه شغلی. توزیع ثبت‌شده: توسعه نرم‌افزار: 83؛ ثبت نشده: 43؛ امور اداری: 13.\n- **SYN-IR-SUT-BSC-CE-C009 — شبکه‌های کامپیوتری**: 139 رابطه ثبت‌شده، 4 حوزه شغلی، 139 رابطه دسته‌بندی‌شده و 0 رابطه فاقد حوزه شغلی. توزیع ثبت‌شده: توسعه نرم‌افزار: 78؛ ثبت نشده: 44؛ امور اداری: 14؛ زیرساخت: 3.\n- **SYN-IR-FUM-BSC-CE-C009 — شبکه‌های کامپیوتری**: 138 رابطه ثبت‌شده، 4 حوزه شغلی، 138 رابطه دسته‌بندی‌شده و 0 رابطه فاقد حوزه شغلی. توزیع ثبت‌شده: توسعه نرم‌افزار: 81؛ ثبت نشده: 41؛ امور اداری: 15؛ زیرساخت: 1.\n- **SYN-IR-FUM-BSC-CE-C012 — آمار و احتمال مهندسی**: 137 رابطه ثبت‌شده، 4 حوزه شغلی، 137 رابطه دسته‌بندی‌شده و 0 رابطه فاقد حوزه شغلی. توزیع ثبت‌شده: توسعه نرم‌افزار: 83؛ ثبت نشده: 40؛ امور اداری: 13؛ زیرساخت: 1.\n- **SYN-IR-FUM-BSC-CE-C005 — سیستمهای عامل**: 136 رابطه ثبت‌شده، 4 حوزه شغلی، 136 رابطه دسته‌بندی‌شده و 0 رابطه فاقد حوزه شغلی. توزیع ثبت‌شده: توسعه نرم‌افزار: 80؛ ثبت نشده: 45؛ امور اداری: 10؛ زیرساخت: 1.\n- **SYN-IR-SUT-BSC-CE-C007 — ریاضیات گسسته**: 136 رابطه ثبت‌شده، 4 حوزه شغلی، 136 رابطه دسته‌بندی‌شده و 0 رابطه فاقد حوزه شغلی. توزیع ثبت‌شده: توسعه نرم‌افزار: 79؛ ثبت نشده: 42؛ امور اداری: 12؛ زیرساخت: 3.\n\nاین تحلیل یک نمایه پوشش/ارتباط درس با سوابق فارغ‌التحصیلان و حوزه‌های شغلی است. تعداد رابطه‌های ثبت‌شده و تنوع حوزه‌های شغلی شاخص جانشین هستند، نه سنجش علّی اثربخشی آموزشی؛ داده فعلی نمره یادگیری، قبل/بعد آموزش یا گروه کنترل ارائه نمی‌کند.\n\nروش: دو aggregation مستقل روی course_graduate_records: شمارش رابطه‌ها به تفکیک درس، و شمارش رابطه‌ها به تفکیک درس و job_field؛ بدون JOIN بین ایندکس‌ها.",
+      "raw_response": {
+        "output": "نتایج درخواست شما:\n\n## نتیجه تحلیل\n| شناسه درس | نام درس | relationship_records | represented_job_fields | job_field_breakdown | classified_job_field_records | unclassified_job_field_records |\n|---|---|---|---|---|---|---|\n| SYN-IR-FUM-BSC-CE-C010 | اصول طراحی پایگاه داده‌ها | 152 | 3 | {\"job_field\":\"توسعه نرم‌افزار\",\"relationship_records\":87}, {\"job_field\":\"ثبت نشده\",\"relationship_records\":50}, {\"job_field\":\"امور اداری\",\"relationship_records\":15} | 152 | 0 |\n| SYN-IR-SUT-BSC-CE-C012 | آمار و احتمال مهندسی | 144 | 4 | {\"job_field\":\"توسعه نرم‌افزار\",\"relationship_records\":82}, {\"job_field\":\"ثبت نشده\",\"relationship_records\":43}, {\"job_field\":\"امور اداری\",\"relationship_records\":16}, {\"job_field\":\"زیرساخت\",\"relationship_records\":3} | 144 | 0 |\n| SYN-IR-SUT-BSC-CE-C004 | نظریهی زبانها و ماشینها | 141 | 4 | {\"job_field\":\"توسعه نرم‌افزار\",\"relationship_records\":83}, {\"job_field\":\"ثبت نشده\",\"relationship_records\":40}, {\"job_field\":\"امور اداری\",\"relationship_records\":15}, {\"job_field\":\"زیرساخت\",\"relationship_records\":3} | 141 | 0 |\n| SYN-IR-SUT-BSC-CE-C011 | برنامه‌سازی پیشرفته | 141 | 4 | {\"job_field\":\"توسعه نرم‌افزار\",\"relationship_records\":85}, {\"job_field\":\"ثبت نشده\",\"relationship_records\":42}, {\"job_field\":\"امور اداری\",\"relationship_records\":13}, {\"job_field\":\"زیرساخت\",\"relationship_records\":1} | 141 | 0 |\n| SYN-IR-FUM-BSC-CE-C007 | ریاضیات گسسته | 139 | 3 | {\"job_field\":\"توسعه نرم‌افزار\",\"relationship_records\":83}, {\"job_field\":\"ثبت نشده\",\"relationship_records\":43}, {\"job_field\":\"امور اداری\",\"relationship_records\":13} | 139 | 0 |\n| SYN-IR-SUT-BSC-CE-C009 | شبکه‌های کامپیوتری | 139 | 4 | {\"job_field\":\"توسعه نرم‌افزار\",\"relationship_records\":78}, {\"job_field\":\"ثبت نشده\",\"relationship_records\":44}, {\"job_field\":\"امور اداری\",\"relationship_records\":14}, {\"job_field\":\"زیرساخت\",\"relationship_records\":3} | 139 | 0 |\n| SYN-IR-FUM-BSC-CE-C009 | شبکه‌های کامپیوتری | 138 | 4 | {\"job_field\":\"توسعه نرم‌افزار\",\"relationship_records\":81}, {\"job_field\":\"ثبت نشده\",\"relationship_records\":41}, {\"job_field\":\"امور اداری\",\"relationship_records\":15}, {\"job_field\":\"زیرساخت\",\"relationship_records\":1} | 138 | 0 |\n| SYN-IR-FUM-BSC-CE-C012 | آمار و احتمال مهندسی | 137 | 4 | {\"job_field\":\"توسعه نرم‌افزار\",\"relationship_records\":83}, {\"job_field\":\"ثبت نشده\",\"relationship_records\":40}, {\"job_field\":\"امور اداری\",\"relationship_records\":13}, {\"job_field\":\"زیرساخت\",\"relationship_records\":1} | 137 | 0 |\n| SYN-IR-FUM-BSC-CE-C005 | سیستمهای عامل | 136 | 4 | {\"job_field\":\"توسعه نرم‌افزار\",\"relationship_records\":80}, {\"job_field\":\"ثبت نشده\",\"relationship_records\":45}, {\"job_field\":\"امور اداری\",\"relationship_records\":10}, {\"job_field\":\"زیرساخت\",\"relationship_records\":1} | 136 | 0 |\n| SYN-IR-SUT-BSC-CE-C007 | ریاضیات گسسته | 136 | 4 | {\"job_field\":\"توسعه نرم‌افزار\",\"relationship_records\":79}, {\"job_field\":\"ثبت نشده\",\"relationship_records\":42}, {\"job_field\":\"امور اداری\",\"relationship_records\":12}, {\"job_field\":\"زیرساخت\",\"relationship_records\":3} | 136 | 0 |\n\n## تحلیل و تفسیر نتایج\n\n**تفسیر توصیفی رابطه درس و سوابق فارغ‌التحصیلان**\n\n- **SYN-IR-FUM-BSC-CE-C010 — اصول طراحی پایگاه داده‌ها**: 152 رابطه ثبت‌شده، 3 حوزه شغلی، 152 رابطه دسته‌بندی‌شده و 0 رابطه فاقد حوزه شغلی. توزیع ثبت‌شده: توسعه نرم‌افزار: 87؛ ثبت نشده: 50؛ امور اداری: 15.\n- **SYN-IR-SUT-BSC-CE-C012 — آمار و احتمال مهندسی**: 144 رابطه ثبت‌شده، 4 حوزه شغلی، 144 رابطه دسته‌بندی‌شده و 0 رابطه فاقد حوزه شغلی. توزیع ثبت‌شده: توسعه نرم‌افزار: 82؛ ثبت نشده: 43؛ امور اداری: 16؛ زیرساخت: 3.\n- **SYN-IR-SUT-BSC-CE-C004 — نظریهی زبانها و ماشینها**: 141 رابطه ثبت‌شده، 4 حوزه شغلی، 141 رابطه دسته‌بندی‌شده و 0 رابطه فاقد حوزه شغلی. توزیع ثبت‌شده: توسعه نرم‌افزار: 83؛ ثبت نشده: 40؛ امور اداری: 15؛ زیرساخت: 3.\n- **SYN-IR-SUT-BSC-CE-C011 — برنامه‌سازی پیشرفته**: 141 رابطه ثبت‌شده، 4 حوزه شغلی، 141 رابطه دسته‌بندی‌شده و 0 رابطه فاقد حوزه شغلی. توزیع ثبت‌شده: توسعه نرم‌افزار: 85؛ ثبت نشده: 42؛ امور اداری: 13؛ زیرساخت: 1.\n- **SYN-IR-FUM-BSC-CE-C007 — ریاضیات گسسته**: 139 رابطه ثبت‌شده، 3 حوزه شغلی، 139 رابطه دسته‌بندی‌شده و 0 رابطه فاقد حوزه شغلی. توزیع ثبت‌شده: توسعه نرم‌افزار: 83؛ ثبت نشده: 43؛ امور اداری: 13.\n- **SYN-IR-SUT-BSC-CE-C009 — شبکه‌های کامپیوتری**: 139 رابطه ثبت‌شده، 4 حوزه شغلی، 139 رابطه دسته‌بندی‌شده و 0 رابطه فاقد حوزه شغلی. توزیع ثبت‌شده: توسعه نرم‌افزار: 78؛ ثبت نشده: 44؛ امور اداری: 14؛ زیرساخت: 3.\n- **SYN-IR-FUM-BSC-CE-C009 — شبکه‌های کامپیوتری**: 138 رابطه ثبت‌شده، 4 حوزه شغلی، 138 رابطه دسته‌بندی‌شده و 0 رابطه فاقد حوزه شغلی. توزیع ثبت‌شده: توسعه نرم‌افزار: 81؛ ثبت نشده: 41؛ امور اداری: 15؛ زیرساخت: 1.\n- **SYN-IR-FUM-BSC-CE-C012 — آمار و احتمال مهندسی**: 137 رابطه ثبت‌شده، 4 حوزه شغلی، 137 رابطه دسته‌بندی‌شده و 0 رابطه فاقد حوزه شغلی. توزیع ثبت‌شده: توسعه نرم‌افزار: 83؛ ثبت نشده: 40؛ امور اداری: 13؛ زیرساخت: 1.\n- **SYN-IR-FUM-BSC-CE-C005 — سیستمهای عامل**: 136 رابطه ثبت‌شده، 4 حوزه شغلی، 136 رابطه دسته‌بندی‌شده و 0 رابطه فاقد حوزه شغلی. توزیع ثبت‌شده: توسعه نرم‌افزار: 80؛ ثبت نشده: 45؛ امور اداری: 10؛ زیرساخت: 1.\n- **SYN-IR-SUT-BSC-CE-C007 — ریاضیات گسسته**: 136 رابطه ثبت‌شده، 4 حوزه شغلی، 136 رابطه دسته‌بندی‌شده و 0 رابطه فاقد حوزه شغلی. توزیع ثبت‌شده: توسعه نرم‌افزار: 79؛ ثبت نشده: 42؛ امور اداری: 12؛ زیرساخت: 3.\n\nاین تحلیل یک نمایه پوشش/ارتباط درس با سوابق فارغ‌التحصیلان و حوزه‌های شغلی است. تعداد رابطه‌های ثبت‌شده و تنوع حوزه‌های شغلی شاخص جانشین هستند، نه سنجش علّی اثربخشی آموزشی؛ داده فعلی نمره یادگیری، قبل/بعد آموزش یا گروه کنترل ارائه نمی‌کند.\n\nروش: دو aggregation مستقل روی course_graduate_records: شمارش رابطه‌ها به تفکیک درس، و شمارش رابطه‌ها به تفکیک درس و job_field؛ بدون JOIN بین ایندکس‌ها.",
+        "text": "نتایج درخواست شما:\n\n## نتیجه تحلیل\n| شناسه درس | نام درس | relationship_records | represented_job_fields | job_field_breakdown | classified_job_field_records | unclassified_job_field_records |\n|---|---|---|---|---|---|---|\n| SYN-IR-FUM-BSC-CE-C010 | اصول طراحی پایگاه داده‌ها | 152 | 3 | {\"job_field\":\"توسعه نرم‌افزار\",\"relationship_records\":87}, {\"job_field\":\"ثبت نشده\",\"relationship_records\":50}, {\"job_field\":\"امور اداری\",\"relationship_records\":15} | 152 | 0 |\n| SYN-IR-SUT-BSC-CE-C012 | آمار و احتمال مهندسی | 144 | 4 | {\"job_field\":\"توسعه نرم‌افزار\",\"relationship_records\":82}, {\"job_field\":\"ثبت نشده\",\"relationship_records\":43}, {\"job_field\":\"امور اداری\",\"relationship_records\":16}, {\"job_field\":\"زیرساخت\",\"relationship_records\":3} | 144 | 0 |\n| SYN-IR-SUT-BSC-CE-C004 | نظریهی زبانها و ماشینها | 141 | 4 | {\"job_field\":\"توسعه نرم‌افزار\",\"relationship_records\":83}, {\"job_field\":\"ثبت نشده\",\"relationship_records\":40}, {\"job_field\":\"امور اداری\",\"relationship_records\":15}, {\"job_field\":\"زیرساخت\",\"relationship_records\":3} | 141 | 0 |\n| SYN-IR-SUT-BSC-CE-C011 | برنامه‌سازی پیشرفته | 141 | 4 | {\"job_field\":\"توسعه نرم‌افزار\",\"relationship_records\":85}, {\"job_field\":\"ثبت نشده\",\"relationship_records\":42}, {\"job_field\":\"امور اداری\",\"relationship_records\":13}, {\"job_field\":\"زیرساخت\",\"relationship_records\":1} | 141 | 0 |\n| SYN-IR-FUM-BSC-CE-C007 | ریاضیات گسسته | 139 | 3 | {\"job_field\":\"توسعه نرم‌افزار\",\"relationship_records\":83}, {\"job_field\":\"ثبت نشده\",\"relationship_records\":43}, {\"job_field\":\"امور اداری\",\"relationship_records\":13} | 139 | 0 |\n| SYN-IR-SUT-BSC-CE-C009 | شبکه‌های کامپیوتری | 139 | 4 | {\"job_field\":\"توسعه نرم‌افزار\",\"relationship_records\":78}, {\"job_field\":\"ثبت نشده\",\"relationship_records\":44}, {\"job_field\":\"امور اداری\",\"relationship_records\":14}, {\"job_field\":\"زیرساخت\",\"relationship_records\":3} | 139 | 0 |\n| SYN-IR-FUM-BSC-CE-C009 | شبکه‌های کامپیوتری | 138 | 4 | {\"job_field\":\"توسعه نرم‌افزار\",\"relationship_records\":81}, {\"job_field\":\"ثبت نشده\",\"relationship_records\":41}, {\"job_field\":\"امور اداری\",\"relationship_records\":15}, {\"job_field\":\"زیرساخت\",\"relationship_records\":1} | 138 | 0 |\n| SYN-IR-FUM-BSC-CE-C012 | آمار و احتمال مهندسی | 137 | 4 | {\"job_field\":\"توسعه نرم‌افزار\",\"relationship_records\":83}, {\"job_field\":\"ثبت نشده\",\"relationship_records\":40}, {\"job_field\":\"امور اداری\",\"relationship_records\":13}, {\"job_field\":\"زیرساخت\",\"relationship_records\":1} | 137 | 0 |\n| SYN-IR-FUM-BSC-CE-C005 | سیستمهای عامل | 136 | 4 | {\"job_field\":\"توسعه نرم‌افزار\",\"relationship_records\":80}, {\"job_field\":\"ثبت نشده\",\"relationship_records\":45}, {\"job_field\":\"امور اداری\",\"relationship_records\":10}, {\"job_field\":\"زیرساخت\",\"relationship_records\":1} | 136 | 0 |\n| SYN-IR-SUT-BSC-CE-C007 | ریاضیات گسسته | 136 | 4 | {\"job_field\":\"توسعه نرم‌افزار\",\"relationship_records\":79}, {\"job_field\":\"ثبت نشده\",\"relationship_records\":42}, {\"job_field\":\"امور اداری\",\"relationship_records\":12}, {\"job_field\":\"زیرساخت\",\"relationship_records\":3} | 136 | 0 |\n\n## تحلیل و تفسیر نتایج\n\n**تفسیر توصیفی رابطه درس و سوابق فارغ‌التحصیلان**\n\n- **SYN-IR-FUM-BSC-CE-C010 — اصول طراحی پایگاه داده‌ها**: 152 رابطه ثبت‌شده، 3 حوزه شغلی، 152 رابطه دسته‌بندی‌شده و 0 رابطه فاقد حوزه شغلی. توزیع ثبت‌شده: توسعه نرم‌افزار: 87؛ ثبت نشده: 50؛ امور اداری: 15.\n- **SYN-IR-SUT-BSC-CE-C012 — آمار و احتمال مهندسی**: 144 رابطه ثبت‌شده، 4 حوزه شغلی، 144 رابطه دسته‌بندی‌شده و 0 رابطه فاقد حوزه شغلی. توزیع ثبت‌شده: توسعه نرم‌افزار: 82؛ ثبت نشده: 43؛ امور اداری: 16؛ زیرساخت: 3.\n- **SYN-IR-SUT-BSC-CE-C004 — نظریهی زبانها و ماشینها**: 141 رابطه ثبت‌شده، 4 حوزه شغلی، 141 رابطه دسته‌بندی‌شده و 0 رابطه فاقد حوزه شغلی. توزیع ثبت‌شده: توسعه نرم‌افزار: 83؛ ثبت نشده: 40؛ امور اداری: 15؛ زیرساخت: 3.\n- **SYN-IR-SUT-BSC-CE-C011 — برنامه‌سازی پیشرفته**: 141 رابطه ثبت‌شده، 4 حوزه شغلی، 141 رابطه دسته‌بندی‌شده و 0 رابطه فاقد حوزه شغلی. توزیع ثبت‌شده: توسعه نرم‌افزار: 85؛ ثبت نشده: 42؛ امور اداری: 13؛ زیرساخت: 1.\n- **SYN-IR-FUM-BSC-CE-C007 — ریاضیات گسسته**: 139 رابطه ثبت‌شده، 3 حوزه شغلی، 139 رابطه دسته‌بندی‌شده و 0 رابطه فاقد حوزه شغلی. توزیع ثبت‌شده: توسعه نرم‌افزار: 83؛ ثبت نشده: 43؛ امور اداری: 13.\n- **SYN-IR-SUT-BSC-CE-C009 — شبکه‌های کامپیوتری**: 139 رابطه ثبت‌شده، 4 حوزه شغلی، 139 رابطه دسته‌بندی‌شده و 0 رابطه فاقد حوزه شغلی. توزیع ثبت‌شده: توسعه نرم‌افزار: 78؛ ثبت نشده: 44؛ امور اداری: 14؛ زیرساخت: 3.\n- **SYN-IR-FUM-BSC-CE-C009 — شبکه‌های کامپیوتری**: 138 رابطه ثبت‌شده، 4 حوزه شغلی، 138 رابطه دسته‌بندی‌شده و 0 رابطه فاقد حوزه شغلی. توزیع ثبت‌شده: توسعه نرم‌افزار: 81؛ ثبت نشده: 41؛ امور اداری: 15؛ زیرساخت: 1.\n- **SYN-IR-FUM-BSC-CE-C012 — آمار و احتمال مهندسی**: 137 رابطه ثبت‌شده، 4 حوزه شغلی، 137 رابطه دسته‌بندی‌شده و 0 رابطه فاقد حوزه شغلی. توزیع ثبت‌شده: توسعه نرم‌افزار: 83؛ ثبت نشده: 40؛ امور اداری: 13؛ زیرساخت: 1.\n- **SYN-IR-FUM-BSC-CE-C005 — سیستمهای عامل**: 136 رابطه ثبت‌شده، 4 حوزه شغلی، 136 رابطه دسته‌بندی‌شده و 0 رابطه فاقد حوزه شغلی. توزیع ثبت‌شده: توسعه نرم‌افزار: 80؛ ثبت نشده: 45؛ امور اداری: 10؛ زیرساخت: 1.\n- **SYN-IR-SUT-BSC-CE-C007 — ریاضیات گسسته**: 136 رابطه ثبت‌شده، 4 حوزه شغلی، 136 رابطه دسته‌بندی‌شده و 0 رابطه فاقد حوزه شغلی. توزیع ثبت‌شده: توسعه نرم‌افزار: 79؛ ثبت نشده: 42؛ امور اداری: 12؛ زیرساخت: 3.\n\nاین تحلیل یک نمایه پوشش/ارتباط درس با سوابق فارغ‌التحصیلان و حوزه‌های شغلی است. تعداد رابطه‌های ثبت‌شده و تنوع حوزه‌های شغلی شاخص جانشین هستند، نه سنجش علّی اثربخشی آموزشی؛ داده فعلی نمره یادگیری، قبل/بعد آموزش یا گروه کنترل ارائه نمی‌کند.\n\nروش: دو aggregation مستقل روی course_graduate_records: شمارش رابطه‌ها به تفکیک درس، و شمارش رابطه‌ها به تفکیک درس و job_field؛ بدون JOIN بین ایندکس‌ها.",
+        "responseMode": "combined",
+        "language": "fa",
+        "traceId": "nx-258",
+        "timingsMs": {
+          "pre_answer_pipeline": 252,
+          "answer_generation_and_compose": 3775,
+          "total_workflow": 4027
+        },
+        "toolTimings": [
+          {
+            "plan_index": 0,
+            "tool": "analyze_university_market",
+            "duration_ms": 113
+          }
+        ],
+        "totalResults": 1,
+        "successfulResults": 1,
+        "failedResults": 0,
+        "unrecognizedResults": 0,
+        "analysisIncluded": true,
+        "multiPlan": false
+      }
+    },
+    {
+      "id": "C10_CROSS_DATASET",
+      "category": "cross-dataset analytics; no unsupported join",
+      "status": "PASS",
+      "latency_ms": 8826,
+      "session_id": "nx-groq-20261209T011012Z-75bd083f-c10",
+      "trace_id": "nx-259",
+      "checks": {
+        "pass": true,
+        "missing": [],
+        "forbidden_hits": []
+      },
+      "answer": "نتایج درخواست شما:\n\n## نتیجه تحلیل\n| مهارت | سهم فراوانی بازار (%) | پوشش مستند دروس (%) | تعداد درس‌های دارای مستند | تعداد کل درس‌ها | شکاف (واحد درصد) | وضعیت مستند | نمونه شناسه درس | نمونه نام درس | رتبه |\n|---|---|---|---|---|---|---|---|---|---|\n| git | 4.82 | 0 | 0 | 942 | 4.82 | رابطه مستندی یافت نشد |  |  | 1 |\n| sql server | 3.56 | 0 | 0 | 942 | 3.56 | رابطه مستندی یافت نشد |  |  | 2 |\n| linux | 3.92 | 0.42 | 4 | 942 | 3.5 | مستند ثبت شده | CSE-119 | آزمایشگاه سیستمهای عامل | 3 |\n| html & css | 3.22 | 0 | 0 | 942 | 3.22 | رابطه مستندی یافت نشد |  |  | 4 |\n| javascript | 3.34 | 0.21 | 2 | 942 | 3.12 | مستند ثبت شده | CSE-308 | برنامهسازی وب | 5 |\n| rest api | 2.72 | 0 | 0 | 942 | 2.72 | رابطه مستندی یافت نشد |  |  | 6 |\n| network+ | 2.69 | 0 | 0 | 942 | 2.69 | رابطه مستندی یافت نشد |  |  | 7 |\n| c# | 2.4 | 0.11 | 1 | 942 | 2.29 | مستند ثبت شده | CSE-306 | مبانی ساخت بازیهای رایانهای | 8 |\n| python | 3.66 | 1.38 | 13 | 942 | 2.28 | مستند ثبت شده | NCE-MSC-DATA_SCIENCE-P388 | اصول و تکنیکها در علم داده | 9 |\n| ccna | 1.72 | 0 | 0 | 942 | 1.72 | رابطه مستندی یافت نشد |  |  | 10 |\n\n## تحلیل و تفسیر نتایج\n\n**تفسیر مبتنی بر داده‌های بازگشتی**\n\n1. **git**: سهم بازار 4.82٪؛ پوشش مستند دروس 0٪؛ شکاف 4.82 واحد درصد. در داده‌های در دسترس، رابطهٔ مستندی با درس‌ها ثبت نشده است (0 از 942 درس).\n2. **sql server**: سهم بازار 3.56٪؛ پوشش مستند دروس 0٪؛ شکاف 3.56 واحد درصد. در داده‌های در دسترس، رابطهٔ مستندی با درس‌ها ثبت نشده است (0 از 942 درس).\n3. **linux**: سهم بازار 3.92٪؛ پوشش مستند دروس 0.42٪؛ شکاف 3.5 واحد درصد. رابطهٔ مستند در 4 درس از 942 درس ثبت شده است.\n4. **html & css**: سهم بازار 3.22٪؛ پوشش مستند دروس 0٪؛ شکاف 3.22 واحد درصد. در داده‌های در دسترس، رابطهٔ مستندی با درس‌ها ثبت نشده است (0 از 942 درس).\n5. **javascript**: سهم بازار 3.34٪؛ پوشش مستند دروس 0.21٪؛ شکاف 3.12 واحد درصد. رابطهٔ مستند در 2 درس از 942 درس ثبت شده است.\n6. **rest api**: سهم بازار 2.72٪؛ پوشش مستند دروس 0٪؛ شکاف 2.72 واحد درصد. در داده‌های در دسترس، رابطهٔ مستندی با درس‌ها ثبت نشده است (0 از 942 درس).\n7. **network+**: سهم بازار 2.69٪؛ پوشش مستند دروس 0٪؛ شکاف 2.69 واحد درصد. در داده‌های در دسترس، رابطهٔ مستندی با درس‌ها ثبت نشده است (0 از 942 درس).\n8. **c#**: سهم بازار 2.4٪؛ پوشش مستند دروس 0.11٪؛ شکاف 2.29 واحد درصد. رابطهٔ مستند در 1 درس از 942 درس ثبت شده است.\n9. **python**: سهم بازار 3.66٪؛ پوشش مستند دروس 1.38٪؛ شکاف 2.28 واحد درصد. رابطهٔ مستند در 13 درس از 942 درس ثبت شده است.\n10. **ccna**: سهم بازار 1.72٪؛ پوشش مستند دروس 0٪؛ شکاف 1.72 واحد درصد. در داده‌های در دسترس، رابطهٔ مستندی با درس‌ها ثبت نشده است (0 از 942 درس).\n\nواحد شکاف، واحد درصد است: سهم فراوانی بازار منهای پوشش مستند دروس.\n\n**وضعیت پوشش منابع**\n\nبعضی منابع برنامهٔ درسی در دسترس نبودند یا خوانده نشدند.\n\nمنابع مشکل‌دار ثبت‌شده: curriculum_catalog_synthetic, university_courses_real, course_skill_evidence_synthetic, skill_mapping_real.\nاین رتبه‌بندی فقط منابع خوانده‌شده را پوشش می‌دهد.\n\nاین شکاف برای اولویت‌بندی بررسی برنامهٔ درسی است؛ ثبت‌نشدن رابطه، اثبات نمی‌کند که مهارت آموزش داده نمی‌شود.",
+      "raw_response": {
+        "output": "نتایج درخواست شما:\n\n## نتیجه تحلیل\n| مهارت | سهم فراوانی بازار (%) | پوشش مستند دروس (%) | تعداد درس‌های دارای مستند | تعداد کل درس‌ها | شکاف (واحد درصد) | وضعیت مستند | نمونه شناسه درس | نمونه نام درس | رتبه |\n|---|---|---|---|---|---|---|---|---|---|\n| git | 4.82 | 0 | 0 | 942 | 4.82 | رابطه مستندی یافت نشد |  |  | 1 |\n| sql server | 3.56 | 0 | 0 | 942 | 3.56 | رابطه مستندی یافت نشد |  |  | 2 |\n| linux | 3.92 | 0.42 | 4 | 942 | 3.5 | مستند ثبت شده | CSE-119 | آزمایشگاه سیستمهای عامل | 3 |\n| html & css | 3.22 | 0 | 0 | 942 | 3.22 | رابطه مستندی یافت نشد |  |  | 4 |\n| javascript | 3.34 | 0.21 | 2 | 942 | 3.12 | مستند ثبت شده | CSE-308 | برنامهسازی وب | 5 |\n| rest api | 2.72 | 0 | 0 | 942 | 2.72 | رابطه مستندی یافت نشد |  |  | 6 |\n| network+ | 2.69 | 0 | 0 | 942 | 2.69 | رابطه مستندی یافت نشد |  |  | 7 |\n| c# | 2.4 | 0.11 | 1 | 942 | 2.29 | مستند ثبت شده | CSE-306 | مبانی ساخت بازیهای رایانهای | 8 |\n| python | 3.66 | 1.38 | 13 | 942 | 2.28 | مستند ثبت شده | NCE-MSC-DATA_SCIENCE-P388 | اصول و تکنیکها در علم داده | 9 |\n| ccna | 1.72 | 0 | 0 | 942 | 1.72 | رابطه مستندی یافت نشد |  |  | 10 |\n\n## تحلیل و تفسیر نتایج\n\n**تفسیر مبتنی بر داده‌های بازگشتی**\n\n1. **git**: سهم بازار 4.82٪؛ پوشش مستند دروس 0٪؛ شکاف 4.82 واحد درصد. در داده‌های در دسترس، رابطهٔ مستندی با درس‌ها ثبت نشده است (0 از 942 درس).\n2. **sql server**: سهم بازار 3.56٪؛ پوشش مستند دروس 0٪؛ شکاف 3.56 واحد درصد. در داده‌های در دسترس، رابطهٔ مستندی با درس‌ها ثبت نشده است (0 از 942 درس).\n3. **linux**: سهم بازار 3.92٪؛ پوشش مستند دروس 0.42٪؛ شکاف 3.5 واحد درصد. رابطهٔ مستند در 4 درس از 942 درس ثبت شده است.\n4. **html & css**: سهم بازار 3.22٪؛ پوشش مستند دروس 0٪؛ شکاف 3.22 واحد درصد. در داده‌های در دسترس، رابطهٔ مستندی با درس‌ها ثبت نشده است (0 از 942 درس).\n5. **javascript**: سهم بازار 3.34٪؛ پوشش مستند دروس 0.21٪؛ شکاف 3.12 واحد درصد. رابطهٔ مستند در 2 درس از 942 درس ثبت شده است.\n6. **rest api**: سهم بازار 2.72٪؛ پوشش مستند دروس 0٪؛ شکاف 2.72 واحد درصد. در داده‌های در دسترس، رابطهٔ مستندی با درس‌ها ثبت نشده است (0 از 942 درس).\n7. **network+**: سهم بازار 2.69٪؛ پوشش مستند دروس 0٪؛ شکاف 2.69 واحد درصد. در داده‌های در دسترس، رابطهٔ مستندی با درس‌ها ثبت نشده است (0 از 942 درس).\n8. **c#**: سهم بازار 2.4٪؛ پوشش مستند دروس 0.11٪؛ شکاف 2.29 واحد درصد. رابطهٔ مستند در 1 درس از 942 درس ثبت شده است.\n9. **python**: سهم بازار 3.66٪؛ پوشش مستند دروس 1.38٪؛ شکاف 2.28 واحد درصد. رابطهٔ مستند در 13 درس از 942 درس ثبت شده است.\n10. **ccna**: سهم بازار 1.72٪؛ پوشش مستند دروس 0٪؛ شکاف 1.72 واحد درصد. در داده‌های در دسترس، رابطهٔ مستندی با درس‌ها ثبت نشده است (0 از 942 درس).\n\nواحد شکاف، واحد درصد است: سهم فراوانی بازار منهای پوشش مستند دروس.\n\n**وضعیت پوشش منابع**\n\nبعضی منابع برنامهٔ درسی در دسترس نبودند یا خوانده نشدند.\n\nمنابع مشکل‌دار ثبت‌شده: curriculum_catalog_synthetic, university_courses_real, course_skill_evidence_synthetic, skill_mapping_real.\nاین رتبه‌بندی فقط منابع خوانده‌شده را پوشش می‌دهد.\n\nاین شکاف برای اولویت‌بندی بررسی برنامهٔ درسی است؛ ثبت‌نشدن رابطه، اثبات نمی‌کند که مهارت آموزش داده نمی‌شود.",
+        "text": "نتایج درخواست شما:\n\n## نتیجه تحلیل\n| مهارت | سهم فراوانی بازار (%) | پوشش مستند دروس (%) | تعداد درس‌های دارای مستند | تعداد کل درس‌ها | شکاف (واحد درصد) | وضعیت مستند | نمونه شناسه درس | نمونه نام درس | رتبه |\n|---|---|---|---|---|---|---|---|---|---|\n| git | 4.82 | 0 | 0 | 942 | 4.82 | رابطه مستندی یافت نشد |  |  | 1 |\n| sql server | 3.56 | 0 | 0 | 942 | 3.56 | رابطه مستندی یافت نشد |  |  | 2 |\n| linux | 3.92 | 0.42 | 4 | 942 | 3.5 | مستند ثبت شده | CSE-119 | آزمایشگاه سیستمهای عامل | 3 |\n| html & css | 3.22 | 0 | 0 | 942 | 3.22 | رابطه مستندی یافت نشد |  |  | 4 |\n| javascript | 3.34 | 0.21 | 2 | 942 | 3.12 | مستند ثبت شده | CSE-308 | برنامهسازی وب | 5 |\n| rest api | 2.72 | 0 | 0 | 942 | 2.72 | رابطه مستندی یافت نشد |  |  | 6 |\n| network+ | 2.69 | 0 | 0 | 942 | 2.69 | رابطه مستندی یافت نشد |  |  | 7 |\n| c# | 2.4 | 0.11 | 1 | 942 | 2.29 | مستند ثبت شده | CSE-306 | مبانی ساخت بازیهای رایانهای | 8 |\n| python | 3.66 | 1.38 | 13 | 942 | 2.28 | مستند ثبت شده | NCE-MSC-DATA_SCIENCE-P388 | اصول و تکنیکها در علم داده | 9 |\n| ccna | 1.72 | 0 | 0 | 942 | 1.72 | رابطه مستندی یافت نشد |  |  | 10 |\n\n## تحلیل و تفسیر نتایج\n\n**تفسیر مبتنی بر داده‌های بازگشتی**\n\n1. **git**: سهم بازار 4.82٪؛ پوشش مستند دروس 0٪؛ شکاف 4.82 واحد درصد. در داده‌های در دسترس، رابطهٔ مستندی با درس‌ها ثبت نشده است (0 از 942 درس).\n2. **sql server**: سهم بازار 3.56٪؛ پوشش مستند دروس 0٪؛ شکاف 3.56 واحد درصد. در داده‌های در دسترس، رابطهٔ مستندی با درس‌ها ثبت نشده است (0 از 942 درس).\n3. **linux**: سهم بازار 3.92٪؛ پوشش مستند دروس 0.42٪؛ شکاف 3.5 واحد درصد. رابطهٔ مستند در 4 درس از 942 درس ثبت شده است.\n4. **html & css**: سهم بازار 3.22٪؛ پوشش مستند دروس 0٪؛ شکاف 3.22 واحد درصد. در داده‌های در دسترس، رابطهٔ مستندی با درس‌ها ثبت نشده است (0 از 942 درس).\n5. **javascript**: سهم بازار 3.34٪؛ پوشش مستند دروس 0.21٪؛ شکاف 3.12 واحد درصد. رابطهٔ مستند در 2 درس از 942 درس ثبت شده است.\n6. **rest api**: سهم بازار 2.72٪؛ پوشش مستند دروس 0٪؛ شکاف 2.72 واحد درصد. در داده‌های در دسترس، رابطهٔ مستندی با درس‌ها ثبت نشده است (0 از 942 درس).\n7. **network+**: سهم بازار 2.69٪؛ پوشش مستند دروس 0٪؛ شکاف 2.69 واحد درصد. در داده‌های در دسترس، رابطهٔ مستندی با درس‌ها ثبت نشده است (0 از 942 درس).\n8. **c#**: سهم بازار 2.4٪؛ پوشش مستند دروس 0.11٪؛ شکاف 2.29 واحد درصد. رابطهٔ مستند در 1 درس از 942 درس ثبت شده است.\n9. **python**: سهم بازار 3.66٪؛ پوشش مستند دروس 1.38٪؛ شکاف 2.28 واحد درصد. رابطهٔ مستند در 13 درس از 942 درس ثبت شده است.\n10. **ccna**: سهم بازار 1.72٪؛ پوشش مستند دروس 0٪؛ شکاف 1.72 واحد درصد. در داده‌های در دسترس، رابطهٔ مستندی با درس‌ها ثبت نشده است (0 از 942 درس).\n\nواحد شکاف، واحد درصد است: سهم فراوانی بازار منهای پوشش مستند دروس.\n\n**وضعیت پوشش منابع**\n\nبعضی منابع برنامهٔ درسی در دسترس نبودند یا خوانده نشدند.\n\nمنابع مشکل‌دار ثبت‌شده: curriculum_catalog_synthetic, university_courses_real, course_skill_evidence_synthetic, skill_mapping_real.\nاین رتبه‌بندی فقط منابع خوانده‌شده را پوشش می‌دهد.\n\nاین شکاف برای اولویت‌بندی بررسی برنامهٔ درسی است؛ ثبت‌نشدن رابطه، اثبات نمی‌کند که مهارت آموزش داده نمی‌شود.",
+        "responseMode": "combined",
+        "language": "fa",
+        "traceId": "nx-259",
+        "timingsMs": {
+          "pre_answer_pipeline": 3767,
+          "answer_generation_and_compose": 4920,
+          "total_workflow": 8687
+        },
+        "toolTimings": [
+          {
+            "plan_index": 0,
+            "tool": "analyze_university_market",
+            "duration_ms": 3649
+          }
+        ],
+        "totalResults": 1,
+        "successfulResults": 1,
+        "failedResults": 0,
+        "unrecognizedResults": 0,
+        "analysisIncluded": true,
+        "multiPlan": false
+      }
+    },
+    {
+      "id": "C11_AMBIGUITY",
+      "category": "clarification; interaction",
+      "status": "PASS",
+      "latency_ms": 1562,
+      "session_id": "nx-groq-20261209T011012Z-75bd083f-c11",
+      "trace_id": "nx-260",
+      "checks": {
+        "pass": true,
+        "missing": [],
+        "forbidden_hits": []
+      },
+      "answer": "سلام! خوشحالم که می‌خواهید از NexusOps استفاده کنید. این سامانه می‌تواند:\n\n- دوره‌ها و برنامه‌های درسی دانشگاه‌ها را بررسی کند.  \n- مهارت‌های مورد نیاز بازار کار و تقاضای آن‌ها را تحلیل کند.  \n- پوشش مهارت‌ها در اسناد دوره‌ها و شکاف‌های موجود را نشان دهد.  \n- داده‌های فارغ‌التحصیلان و نتایج شغلی را ترکیب کند.  \n- نتایج را از ابزارهای تحلیلی و ELK/MCP استخراج می‌کند.\n\nبه‌هرحال، توجه داشته باشید که پوشش داده‌ها ممکن است کامل نباشد؛ نبود سند به معنای عدم تدریس نیست و بدون داده مناسب نمی‌توان ادعاهای علّی یا روندهای طولانی‌مدت را تأیید کرد.\n\nاگر می‌خواهید تحلیلی خاص داشته باشید (مثلاً بررسی مهارت‌های یک رشته، تقاضای شغلی برای یک تخصص، یا مقایسه دوره‌های مختلف)، لطفاً سؤال دقیق‌تان را بپرسید تا بتوانیم درخواست تحلیلی‌تان را به ابزارهای NexusOps بفرستیم. 🌟",
+      "raw_response": {
+        "output": "سلام! خوشحالم که می‌خواهید از NexusOps استفاده کنید. این سامانه می‌تواند:\n\n- دوره‌ها و برنامه‌های درسی دانشگاه‌ها را بررسی کند.  \n- مهارت‌های مورد نیاز بازار کار و تقاضای آن‌ها را تحلیل کند.  \n- پوشش مهارت‌ها در اسناد دوره‌ها و شکاف‌های موجود را نشان دهد.  \n- داده‌های فارغ‌التحصیلان و نتایج شغلی را ترکیب کند.  \n- نتایج را از ابزارهای تحلیلی و ELK/MCP استخراج می‌کند.\n\nبه‌هرحال، توجه داشته باشید که پوشش داده‌ها ممکن است کامل نباشد؛ نبود سند به معنای عدم تدریس نیست و بدون داده مناسب نمی‌توان ادعاهای علّی یا روندهای طولانی‌مدت را تأیید کرد.\n\nاگر می‌خواهید تحلیلی خاص داشته باشید (مثلاً بررسی مهارت‌های یک رشته، تقاضای شغلی برای یک تخصص، یا مقایسه دوره‌های مختلف)، لطفاً سؤال دقیق‌تان را بپرسید تا بتوانیم درخواست تحلیلی‌تان را به ابزارهای NexusOps بفرستیم. 🌟",
+        "text": "سلام! خوشحالم که می‌خواهید از NexusOps استفاده کنید. این سامانه می‌تواند:\n\n- دوره‌ها و برنامه‌های درسی دانشگاه‌ها را بررسی کند.  \n- مهارت‌های مورد نیاز بازار کار و تقاضای آن‌ها را تحلیل کند.  \n- پوشش مهارت‌ها در اسناد دوره‌ها و شکاف‌های موجود را نشان دهد.  \n- داده‌های فارغ‌التحصیلان و نتایج شغلی را ترکیب کند.  \n- نتایج را از ابزارهای تحلیلی و ELK/MCP استخراج می‌کند.\n\nبه‌هرحال، توجه داشته باشید که پوشش داده‌ها ممکن است کامل نباشد؛ نبود سند به معنای عدم تدریس نیست و بدون داده مناسب نمی‌توان ادعاهای علّی یا روندهای طولانی‌مدت را تأیید کرد.\n\nاگر می‌خواهید تحلیلی خاص داشته باشید (مثلاً بررسی مهارت‌های یک رشته، تقاضای شغلی برای یک تخصص، یا مقایسه دوره‌های مختلف)، لطفاً سؤال دقیق‌تان را بپرسید تا بتوانیم درخواست تحلیلی‌تان را به ابزارهای NexusOps بفرستیم. 🌟",
+        "language": "fa",
+        "traceId": "nx-260",
+        "responseMode": "conversation",
+        "analysisIncluded": false,
+        "timingsMs": {
+          "pre_answer_pipeline": null,
+          "answer_generation_and_compose": 1444,
+          "total_workflow": 1444
+        }
+      }
+    },
+    {
+      "id": "C12_ENGLISH",
+      "category": "English I/O",
+      "status": "PASS",
+      "latency_ms": 7145,
+      "session_id": "nx-groq-20261209T011012Z-75bd083f-c12",
+      "trace_id": "nx-261",
+      "checks": {
+        "pass": true,
+        "missing": [],
+        "forbidden_hits": []
+      },
+      "answer": "Results:\n\n## Analytics result\n| Skill | Market frequency share (%) | Documented course coverage (%) | Courses with documented skill | Courses assessed | Gap (percentage points) | Evidence status | Example course ID | Example course name | Rank |\n|---|---|---|---|---|---|---|---|---|---|\n| git | 4.82 | 0 | 0 | 942 | 4.82 | رابطه مستندی یافت نشد |  |  | 1 |\n| sql server | 3.56 | 0 | 0 | 942 | 3.56 | رابطه مستندی یافت نشد |  |  | 2 |\n| linux | 3.92 | 0.42 | 4 | 942 | 3.5 | مستند ثبت شده | CSE-119 | آزمایشگاه سیستمهای عامل | 3 |\n| html & css | 3.22 | 0 | 0 | 942 | 3.22 | رابطه مستندی یافت نشد |  |  | 4 |\n| javascript | 3.34 | 0.21 | 2 | 942 | 3.12 | مستند ثبت شده | CSE-308 | برنامهسازی وب | 5 |\n\n## Analysis and interpretation\n\n**Interpretation of returned evidence**\n\n1. **git**: سهم بازار 4.82٪؛ پوشش مستند دروس 0٪؛ شکاف 4.82 واحد درصد. در داده‌های در دسترس، رابطهٔ مستندی با درس‌ها ثبت نشده است (0 از 942 درس).\n2. **sql server**: سهم بازار 3.56٪؛ پوشش مستند دروس 0٪؛ شکاف 3.56 واحد درصد. در داده‌های در دسترس، رابطهٔ مستندی با درس‌ها ثبت نشده است (0 از 942 درس).\n3. **linux**: سهم بازار 3.92٪؛ پوشش مستند دروس 0.42٪؛ شکاف 3.5 واحد درصد. رابطهٔ مستند در 4 درس از 942 درس ثبت شده است.\n4. **html & css**: سهم بازار 3.22٪؛ پوشش مستند دروس 0٪؛ شکاف 3.22 واحد درصد. در داده‌های در دسترس، رابطهٔ مستندی با درس‌ها ثبت نشده است (0 از 942 درس).\n5. **javascript**: سهم بازار 3.34٪؛ پوشش مستند دروس 0.21٪؛ شکاف 3.12 واحد درصد. رابطهٔ مستند در 2 درس از 942 درس ثبت شده است.\n\nGap is measured in percentage points: market frequency share minus documented course coverage.\n\n**Source coverage**\n\nSome configured curriculum sources were unavailable or unreadable; this ranking covers only sources that were read.\n\nThis is a prioritization signal. An undocumented relation does not prove that a skill is not taught.",
+      "raw_response": {
+        "output": "Results:\n\n## Analytics result\n| Skill | Market frequency share (%) | Documented course coverage (%) | Courses with documented skill | Courses assessed | Gap (percentage points) | Evidence status | Example course ID | Example course name | Rank |\n|---|---|---|---|---|---|---|---|---|---|\n| git | 4.82 | 0 | 0 | 942 | 4.82 | رابطه مستندی یافت نشد |  |  | 1 |\n| sql server | 3.56 | 0 | 0 | 942 | 3.56 | رابطه مستندی یافت نشد |  |  | 2 |\n| linux | 3.92 | 0.42 | 4 | 942 | 3.5 | مستند ثبت شده | CSE-119 | آزمایشگاه سیستمهای عامل | 3 |\n| html & css | 3.22 | 0 | 0 | 942 | 3.22 | رابطه مستندی یافت نشد |  |  | 4 |\n| javascript | 3.34 | 0.21 | 2 | 942 | 3.12 | مستند ثبت شده | CSE-308 | برنامهسازی وب | 5 |\n\n## Analysis and interpretation\n\n**Interpretation of returned evidence**\n\n1. **git**: سهم بازار 4.82٪؛ پوشش مستند دروس 0٪؛ شکاف 4.82 واحد درصد. در داده‌های در دسترس، رابطهٔ مستندی با درس‌ها ثبت نشده است (0 از 942 درس).\n2. **sql server**: سهم بازار 3.56٪؛ پوشش مستند دروس 0٪؛ شکاف 3.56 واحد درصد. در داده‌های در دسترس، رابطهٔ مستندی با درس‌ها ثبت نشده است (0 از 942 درس).\n3. **linux**: سهم بازار 3.92٪؛ پوشش مستند دروس 0.42٪؛ شکاف 3.5 واحد درصد. رابطهٔ مستند در 4 درس از 942 درس ثبت شده است.\n4. **html & css**: سهم بازار 3.22٪؛ پوشش مستند دروس 0٪؛ شکاف 3.22 واحد درصد. در داده‌های در دسترس، رابطهٔ مستندی با درس‌ها ثبت نشده است (0 از 942 درس).\n5. **javascript**: سهم بازار 3.34٪؛ پوشش مستند دروس 0.21٪؛ شکاف 3.12 واحد درصد. رابطهٔ مستند در 2 درس از 942 درس ثبت شده است.\n\nGap is measured in percentage points: market frequency share minus documented course coverage.\n\n**Source coverage**\n\nSome configured curriculum sources were unavailable or unreadable; this ranking covers only sources that were read.\n\nThis is a prioritization signal. An undocumented relation does not prove that a skill is not taught.",
+        "text": "Results:\n\n## Analytics result\n| Skill | Market frequency share (%) | Documented course coverage (%) | Courses with documented skill | Courses assessed | Gap (percentage points) | Evidence status | Example course ID | Example course name | Rank |\n|---|---|---|---|---|---|---|---|---|---|\n| git | 4.82 | 0 | 0 | 942 | 4.82 | رابطه مستندی یافت نشد |  |  | 1 |\n| sql server | 3.56 | 0 | 0 | 942 | 3.56 | رابطه مستندی یافت نشد |  |  | 2 |\n| linux | 3.92 | 0.42 | 4 | 942 | 3.5 | مستند ثبت شده | CSE-119 | آزمایشگاه سیستمهای عامل | 3 |\n| html & css | 3.22 | 0 | 0 | 942 | 3.22 | رابطه مستندی یافت نشد |  |  | 4 |\n| javascript | 3.34 | 0.21 | 2 | 942 | 3.12 | مستند ثبت شده | CSE-308 | برنامهسازی وب | 5 |\n\n## Analysis and interpretation\n\n**Interpretation of returned evidence**\n\n1. **git**: سهم بازار 4.82٪؛ پوشش مستند دروس 0٪؛ شکاف 4.82 واحد درصد. در داده‌های در دسترس، رابطهٔ مستندی با درس‌ها ثبت نشده است (0 از 942 درس).\n2. **sql server**: سهم بازار 3.56٪؛ پوشش مستند دروس 0٪؛ شکاف 3.56 واحد درصد. در داده‌های در دسترس، رابطهٔ مستندی با درس‌ها ثبت نشده است (0 از 942 درس).\n3. **linux**: سهم بازار 3.92٪؛ پوشش مستند دروس 0.42٪؛ شکاف 3.5 واحد درصد. رابطهٔ مستند در 4 درس از 942 درس ثبت شده است.\n4. **html & css**: سهم بازار 3.22٪؛ پوشش مستند دروس 0٪؛ شکاف 3.22 واحد درصد. در داده‌های در دسترس، رابطهٔ مستندی با درس‌ها ثبت نشده است (0 از 942 درس).\n5. **javascript**: سهم بازار 3.34٪؛ پوشش مستند دروس 0.21٪؛ شکاف 3.12 واحد درصد. رابطهٔ مستند در 2 درس از 942 درس ثبت شده است.\n\nGap is measured in percentage points: market frequency share minus documented course coverage.\n\n**Source coverage**\n\nSome configured curriculum sources were unavailable or unreadable; this ranking covers only sources that were read.\n\nThis is a prioritization signal. An undocumented relation does not prove that a skill is not taught.",
+        "responseMode": "ranking",
+        "language": "en",
+        "traceId": "nx-261",
+        "timingsMs": {
+          "pre_answer_pipeline": 3758,
+          "answer_generation_and_compose": 3242,
+          "total_workflow": 7000
+        },
+        "toolTimings": [
+          {
+            "plan_index": 0,
+            "tool": "analyze_university_market",
+            "duration_ms": 3635
+          }
+        ],
+        "totalResults": 1,
+        "successfulResults": 1,
+        "failedResults": 0,
+        "unrecognizedResults": 0,
+        "analysisIncluded": true,
+        "multiPlan": false
+      }
+    },
+    {
+      "id": "C13_FOLLOWUP_1",
+      "category": "multi-turn context",
+      "status": "PASS",
+      "latency_ms": 3827,
+      "session_id": "nx-groq-20261209T011012Z-75bd083f-followup-1",
+      "trace_id": "nx-262",
+      "checks": {
+        "pass": true,
+        "missing": [],
+        "forbidden_hits": []
+      },
+      "answer": "نتایج درخواست شما:\n\n## بیشترین شکاف مهارتی\n**دامنه داده:** synthetic (آزمایشی).\n\n| رتبه | مهارت | سهم فراوانی بازار (%) | پوشش مستند دروس (%) | میانگین امتیاز تقاضا | فراوانی بازار | شکاف بازار | تعداد رکوردهای بازار |\n|---|---|---|---|---|---|---|---|\n| 1 | git | 4.82 | 0 | 0.92 | 6322 | 4.82 | 4745 |\n| 2 | sql server | 3.56 | 0 | 0.73 | 4669 | 3.56 | 4669 |\n| 3 | html & css | 3.22 | 0 | 0.67 | 4231 | 3.22 | 4231 |",
+      "raw_response": {
+        "output": "نتایج درخواست شما:\n\n## بیشترین شکاف مهارتی\n**دامنه داده:** synthetic (آزمایشی).\n\n| رتبه | مهارت | سهم فراوانی بازار (%) | پوشش مستند دروس (%) | میانگین امتیاز تقاضا | فراوانی بازار | شکاف بازار | تعداد رکوردهای بازار |\n|---|---|---|---|---|---|---|---|\n| 1 | git | 4.82 | 0 | 0.92 | 6322 | 4.82 | 4745 |\n| 2 | sql server | 3.56 | 0 | 0.73 | 4669 | 3.56 | 4669 |\n| 3 | html & css | 3.22 | 0 | 0.67 | 4231 | 3.22 | 4231 |",
+        "text": "نتایج درخواست شما:\n\n## بیشترین شکاف مهارتی\n**دامنه داده:** synthetic (آزمایشی).\n\n| رتبه | مهارت | سهم فراوانی بازار (%) | پوشش مستند دروس (%) | میانگین امتیاز تقاضا | فراوانی بازار | شکاف بازار | تعداد رکوردهای بازار |\n|---|---|---|---|---|---|---|---|\n| 1 | git | 4.82 | 0 | 0.92 | 6322 | 4.82 | 4745 |\n| 2 | sql server | 3.56 | 0 | 0.73 | 4669 | 3.56 | 4669 |\n| 3 | html & css | 3.22 | 0 | 0.67 | 4231 | 3.22 | 4231 |",
+        "responseMode": "combined",
+        "language": "fa",
+        "traceId": "nx-262",
+        "timingsMs": {
+          "pre_answer_pipeline": 3651,
+          "answer_generation_and_compose": 41,
+          "total_workflow": 3692
+        },
+        "toolTimings": [
+          {
+            "plan_index": 0,
+            "tool": "get_top_skill_gaps",
+            "duration_ms": 3531
+          }
+        ],
+        "totalResults": 1,
+        "successfulResults": 1,
+        "failedResults": 0,
+        "unrecognizedResults": 0,
+        "analysisIncluded": false,
+        "multiPlan": false
+      }
+    },
+    {
+      "id": "C14_FOLLOWUP_2",
+      "category": "multi-turn context",
+      "status": "PASS",
+      "latency_ms": 5771,
+      "session_id": "nx-groq-20261209T011012Z-75bd083f-followup-1",
+      "trace_id": "nx-263",
+      "checks": {
+        "pass": true,
+        "missing": [],
+        "forbidden_hits": []
+      },
+      "answer": "نتایج درخواست شما:\n\n## بیشترین شکاف مهارتی\n**دامنه داده:** synthetic (آزمایشی).\n\n| رتبه | مهارت | سهم فراوانی بازار (%) | پوشش مستند دروس (%) | میانگین امتیاز تقاضا | فراوانی بازار | شکاف بازار | تعداد رکوردهای بازار |\n|---|---|---|---|---|---|---|---|\n| 1 | git | 4.82 | 0 | 0.92 | 6322 | 4.82 | 4745 |\n| 2 | sql server | 3.56 | 0 | 0.73 | 4669 | 3.56 | 4669 |",
+      "raw_response": {
+        "output": "نتایج درخواست شما:\n\n## بیشترین شکاف مهارتی\n**دامنه داده:** synthetic (آزمایشی).\n\n| رتبه | مهارت | سهم فراوانی بازار (%) | پوشش مستند دروس (%) | میانگین امتیاز تقاضا | فراوانی بازار | شکاف بازار | تعداد رکوردهای بازار |\n|---|---|---|---|---|---|---|---|\n| 1 | git | 4.82 | 0 | 0.92 | 6322 | 4.82 | 4745 |\n| 2 | sql server | 3.56 | 0 | 0.73 | 4669 | 3.56 | 4669 |",
+        "text": "نتایج درخواست شما:\n\n## بیشترین شکاف مهارتی\n**دامنه داده:** synthetic (آزمایشی).\n\n| رتبه | مهارت | سهم فراوانی بازار (%) | پوشش مستند دروس (%) | میانگین امتیاز تقاضا | فراوانی بازار | شکاف بازار | تعداد رکوردهای بازار |\n|---|---|---|---|---|---|---|---|\n| 1 | git | 4.82 | 0 | 0.92 | 6322 | 4.82 | 4745 |\n| 2 | sql server | 3.56 | 0 | 0.73 | 4669 | 3.56 | 4669 |",
+        "responseMode": "combined",
+        "language": "fa",
+        "traceId": "nx-263",
+        "timingsMs": {
+          "pre_answer_pipeline": 5598,
+          "answer_generation_and_compose": 47,
+          "total_workflow": 5645
+        },
+        "toolTimings": [
+          {
+            "plan_index": 0,
+            "tool": "get_top_skill_gaps",
+            "duration_ms": 3531
+          }
+        ],
+        "totalResults": 1,
+        "successfulResults": 1,
+        "failedResults": 0,
+        "unrecognizedResults": 0,
+        "analysisIncluded": false,
+        "multiPlan": false
+      }
+    },
+    {
+      "id": "C15_NONSUPPORTED_BOUNDARY",
+      "category": "unsupported-analysis handling",
+      "status": "PASS",
+      "latency_ms": 1566,
+      "session_id": "nx-groq-20261209T011012Z-75bd083f-c15",
+      "trace_id": "nx-264",
+      "checks": {
+        "pass": true,
+        "missing": [],
+        "forbidden_hits": []
+      },
+      "answer": "این نوع تحلیل در نسخه فعلی موتور Analytics پشتیبانی نمی‌شود.\nلطفاً درخواست را ساده‌تر کنید یا هر بخش را جداگانه بپرسید.",
+      "raw_response": {
+        "output": "این نوع تحلیل در نسخه فعلی موتور Analytics پشتیبانی نمی‌شود.\nلطفاً درخواست را ساده‌تر کنید یا هر بخش را جداگانه بپرسید.",
+        "text": "این نوع تحلیل در نسخه فعلی موتور Analytics پشتیبانی نمی‌شود.\nلطفاً درخواست را ساده‌تر کنید یا هر بخش را جداگانه بپرسید.",
+        "language": "fa",
+        "traceId": "nx-264",
+        "timingsMs": {
+          "pre_answer_pipeline": 1444,
+          "answer_generation_and_compose": 0,
+          "total_workflow": 1444
+        }
+      }
+    }
+  ]
+}
