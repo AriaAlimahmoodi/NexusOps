@@ -1,0 +1,226 @@
+﻿{
+    "release_candidate":  "v0.6.0-rc.1",
+    "source_commit":  "81587517b080c9b8048ddc2d2d2979503aff23f9",
+    "captured_at":  "2026-12-09T06:22:51.8742307+03:30",
+    "n8n":  {
+                "workflow_id":  "tful5Cg4acuqsUTJ",
+                "active":  true,
+                "active_version_id":  "015349bb-c098-45aa-a00c-b1af13f7cffa"
+            },
+    "acceptance":  {
+                       "errors":  0,
+                       "model":  "openai/gpt-oss-120b",
+                       "passed":  15,
+                       "provider":  "Groq",
+                       "review":  0,
+                       "tested_commit":  "6c097762356208509fa01c04f09286ab39975baa",
+                       "skipped":  0,
+                       "report":  "reports/groq-full-after-review-fixes-20261209-044012.json"
+                   },
+    "elasticsearch_alias_snapshot":  {
+                                         "value":  [
+                                                       {
+                                                           "alias":  "university_courses_synthetic",
+                                                           "index":  "university_courses_synthetic__v_44185b8b9cd64ead",
+                                                           "filter":  "-",
+                                                           "routing.index":  "-",
+                                                           "routing.search":  "-",
+                                                           "is_write_index":  "-"
+                                                       },
+                                                       {
+                                                           "alias":  "job_postings_synthetic",
+                                                           "index":  "job_postings_synthetic__v_fdb21a111b0c47f0",
+                                                           "filter":  "-",
+                                                           "routing.index":  "-",
+                                                           "routing.search":  "-",
+                                                           "is_write_index":  "-"
+                                                       },
+                                                       {
+                                                           "alias":  "nexusops_migration_de281def__alias__job_postings_synthetic",
+                                                           "index":  "nexusops_migration_de281def__idx__job_postings_synthetic__v_25eb52b283af40a0",
+                                                           "filter":  "-",
+                                                           "routing.index":  "-",
+                                                           "routing.search":  "-",
+                                                           "is_write_index":  "-"
+                                                       },
+                                                       {
+                                                           "alias":  "course_skill_evidence_real",
+                                                           "index":  "nexusops_migration_nce_skill_v1_v3_review_5214c5b0__idx__course_skill_evidence_real",
+                                                           "filter":  "-",
+                                                           "routing.index":  "-",
+                                                           "routing.search":  "-",
+                                                           "is_write_index":  "false"
+                                                       },
+                                                       {
+                                                           "alias":  "iranitjobs2021_market_real",
+                                                           "index":  "nexusops_migration_iranitjobs2021_4f3bcd1f1663_316a0f9f__idx__iranitjobs2021_market_real",
+                                                           "filter":  "-",
+                                                           "routing.index":  "-",
+                                                           "routing.search":  "-",
+                                                           "is_write_index":  "false"
+                                                       },
+                                                       {
+                                                           "alias":  "labor_market",
+                                                           "index":  "nexusops_migration_de281def__idx__labor_market",
+                                                           "filter":  "-",
+                                                           "routing.index":  "-",
+                                                           "routing.search":  "-",
+                                                           "is_write_index":  "false"
+                                                       },
+                                                       {
+                                                           "alias":  "curriculum_catalog_real",
+                                                           "index":  "nexusops_migration_de281def__idx__curriculum_catalog_real__v_61c920dd9a974e0a",
+                                                           "filter":  "-",
+                                                           "routing.index":  "-",
+                                                           "routing.search":  "-",
+                                                           "is_write_index":  "-"
+                                                       },
+                                                       {
+                                                           "alias":  "nexusops_migration_de281def__alias__curriculum_catalog_real",
+                                                           "index":  "nexusops_migration_de281def__idx__curriculum_catalog_real__v_61c920dd9a974e0a",
+                                                           "filter":  "-",
+                                                           "routing.index":  "-",
+                                                           "routing.search":  "-",
+                                                           "is_write_index":  "-"
+                                                       },
+                                                       {
+                                                           "alias":  "nexusops_migration_de281def__alias__nexusops_real_fpga_evidence",
+                                                           "index":  "nexusops_migration_de281def__idx__nexusops_real_fpga_evidence__v_18f77bdac6a045bcb19b4009a62bc4fc",
+                                                           "filter":  "-",
+                                                           "routing.index":  "-",
+                                                           "routing.search":  "-",
+                                                           "is_write_index":  "true"
+                                                       },
+                                                       {
+                                                           "alias":  "nexusops_real_fpga_evidence",
+                                                           "index":  "nexusops_migration_de281def__idx__nexusops_real_fpga_evidence__v_18f77bdac6a045bcb19b4009a62bc4fc",
+                                                           "filter":  "-",
+                                                           "routing.index":  "-",
+                                                           "routing.search":  "-",
+                                                           "is_write_index":  "true"
+                                                       },
+                                                       {
+                                                           "alias":  "job_postings_real",
+                                                           "index":  "nexusops_migration_de281def__idx__job_postings_real__v_623dced5e7334040",
+                                                           "filter":  "-",
+                                                           "routing.index":  "-",
+                                                           "routing.search":  "-",
+                                                           "is_write_index":  "-"
+                                                       },
+                                                       {
+                                                           "alias":  "nexusops_migration_de281def__alias__job_postings_real",
+                                                           "index":  "nexusops_migration_de281def__idx__job_postings_real__v_623dced5e7334040",
+                                                           "filter":  "-",
+                                                           "routing.index":  "-",
+                                                           "routing.search":  "-",
+                                                           "is_write_index":  "-"
+                                                       },
+                                                       {
+                                                           "alias":  "nexusops_migration_de281def__alias__skill_mapping_synthetic",
+                                                           "index":  "nexusops_migration_de281def__idx__skill_mapping_synthetic__v_0d29cfb679a44027",
+                                                           "filter":  "-",
+                                                           "routing.index":  "-",
+                                                           "routing.search":  "-",
+                                                           "is_write_index":  "-"
+                                                       },
+                                                       {
+                                                           "alias":  "course_graduate_records_synthetic",
+                                                           "index":  "course_graduate_records_synthetic__v_63c12636fc514dab",
+                                                           "filter":  "-",
+                                                           "routing.index":  "-",
+                                                           "routing.search":  "-",
+                                                           "is_write_index":  "-"
+                                                       },
+                                                       {
+                                                           "alias":  "nexusops_migration_de281def__alias__university_courses_synthetic",
+                                                           "index":  "nexusops_migration_de281def__idx__university_courses_synthetic__v_2cb6a7f4936c4fe7",
+                                                           "filter":  "-",
+                                                           "routing.index":  "-",
+                                                           "routing.search":  "-",
+                                                           "is_write_index":  "-"
+                                                       },
+                                                       {
+                                                           "alias":  "nexusops_migration_de281def__alias__university_graduates_synthetic",
+                                                           "index":  "nexusops_migration_de281def__idx__university_graduates_synthetic__v_188ca87a745f4ad7",
+                                                           "filter":  "-",
+                                                           "routing.index":  "-",
+                                                           "routing.search":  "-",
+                                                           "is_write_index":  "-"
+                                                       },
+                                                       {
+                                                           "alias":  "university_graduates_synthetic",
+                                                           "index":  "nexusops_migration_grad_outcomes_-v1-20261205_334a15f6__idx__university_graduates_synthetic",
+                                                           "filter":  "-",
+                                                           "routing.index":  "-",
+                                                           "routing.search":  "-",
+                                                           "is_write_index":  "false"
+                                                       },
+                                                       {
+                                                           "alias":  ".security",
+                                                           "index":  ".security-7",
+                                                           "filter":  "-",
+                                                           "routing.index":  "-",
+                                                           "routing.search":  "-",
+                                                           "is_write_index":  "-"
+                                                       },
+                                                       {
+                                                           "alias":  "nexusops_migration_de281def__alias__course_skill_evidence_real",
+                                                           "index":  "nexusops_migration_de281def__idx__course_skill_evidence_real__v_c5d2871e1b3a4cb0",
+                                                           "filter":  "-",
+                                                           "routing.index":  "-",
+                                                           "routing.search":  "-",
+                                                           "is_write_index":  "-"
+                                                       },
+                                                       {
+                                                           "alias":  "nexusops_migration_de281def__alias__course_graduate_records_synthetic",
+                                                           "index":  "nexusops_migration_de281def__idx__course_graduate_records_synthetic__v_7a9545b988bf46be",
+                                                           "filter":  "-",
+                                                           "routing.index":  "-",
+                                                           "routing.search":  "-",
+                                                           "is_write_index":  "-"
+                                                       },
+                                                       {
+                                                           "alias":  "curriculum_program_rules_national_real",
+                                                           "index":  "nexusops_migration_c444b86baf04_a94a5a7f__idx__curriculum_program_rules_national_real",
+                                                           "filter":  "-",
+                                                           "routing.index":  "-",
+                                                           "routing.search":  "-",
+                                                           "is_write_index":  "false"
+                                                       },
+                                                       {
+                                                           "alias":  "curriculum_catalog_national_real",
+                                                           "index":  "nexusops_migration_c444b86baf04_a94a5a7f__idx__curriculum_catalog_national_real",
+                                                           "filter":  "-",
+                                                           "routing.index":  "-",
+                                                           "routing.search":  "-",
+                                                           "is_write_index":  "false"
+                                                       },
+                                                       {
+                                                           "alias":  "nexusops_migration_de281def__alias__nexusops_real_shared_course_evidence",
+                                                           "index":  "nexusops_migration_de281def__idx__nexusops_real_shared_course_evidence__v_59e14548b49346e1afd7e762",
+                                                           "filter":  "-",
+                                                           "routing.index":  "-",
+                                                           "routing.search":  "-",
+                                                           "is_write_index":  "-"
+                                                       },
+                                                       {
+                                                           "alias":  "nexusops_real_shared_course_evidence",
+                                                           "index":  "nexusops_migration_de281def__idx__nexusops_real_shared_course_evidence__v_59e14548b49346e1afd7e762",
+                                                           "filter":  "-",
+                                                           "routing.index":  "-",
+                                                           "routing.search":  "-",
+                                                           "is_write_index":  "-"
+                                                       },
+                                                       {
+                                                           "alias":  "skill_mapping_synthetic",
+                                                           "index":  "skill_mapping_synthetic__v_20732e004d9b46dc",
+                                                           "filter":  "-",
+                                                           "routing.index":  "-",
+                                                           "routing.search":  "-",
+                                                           "is_write_index":  "-"
+                                                       }
+                                                   ],
+                                         "Count":  25
+                                     },
+    "snapshot_note":  "Alias inventory captured after the acceptance run. It records current targets and does not independently prove that every target was unchanged during the run."
+}
