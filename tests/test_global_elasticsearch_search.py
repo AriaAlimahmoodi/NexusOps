@@ -26,7 +26,6 @@ class FakeClient:
         assert query["simple_query_string"]["fields"] == ["*"]
         assert set(index) == {
             "courses_real", "jobs_synthetic", "fpga_evidence_real",
-            "orphan_synthetic__v_1234",
         }
         hits = []
         concrete_by_target = {"fpga_evidence_real": "fpga-evidence-concrete"}
@@ -52,9 +51,9 @@ def test_global_search_pools_registered_targets_and_preserves_classification(mon
     ])
     result = search.search_all_registered_elasticsearch("python", limit=5)
     assert result["status"] == "success"
-    assert result["total_returned"] == 4
+    assert result["total_returned"] == 3
     assert {row["classification"] for row in result["results"]} == {"real", "synthetic"}
-    assert {row["dataset_id"] for row in result["results"]} == {"university_courses", "job_postings", "unregistered_alias", "unaliased_index"}
+    assert {row["dataset_id"] for row in result["results"]} == {"university_courses", "job_postings", "unregistered_alias"}
     assert result["query_mode"] == "single_pooled_request"
     assert result["stale_registry_target_count"] == 0
     assert len(client.search_calls) == 1

@@ -2,8 +2,8 @@ import json
 import re
 from typing import Any
 
-from config import get_elasticsearch_client
-from tools.dataset_registry import get_dataset_index, get_dataset_profile, list_registered_datasets
+from config import get_serving_elasticsearch_client as get_elasticsearch_client
+from tools.dataset_registry import get_dataset_index
 
 
 # ============================================================
@@ -44,14 +44,6 @@ INDEX_FIELDS = {
         "course_name",
         "skill",
     ],
-    "national_curriculum_catalog": [
-        "course_id", "course_name", "course_name_fa", "course_name_en",
-        "specialization_fa", "syllabus_text_fa",
-    ],
-    "national_curriculum_program_rules": [
-        "program_id", "program_name_fa", "degree_level",
-        "course_selection_rule", "credits_note",
-    ],
 }
 
 
@@ -65,7 +57,7 @@ ENTITY_PATTERNS = {
         re.IGNORECASE,
     ),
     "course_id": re.compile(
-        r"\b(?:NCE-MSC-[A-Z0-9_]+-P\d{3}|CSE-\d{3}|(?:SYN(?:-[A-Z0-9]+)+-)?C\d{3,})\b",
+        r"\b(?:SYN(?:-[A-Z0-9]+)+-)?C\d{3,}\b",
         re.IGNORECASE,
     ),
 }
@@ -258,7 +250,7 @@ def resolve_course_identifier(
 # Natural-language fallback
 # ============================================================
 
-def _build_original_text_query(
+def build_text_query(
     query: str,
     fields: list[str],
 ) -> dict[str, Any]:
@@ -271,212 +263,6 @@ def _build_original_text_query(
             "operator": "or",
         }
     }
-
-
-# nexusops_persian_text_variants
-def build_text_query(query: str, fields: list[str]) -> dict[str, Any]:
-    original = _build_original_text_query(query, fields)
-    table = {0x064A: 0x06CC, 0x0643: 0x06A9, 0x200C: 0x20}
-    normalized = " ".join(query.translate(table).split())
-    if normalized == query:
-        return original
-    alternate = _build_original_text_query(normalized, fields)
-    return {"dis_max": {"queries": [original, alternate]}}
-
-
-# NEXUSOPS_GLOBAL_ELK_SEARCH_V1
-def search_all_registered_elasticsearch(query: str, limit: int = 20) -> dict[str, Any]:
-    """Search all active application indices in one pooled Elasticsearch request."""
-    query = query.strip() if isinstance(query, str) else ""
-    if not query:
-        raise ValueError("Query must not be empty.")
-    if len(query) > 500:
-        raise ValueError("Query must be 500 characters or fewer.")
-    if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 100:
-        raise ValueError("limit must be an integer between 1 and 100.")
-
-    client = get_elasticsearch_client()
-    live_targets: dict[str, dict[str, Any]] = {}
-    stale_registry_targets: list[dict[str, Any]] = []
-    inventory_errors: list[dict[str, Any]] = []
-    try:
-        registered = list_registered_datasets()
-        registered_by_target: dict[str, str] = {}
-        registered_classification: dict[str, str] = {}
-        for dataset in registered:
-            for target in dataset.get("query_targets", []):
-                index = target.get("index")
-                if isinstance(index, str) and index:
-                    registered_by_target[index] = dataset.get("dataset_id", "registered_dataset")
-                    registered_classification[index] = target.get("classification", "unspecified")
-
-        # A stale registry name is recorded for cleanup, while the actual live
-        # aliases and indices below define the one search request's target set.
-        alias_inventory = client.indices.get_alias(index="*,-.*")
-        covered_concrete: set[str] = set()
-        for concrete_index, metadata in alias_inventory.items():
-            aliases = metadata.get("aliases") or {}
-            for alias in aliases:
-                alias_folded = alias.casefold()
-                if alias.startswith(".") or "migration" in alias_folded or "__alias__" in alias_folded:
-                    continue
-                classification = (
-                    "real" if alias_folded.endswith("_real") else
-                    "synthetic" if alias_folded.endswith("_synthetic") else
-                    registered_classification.get(alias, "unspecified")
-                )
-                base = alias_folded.removesuffix("_real").removesuffix("_synthetic")
-                dataset_id = base if base in {row.get("dataset_id") for row in registered} else "unregistered_alias"
-                live_targets[alias] = {
-                    "index": alias,
-                    "dataset_id": dataset_id,
-                    "classification": classification,
-                    "concrete_index": concrete_index,
-                }
-                covered_concrete.add(concrete_index)
-
-        physical_indices = client.indices.get(index="*,-.*")
-        for concrete_index in physical_indices:
-            folded = concrete_index.casefold()
-            if concrete_index.startswith(".") or "migration" in folded or concrete_index in covered_concrete:
-                continue
-            classification = (
-                "real" if re.search(r"_real(?:__v_|$)", folded) else
-                "synthetic" if re.search(r"_synthetic(?:__v_|$)", folded) else
-                "unspecified"
-            )
-            live_targets[concrete_index] = {
-                "index": concrete_index,
-                "dataset_id": "unaliased_index",
-                "classification": classification,
-                "concrete_index": concrete_index,
-            }
-
-        for index, dataset_id in registered_by_target.items():
-            if index in live_targets:
-                continue
-            if client.indices.exists(index=index):
-                if index in covered_concrete:
-                    continue
-                folded = index.casefold()
-                classification = (
-                    "real" if re.search(r"_real(?:__v_|$)", folded) else
-                    "synthetic" if re.search(r"_synthetic(?:__v_|$)", folded) else
-                    registered_classification.get(index, "unspecified")
-                )
-                live_targets[index] = {
-                    "index": index,
-                    "dataset_id": dataset_id,
-                    "classification": classification,
-                    "concrete_index": index,
-                }
-            else:
-                stale_registry_targets.append({
-                    "dataset_id": dataset_id,
-                    "index": index,
-                    "classification": registered_classification.get(index, "unspecified"),
-                    "status": "missing_registry_target",
-                })
-
-        indices = sorted(live_targets)
-        if not indices:
-            return {
-                "status": "partial_failure" if stale_registry_targets else "no_sources",
-                "query": query,
-                "limit": limit,
-                "total_returned": 0,
-                "results": [],
-                "searched_sources": [],
-                "source_count": 0,
-                "stale_registry_targets": stale_registry_targets,
-                "stale_registry_target_count": len(stale_registry_targets),
-                "source_scope": "all active non-system aliases and unaliased non-migration application indices",
-                "query_mode": "single_pooled_request",
-                "elasticsearch_request_count": 0,
-                "document_search_only": True,
-            }
-
-        response = client.search(
-            index=indices,
-            size=limit,
-            allow_partial_search_results=False,
-            query={
-                "simple_query_string": {
-                    "query": query,
-                    "fields": ["*"],
-                    "default_operator": "or",
-                    "analyze_wildcard": False,
-                }
-            },
-        )
-        hits = response.get("hits", {}).get("hits", [])
-        target_by_concrete = {
-            target.get("concrete_index"): target
-            for target in live_targets.values()
-            if target.get("concrete_index")
-        }
-        results: list[dict[str, Any]] = []
-        for hit in hits:
-            concrete = hit.get("_index", "")
-            row = hit.get("_source") or {}
-            target = live_targets.get(concrete) or target_by_concrete.get(concrete, {})
-            classification = row.get("data_classification") or target.get("classification", "unspecified")
-            if classification not in {"real", "synthetic"}:
-                classification = target.get("classification", "unspecified")
-            results.append({
-                "dataset_id": target.get("dataset_id", "unregistered_index"),
-                "index": concrete,
-                "classification": classification,
-                "source": row.get("source") or row.get("source_name"),
-                "score": hit.get("_score"),
-                "id": hit.get("_id"),
-                "data": row,
-            })
-
-        total_info = response.get("hits", {}).get("total", 0)
-        total = total_info.get("value", 0) if isinstance(total_info, dict) else total_info
-        searched_sources = [
-            {**target, "status": "included_in_single_pooled_search"}
-            for target in live_targets.values()
-        ]
-        return {
-            "status": "success" if results else "no_matches",
-            "query": query,
-            "limit": limit,
-            "total_returned": len(results),
-            "total_matches": total,
-            "results": results,
-            "searched_sources": searched_sources,
-            "source_count": len(searched_sources),
-            "stale_registry_targets": stale_registry_targets,
-            "stale_registry_target_count": len(stale_registry_targets),
-            "source_scope": "all active non-system aliases and unaliased non-migration application indices",
-            "query_mode": "single_pooled_request",
-            "elasticsearch_request_count": 1,
-            "document_search_only": True,
-        }
-    except Exception as exc:
-        return {
-            "status": "partial_failure",
-            "query": query,
-            "limit": limit,
-            "total_returned": 0,
-            "results": [],
-            "searched_sources": [],
-            "source_count": len(live_targets),
-            "stale_registry_targets": stale_registry_targets,
-            "stale_registry_target_count": len(stale_registry_targets),
-            "source_inventory_errors": inventory_errors,
-            "error_type": type(exc).__name__,
-            "source_scope": "all active non-system aliases and unaliased non-migration application indices",
-            "query_mode": "single_pooled_request",
-            "elasticsearch_request_count": 1 if live_targets else 0,
-            "document_search_only": True,
-        }
-    finally:
-        close = getattr(client, "close", None)
-        if callable(close):
-            close()
 
 
 # ============================================================
@@ -596,10 +382,6 @@ This tool performs document retrieval, not analytical aggregation.
             ):
                 continue
 
-            profile = get_dataset_profile(dataset_id)
-            supported = profile.get("supported_classifications")
-            if supported and data_classification not in supported:
-                continue
             index = get_dataset_index(dataset_id, data_classification)
 
             if not es.indices.exists(index=index):
