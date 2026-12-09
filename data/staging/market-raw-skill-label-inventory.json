@@ -1,0 +1,5958 @@
+﻿{
+  "status": "READ_ONLY_LABEL_INVENTORY",
+  "normalization": "Unicode NFKC, Persian letter normalization, whitespace normalization, casefold",
+  "datasets": {
+    "real": {
+      "index": "job_postings_real",
+      "document_count": 29900,
+      "documents_by_batch": {
+        "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f": 313,
+        "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293": 29587
+      },
+      "documents_with_raw_labels_by_batch": {
+        "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f": 280,
+        "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293": 23528
+      }
+    },
+    "synthetic": {
+      "index": "job_postings_synthetic",
+      "document_count": 600,
+      "documents_by_batch": {
+        "nexusops-synthetic-market-curriculum-gap-v2": 600
+      },
+      "documents_with_raw_labels_by_batch": {
+        "nexusops-synthetic-market-curriculum-gap-v2": 600
+      }
+    }
+  },
+  "labels": [
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": ".net core / .net",
+      "posting_count": 2,
+      "raw_forms": [
+        {
+          "label": ".Net Core / .Net",
+          "posting_count": 2
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "ads (advanced design systems)",
+      "posting_count": 5,
+      "raw_forms": [
+        {
+          "label": "ADS (Advanced Design Systems)",
+          "posting_count": 5
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "altium designer",
+      "posting_count": 47,
+      "raw_forms": [
+        {
+          "label": "Altium Designer",
+          "posting_count": 47
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "android development",
+      "posting_count": 4,
+      "raw_forms": [
+        {
+          "label": "Android Development",
+          "posting_count": 4
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "android studio",
+      "posting_count": 4,
+      "raw_forms": [
+        {
+          "label": "Android Studio",
+          "posting_count": 4
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "asp.net",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "ASP.Net",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "assembly",
+      "posting_count": 5,
+      "raw_forms": [
+        {
+          "label": "Assembly",
+          "posting_count": 5
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "atmelstudio",
+      "posting_count": 4,
+      "raw_forms": [
+        {
+          "label": "AtmelStudio",
+          "posting_count": 4
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "autocad electrical",
+      "posting_count": 3,
+      "raw_forms": [
+        {
+          "label": "Autocad electrical",
+          "posting_count": 3
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "c",
+      "posting_count": 132,
+      "raw_forms": [
+        {
+          "label": "C",
+          "posting_count": 132
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "c#",
+      "posting_count": 16,
+      "raw_forms": [
+        {
+          "label": "C#",
+          "posting_count": 16
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "c++",
+      "posting_count": 138,
+      "raw_forms": [
+        {
+          "label": "C++",
+          "posting_count": 138
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "cadence",
+      "posting_count": 3,
+      "raw_forms": [
+        {
+          "label": "Cadence",
+          "posting_count": 3
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "catia",
+      "posting_count": 3,
+      "raw_forms": [
+        {
+          "label": "Catia",
+          "posting_count": 3
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "ccna",
+      "posting_count": 2,
+      "raw_forms": [
+        {
+          "label": "CCNA",
+          "posting_count": 2
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "ccnp",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "CCNP",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "codevision",
+      "posting_count": 9,
+      "raw_forms": [
+        {
+          "label": "CodeVision",
+          "posting_count": 9
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "cst",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "CST",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "docker",
+      "posting_count": 4,
+      "raw_forms": [
+        {
+          "label": "Docker",
+          "posting_count": 4
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "eclips",
+      "posting_count": 4,
+      "raw_forms": [
+        {
+          "label": "Eclips",
+          "posting_count": 4
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "eclipse",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "Eclipse",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "embedded c",
+      "posting_count": 71,
+      "raw_forms": [
+        {
+          "label": "Embedded C",
+          "posting_count": 71
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "eplan",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "Eplan",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "firewall",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "Firewall",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "git",
+      "posting_count": 52,
+      "raw_forms": [
+        {
+          "label": "GIT",
+          "posting_count": 52
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "gitlab",
+      "posting_count": 2,
+      "raw_forms": [
+        {
+          "label": "Gitlab",
+          "posting_count": 2
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "iar embedded workbench",
+      "posting_count": 9,
+      "raw_forms": [
+        {
+          "label": "IAR Embedded WorkBench",
+          "posting_count": 9
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "java",
+      "posting_count": 5,
+      "raw_forms": [
+        {
+          "label": "Java",
+          "posting_count": 5
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "javascript",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "JavaScript",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "jenkins",
+      "posting_count": 2,
+      "raw_forms": [
+        {
+          "label": "Jenkins",
+          "posting_count": 2
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "jira",
+      "posting_count": 3,
+      "raw_forms": [
+        {
+          "label": "Jira",
+          "posting_count": 3
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "kotlin",
+      "posting_count": 2,
+      "raw_forms": [
+        {
+          "label": "Kotlin",
+          "posting_count": 2
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "labview",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "Labview",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "latex",
+      "posting_count": 3,
+      "raw_forms": [
+        {
+          "label": "Latex",
+          "posting_count": 3
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "linux",
+      "posting_count": 58,
+      "raw_forms": [
+        {
+          "label": "Linux",
+          "posting_count": 58
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "matlab",
+      "posting_count": 57,
+      "raw_forms": [
+        {
+          "label": "MATLAB",
+          "posting_count": 57
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "microsoft excel",
+      "posting_count": 8,
+      "raw_forms": [
+        {
+          "label": "Microsoft Excel",
+          "posting_count": 8
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "microsoft outlook",
+      "posting_count": 3,
+      "raw_forms": [
+        {
+          "label": "Microsoft Outlook",
+          "posting_count": 3
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "microsoft powerpoint",
+      "posting_count": 2,
+      "raw_forms": [
+        {
+          "label": "Microsoft Powerpoint",
+          "posting_count": 2
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "microsoft project",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "Microsoft Project",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "microsoft visio",
+      "posting_count": 5,
+      "raw_forms": [
+        {
+          "label": "Microsoft Visio",
+          "posting_count": 5
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "microsoft visual studio",
+      "posting_count": 6,
+      "raw_forms": [
+        {
+          "label": "Microsoft Visual Studio",
+          "posting_count": 6
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "microsoft word",
+      "posting_count": 11,
+      "raw_forms": [
+        {
+          "label": "Microsoft Word",
+          "posting_count": 11
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "modelsim",
+      "posting_count": 26,
+      "raw_forms": [
+        {
+          "label": "Modelsim",
+          "posting_count": 26
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "network+",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "Network+",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "notepad++",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "Notepad++",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "opencv",
+      "posting_count": 3,
+      "raw_forms": [
+        {
+          "label": "OpenCV",
+          "posting_count": 3
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "orcad",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "Orcad",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "proteus",
+      "posting_count": 5,
+      "raw_forms": [
+        {
+          "label": "Proteus",
+          "posting_count": 5
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "pspice",
+      "posting_count": 5,
+      "raw_forms": [
+        {
+          "label": "Pspice",
+          "posting_count": 5
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "python",
+      "posting_count": 29,
+      "raw_forms": [
+        {
+          "label": "Python",
+          "posting_count": 29
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "react",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "React",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "shellscript",
+      "posting_count": 4,
+      "raw_forms": [
+        {
+          "label": "ShellScript",
+          "posting_count": 4
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "solidworks",
+      "posting_count": 3,
+      "raw_forms": [
+        {
+          "label": "Solidworks",
+          "posting_count": 3
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "sql/ds",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "SQL/DS",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "unit testing",
+      "posting_count": 3,
+      "raw_forms": [
+        {
+          "label": "Unit Testing",
+          "posting_count": 3
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "verilog",
+      "posting_count": 52,
+      "raw_forms": [
+        {
+          "label": "Verilog",
+          "posting_count": 52
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "vhdl",
+      "posting_count": 88,
+      "raw_forms": [
+        {
+          "label": "VHDL",
+          "posting_count": 88
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "474e000017aee891504835712b8950beef320025abfed44a4678094d7034224f",
+      "normalized_label": "wincc",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "WinCC",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": ".net core / .net",
+      "posting_count": 2149,
+      "raw_forms": [
+        {
+          "label": ".Net Core / .Net",
+          "posting_count": 2149
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "3d studio max",
+      "posting_count": 3,
+      "raw_forms": [
+        {
+          "label": "3D Studio Max",
+          "posting_count": 3
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "a+",
+      "posting_count": 492,
+      "raw_forms": [
+        {
+          "label": "A+",
+          "posting_count": 492
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "aaa (advanced aircraft analysis)",
+      "posting_count": 2,
+      "raw_forms": [
+        {
+          "label": "AAA (Advanced Aircraft Analysis)",
+          "posting_count": 2
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "acd see",
+      "posting_count": 2,
+      "raw_forms": [
+        {
+          "label": "ACD See",
+          "posting_count": 2
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "active directory",
+      "posting_count": 1159,
+      "raw_forms": [
+        {
+          "label": "Active Directory",
+          "posting_count": 1159
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "adobe dreamweaver",
+      "posting_count": 2,
+      "raw_forms": [
+        {
+          "label": "Adobe Dreamweaver",
+          "posting_count": 2
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "adobe flash",
+      "posting_count": 2,
+      "raw_forms": [
+        {
+          "label": "Adobe Flash",
+          "posting_count": 2
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "adobe illustrator",
+      "posting_count": 33,
+      "raw_forms": [
+        {
+          "label": "Adobe Illustrator",
+          "posting_count": 33
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "adobe indesign",
+      "posting_count": 5,
+      "raw_forms": [
+        {
+          "label": "Adobe Indesign",
+          "posting_count": 5
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "adobe photoshop",
+      "posting_count": 182,
+      "raw_forms": [
+        {
+          "label": "Adobe Photoshop",
+          "posting_count": 182
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "adobe premiere",
+      "posting_count": 14,
+      "raw_forms": [
+        {
+          "label": "Adobe Premiere",
+          "posting_count": 14
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "adobe xd",
+      "posting_count": 64,
+      "raw_forms": [
+        {
+          "label": "Adobe XD",
+          "posting_count": 64
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "ads (advanced design systems)",
+      "posting_count": 11,
+      "raw_forms": [
+        {
+          "label": "ADS (Advanced Design Systems)",
+          "posting_count": 11
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "after effects",
+      "posting_count": 9,
+      "raw_forms": [
+        {
+          "label": "After Effects",
+          "posting_count": 9
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "ahrefs",
+      "posting_count": 6,
+      "raw_forms": [
+        {
+          "label": "Ahrefs",
+          "posting_count": 6
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "altium designer",
+      "posting_count": 28,
+      "raw_forms": [
+        {
+          "label": "Altium Designer",
+          "posting_count": 28
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "android development",
+      "posting_count": 210,
+      "raw_forms": [
+        {
+          "label": "Android Development",
+          "posting_count": 210
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "android studio",
+      "posting_count": 200,
+      "raw_forms": [
+        {
+          "label": "Android Studio",
+          "posting_count": 200
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "angular",
+      "posting_count": 911,
+      "raw_forms": [
+        {
+          "label": "Angular",
+          "posting_count": 911
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "ansible",
+      "posting_count": 119,
+      "raw_forms": [
+        {
+          "label": "Ansible",
+          "posting_count": 119
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "ansys",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "Ansys",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "ansys turbo grid",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "Ansys Turbo Grid",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "arcgis",
+      "posting_count": 5,
+      "raw_forms": [
+        {
+          "label": "ARCGIS",
+          "posting_count": 5
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "archicad",
+      "posting_count": 3,
+      "raw_forms": [
+        {
+          "label": "Archicad",
+          "posting_count": 3
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "asp.net",
+      "posting_count": 1976,
+      "raw_forms": [
+        {
+          "label": "ASP.Net",
+          "posting_count": 1976
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "assembly",
+      "posting_count": 11,
+      "raw_forms": [
+        {
+          "label": "Assembly",
+          "posting_count": 11
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "autocad",
+      "posting_count": 52,
+      "raw_forms": [
+        {
+          "label": "AutoCad",
+          "posting_count": 52
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "autocad electrical",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "Autocad electrical",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "bizagi",
+      "posting_count": 26,
+      "raw_forms": [
+        {
+          "label": "Bizagi",
+          "posting_count": 26
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "blender",
+      "posting_count": 3,
+      "raw_forms": [
+        {
+          "label": "Blender",
+          "posting_count": 3
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "bmdp",
+      "posting_count": 2,
+      "raw_forms": [
+        {
+          "label": "BMDP",
+          "posting_count": 2
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "buildbox",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "Buildbox",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "c",
+      "posting_count": 369,
+      "raw_forms": [
+        {
+          "label": "C",
+          "posting_count": 369
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "c#",
+      "posting_count": 2999,
+      "raw_forms": [
+        {
+          "label": "C#",
+          "posting_count": 2999
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "c++",
+      "posting_count": 793,
+      "raw_forms": [
+        {
+          "label": "C++",
+          "posting_count": 793
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "canvas",
+      "posting_count": 4,
+      "raw_forms": [
+        {
+          "label": "Canvas",
+          "posting_count": 4
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "cassandra",
+      "posting_count": 9,
+      "raw_forms": [
+        {
+          "label": "Cassandra",
+          "posting_count": 9
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "catia",
+      "posting_count": 2,
+      "raw_forms": [
+        {
+          "label": "Catia",
+          "posting_count": 2
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "ccie",
+      "posting_count": 70,
+      "raw_forms": [
+        {
+          "label": "CCIE",
+          "posting_count": 70
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "ccna",
+      "posting_count": 2222,
+      "raw_forms": [
+        {
+          "label": "CCNA",
+          "posting_count": 2222
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "ccnp",
+      "posting_count": 947,
+      "raw_forms": [
+        {
+          "label": "CCNP",
+          "posting_count": 947
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "ceh",
+      "posting_count": 222,
+      "raw_forms": [
+        {
+          "label": "CEH",
+          "posting_count": 222
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "ceph",
+      "posting_count": 29,
+      "raw_forms": [
+        {
+          "label": "Ceph",
+          "posting_count": 29
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "chemoffice",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "ChemOffice",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "cloud security",
+      "posting_count": 103,
+      "raw_forms": [
+        {
+          "label": "Cloud Security",
+          "posting_count": 103
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "cloudera",
+      "posting_count": 3,
+      "raw_forms": [
+        {
+          "label": "Cloudera",
+          "posting_count": 3
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "codevision",
+      "posting_count": 5,
+      "raw_forms": [
+        {
+          "label": "CodeVision",
+          "posting_count": 5
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "construct 2",
+      "posting_count": 2,
+      "raw_forms": [
+        {
+          "label": "Construct 2",
+          "posting_count": 2
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "corel draw",
+      "posting_count": 6,
+      "raw_forms": [
+        {
+          "label": "Corel Draw",
+          "posting_count": 6
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "corona sdk",
+      "posting_count": 3,
+      "raw_forms": [
+        {
+          "label": "Corona SDK",
+          "posting_count": 3
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "couchbase",
+      "posting_count": 4,
+      "raw_forms": [
+        {
+          "label": "Couchbase",
+          "posting_count": 4
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "couchdb",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "CouchDB",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "crystal reports",
+      "posting_count": 38,
+      "raw_forms": [
+        {
+          "label": "Crystal Reports",
+          "posting_count": 38
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "dapper",
+      "posting_count": 36,
+      "raw_forms": [
+        {
+          "label": "Dapper",
+          "posting_count": 36
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "dart",
+      "posting_count": 175,
+      "raw_forms": [
+        {
+          "label": "Dart",
+          "posting_count": 175
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "delphi",
+      "posting_count": 57,
+      "raw_forms": [
+        {
+          "label": "Delphi",
+          "posting_count": 57
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "dependency injection",
+      "posting_count": 88,
+      "raw_forms": [
+        {
+          "label": "Dependency Injection",
+          "posting_count": 88
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "dhcp",
+      "posting_count": 803,
+      "raw_forms": [
+        {
+          "label": "DHCP",
+          "posting_count": 803
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "django",
+      "posting_count": 563,
+      "raw_forms": [
+        {
+          "label": "Django",
+          "posting_count": 563
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "dns settings",
+      "posting_count": 899,
+      "raw_forms": [
+        {
+          "label": "DNS Settings",
+          "posting_count": 899
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "docker",
+      "posting_count": 1039,
+      "raw_forms": [
+        {
+          "label": "Docker",
+          "posting_count": 1039
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "docker swarm",
+      "posting_count": 66,
+      "raw_forms": [
+        {
+          "label": "Docker Swarm",
+          "posting_count": 66
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "drupal",
+      "posting_count": 15,
+      "raw_forms": [
+        {
+          "label": "Drupal",
+          "posting_count": 15
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "eclipse",
+      "posting_count": 14,
+      "raw_forms": [
+        {
+          "label": "Eclipse",
+          "posting_count": 14
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "elastic search",
+      "posting_count": 115,
+      "raw_forms": [
+        {
+          "label": "Elastic Search",
+          "posting_count": 115
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "elixir",
+      "posting_count": 2,
+      "raw_forms": [
+        {
+          "label": "Elixir",
+          "posting_count": 2
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "embedded c",
+      "posting_count": 73,
+      "raw_forms": [
+        {
+          "label": "Embedded C",
+          "posting_count": 73
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "entity framework",
+      "posting_count": 538,
+      "raw_forms": [
+        {
+          "label": "Entity Framework",
+          "posting_count": 538
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "eplan",
+      "posting_count": 4,
+      "raw_forms": [
+        {
+          "label": "Eplan",
+          "posting_count": 4
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "erlang",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "Erlang",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "esbpdf analysis",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "ESBPDF Analysis",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "esbstats",
+      "posting_count": 2,
+      "raw_forms": [
+        {
+          "label": "ESBStats",
+          "posting_count": 2
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "exchange server",
+      "posting_count": 297,
+      "raw_forms": [
+        {
+          "label": "Exchange Server",
+          "posting_count": 297
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "fast report",
+      "posting_count": 31,
+      "raw_forms": [
+        {
+          "label": "Fast Report",
+          "posting_count": 31
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "figma",
+      "posting_count": 148,
+      "raw_forms": [
+        {
+          "label": "Figma",
+          "posting_count": 148
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "firewall",
+      "posting_count": 670,
+      "raw_forms": [
+        {
+          "label": "Firewall",
+          "posting_count": 670
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "fluent",
+      "posting_count": 2,
+      "raw_forms": [
+        {
+          "label": "Fluent",
+          "posting_count": 2
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "flutter",
+      "posting_count": 300,
+      "raw_forms": [
+        {
+          "label": "Flutter",
+          "posting_count": 300
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "fortran",
+      "posting_count": 4,
+      "raw_forms": [
+        {
+          "label": "Fortran",
+          "posting_count": 4
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "gamemaker",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "GameMaker",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "gerafana",
+      "posting_count": 43,
+      "raw_forms": [
+        {
+          "label": "Gerafana",
+          "posting_count": 43
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "gfi lan guard",
+      "posting_count": 8,
+      "raw_forms": [
+        {
+          "label": "GFI  LAN GUARD",
+          "posting_count": 8
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "gfi web monitor",
+      "posting_count": 21,
+      "raw_forms": [
+        {
+          "label": "GFI Web Monitor",
+          "posting_count": 21
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "gideros",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "Gideros",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "git",
+      "posting_count": 4345,
+      "raw_forms": [
+        {
+          "label": "GIT",
+          "posting_count": 4345
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "gitlab",
+      "posting_count": 555,
+      "raw_forms": [
+        {
+          "label": "Gitlab",
+          "posting_count": 555
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "go",
+      "posting_count": 159,
+      "raw_forms": [
+        {
+          "label": "Go",
+          "posting_count": 159
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "google analytics",
+      "posting_count": 121,
+      "raw_forms": [
+        {
+          "label": "Google Analytics",
+          "posting_count": 121
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "google data studio",
+      "posting_count": 5,
+      "raw_forms": [
+        {
+          "label": "Google Data Studio",
+          "posting_count": 5
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "google search console",
+      "posting_count": 107,
+      "raw_forms": [
+        {
+          "label": "Google Search Console",
+          "posting_count": 107
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "google tag manager",
+      "posting_count": 68,
+      "raw_forms": [
+        {
+          "label": "Google Tag Manager",
+          "posting_count": 68
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "grasshopper",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "Grasshopper",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "groovy",
+      "posting_count": 12,
+      "raw_forms": [
+        {
+          "label": "Groovy",
+          "posting_count": 12
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "hadoop",
+      "posting_count": 18,
+      "raw_forms": [
+        {
+          "label": "Hadoop",
+          "posting_count": 18
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "haxe",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "Haxe",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "hbase",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "Hbase",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "helm",
+      "posting_count": 10,
+      "raw_forms": [
+        {
+          "label": "Helm",
+          "posting_count": 10
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "hibernate",
+      "posting_count": 208,
+      "raw_forms": [
+        {
+          "label": "Hibernate",
+          "posting_count": 208
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "html & css",
+      "posting_count": 4225,
+      "raw_forms": [
+        {
+          "label": "Html & CSS",
+          "posting_count": 4225
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "iar embedded workbench",
+      "posting_count": 4,
+      "raw_forms": [
+        {
+          "label": "IAR Embedded WorkBench",
+          "posting_count": 4
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "ibm db2",
+      "posting_count": 21,
+      "raw_forms": [
+        {
+          "label": "IBM DB2",
+          "posting_count": 21
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "ifs",
+      "posting_count": 18,
+      "raw_forms": [
+        {
+          "label": "IFS",
+          "posting_count": 18
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "iis",
+      "posting_count": 346,
+      "raw_forms": [
+        {
+          "label": "IIS",
+          "posting_count": 346
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "inventor",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "Inventor",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "ios development (objective c)",
+      "posting_count": 114,
+      "raw_forms": [
+        {
+          "label": "iOS Development (Objective C)",
+          "posting_count": 114
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "isa server / tmg",
+      "posting_count": 50,
+      "raw_forms": [
+        {
+          "label": "ISA Server / TMG",
+          "posting_count": 50
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "java",
+      "posting_count": 1430,
+      "raw_forms": [
+        {
+          "label": "Java",
+          "posting_count": 1430
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "java se",
+      "posting_count": 121,
+      "raw_forms": [
+        {
+          "label": "Java SE",
+          "posting_count": 121
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "javascript",
+      "posting_count": 4124,
+      "raw_forms": [
+        {
+          "label": "JavaScript",
+          "posting_count": 4124
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "jenkins",
+      "posting_count": 93,
+      "raw_forms": [
+        {
+          "label": "Jenkins",
+          "posting_count": 93
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "jira",
+      "posting_count": 364,
+      "raw_forms": [
+        {
+          "label": "Jira",
+          "posting_count": 364
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "joomla",
+      "posting_count": 33,
+      "raw_forms": [
+        {
+          "label": "Joomla",
+          "posting_count": 33
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "jquery",
+      "posting_count": 1231,
+      "raw_forms": [
+        {
+          "label": "JQuery",
+          "posting_count": 1231
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "juniper",
+      "posting_count": 39,
+      "raw_forms": [
+        {
+          "label": "JUNIPER",
+          "posting_count": 39
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "kafka",
+      "posting_count": 182,
+      "raw_forms": [
+        {
+          "label": "Kafka",
+          "posting_count": 182
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "keras",
+      "posting_count": 4,
+      "raw_forms": [
+        {
+          "label": "Keras",
+          "posting_count": 4
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "keyword planner",
+      "posting_count": 12,
+      "raw_forms": [
+        {
+          "label": "Keyword Planner",
+          "posting_count": 12
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "keywordtool",
+      "posting_count": 6,
+      "raw_forms": [
+        {
+          "label": "Keywordtool",
+          "posting_count": 6
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "knime",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "Knime",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "kotlin",
+      "posting_count": 236,
+      "raw_forms": [
+        {
+          "label": "Kotlin",
+          "posting_count": 236
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "kubernetes",
+      "posting_count": 397,
+      "raw_forms": [
+        {
+          "label": "Kubernetes",
+          "posting_count": 397
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "kwfinder",
+      "posting_count": 3,
+      "raw_forms": [
+        {
+          "label": "KWFinder",
+          "posting_count": 3
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "labview",
+      "posting_count": 12,
+      "raw_forms": [
+        {
+          "label": "Labview",
+          "posting_count": 12
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "laravel",
+      "posting_count": 864,
+      "raw_forms": [
+        {
+          "label": "Laravel",
+          "posting_count": 864
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "lindo",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "LINDO",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "lingo",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "LINGO",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "linux",
+      "posting_count": 2532,
+      "raw_forms": [
+        {
+          "label": "Linux",
+          "posting_count": 2532
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "logo",
+      "posting_count": 2,
+      "raw_forms": [
+        {
+          "label": "Logo",
+          "posting_count": 2
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "mac os",
+      "posting_count": 60,
+      "raw_forms": [
+        {
+          "label": "Mac OS",
+          "posting_count": 60
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "mathtype",
+      "posting_count": 17,
+      "raw_forms": [
+        {
+          "label": "MathType",
+          "posting_count": 17
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "matlab",
+      "posting_count": 41,
+      "raw_forms": [
+        {
+          "label": "MATLAB",
+          "posting_count": 41
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "mcp",
+      "posting_count": 33,
+      "raw_forms": [
+        {
+          "label": "MCP",
+          "posting_count": 33
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "mcsa",
+      "posting_count": 792,
+      "raw_forms": [
+        {
+          "label": "MCSA",
+          "posting_count": 792
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "microsoft access",
+      "posting_count": 214,
+      "raw_forms": [
+        {
+          "label": "Microsoft Access",
+          "posting_count": 214
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "microsoft azure devops / tfs",
+      "posting_count": 185,
+      "raw_forms": [
+        {
+          "label": "Microsoft Azure Devops / TFS",
+          "posting_count": 185
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "microsoft dynamics",
+      "posting_count": 177,
+      "raw_forms": [
+        {
+          "label": "Microsoft Dynamics",
+          "posting_count": 177
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "microsoft erp",
+      "posting_count": 94,
+      "raw_forms": [
+        {
+          "label": "Microsoft ERP",
+          "posting_count": 94
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "microsoft excel",
+      "posting_count": 1921,
+      "raw_forms": [
+        {
+          "label": "Microsoft Excel",
+          "posting_count": 1921
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "microsoft one note",
+      "posting_count": 12,
+      "raw_forms": [
+        {
+          "label": "Microsoft One Note",
+          "posting_count": 12
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "microsoft outlook",
+      "posting_count": 556,
+      "raw_forms": [
+        {
+          "label": "Microsoft Outlook",
+          "posting_count": 556
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "microsoft powerpoint",
+      "posting_count": 511,
+      "raw_forms": [
+        {
+          "label": "Microsoft Powerpoint",
+          "posting_count": 511
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "microsoft project",
+      "posting_count": 108,
+      "raw_forms": [
+        {
+          "label": "Microsoft Project",
+          "posting_count": 108
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "microsoft test manager",
+      "posting_count": 13,
+      "raw_forms": [
+        {
+          "label": "Microsoft Test Manager",
+          "posting_count": 13
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "microsoft visio",
+      "posting_count": 233,
+      "raw_forms": [
+        {
+          "label": "Microsoft Visio",
+          "posting_count": 233
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "microsoft visual studio",
+      "posting_count": 477,
+      "raw_forms": [
+        {
+          "label": "Microsoft Visual Studio",
+          "posting_count": 477
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "microsoft word",
+      "posting_count": 1460,
+      "raw_forms": [
+        {
+          "label": "Microsoft Word",
+          "posting_count": 1460
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "microvision",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "Microvision",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "mikrotik",
+      "posting_count": 978,
+      "raw_forms": [
+        {
+          "label": "Mikrotik",
+          "posting_count": 978
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "minitab",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "Minitab",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "modelsim",
+      "posting_count": 6,
+      "raw_forms": [
+        {
+          "label": "Modelsim",
+          "posting_count": 6
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "mongodb",
+      "posting_count": 631,
+      "raw_forms": [
+        {
+          "label": "MongoDB",
+          "posting_count": 631
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "moz",
+      "posting_count": 7,
+      "raw_forms": [
+        {
+          "label": "Moz",
+          "posting_count": 7
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "mpls",
+      "posting_count": 45,
+      "raw_forms": [
+        {
+          "label": "MPLS",
+          "posting_count": 45
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "mql",
+      "posting_count": 26,
+      "raw_forms": [
+        {
+          "label": "MQL",
+          "posting_count": 26
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "mtcna",
+      "posting_count": 441,
+      "raw_forms": [
+        {
+          "label": "MTCNA",
+          "posting_count": 441
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "mtcre",
+      "posting_count": 79,
+      "raw_forms": [
+        {
+          "label": "MTCRE",
+          "posting_count": 79
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "mtctce",
+      "posting_count": 10,
+      "raw_forms": [
+        {
+          "label": "MTCTCE",
+          "posting_count": 10
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "mtcume",
+      "posting_count": 20,
+      "raw_forms": [
+        {
+          "label": "MTCUME",
+          "posting_count": 20
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "mtcwe",
+      "posting_count": 77,
+      "raw_forms": [
+        {
+          "label": "MTCWE",
+          "posting_count": 77
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "mysql",
+      "posting_count": 1861,
+      "raw_forms": [
+        {
+          "label": "MySql",
+          "posting_count": 1861
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "ncss",
+      "posting_count": 2,
+      "raw_forms": [
+        {
+          "label": "NCSS",
+          "posting_count": 2
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "neo4j",
+      "posting_count": 11,
+      "raw_forms": [
+        {
+          "label": "Neo4j",
+          "posting_count": 11
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "netbeans",
+      "posting_count": 12,
+      "raw_forms": [
+        {
+          "label": "Netbeans",
+          "posting_count": 12
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "network+",
+      "posting_count": 3507,
+      "raw_forms": [
+        {
+          "label": "Network+",
+          "posting_count": 3507
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "next.js",
+      "posting_count": 513,
+      "raw_forms": [
+        {
+          "label": "Next.js",
+          "posting_count": 513
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "node.js",
+      "posting_count": 878,
+      "raw_forms": [
+        {
+          "label": "Node.js",
+          "posting_count": 878
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "notepad++",
+      "posting_count": 40,
+      "raw_forms": [
+        {
+          "label": "Notepad++",
+          "posting_count": 40
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "nuxt.js",
+      "posting_count": 117,
+      "raw_forms": [
+        {
+          "label": "Nuxt.js",
+          "posting_count": 117
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "odi",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "ODI",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "odoo erp",
+      "posting_count": 11,
+      "raw_forms": [
+        {
+          "label": "Odoo ERP",
+          "posting_count": 11
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "opencv",
+      "posting_count": 34,
+      "raw_forms": [
+        {
+          "label": "OpenCV",
+          "posting_count": 34
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "oracle bi",
+      "posting_count": 25,
+      "raw_forms": [
+        {
+          "label": "Oracle BI",
+          "posting_count": 25
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "oracle database",
+      "posting_count": 518,
+      "raw_forms": [
+        {
+          "label": "Oracle Database",
+          "posting_count": 518
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "oracle erp",
+      "posting_count": 205,
+      "raw_forms": [
+        {
+          "label": "Oracle ERP",
+          "posting_count": 205
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "oracle form & report",
+      "posting_count": 32,
+      "raw_forms": [
+        {
+          "label": "Oracle Form & Report",
+          "posting_count": 32
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "oracle nosql",
+      "posting_count": 240,
+      "raw_forms": [
+        {
+          "label": "Oracle NoSQL",
+          "posting_count": 240
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "oracle weblogic",
+      "posting_count": 83,
+      "raw_forms": [
+        {
+          "label": "Oracle WebLogic",
+          "posting_count": 83
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "orcad",
+      "posting_count": 3,
+      "raw_forms": [
+        {
+          "label": "Orcad",
+          "posting_count": 3
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "pascal",
+      "posting_count": 4,
+      "raw_forms": [
+        {
+          "label": "Pascal",
+          "posting_count": 4
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "php",
+      "posting_count": 1850,
+      "raw_forms": [
+        {
+          "label": "PHP",
+          "posting_count": 1850
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "pl-sql",
+      "posting_count": 369,
+      "raw_forms": [
+        {
+          "label": "PL-SQL",
+          "posting_count": 369
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "post production",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "Post Production",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "postgresql",
+      "posting_count": 533,
+      "raw_forms": [
+        {
+          "label": "PostgreSql",
+          "posting_count": 533
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "power designer",
+      "posting_count": 3,
+      "raw_forms": [
+        {
+          "label": "Power Designer",
+          "posting_count": 3
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "powerbi",
+      "posting_count": 224,
+      "raw_forms": [
+        {
+          "label": "PowerBI",
+          "posting_count": 224
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "primavera",
+      "posting_count": 3,
+      "raw_forms": [
+        {
+          "label": "Primavera",
+          "posting_count": 3
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "process development",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "Process Development",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "production manager",
+      "posting_count": 4,
+      "raw_forms": [
+        {
+          "label": "Production Manager",
+          "posting_count": 4
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "project scheduler",
+      "posting_count": 2,
+      "raw_forms": [
+        {
+          "label": "Project Scheduler",
+          "posting_count": 2
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "prometheus",
+      "posting_count": 84,
+      "raw_forms": [
+        {
+          "label": "Prometheus",
+          "posting_count": 84
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "proteus",
+      "posting_count": 3,
+      "raw_forms": [
+        {
+          "label": "Proteus",
+          "posting_count": 3
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "prtg",
+      "posting_count": 292,
+      "raw_forms": [
+        {
+          "label": "PRTG",
+          "posting_count": 292
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "python",
+      "posting_count": 1745,
+      "raw_forms": [
+        {
+          "label": "Python",
+          "posting_count": 1745
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "qliksense",
+      "posting_count": 3,
+      "raw_forms": [
+        {
+          "label": "Qliksense",
+          "posting_count": 3
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "qlikview",
+      "posting_count": 6,
+      "raw_forms": [
+        {
+          "label": "Qlikview",
+          "posting_count": 6
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "quick report",
+      "posting_count": 9,
+      "raw_forms": [
+        {
+          "label": "Quick Report",
+          "posting_count": 9
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "r",
+      "posting_count": 5,
+      "raw_forms": [
+        {
+          "label": "R",
+          "posting_count": 5
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "rabbitmq",
+      "posting_count": 172,
+      "raw_forms": [
+        {
+          "label": "RabbitMQ",
+          "posting_count": 172
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "rancher",
+      "posting_count": 3,
+      "raw_forms": [
+        {
+          "label": "Rancher",
+          "posting_count": 3
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "rapid miner",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "Rapid Miner",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "rational rose",
+      "posting_count": 8,
+      "raw_forms": [
+        {
+          "label": "Rational rose",
+          "posting_count": 8
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "rational suite enterprise",
+      "posting_count": 2,
+      "raw_forms": [
+        {
+          "label": "Rational Suite Enterprise",
+          "posting_count": 2
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "react",
+      "posting_count": 1924,
+      "raw_forms": [
+        {
+          "label": "React",
+          "posting_count": 1924
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "react native",
+      "posting_count": 317,
+      "raw_forms": [
+        {
+          "label": "React Native",
+          "posting_count": 317
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "redis",
+      "posting_count": 379,
+      "raw_forms": [
+        {
+          "label": "Redis",
+          "posting_count": 379
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "rest api",
+      "posting_count": 2848,
+      "raw_forms": [
+        {
+          "label": "Rest API",
+          "posting_count": 2848
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "revit",
+      "posting_count": 3,
+      "raw_forms": [
+        {
+          "label": "Revit",
+          "posting_count": 3
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "routing",
+      "posting_count": 860,
+      "raw_forms": [
+        {
+          "label": "Routing",
+          "posting_count": 860
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "ruby on rails",
+      "posting_count": 9,
+      "raw_forms": [
+        {
+          "label": "Ruby on Rails",
+          "posting_count": 9
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "rust",
+      "posting_count": 16,
+      "raw_forms": [
+        {
+          "label": "Rust",
+          "posting_count": 16
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "sales force",
+      "posting_count": 4,
+      "raw_forms": [
+        {
+          "label": "Sales Force",
+          "posting_count": 4
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "sap",
+      "posting_count": 105,
+      "raw_forms": [
+        {
+          "label": "SAP",
+          "posting_count": 105
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "sas",
+      "posting_count": 3,
+      "raw_forms": [
+        {
+          "label": "SAS",
+          "posting_count": 3
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "scala",
+      "posting_count": 35,
+      "raw_forms": [
+        {
+          "label": "Scala",
+          "posting_count": 35
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "scom (system center operations manager)",
+      "posting_count": 31,
+      "raw_forms": [
+        {
+          "label": "SCOM (System Center Operations Manager)",
+          "posting_count": 31
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "screaming frog",
+      "posting_count": 2,
+      "raw_forms": [
+        {
+          "label": "Screaming Frog",
+          "posting_count": 2
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "security+",
+      "posting_count": 493,
+      "raw_forms": [
+        {
+          "label": "Security+",
+          "posting_count": 493
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "selenium",
+      "posting_count": 34,
+      "raw_forms": [
+        {
+          "label": "Selenium",
+          "posting_count": 34
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "semrush",
+      "posting_count": 6,
+      "raw_forms": [
+        {
+          "label": "Semrush",
+          "posting_count": 6
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "server virtualization (esx,vmware and ...)",
+      "posting_count": 1365,
+      "raw_forms": [
+        {
+          "label": "Server Virtualization (ESX,VMware and \u2026)",
+          "posting_count": 1365
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "sharepoint",
+      "posting_count": 191,
+      "raw_forms": [
+        {
+          "label": "SharePoint",
+          "posting_count": 191
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "shellscript",
+      "posting_count": 59,
+      "raw_forms": [
+        {
+          "label": "ShellScript",
+          "posting_count": 59
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "sigmastat",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "Sigmastat",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "simatic manager",
+      "posting_count": 6,
+      "raw_forms": [
+        {
+          "label": "simatic manager",
+          "posting_count": 6
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "sitebulb",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "Sitebulb",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "sketch",
+      "posting_count": 14,
+      "raw_forms": [
+        {
+          "label": "Sketch",
+          "posting_count": 14
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "sketchup",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "Sketchup",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "slack",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "Slack",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "sol",
+      "posting_count": 15,
+      "raw_forms": [
+        {
+          "label": "SOL",
+          "posting_count": 15
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "solarwinds",
+      "posting_count": 278,
+      "raw_forms": [
+        {
+          "label": "Solarwinds",
+          "posting_count": 278
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "solid vox",
+      "posting_count": 3,
+      "raw_forms": [
+        {
+          "label": "Solid vox",
+          "posting_count": 3
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "solidworks",
+      "posting_count": 22,
+      "raw_forms": [
+        {
+          "label": "Solidworks",
+          "posting_count": 22
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "spark",
+      "posting_count": 20,
+      "raw_forms": [
+        {
+          "label": "Spark",
+          "posting_count": 20
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "spss",
+      "posting_count": 3,
+      "raw_forms": [
+        {
+          "label": "SPSS",
+          "posting_count": 3
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "sql server",
+      "posting_count": 4538,
+      "raw_forms": [
+        {
+          "label": "Sql Server",
+          "posting_count": 4538
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "sql/ds",
+      "posting_count": 101,
+      "raw_forms": [
+        {
+          "label": "SQL/DS",
+          "posting_count": 101
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "ssas",
+      "posting_count": 114,
+      "raw_forms": [
+        {
+          "label": "SSAS",
+          "posting_count": 114
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "ssis",
+      "posting_count": 109,
+      "raw_forms": [
+        {
+          "label": "SSIS",
+          "posting_count": 109
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "ssrs",
+      "posting_count": 95,
+      "raw_forms": [
+        {
+          "label": "SSRS",
+          "posting_count": 95
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "stimulsoft report",
+      "posting_count": 90,
+      "raw_forms": [
+        {
+          "label": "Stimulsoft Report",
+          "posting_count": 90
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "subversion",
+      "posting_count": 4,
+      "raw_forms": [
+        {
+          "label": "Subversion",
+          "posting_count": 4
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "sugar",
+      "posting_count": 2,
+      "raw_forms": [
+        {
+          "label": "Sugar",
+          "posting_count": 2
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "swift",
+      "posting_count": 181,
+      "raw_forms": [
+        {
+          "label": "Swift",
+          "posting_count": 181
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "switching",
+      "posting_count": 947,
+      "raw_forms": [
+        {
+          "label": "Switching",
+          "posting_count": 947
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "system analysis",
+      "posting_count": 16,
+      "raw_forms": [
+        {
+          "label": "System Analysis",
+          "posting_count": 16
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "t-sql",
+      "posting_count": 1056,
+      "raw_forms": [
+        {
+          "label": "T-Sql",
+          "posting_count": 1056
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "tableau",
+      "posting_count": 14,
+      "raw_forms": [
+        {
+          "label": "Tableau",
+          "posting_count": 14
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "tannertools",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "TannerTools",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "teamcity",
+      "posting_count": 2,
+      "raw_forms": [
+        {
+          "label": "TeamCity",
+          "posting_count": 2
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "toon boom studio",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "Toon Boom Studio",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "torque 3d",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "Torque 3D",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "trello",
+      "posting_count": 25,
+      "raw_forms": [
+        {
+          "label": "Trello",
+          "posting_count": 25
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "typescript",
+      "posting_count": 951,
+      "raw_forms": [
+        {
+          "label": "TypeScript",
+          "posting_count": 951
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "unit testing",
+      "posting_count": 326,
+      "raw_forms": [
+        {
+          "label": "Unit Testing",
+          "posting_count": 326
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "unity",
+      "posting_count": 59,
+      "raw_forms": [
+        {
+          "label": "Unity",
+          "posting_count": 59
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "unreal engine",
+      "posting_count": 6,
+      "raw_forms": [
+        {
+          "label": "Unreal Engine",
+          "posting_count": 6
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "vb script",
+      "posting_count": 22,
+      "raw_forms": [
+        {
+          "label": "VB Script",
+          "posting_count": 22
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "veeam",
+      "posting_count": 434,
+      "raw_forms": [
+        {
+          "label": "Veeam",
+          "posting_count": 434
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "verilog",
+      "posting_count": 7,
+      "raw_forms": [
+        {
+          "label": "Verilog",
+          "posting_count": 7
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "vhdl",
+      "posting_count": 15,
+      "raw_forms": [
+        {
+          "label": "VHDL",
+          "posting_count": 15
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "visual basic",
+      "posting_count": 44,
+      "raw_forms": [
+        {
+          "label": "Visual Basic",
+          "posting_count": 44
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "visual paradigm",
+      "posting_count": 55,
+      "raw_forms": [
+        {
+          "label": "Visual Paradigm",
+          "posting_count": 55
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "voip",
+      "posting_count": 643,
+      "raw_forms": [
+        {
+          "label": "VoIP",
+          "posting_count": 643
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "vray",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "Vray",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "vuejs",
+      "posting_count": 512,
+      "raw_forms": [
+        {
+          "label": "VueJS",
+          "posting_count": 512
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "wincc",
+      "posting_count": 6,
+      "raw_forms": [
+        {
+          "label": "WinCC",
+          "posting_count": 6
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "windows server",
+      "posting_count": 1667,
+      "raw_forms": [
+        {
+          "label": "Windows Server",
+          "posting_count": 1667
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "wireshark",
+      "posting_count": 88,
+      "raw_forms": [
+        {
+          "label": "Wireshark",
+          "posting_count": 88
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "wordpress",
+      "posting_count": 1031,
+      "raw_forms": [
+        {
+          "label": "Wordpress",
+          "posting_count": 1031
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "xamarin",
+      "posting_count": 9,
+      "raw_forms": [
+        {
+          "label": "Xamarin",
+          "posting_count": 9
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "xara photo & graphic designer",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "Xara Photo & Graphic Designer",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "xcode",
+      "posting_count": 38,
+      "raw_forms": [
+        {
+          "label": "Xcode",
+          "posting_count": 38
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "zabbix",
+      "posting_count": 678,
+      "raw_forms": [
+        {
+          "label": "Zabbix",
+          "posting_count": 678
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "zeplin",
+      "posting_count": 3,
+      "raw_forms": [
+        {
+          "label": "Zeplin",
+          "posting_count": 3
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "zeromq",
+      "posting_count": 2,
+      "raw_forms": [
+        {
+          "label": "ZeroMQ",
+          "posting_count": 2
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "zookeeper",
+      "posting_count": 6,
+      "raw_forms": [
+        {
+          "label": "Zookeeper",
+          "posting_count": 6
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0622\u0631",
+      "posting_count": 5,
+      "raw_forms": [
+        {
+          "label": "\u0622\u0631",
+          "posting_count": 5
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0622\u06cc \u0622\u06cc \u0627\u0633",
+      "posting_count": 346,
+      "raw_forms": [
+        {
+          "label": "\u0622\u06cc \u0622\u06cc \u0627\u0633",
+          "posting_count": 346
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0627\u062a\u0648\u06a9\u062f",
+      "posting_count": 53,
+      "raw_forms": [
+        {
+          "label": "\u0627\u062a\u0648\u06a9\u062f",
+          "posting_count": 53
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0627\u062f\u0648\u0628 \u0627\u06a9\u0633 \u062f\u06cc,\u0627\u062f\u0648\u0628 \u0627\u06cc\u06a9\u0633 \u062f\u06cc",
+      "posting_count": 64,
+      "raw_forms": [
+        {
+          "label": "\u0627\u062f\u0648\u0628 \u0627\u06a9\u0633 \u062f\u06cc,\u0627\u062f\u0648\u0628 \u0627\u06cc\u06a9\u0633 \u062f\u06cc",
+          "posting_count": 64
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0627\u0633 \u0627\u06cc \u067e\u06cc,\u0633\u067e",
+      "posting_count": 105,
+      "raw_forms": [
+        {
+          "label": "\u0627\u0633 \u0627\u06cc \u067e\u06cc,\u0633\u067e",
+          "posting_count": 105
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0627\u0633 \u067e\u06cc \u0627\u0633 \u0627\u0633",
+      "posting_count": 3,
+      "raw_forms": [
+        {
+          "label": "\u0627\u0633 \u067e\u06cc \u0627\u0633 \u0627\u0633",
+          "posting_count": 3
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0627\u0633 \u06a9\u06cc\u0648 \u0627\u0644 \u0633\u0631\u0648\u0631",
+      "posting_count": 4538,
+      "raw_forms": [
+        {
+          "label": "\u0627\u0633 \u06a9\u06cc\u0648 \u0627\u0644 \u0633\u0631\u0648\u0631",
+          "posting_count": 4538
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0627\u0633\u062a\u06cc\u0645\u0648\u0644 \u0633\u0627\u0641\u062a \u0631\u06cc\u067e\u0648\u0631\u062a,\u0627\u0633\u062a\u06cc\u0645\u0648\u0644",
+      "posting_count": 90,
+      "raw_forms": [
+        {
+          "label": "\u0627\u0633\u062a\u06cc\u0645\u0648\u0644 \u0633\u0627\u0641\u062a \u0631\u06cc\u067e\u0648\u0631\u062a,\u0627\u0633\u062a\u06cc\u0645\u0648\u0644",
+          "posting_count": 90
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0627\u0633\u0645\u0628\u0644\u06cc",
+      "posting_count": 11,
+      "raw_forms": [
+        {
+          "label": "\u0627\u0633\u0645\u0628\u0644\u06cc",
+          "posting_count": 11
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0627\u0633\u067e\u0627\u0631\u06a9",
+      "posting_count": 20,
+      "raw_forms": [
+        {
+          "label": "\u0627\u0633\u067e\u0627\u0631\u06a9",
+          "posting_count": 20
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0627\u0633\u06a9\u0686 \u0622\u067e",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "\u0627\u0633\u06a9\u0686 \u0622\u067e",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0627\u0641\u062a\u0631 \u0627\u0641\u06a9\u062a",
+      "posting_count": 9,
+      "raw_forms": [
+        {
+          "label": "\u0627\u0641\u062a\u0631 \u0627\u0641\u06a9\u062a",
+          "posting_count": 9
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0627\u0644\u0627\u0633\u062a\u06cc\u06a9 \u0633\u0631\u0686",
+      "posting_count": 115,
+      "raw_forms": [
+        {
+          "label": "\u0627\u0644\u0627\u0633\u062a\u06cc\u06a9 \u0633\u0631\u0686",
+          "posting_count": 115
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0627\u0646\u062f\u0631\u0648\u06cc\u062f",
+      "posting_count": 210,
+      "raw_forms": [
+        {
+          "label": "\u0627\u0646\u062f\u0631\u0648\u06cc\u062f",
+          "posting_count": 210
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0627\u0646\u062f\u0631\u0648\u06cc\u062f \u0627\u0633\u062a\u0648\u062f\u06cc\u0648,\u0627\u0646\u062f\u0631\u0648\u06cc\u062f",
+      "posting_count": 200,
+      "raw_forms": [
+        {
+          "label": "\u0627\u0646\u062f\u0631\u0648\u06cc\u062f \u0627\u0633\u062a\u0648\u062f\u06cc\u0648,\u0627\u0646\u062f\u0631\u0648\u06cc\u062f",
+          "posting_count": 200
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0627\u0646\u0633\u06cc\u0633",
+      "posting_count": 2,
+      "raw_forms": [
+        {
+          "label": "\u0627\u0646\u0633\u06cc\u0633",
+          "posting_count": 2
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0627\u0646\u06af\u0648\u0644\u0627\u0631",
+      "posting_count": 911,
+      "raw_forms": [
+        {
+          "label": "\u0627\u0646\u06af\u0648\u0644\u0627\u0631",
+          "posting_count": 911
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0627\u0648\u062a \u0644\u0648\u06a9",
+      "posting_count": 556,
+      "raw_forms": [
+        {
+          "label": "\u0627\u0648\u062a \u0644\u0648\u06a9",
+          "posting_count": 556
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0627\u0648\u0631\u0627\u06a9\u0644",
+      "posting_count": 532,
+      "raw_forms": [
+        {
+          "label": "\u0627\u0648\u0631\u0627\u06a9\u0644",
+          "posting_count": 532
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0627\u0648\u0631\u0627\u06a9\u0644 \u062f\u06cc\u062a\u0627\u0628\u06cc\u0633",
+      "posting_count": 518,
+      "raw_forms": [
+        {
+          "label": "\u0627\u0648\u0631\u0627\u06a9\u0644 \u062f\u06cc\u062a\u0627\u0628\u06cc\u0633",
+          "posting_count": 518
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0627\u067e\u0646 \u0633\u06cc \u0648\u06cc",
+      "posting_count": 34,
+      "raw_forms": [
+        {
+          "label": "\u0627\u067e\u0646 \u0633\u06cc \u0648\u06cc",
+          "posting_count": 34
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0627\u0686 \u062a\u06cc \u0627\u0645 \u0627\u0644,\u0633\u06cc \u0627\u0633 \u0627\u0633",
+      "posting_count": 4225,
+      "raw_forms": [
+        {
+          "label": "\u0627\u0686 \u062a\u06cc \u0627\u0645 \u0627\u0644,\u0633\u06cc \u0627\u0633 \u0627\u0633",
+          "posting_count": 4225
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0627\u0698\u0631 \u062f\u0648\u0627\u067e\u0633",
+      "posting_count": 185,
+      "raw_forms": [
+        {
+          "label": "\u0627\u0698\u0631 \u062f\u0648\u0627\u067e\u0633",
+          "posting_count": 185
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0627\u06a9\u062a\u06cc\u0648 \u062f\u0627\u06cc\u0631\u06a9\u062a\u0648\u0631\u06cc",
+      "posting_count": 1159,
+      "raw_forms": [
+        {
+          "label": "\u0627\u06a9\u062a\u06cc\u0648 \u062f\u0627\u06cc\u0631\u06a9\u062a\u0648\u0631\u06cc",
+          "posting_count": 1159
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0627\u06a9\u0633\u0633",
+      "posting_count": 214,
+      "raw_forms": [
+        {
+          "label": "\u0627\u06a9\u0633\u0633",
+          "posting_count": 214
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0627\u06a9\u0633\u0644",
+      "posting_count": 1921,
+      "raw_forms": [
+        {
+          "label": "\u0627\u06a9\u0633\u0644",
+          "posting_count": 1921
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0627\u06a9\u0633\u0686\u0646\u062c \u0633\u0631\u0648\u0631",
+      "posting_count": 297,
+      "raw_forms": [
+        {
+          "label": "\u0627\u06a9\u0633\u0686\u0646\u062c \u0633\u0631\u0648\u0631",
+          "posting_count": 297
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0627\u06cc \u0627\u0648 \u0627\u0633",
+      "posting_count": 114,
+      "raw_forms": [
+        {
+          "label": "\u0627\u06cc \u0627\u0648 \u0627\u0633",
+          "posting_count": 114
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0627\u06cc \u06a9\u0644\u06cc\u067e\u0633",
+      "posting_count": 14,
+      "raw_forms": [
+        {
+          "label": "\u0627\u06cc \u06a9\u0644\u06cc\u067e\u0633",
+          "posting_count": 14
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0627\u06cc\u062f\u0647 \u0622\u0644",
+      "posting_count": 4,
+      "raw_forms": [
+        {
+          "label": "\u0627\u06cc\u062f\u0647 \u0622\u0644",
+          "posting_count": 4
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0627\u06cc\u0644\u0627\u0633\u062a\u0631\u06cc\u062a\u0648\u0631,\u0627\u06cc\u0644\u0648\u0633\u062a\u0631\u06cc\u062a\u0648\u0631",
+      "posting_count": 33,
+      "raw_forms": [
+        {
+          "label": "\u0627\u06cc\u0644\u0627\u0633\u062a\u0631\u06cc\u062a\u0648\u0631,\u0627\u06cc\u0644\u0648\u0633\u062a\u0631\u06cc\u062a\u0648\u0631",
+          "posting_count": 33
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0627\u06cc\u0646\u062f\u06cc\u0632\u0627\u06cc\u0646,\u0627\u06cc\u0646 \u062f\u06cc\u0632\u0627\u06cc\u0646",
+      "posting_count": 5,
+      "raw_forms": [
+        {
+          "label": "\u0627\u06cc\u0646\u062f\u06cc\u0632\u0627\u06cc\u0646,\u0627\u06cc\u0646 \u062f\u06cc\u0632\u0627\u06cc\u0646",
+          "posting_count": 5
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u062a\u062f\u0628\u06cc\u0631",
+      "posting_count": 5,
+      "raw_forms": [
+        {
+          "label": "\u062a\u062f\u0628\u06cc\u0631",
+          "posting_count": 5
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u062a\u062f\u06a9\u0627\u0631",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "\u062a\u062f\u06a9\u0627\u0631",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u062a\u0631\u06cc \u062f\u06cc \u0627\u0633\u062a\u0648\u062f\u06cc\u0648,\u062a\u0631\u06cc \u062f\u06cc \u0645\u06a9\u0633,3\u062f\u06cc \u0627\u0633\u062a\u0648\u062f\u06cc\u0648,3d\u0627\u0633\u062a\u0648\u062f\u06cc\u0648",
+      "posting_count": 3,
+      "raw_forms": [
+        {
+          "label": "\u062a\u0631\u06cc \u062f\u06cc \u0627\u0633\u062a\u0648\u062f\u06cc\u0648,\u062a\u0631\u06cc \u062f\u06cc \u0645\u06a9\u0633,3\u062f\u06cc \u0627\u0633\u062a\u0648\u062f\u06cc\u0648,3d\u0627\u0633\u062a\u0648\u062f\u06cc\u0648",
+          "posting_count": 3
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u062a\u06cc \u0627\u0633\u06a9\u06cc\u0648 \u0627\u0644",
+      "posting_count": 1056,
+      "raw_forms": [
+        {
+          "label": "\u062a\u06cc \u0627\u0633\u06a9\u06cc\u0648 \u0627\u0644",
+          "posting_count": 1056
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u062c\u0627\u0648\u0627",
+      "posting_count": 1480,
+      "raw_forms": [
+        {
+          "label": "\u062c\u0627\u0648\u0627",
+          "posting_count": 1480
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u062c\u0627\u0648\u0627 \u0627\u0633\u06a9\u0631\u06cc\u067e\u062a",
+      "posting_count": 4124,
+      "raw_forms": [
+        {
+          "label": "\u062c\u0627\u0648\u0627 \u0627\u0633\u06a9\u0631\u06cc\u067e\u062a",
+          "posting_count": 4124
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u062c\u0646\u06a9\u06cc\u0646\u0632",
+      "posting_count": 93,
+      "raw_forms": [
+        {
+          "label": "\u062c\u0646\u06a9\u06cc\u0646\u0632",
+          "posting_count": 93
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u062c\u0646\u06af\u0648,\u062f \u062c\u0646\u06af\u0648,\u062f\u062c\u0646\u06af\u0648",
+      "posting_count": 563,
+      "raw_forms": [
+        {
+          "label": "\u062c\u0646\u06af\u0648,\u062f \u062c\u0646\u06af\u0648,\u062f\u062c\u0646\u06af\u0648",
+          "posting_count": 563
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u062c\u0648\u0645\u0644\u0627",
+      "posting_count": 33,
+      "raw_forms": [
+        {
+          "label": "\u062c\u0648\u0645\u0644\u0627",
+          "posting_count": 33
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u062c\u0648\u0646\u06cc\u067e\u0631,\u0698\u0648\u0646\u06cc\u067e\u0631",
+      "posting_count": 39,
+      "raw_forms": [
+        {
+          "label": "\u062c\u0648\u0646\u06cc\u067e\u0631,\u0698\u0648\u0646\u06cc\u067e\u0631",
+          "posting_count": 39
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u062c\u06cc \u06a9\u0648\u0626\u0631\u06cc",
+      "posting_count": 1231,
+      "raw_forms": [
+        {
+          "label": "\u062c\u06cc \u06a9\u0648\u0626\u0631\u06cc",
+          "posting_count": 1231
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u062c\u06cc\u0631\u0627",
+      "posting_count": 364,
+      "raw_forms": [
+        {
+          "label": "\u062c\u06cc\u0631\u0627",
+          "posting_count": 364
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u062f\u0627\u062a \u0646\u062a \u06a9\u0648\u0631,net core",
+      "posting_count": 2149,
+      "raw_forms": [
+        {
+          "label": "\u062f\u0627\u062a \u0646\u062a \u06a9\u0648\u0631,net core",
+          "posting_count": 2149
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u062f\u0627\u062a \u0646\u062a,.net",
+      "posting_count": 1976,
+      "raw_forms": [
+        {
+          "label": "\u062f\u0627\u062a \u0646\u062a,.net",
+          "posting_count": 1976
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u062f\u0627\u06cc\u0646\u0627\u0645\u06cc\u06a9 \u0633\u06cc \u0627\u0631 \u0627\u0645",
+      "posting_count": 177,
+      "raw_forms": [
+        {
+          "label": "\u062f\u0627\u06cc\u0646\u0627\u0645\u06cc\u06a9 \u0633\u06cc \u0627\u0631 \u0627\u0645",
+          "posting_count": 177
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u062f\u0631\u0648\u067e\u0627\u0644",
+      "posting_count": 15,
+      "raw_forms": [
+        {
+          "label": "\u062f\u0631\u0648\u067e\u0627\u0644",
+          "posting_count": 15
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u062f\u0644\u0641\u06cc",
+      "posting_count": 57,
+      "raw_forms": [
+        {
+          "label": "\u062f\u0644\u0641\u06cc",
+          "posting_count": 57
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u062f\u06cc \u0627\u0686 \u0633\u06cc \u067e\u06cc",
+      "posting_count": 803,
+      "raw_forms": [
+        {
+          "label": "\u062f\u06cc \u0627\u0686 \u0633\u06cc \u067e\u06cc",
+          "posting_count": 803
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u062f\u06cc\u062f\u0627\u0631",
+      "posting_count": 4,
+      "raw_forms": [
+        {
+          "label": "\u062f\u06cc\u062f\u0627\u0631",
+          "posting_count": 4
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0631\u0627\u0641\u0639",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "\u0631\u0627\u0641\u0639",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0631\u0627\u0647\u06a9\u0627\u0631\u0627\u0646",
+      "posting_count": 107,
+      "raw_forms": [
+        {
+          "label": "\u0631\u0627\u0647\u06a9\u0627\u0631\u0627\u0646",
+          "posting_count": 107
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0631\u0627\u06cc\u0627\u0646 \u0647\u0645 \u0627\u0641\u0632\u0627",
+      "posting_count": 5,
+      "raw_forms": [
+        {
+          "label": "\u0631\u0627\u06cc\u0627\u0646 \u0647\u0645 \u0627\u0641\u0632\u0627",
+          "posting_count": 5
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0631\u0627\u06cc\u0648\u0631\u0632",
+      "posting_count": 17,
+      "raw_forms": [
+        {
+          "label": "\u0631\u0627\u06cc\u0648\u0631\u0632",
+          "posting_count": 17
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0631\u062f\u06cc\u0633",
+      "posting_count": 379,
+      "raw_forms": [
+        {
+          "label": "\u0631\u062f\u06cc\u0633",
+          "posting_count": 379
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0631\u0648\u0628\u06cc \u0622\u0646 \u0631\u06cc\u0644\u0632",
+      "posting_count": 9,
+      "raw_forms": [
+        {
+          "label": "\u0631\u0648\u0628\u06cc \u0622\u0646 \u0631\u06cc\u0644\u0632",
+          "posting_count": 9
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0631\u0648\u062a\u06cc\u0646\u06af",
+      "posting_count": 860,
+      "raw_forms": [
+        {
+          "label": "\u0631\u0648\u062a\u06cc\u0646\u06af",
+          "posting_count": 860
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0631\u0648\u0634",
+      "posting_count": 2,
+      "raw_forms": [
+        {
+          "label": "\u0631\u0648\u0634",
+          "posting_count": 2
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0631\u0648\u06cc\u062a",
+      "posting_count": 3,
+      "raw_forms": [
+        {
+          "label": "\u0631\u0648\u06cc\u062a",
+          "posting_count": 3
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0631\u067e\u06cc\u062f \u0645\u0627\u06cc\u0646\u0631",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "\u0631\u067e\u06cc\u062f \u0645\u0627\u06cc\u0646\u0631",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0631\u06cc \u0627\u06a9\u062a",
+      "posting_count": 1924,
+      "raw_forms": [
+        {
+          "label": "\u0631\u06cc \u0627\u06a9\u062a",
+          "posting_count": 1924
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0631\u06cc \u0627\u06a9\u062a \u0646\u06cc\u062a\u06cc\u0648",
+      "posting_count": 317,
+      "raw_forms": [
+        {
+          "label": "\u0631\u06cc \u0627\u06a9\u062a \u0646\u06cc\u062a\u06cc\u0648",
+          "posting_count": 317
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0632\u0627\u0645\u0627\u0631\u06cc\u0646",
+      "posting_count": 9,
+      "raw_forms": [
+        {
+          "label": "\u0632\u0627\u0645\u0627\u0631\u06cc\u0646",
+          "posting_count": 9
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0633\u0627\u0644\u06cc\u062f\u0648\u0631\u06a9\u0633",
+      "posting_count": 22,
+      "raw_forms": [
+        {
+          "label": "\u0633\u0627\u0644\u06cc\u062f\u0648\u0631\u06a9\u0633",
+          "posting_count": 22
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0633\u0644\u0646\u06cc\u0648\u0645",
+      "posting_count": 34,
+      "raw_forms": [
+        {
+          "label": "\u0633\u0644\u0646\u06cc\u0648\u0645",
+          "posting_count": 34
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0633\u0648\u06cc\u06cc\u0641\u062a",
+      "posting_count": 181,
+      "raw_forms": [
+        {
+          "label": "\u0633\u0648\u06cc\u06cc\u0641\u062a",
+          "posting_count": 181
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0633\u067e\u06cc\u062f\u0627\u0631",
+      "posting_count": 10,
+      "raw_forms": [
+        {
+          "label": "\u0633\u067e\u06cc\u062f\u0627\u0631",
+          "posting_count": 10
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0633\u067e\u06cc\u062f\u0632",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "\u0633\u067e\u06cc\u062f\u0632",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0633\u06cc",
+      "posting_count": 369,
+      "raw_forms": [
+        {
+          "label": "\u0633\u06cc",
+          "posting_count": 369
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0633\u06cc \u0633\u06cc \u0627\u0646 \u0627\u06cc",
+      "posting_count": 2222,
+      "raw_forms": [
+        {
+          "label": "\u0633\u06cc \u0633\u06cc \u0627\u0646 \u0627\u06cc",
+          "posting_count": 2222
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0633\u06cc \u0633\u06cc \u0627\u0646 \u067e\u06cc",
+      "posting_count": 947,
+      "raw_forms": [
+        {
+          "label": "\u0633\u06cc \u0633\u06cc \u0627\u0646 \u067e\u06cc",
+          "posting_count": 947
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0633\u06cc \u0634\u0627\u0631\u067e",
+      "posting_count": 2999,
+      "raw_forms": [
+        {
+          "label": "\u0633\u06cc \u0634\u0627\u0631\u067e",
+          "posting_count": 2999
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0633\u06cc \u067e\u0644\u0627\u0633 \u067e\u0644\u0627\u0633,cplusplus",
+      "posting_count": 793,
+      "raw_forms": [
+        {
+          "label": "\u0633\u06cc \u067e\u0644\u0627\u0633 \u067e\u0644\u0627\u0633,CPlusPlus",
+          "posting_count": 793
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0633\u06cc\u0627\u0642",
+      "posting_count": 2,
+      "raw_forms": [
+        {
+          "label": "\u0633\u06cc\u0627\u0642",
+          "posting_count": 2
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0633\u06cc\u0633\u06a9\u0648",
+      "posting_count": 643,
+      "raw_forms": [
+        {
+          "label": "\u0633\u06cc\u0633\u06a9\u0648",
+          "posting_count": 643
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0634\u0627\u06cc\u06af\u0627\u0646",
+      "posting_count": 3,
+      "raw_forms": [
+        {
+          "label": "\u0634\u0627\u06cc\u06af\u0627\u0646",
+          "posting_count": 3
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0634\u0645\u0627\u0631\u0627\u0646 \u0633\u06cc\u0633\u062a\u0645",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "\u0634\u0645\u0627\u0631\u0627\u0646 \u0633\u06cc\u0633\u062a\u0645",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0634\u0648\u06af\u0631",
+      "posting_count": 2,
+      "raw_forms": [
+        {
+          "label": "\u0634\u0648\u06af\u0631",
+          "posting_count": 2
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0634\u06cc\u0631\u067e\u0648\u06cc\u0646\u062a",
+      "posting_count": 191,
+      "raw_forms": [
+        {
+          "label": "\u0634\u06cc\u0631\u067e\u0648\u06cc\u0646\u062a",
+          "posting_count": 191
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0641\u0627\u06cc\u0631\u0648\u0627\u0644",
+      "posting_count": 670,
+      "raw_forms": [
+        {
+          "label": "\u0641\u0627\u06cc\u0631\u0648\u0627\u0644",
+          "posting_count": 670
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0641\u062a\u0648\u0634\u0627\u067e,\u0641\u0648\u062a\u0648\u0634\u0627\u067e",
+      "posting_count": 182,
+      "raw_forms": [
+        {
+          "label": "\u0641\u062a\u0648\u0634\u0627\u067e,\u0641\u0648\u062a\u0648\u0634\u0627\u067e",
+          "posting_count": 182
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0641\u0633\u062a \u0631\u06cc\u067e\u0631\u0648\u062a",
+      "posting_count": 31,
+      "raw_forms": [
+        {
+          "label": "\u0641\u0633\u062a \u0631\u06cc\u067e\u0631\u0648\u062a",
+          "posting_count": 31
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0641\u0644\u0634",
+      "posting_count": 2,
+      "raw_forms": [
+        {
+          "label": "\u0641\u0644\u0634",
+          "posting_count": 2
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0641\u0644\u0648\u0626\u0646\u062a",
+      "posting_count": 2,
+      "raw_forms": [
+        {
+          "label": "\u0641\u0644\u0648\u0626\u0646\u062a",
+          "posting_count": 2
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0641\u0646 \u0622\u0648\u0631\u0627\u0646 (\u0635\u062f\u0648\u0631 \u0628\u06cc\u0645\u0647 \u0646\u0627\u0645\u0647)",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "\u0641\u0646\u200c\u0622\u0648\u0631\u0627\u0646 (\u0635\u062f\u0648\u0631 \u0628\u06cc\u0645\u0647\u200c\u0646\u0627\u0645\u0647)",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0641\u0648\u0631\u062a\u0631\u0646",
+      "posting_count": 4,
+      "raw_forms": [
+        {
+          "label": "\u0641\u0648\u0631\u062a\u0631\u0646",
+          "posting_count": 4
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0644\u0627\u0631\u0627\u0648\u0644",
+      "posting_count": 864,
+      "raw_forms": [
+        {
+          "label": "\u0644\u0627\u0631\u0627\u0648\u0644",
+          "posting_count": 864
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0644\u0628 \u0648\u06cc\u0648",
+      "posting_count": 12,
+      "raw_forms": [
+        {
+          "label": "\u0644\u0628 \u0648\u06cc\u0648",
+          "posting_count": 12
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0644\u0648\u06af\u0648",
+      "posting_count": 2,
+      "raw_forms": [
+        {
+          "label": "\u0644\u0648\u06af\u0648",
+          "posting_count": 2
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0644\u06cc\u0646\u062f\u0648",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "\u0644\u06cc\u0646\u062f\u0648",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0644\u06cc\u0646\u0648\u06a9\u0633",
+      "posting_count": 2532,
+      "raw_forms": [
+        {
+          "label": "\u0644\u06cc\u0646\u0648\u06a9\u0633",
+          "posting_count": 2532
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0644\u06cc\u0646\u06af\u0648",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "\u0644\u06cc\u0646\u06af\u0648",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0645\u0627\u062f\u0644 \u0633\u06cc\u0645",
+      "posting_count": 6,
+      "raw_forms": [
+        {
+          "label": "\u0645\u0627\u062f\u0644 \u0633\u06cc\u0645",
+          "posting_count": 6
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0645\u0627\u06cc \u0627\u0633\u06a9\u06cc\u0648 \u0627\u0644",
+      "posting_count": 1861,
+      "raw_forms": [
+        {
+          "label": "\u0645\u0627\u06cc \u0627\u0633\u06a9\u06cc\u0648 \u0627\u0644",
+          "posting_count": 1861
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0645\u0627\u06cc\u06a9\u0631\u0648\u0633\u0627\u0641\u062a",
+      "posting_count": 94,
+      "raw_forms": [
+        {
+          "label": "\u0645\u0627\u06cc\u06a9\u0631\u0648\u0633\u0627\u0641\u062a",
+          "posting_count": 94
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0645\u0627\u06cc\u06a9\u0631\u0648\u0633\u0627\u0641\u062a \u067e\u0631\u0627\u062c\u06a9\u062a,\u0627\u0645 \u0627\u0633 \u067e\u0631\u0627\u062c\u06a9\u062a",
+      "posting_count": 108,
+      "raw_forms": [
+        {
+          "label": "\u0645\u0627\u06cc\u06a9\u0631\u0648\u0633\u0627\u0641\u062a \u067e\u0631\u0627\u062c\u06a9\u062a,\u0627\u0645 \u0627\u0633 \u067e\u0631\u0627\u062c\u06a9\u062a",
+          "posting_count": 108
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0645\u062a\u0644\u0628",
+      "posting_count": 41,
+      "raw_forms": [
+        {
+          "label": "\u0645\u062a\u0644\u0628",
+          "posting_count": 41
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0645\u062b \u062a\u0627\u06cc\u067e",
+      "posting_count": 17,
+      "raw_forms": [
+        {
+          "label": "\u0645\u062b \u062a\u0627\u06cc\u067e",
+          "posting_count": 17
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0645\u06a9,\u0645\u06a9 \u0627\u0648 \u0627\u0633",
+      "posting_count": 60,
+      "raw_forms": [
+        {
+          "label": "\u0645\u06a9,\u0645\u06a9 \u0627\u0648 \u0627\u0633",
+          "posting_count": 60
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0645\u06cc\u0646\u06cc \u062a\u0628",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "\u0645\u06cc\u0646\u06cc \u062a\u0628",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0645\u06cc\u06a9\u0631\u0648\u062a\u06cc\u06a9",
+      "posting_count": 978,
+      "raw_forms": [
+        {
+          "label": "\u0645\u06cc\u06a9\u0631\u0648\u062a\u06cc\u06a9",
+          "posting_count": 978
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0645\u06cc\u06a9\u0631\u0648\u0648\u06cc\u0698\u0646",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "\u0645\u06cc\u06a9\u0631\u0648\u0648\u06cc\u0698\u0646",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0646\u062a \u0628\u06cc\u0646\u0632",
+      "posting_count": 12,
+      "raw_forms": [
+        {
+          "label": "\u0646\u062a \u0628\u06cc\u0646\u0632",
+          "posting_count": 12
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0646\u062a\u0648\u0631\u06a9 \u067e\u0644\u0627\u0633",
+      "posting_count": 3507,
+      "raw_forms": [
+        {
+          "label": "\u0646\u062a\u0648\u0631\u06a9 \u067e\u0644\u0627\u0633",
+          "posting_count": 3507
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0646\u0648\u062a \u067e\u062f \u067e\u0644\u0627\u0633 \u067e\u0644\u0627\u0633",
+      "posting_count": 40,
+      "raw_forms": [
+        {
+          "label": "\u0646\u0648\u062a \u067e\u062f \u067e\u0644\u0627\u0633 \u067e\u0644\u0627\u0633",
+          "posting_count": 40
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0646\u0648\u062f \u062c\u06cc \u0627\u0633",
+      "posting_count": 878,
+      "raw_forms": [
+        {
+          "label": "\u0646\u0648\u062f \u062c\u06cc \u0627\u0633",
+          "posting_count": 878
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0647\u0627\u062f\u0648\u067e",
+      "posting_count": 18,
+      "raw_forms": [
+        {
+          "label": "\u0647\u0627\u062f\u0648\u067e",
+          "posting_count": 18
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0647\u0627\u06cc\u0628\u0631\u0646\u06cc\u062a",
+      "posting_count": 208,
+      "raw_forms": [
+        {
+          "label": "\u0647\u0627\u06cc\u0628\u0631\u0646\u06cc\u062a",
+          "posting_count": 208
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0647\u0644\u0648",
+      "posting_count": 3,
+      "raw_forms": [
+        {
+          "label": "\u0647\u0644\u0648",
+          "posting_count": 3
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0647\u0645\u06a9\u0627\u0631\u0627\u0646 \u0633\u06cc\u0633\u062a\u0645",
+      "posting_count": 62,
+      "raw_forms": [
+        {
+          "label": "\u0647\u0645\u06a9\u0627\u0631\u0627\u0646 \u0633\u06cc\u0633\u062a\u0645",
+          "posting_count": 62
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0648\u0627\u0646 \u0646\u0648\u062a",
+      "posting_count": 12,
+      "raw_forms": [
+        {
+          "label": "\u0648\u0627\u0646 \u0646\u0648\u062a",
+          "posting_count": 12
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0648\u0627\u06cc\u0631\u0634\u0627\u0631\u06a9",
+      "posting_count": 88,
+      "raw_forms": [
+        {
+          "label": "\u0648\u0627\u06cc\u0631\u0634\u0627\u0631\u06a9",
+          "posting_count": 88
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0648\u0631\u0627 \u0646\u06af\u0631",
+      "posting_count": 12,
+      "raw_forms": [
+        {
+          "label": "\u0648\u0631\u0627 \u0646\u06af\u0631",
+          "posting_count": 12
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0648\u0631\u062f",
+      "posting_count": 1460,
+      "raw_forms": [
+        {
+          "label": "\u0648\u0631\u062f",
+          "posting_count": 1460
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0648\u0631\u062f\u067e\u0631\u0633",
+      "posting_count": 1031,
+      "raw_forms": [
+        {
+          "label": "\u0648\u0631\u062f\u067e\u0631\u0633",
+          "posting_count": 1031
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0648\u0631\u06cc\u0644\u0627\u06af",
+      "posting_count": 7,
+      "raw_forms": [
+        {
+          "label": "\u0648\u0631\u06cc\u0644\u0627\u06af",
+          "posting_count": 7
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0648\u06cc \u0627\u0686 \u062f\u06cc \u0627\u0644",
+      "posting_count": 15,
+      "raw_forms": [
+        {
+          "label": "\u0648\u06cc \u0627\u0686 \u062f\u06cc \u0627\u0644",
+          "posting_count": 15
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0648\u06cc \u0631\u06cc",
+      "posting_count": 1,
+      "raw_forms": [
+        {
+          "label": "\u0648\u06cc \u0631\u06cc",
+          "posting_count": 1
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0648\u06cc\u0632\u06cc\u0648",
+      "posting_count": 233,
+      "raw_forms": [
+        {
+          "label": "\u0648\u06cc\u0632\u06cc\u0648",
+          "posting_count": 233
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0648\u06cc\u0646\u062f\u0648\u0632 \u0633\u0631\u0648\u0631",
+      "posting_count": 1667,
+      "raw_forms": [
+        {
+          "label": "\u0648\u06cc\u0646\u062f\u0648\u0632 \u0633\u0631\u0648\u0631",
+          "posting_count": 1667
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0648\u06cc\u0648 \u062c\u06cc \u0627\u0633,\u0648\u0648 \u062c\u06cc \u0627\u0633",
+      "posting_count": 512,
+      "raw_forms": [
+        {
+          "label": "\u0648\u06cc\u0648 \u062c\u06cc \u0627\u0633,\u0648\u0648 \u062c\u06cc \u0627\u0633",
+          "posting_count": 512
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0648\u06cc\u0698\u0646",
+      "posting_count": 7,
+      "raw_forms": [
+        {
+          "label": "\u0648\u06cc\u0698\u0646",
+          "posting_count": 7
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0648\u06cc\u0698\u0648\u0627\u0644 \u0627\u0633\u062a\u0648\u062f\u06cc\u0648",
+      "posting_count": 477,
+      "raw_forms": [
+        {
+          "label": "\u0648\u06cc\u0698\u0648\u0627\u0644 \u0627\u0633\u062a\u0648\u062f\u06cc\u0648",
+          "posting_count": 477
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0648\u06cc\u0698\u0648\u0627\u0644 \u0628\u06cc\u0633\u06cc\u06a9",
+      "posting_count": 44,
+      "raw_forms": [
+        {
+          "label": "\u0648\u06cc\u0698\u0648\u0627\u0644 \u0628\u06cc\u0633\u06cc\u06a9",
+          "posting_count": 44
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u0648\u06cc\u0698\u0648\u0627\u0644 \u067e\u0627\u0631\u0627\u062f\u0627\u06cc\u0645",
+      "posting_count": 55,
+      "raw_forms": [
+        {
+          "label": "\u0648\u06cc\u0698\u0648\u0627\u0644 \u067e\u0627\u0631\u0627\u062f\u0627\u06cc\u0645",
+          "posting_count": 55
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u067e\u0627\u0633\u06a9\u0627\u0644",
+      "posting_count": 4,
+      "raw_forms": [
+        {
+          "label": "\u067e\u0627\u0633\u06a9\u0627\u0644",
+          "posting_count": 4
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u067e\u0627\u0648\u0631 \u0628\u06cc \u0622\u06cc",
+      "posting_count": 224,
+      "raw_forms": [
+        {
+          "label": "\u067e\u0627\u0648\u0631 \u0628\u06cc \u0622\u06cc",
+          "posting_count": 224
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u067e\u0627\u0648\u0631\u067e\u0648\u06cc\u0646\u062a",
+      "posting_count": 511,
+      "raw_forms": [
+        {
+          "label": "\u067e\u0627\u0648\u0631\u067e\u0648\u06cc\u0646\u062a",
+          "posting_count": 511
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u067e\u0627\u06cc\u062a\u0648\u0646",
+      "posting_count": 1745,
+      "raw_forms": [
+        {
+          "label": "\u067e\u0627\u06cc\u062a\u0648\u0646",
+          "posting_count": 1745
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u067e\u0631\u0648\u062a\u0626\u0648\u0633",
+      "posting_count": 3,
+      "raw_forms": [
+        {
+          "label": "\u067e\u0631\u0648\u062a\u0626\u0648\u0633",
+          "posting_count": 3
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u067e\u0631\u06cc\u0645\u0627\u0648\u0631\u0627",
+      "posting_count": 3,
+      "raw_forms": [
+        {
+          "label": "\u067e\u0631\u06cc\u0645\u0627\u0648\u0631\u0627",
+          "posting_count": 3
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u067e\u0631\u06cc\u0645\u06cc\u0631",
+      "posting_count": 14,
+      "raw_forms": [
+        {
+          "label": "\u067e\u0631\u06cc\u0645\u06cc\u0631",
+          "posting_count": 14
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u067e\u06cc \u0627\u0686 \u067e\u06cc",
+      "posting_count": 1850,
+      "raw_forms": [
+        {
+          "label": "\u067e\u06cc \u0627\u0686 \u067e\u06cc",
+          "posting_count": 1850
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u067e\u06cc\u0627\u0645 \u06af\u0633\u062a\u0631",
+      "posting_count": 16,
+      "raw_forms": [
+        {
+          "label": "\u067e\u06cc\u0627\u0645 \u06af\u0633\u062a\u0631",
+          "posting_count": 16
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u067e\u06cc\u0648\u0633\u062a",
+      "posting_count": 5,
+      "raw_forms": [
+        {
+          "label": "\u067e\u06cc\u0648\u0633\u062a",
+          "posting_count": 5
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u06a9\u0627\u062a\u06cc\u0627,\u06a9\u062a\u06cc\u0627",
+      "posting_count": 2,
+      "raw_forms": [
+        {
+          "label": "\u06a9\u0627\u062a\u06cc\u0627,\u06a9\u062a\u06cc\u0627",
+          "posting_count": 2
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u06a9\u0627\u0641\u06a9\u0627",
+      "posting_count": 182,
+      "raw_forms": [
+        {
+          "label": "\u06a9\u0627\u0641\u06a9\u0627",
+          "posting_count": 182
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u06a9\u062f \u0648\u06cc\u0698\u0646",
+      "posting_count": 5,
+      "raw_forms": [
+        {
+          "label": "\u06a9\u062f \u0648\u06cc\u0698\u0646",
+          "posting_count": 5
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u06a9\u0631\u06cc\u0633\u062a\u0627\u0644 \u0631\u06cc\u067e\u0648\u0631\u062a,\u06a9\u0631\u06cc\u0633\u062a\u0627\u0644 \u0631\u06cc\u067e\u0648\u0631\u062a\u0632",
+      "posting_count": 38,
+      "raw_forms": [
+        {
+          "label": "\u06a9\u0631\u06cc\u0633\u062a\u0627\u0644 \u0631\u06cc\u067e\u0648\u0631\u062a,\u06a9\u0631\u06cc\u0633\u062a\u0627\u0644 \u0631\u06cc\u067e\u0648\u0631\u062a\u0632",
+          "posting_count": 38
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u06a9\u0644\u0648\u062f",
+      "posting_count": 103,
+      "raw_forms": [
+        {
+          "label": "\u06a9\u0644\u0648\u062f",
+          "posting_count": 103
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u06a9\u0648\u0631\u0644,\u06a9\u0631\u0644",
+      "posting_count": 6,
+      "raw_forms": [
+        {
+          "label": "\u06a9\u0648\u0631\u0644,\u06a9\u0631\u0644",
+          "posting_count": 6
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u06a9\u0648\u06cc\u06cc\u06a9 \u0631\u06cc\u067e\u0648\u0631\u062a",
+      "posting_count": 9,
+      "raw_forms": [
+        {
+          "label": "\u06a9\u0648\u06cc\u06cc\u06a9 \u0631\u06cc\u067e\u0648\u0631\u062a",
+          "posting_count": 9
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u06af\u0648",
+      "posting_count": 159,
+      "raw_forms": [
+        {
+          "label": "\u06af\u0648",
+          "posting_count": 159
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u06af\u0648\u06af\u0644 \u0622\u0646\u0627\u0644\u06cc\u062a\u06cc\u06a9\u0633",
+      "posting_count": 121,
+      "raw_forms": [
+        {
+          "label": "\u06af\u0648\u06af\u0644 \u0622\u0646\u0627\u0644\u06cc\u062a\u06cc\u06a9\u0633",
+          "posting_count": 121
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u06af\u0648\u06af\u0644 \u062a\u06af \u0645\u0646\u06cc\u062c\u0631",
+      "posting_count": 68,
+      "raw_forms": [
+        {
+          "label": "\u06af\u0648\u06af\u0644 \u062a\u06af \u0645\u0646\u06cc\u062c\u0631",
+          "posting_count": 68
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u06af\u0648\u06af\u0644 \u0633\u0631\u0686 \u06a9\u0646\u0633\u0648\u0644",
+      "posting_count": 107,
+      "raw_forms": [
+        {
+          "label": "\u06af\u0648\u06af\u0644 \u0633\u0631\u0686 \u06a9\u0646\u0633\u0648\u0644",
+          "posting_count": 107
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u06af\u06cc\u062a",
+      "posting_count": 4345,
+      "raw_forms": [
+        {
+          "label": "\u06af\u06cc\u062a",
+          "posting_count": 4345
+        }
+      ]
+    },
+    {
+      "classification": "real",
+      "collection_batch": "5ea2992462bba91dd6afe2d48f7e3878cc3a11c800f16472d60a66b4d1c13293",
+      "normalized_label": "\u06cc\u0648\u0646\u06cc\u062a\u06cc",
+      "posting_count": 59,
+      "raw_forms": [
+        {
+          "label": "\u06cc\u0648\u0646\u06cc\u062a\u06cc",
+          "posting_count": 59
+        }
+      ]
+    },
+    {
+      "classification": "synthetic",
+      "collection_batch": "nexusops-synthetic-market-curriculum-gap-v2",
+      "normalized_label": "algorithms",
+      "posting_count": 300,
+      "raw_forms": [
+        {
+          "label": "algorithms",
+          "posting_count": 300
+        }
+      ]
+    },
+    {
+      "classification": "synthetic",
+      "collection_batch": "nexusops-synthetic-market-curriculum-gap-v2",
+      "normalized_label": "cybersecurity",
+      "posting_count": 200,
+      "raw_forms": [
+        {
+          "label": "cybersecurity",
+          "posting_count": 200
+        }
+      ]
+    },
+    {
+      "classification": "synthetic",
+      "collection_batch": "nexusops-synthetic-market-curriculum-gap-v2",
+      "normalized_label": "data-analysis",
+      "posting_count": 200,
+      "raw_forms": [
+        {
+          "label": "data-analysis",
+          "posting_count": 200
+        }
+      ]
+    },
+    {
+      "classification": "synthetic",
+      "collection_batch": "nexusops-synthetic-market-curriculum-gap-v2",
+      "normalized_label": "databases",
+      "posting_count": 200,
+      "raw_forms": [
+        {
+          "label": "databases",
+          "posting_count": 200
+        }
+      ]
+    },
+    {
+      "classification": "synthetic",
+      "collection_batch": "nexusops-synthetic-market-curriculum-gap-v2",
+      "normalized_label": "distributed-systems",
+      "posting_count": 200,
+      "raw_forms": [
+        {
+          "label": "distributed-systems",
+          "posting_count": 200
+        }
+      ]
+    },
+    {
+      "classification": "synthetic",
+      "collection_batch": "nexusops-synthetic-market-curriculum-gap-v2",
+      "normalized_label": "networking",
+      "posting_count": 200,
+      "raw_forms": [
+        {
+          "label": "networking",
+          "posting_count": 200
+        }
+      ]
+    },
+    {
+      "classification": "synthetic",
+      "collection_batch": "nexusops-synthetic-market-curriculum-gap-v2",
+      "normalized_label": "operating-systems",
+      "posting_count": 200,
+      "raw_forms": [
+        {
+          "label": "operating-systems",
+          "posting_count": 200
+        }
+      ]
+    },
+    {
+      "classification": "synthetic",
+      "collection_batch": "nexusops-synthetic-market-curriculum-gap-v2",
+      "normalized_label": "research-methods",
+      "posting_count": 100,
+      "raw_forms": [
+        {
+          "label": "research-methods",
+          "posting_count": 100
+        }
+      ]
+    },
+    {
+      "classification": "synthetic",
+      "collection_batch": "nexusops-synthetic-market-curriculum-gap-v2",
+      "normalized_label": "software-engineering",
+      "posting_count": 200,
+      "raw_forms": [
+        {
+          "label": "software-engineering",
+          "posting_count": 200
+        }
+      ]
+    }
+  ]
+}
