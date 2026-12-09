@@ -29,11 +29,24 @@ from tools.agent.llm_query_planner import (
     build_analytics_query_plan,
     build_deterministic_analytics_query_plan,
 )
+from tools.agent.analysis_reasoning import (
+    run_analysis_loop,
+    should_use_analysis_agent,
+)
 
+
+from tools.agent.llm_settings import load_llm_settings
 
 MCP_URL = os.getenv("NEXUSOPS_MCP_URL", "http://127.0.0.1:8000/mcp")
-OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434/v1")
-MODEL_NAME = os.getenv("OLLAMA_MODEL", "qwen3:4b")
+LLM_SETTINGS = load_llm_settings()
+LLM_PROVIDER = LLM_SETTINGS.provider
+LLM_BASE_URL = LLM_SETTINGS.base_url
+LLM_API_KEY = LLM_SETTINGS.api_key
+MODEL_NAME = LLM_SETTINGS.model
+# Kept as a compatibility alias for integrations that inspect this constant.
+OLLAMA_BASE_URL = LLM_BASE_URL
+ANALYSIS_MODEL_NAME = os.getenv("NEXUSOPS_ANALYSIS_MODEL", MODEL_NAME)
+ANALYSIS_CRITIC_MODEL_NAME = os.getenv("NEXUSOPS_ANALYSIS_CRITIC_MODEL", ANALYSIS_MODEL_NAME)
 
 MCP_REQUEST_TIMEOUT_SECONDS = float(
     os.getenv("NEXUSOPS_MCP_TIMEOUT_SECONDS", "60")
@@ -42,14 +55,15 @@ MCP_MAX_ATTEMPTS = int(os.getenv("NEXUSOPS_MCP_MAX_ATTEMPTS", "2"))
 MCP_RETRY_BASE_DELAY_SECONDS = float(
     os.getenv("NEXUSOPS_MCP_RETRY_BASE_DELAY_SECONDS", "0.35")
 )
-OLLAMA_TIMEOUT_SECONDS = float(
-    os.getenv("NEXUSOPS_OLLAMA_TIMEOUT_SECONDS", "60")
+OLLAMA_TIMEOUT_SECONDS = LLM_SETTINGS.timeout_seconds
+ANALYSIS_AGENT_TIMEOUT_SECONDS = float(
+    os.getenv("NEXUSOPS_ANALYSIS_AGENT_TIMEOUT_SECONDS", "180")
 )
 MAX_HISTORY_TURNS = 6
 KEEP_RECENT_TURNS = 4
 MAX_CONVERSATION_STATES = 128
 
-if MCP_REQUEST_TIMEOUT_SECONDS <= 0 or OLLAMA_TIMEOUT_SECONDS <= 0:
+if MCP_REQUEST_TIMEOUT_SECONDS <= 0 or OLLAMA_TIMEOUT_SECONDS <= 0 or ANALYSIS_AGENT_TIMEOUT_SECONDS <= 0:
     raise ValueError("Runtime request timeouts must be positive.")
 if not 1 <= MCP_MAX_ATTEMPTS <= 5:
     raise ValueError("NEXUSOPS_MCP_MAX_ATTEMPTS must be between 1 and 5.")
@@ -1526,6 +1540,16 @@ def render_market_skill_answer(
             "No market skill data was found."
         )
 
+    sources = data.get("source_details") or []
+    classifications = {"real": "واقعی", "synthetic": "مصنوعی"}
+    source_lines = [
+        f"- {source['source_name']} | "
+        + (f"اصالت: {classifications.get(source['classification'], source['classification'])} | تعداد رکوردها: {source['records_read']}"
+           if language == "fa" else
+           f"Classification: {source['classification']} | Records: {source['records_read']}")
+        for source in sources
+    ]
+
     if language == "fa":
 
         lines = [
@@ -1560,9 +1584,9 @@ def render_market_skill_answer(
                 f"{index}. {skill} — " + " | ".join(detail_parts)
             )
 
-        return "\n".join(
-            lines
-        )
+        if source_lines:
+            lines.extend(["", "منابع:", *source_lines])
+        return "\n".join(lines)
 
     lines = [
         "Top market skills:",
@@ -1596,9 +1620,9 @@ def render_market_skill_answer(
             f"{index}. {skill} — " + " | ".join(detail_parts)
         )
 
-    return "\n".join(
-        lines
-    )
+    if source_lines:
+        lines.extend(["", "Sources:", *source_lines])
+    return "\n".join(lines)
 
 
 def render_graduate_answer(
@@ -2259,6 +2283,59 @@ USER QUESTION:
     return answer.strip()
 
 
+async def generate_analytical_answer(
+    client,
+    question: str,
+    evidence: list[dict],
+) -> str:
+    """Use an analyst-plus-auditor loop for interpretive domain analytics."""
+    analysis_client = client.with_options(
+        timeout=ANALYSIS_AGENT_TIMEOUT_SECONDS,
+        max_retries=0,
+    )
+
+    async def generate_json(messages: list[dict[str, str]], model_name: str) -> str:
+        response = await analysis_client.chat.completions.create(
+            model=model_name,
+            messages=messages,
+            temperature=0.0,
+            response_format={"type": "json_object"},
+        )
+        content = response.choices[0].message.content
+        return content if isinstance(content, str) else ""
+
+    async def analyst(messages: list[dict[str, str]]) -> str:
+        return await generate_json(messages, ANALYSIS_MODEL_NAME)
+
+    async def critic(messages: list[dict[str, str]]) -> str:
+        return await generate_json(messages, ANALYSIS_CRITIC_MODEL_NAME)
+
+    try:
+        result = await run_analysis_loop(
+            question,
+            evidence,
+            analyst,
+            review=critic,
+            max_repairs=1,
+        )
+    except Exception:
+        logger.exception("Analytical reasoning loop failed")
+        result = {"status": "rejected", "issues": ["The analytical reasoning loop failed."]}
+
+    if result.get("status") == "verified" and isinstance(result.get("answer"), str):
+        return result["answer"]
+
+    logger.warning(
+        "Analytical response withheld after verification failure",
+        extra={"issue_count": len(result.get("issues", [])), "attempts": result.get("attempts")},
+    )
+    return (
+        "نتوانستم تحلیل را با کنترل شواهد و محاسبات تأیید کنم؛ از ارائهٔ نتیجهٔ تحلیلیِ تأییدنشده خودداری می‌کنم."
+        if detect_language(question) == "fa" else
+        "I could not verify the analysis against the evidence and calculations, so I am withholding an unverified conclusion."
+    )
+
+
 # ============================================================
 # FINAL EVIDENCE PACKAGE
 # ============================================================
@@ -2731,8 +2808,8 @@ async def _ask_nexusops_for_state(
         )
 
     client = AsyncOpenAI(
-        base_url=OLLAMA_BASE_URL,
-        api_key="ollama",
+        base_url=LLM_BASE_URL,
+        api_key=LLM_API_KEY,
         timeout=OLLAMA_TIMEOUT_SECONDS,
         max_retries=1,
     )
@@ -2934,16 +3011,22 @@ async def _ask_nexusops_for_state(
                     extra={"request_id": request_id},
                 )
 
-                answer = (
-                    await generate_grounded_answer(
+                if should_use_analysis_agent(
+                    getattr(plan, "tool_name", None),
+                    question,
+                ):
+                    answer = await generate_analytical_answer(
                         client=client,
                         question=question,
                         evidence=final_evidence,
-                        conversation_context=(
-                            state.summary
-                        ),
                     )
-                )
+                else:
+                    answer = await generate_grounded_answer(
+                        client=client,
+                        question=question,
+                        evidence=final_evidence,
+                        conversation_context=state.summary,
+                    )
 
         # =====================================================
         # STEP 5 — MEMORY-ONLY FOLLOW-UP

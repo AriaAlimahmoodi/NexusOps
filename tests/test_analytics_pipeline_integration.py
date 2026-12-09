@@ -694,6 +694,27 @@ def test_count_documents_sort_uses_bucket_count_for_single_group():
 
 
 
+
+def test_keyword_group_by_includes_documents_missing_the_group_value():
+    from tools.adapters.elasticsearch_adapter import ElasticsearchAdapter
+
+    adapter = ElasticsearchAdapter(client=FakeElasticsearchClient())
+    aggregation_plan = {
+        "dataset_id": DATASET_ID,
+        "group_by": [{"name": "job_field", "mapping_type": "keyword"}],
+        "metrics": [
+            {"function": "count_documents", "field": None, "alias": "record_count"},
+        ],
+        "sort": [],
+        "limit": 100,
+        "options": {},
+    }
+
+    dsl = adapter._build_aggregations(aggregation_plan)
+
+    assert dsl["group_0"]["terms"]["missing"] == "__NEXUSOPS_MISSING_GROUP__"
+
+
 class FakeBadRequestError(Exception):
     def __init__(self):
         super().__init__("search_phase_execution_exception: fielddata disabled")

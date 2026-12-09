@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.context import Context
 
-from tools.search import search_elasticsearch
+from tools.search import search_elasticsearch, search_all_registered_elasticsearch
 from tools.analytics import (
     get_top_market_skills,
     get_top_skill_gaps,
@@ -204,7 +204,7 @@ async def market_skill_details_tool(
     name="get_top_market_skills",
     description=(
          "SPECIALIZED TOP-N MARKET-DEMAND RANKING TOOL. "
-     "This synthetic-data tool requires data_classification='synthetic'. "
+     "Combines real and synthetic market inputs in one ranking. Pass data_classification='synthetic' for compatibility. Set include_sources=true to return source details. "
     "Use this tool when the user explicitly asks for the top N skills, "
     "highest-demand skills, or a market-demand ranking using this tool's "
     "predefined ranking by average_demand_score descending. "
@@ -222,12 +222,14 @@ async def top_market_skills_tool(
     data_classification: Literal["synthetic"],
     ctx: Context,
     limit: int = 10,
+    include_sources: bool = False,
 ) -> str:
     return await run_sync_tool(
         "get_top_market_skills",
         get_top_market_skills,
         limit,
         data_classification,
+        include_sources,
         context=ctx,
     )
 
@@ -236,7 +238,7 @@ async def top_market_skills_tool(
     name="get_top_skill_gaps",
     description=(
         "SPECIALIZED TOP-N UNIVERSITY-MARKET SKILL-GAP TOOL. "
-    "This synthetic-data tool requires data_classification='synthetic'. "
+    "The legacy data_classification='synthetic' argument is required by the MCP schema but does not filter pooled real and synthetic market inputs. "
     "Use this tool when the user explicitly asks for the top N skill gaps, "
     "highest-gap skills, or the predefined skill-gap priority ranking. "
     "Returns ranked skill, associated course ID and name, course_coverage, "
@@ -271,14 +273,7 @@ def _skill_evidence(question):
             "skill_evidence cannot serve synthetic-only requests."
         )
 
-    from tools.computational_engine.service import answer, is_purdue_question, uses_local_evidence
-    if is_purdue_question(question):
-        return answer(None, question)
-    from tools.persian_ui.app import discover_courses, is_course_discovery
-    if is_course_discovery(question):
-        from config import get_elasticsearch_client
-        with get_elasticsearch_client() as client:
-            return discover_courses(client, question)
+    from tools.computational_engine.service import answer, uses_local_evidence
     if uses_local_evidence(question):
         return answer(None, question)
     from config import get_elasticsearch_client
@@ -289,6 +284,29 @@ def _skill_evidence(question):
 @server.tool(name="skill_evidence", description="Report course-market alignment, discover published courses, and analyze JobVision skill demand and monthly trends in Iran.")
 async def skill_evidence_tool(question: str, ctx: Context) -> str:
     return await run_sync_tool("skill_evidence", _skill_evidence, question, context=ctx)
+
+
+def _compare_skill_market_curriculum(skill_id, market_scope):
+    from config import get_elasticsearch_client
+    from tools.computational_engine.skill_comparison import compare_skill
+
+    with get_elasticsearch_client() as client:
+        return compare_skill(client, skill_id, market_scope)
+
+
+@server.tool(name="compare_skill_market_curriculum", description=(
+    "Compare a canonical skill across job postings and the reviewed national "
+    "curriculum, with separate sources, counts, denominators, and limitations."
+))
+async def compare_skill_market_curriculum_tool(
+    ctx: Context,
+    skill_id: str,
+    market_scope: Literal["real", "synthetic", "both"] = "both",
+) -> str:
+    return await run_sync_tool(
+        "compare_skill_market_curriculum", _compare_skill_market_curriculum,
+        skill_id, market_scope, context=ctx,
+    )
 
 
 @server.tool(
@@ -335,6 +353,29 @@ async def university_market_analysis_tool(
         limit,
         major,
         course_id,
+        context=ctx,
+    )
+
+
+@server.tool(
+    name="search_all_elasticsearch",
+    description=(
+        "Search all registered Elasticsearch datasets and real/synthetic targets together. "
+        "Use for exploratory cross-domain evidence retrieval and collecting documents from "
+        "multiple indexes. Returns document evidence and provenance only; it does not calculate "
+        "statistics or perform joins. Use analytics or computational tools for calculations."
+    ),
+)
+async def search_all_elasticsearch_tool(
+    query: str,
+    ctx: Context,
+    limit: int = 20,
+) -> str:
+    return await run_sync_tool(
+        "search_all_elasticsearch",
+        search_all_registered_elasticsearch,
+        query,
+        limit,
         context=ctx,
     )
 
@@ -680,6 +721,16 @@ async def analytics_query_tool(
             execution_time_ms=(time.perf_counter() - started_at) * 1000,
         )
         return json.dumps(error, ensure_ascii=False, indent=2)
+
+
+
+
+
+
+
+
+
+
 
 
 if __name__ == "__main__":

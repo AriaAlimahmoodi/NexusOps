@@ -31,6 +31,32 @@ def test_all_primary_indexes_are_registered_for_single_dataset_analytics():
     assert {
         item["index"] for item in list_registered_datasets()
     } == expected_indexes
+    assert all(item["fields"] for item in list_registered_datasets())
+    assert all(
+        item["query_targets"]
+        for item in list_registered_datasets()
+        if item["data_classification"] != "unspecified"
+    )
+
+
+def test_unified_market_source_registry_includes_all_market_inputs_once():
+    from tools.dataset_registry import get_unified_market_sources
+
+    sources = get_unified_market_sources()
+    assert [item["source_id"] for item in sources] == [
+        "jobvision_real",
+        "jobvision_synthetic",
+        "iranitjobs2021_real",
+        "manual_market_fixture_synthetic",
+    ]
+    assert {item["classification"] for item in sources} == {"real", "synthetic"}
+    assert {item["index"] for item in sources} == {
+        "job_postings_real",
+        "job_postings_synthetic",
+        "iranitjobs2021_market_real",
+        "labor_market",
+    }
+    assert sources[-1]["grain"] == "skill_demand_observation"
 
 
 @pytest.mark.parametrize(

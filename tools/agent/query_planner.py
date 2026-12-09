@@ -814,6 +814,18 @@ def looks_like_market_skill_ranking(
     )
 
 
+def requests_data_sources(query: str) -> bool:
+    """Return true only when the user explicitly asks for provenance."""
+    normalized = normalize_text(query)
+    markers = (
+        "منبع", "منابع", "اصالت داده", "خاستگاه داده", "منشأ داده",
+        "منشا داده", "از کجا", "منبع داده", "source", "sources",
+        "provenance", "citation", "citations", "reference", "references",
+        "where did you get", "where do you get",
+    )
+    return any(marker in normalized for marker in markers)
+
+
 # ============================================================
 # Query planning
 # ============================================================
@@ -840,7 +852,7 @@ def build_query_plan(
         uses_local_evidence(query)
         or is_course_alignment(query)
         or (re.search(r"jobvision|جاب.?ویژن", query, re.I)
-            and re.search(r"purdue|پردو|trend|growth|روند|رشد", query, re.I))
+            and re.search(r"trend|growth|روند|رشد", query, re.I))
     ):
         return QueryPlan(tool_name="skill_evidence", arguments={"question": query},
                          requested_entities=entities, requested_fields=fields, requested_count=None,
@@ -869,6 +881,8 @@ def build_query_plan(
             "analysis_type": domain_type,
             "limit": max(1, min(count or 10, 100)),
         }
+        if requests_data_sources(query):
+            arguments["include_sources"] = True
         course_entity = next(
             (item.get("value") for item in entities if item.get("type") == "course_id"),
             None,
@@ -946,6 +960,7 @@ def build_query_plan(
 
             arguments={
                 "limit": limit,
+                **({"include_sources": True} if requests_data_sources(query) else {}),
             },
 
             requested_entities=[],

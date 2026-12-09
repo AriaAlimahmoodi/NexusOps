@@ -161,6 +161,39 @@ def test_specialized_market_skill_tool_has_priority_over_generic_analytics():
     assert plan.arguments == {"limit": 5}
 
 
+def test_market_skill_sources_are_requested_only_when_the_user_asks():
+    from query_planner import build_query_plan
+
+    ordinary = build_query_plan("Show the top 5 most demanded skills")
+    with_sources = build_query_plan(
+        "Show the top 5 most demanded skills and their sources and data authenticity"
+    )
+    assert ordinary.tool_name == "get_top_market_skills"
+    assert "include_sources" not in ordinary.arguments
+    assert with_sources.tool_name == "get_top_market_skills"
+    assert with_sources.arguments == {"limit": 5, "include_sources": True}
+
+
+def test_market_answer_renderer_hides_sources_by_default_and_shows_them_on_request():
+    from tools.agent.llm_mcp_client import render_market_skill_answer
+
+    answer = render_market_skill_answer({
+        "results": [{"skill": "python", "average_demand_score": 4.1}],
+    })
+    sourced_answer = render_market_skill_answer({
+        "results": [{"skill": "python", "average_demand_score": 4.1}],
+        "source_details": [{
+            "source_name": "JobVision market postings",
+            "classification": "real",
+            "record_grain": "posting",
+            "records_read": 42,
+        }],
+    })
+    assert "JobVision" not in answer
+    assert "اصالت" in sourced_answer
+    assert "واقعی" in sourced_answer
+
+
 def test_query_resolution_does_not_invoke_local_planner_for_exact_ids_or_specialized_tools():
     import asyncio
     from llm_mcp_client import resolve_query_plan

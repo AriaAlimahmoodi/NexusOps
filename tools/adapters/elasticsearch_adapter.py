@@ -664,6 +664,10 @@ class ElasticsearchAdapter:
                 "size": limit,
             }
         }
+        # Elasticsearch terms aggregations otherwise omit documents whose
+        # keyword grouping dimension is absent. Include them under a reserved key.
+        if group.get("mapping_type") in {"keyword", "constant_keyword", "wildcard"}:
+            terms_aggregation["terms"]["missing"] = "__NEXUSOPS_MISSING_GROUP__"
 
         order = self._build_terms_order(
             sort_specs=sort_specs,

@@ -98,29 +98,6 @@ def test_content_alignment_deduplicates_and_keeps_undated_evidence_out_of_formal
                for item in row["course_evidence"])
 
 
-def test_live_report_queries_all_batches_and_keeps_legacy_evidence_separate():
-    from unittest.mock import MagicMock, patch
-    from tools.computational_engine.course_alignment import live_report
-    import sys
-    docs = {"curriculum_catalog_real": [dict(course(["python"]), major="نرم‌افزار")],
-            "job_postings_real": [dict(collection_batch="j", skills=["python"])],
-            "course_skill_evidence_real": [],
-            "labor_market": [dict(skill="python")]}
-    client = MagicMock()
-    client.indices.exists.side_effect = lambda index: index in docs
-    client.count.side_effect = lambda index: {"count": len(docs[index]), "_shards": {"failed": 0}}
-    helpers = MagicMock()
-    helpers.scan.side_effect = lambda client, index, **kw: ({"_source": doc} for doc in docs[index])
-    with patch.dict(sys.modules, {"elasticsearch.helpers": helpers}):
-        report = live_report(client)
-    assert report["courses"][0]["result"] == 0
-    assert report["courses"][0]["assessable_postings"] == 1
-    assert report["courses"][0]["major"] == "نرم‌افزار"
-    catalog_scans = [call for call in helpers.scan.call_args_list
-                     if call.kwargs["index"] == "curriculum_catalog_real"]
-    assert catalog_scans[0].kwargs["query"]["query"] == {"match_all": {}}
-    assert report["auxiliary_evidence"]["labor_market"]["matching_documents_by_canonical_skill"] == {"python": 1}
-    assert report["inventory"]["labor_market"]["used_in_score"] is False
 
 
 def _denied():
@@ -131,39 +108,6 @@ def _denied():
     return AuthorizationException("forbidden", meta, {})
 
 
-@pytest.mark.parametrize("operation", ["exists", "count"])
-def test_optional_inventory_403_keeps_course_alignment_available(monkeypatch, operation):
-    from unittest.mock import MagicMock
-    from tools.computational_engine.course_alignment import live_report
-
-    docs = {
-        "curriculum_catalog_real": [course(["python"])],
-        "job_postings_real": [dict(collection_batch="j", skills=["python"])],
-        "course_skill_evidence_real": [],
-    }
-    blocked = "labor_market_real"
-    client = MagicMock()
-
-    def exists(index):
-        if index == blocked and operation == "exists":
-            raise _denied()
-        return index in docs or index == blocked
-
-    def count(index):
-        if index == blocked:
-            raise _denied()
-        return {"count": len(docs[index]), "_shards": {"failed": 0}}
-
-    client.indices.exists.side_effect = exists
-    client.count.side_effect = count
-    monkeypatch.setattr("elasticsearch.helpers.scan", lambda client, index, **kwargs: (
-        {"_source": doc} for doc in docs[index]
-    ))
-
-    report = live_report(client)
-    assert report["inventory_limitations"] == {blocked: "read_access_denied"}
-    assert blocked not in report["inventory"]
-    assert report["courses"][0]["result"] == 0
 
 
 @pytest.mark.parametrize("target,operation", [

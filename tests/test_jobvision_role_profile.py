@@ -56,7 +56,7 @@ def test_published_scope_counts_recorded_labels_and_deduplicates_title_evidence(
     assert fpga["posting_evidence"]["posting_title"] == 120
     assert fpga["demand_count"]["result"] == 120
 
-    assert not is_scope_question("Compare FPGA demand in JobVision and Purdue")
+    assert not is_scope_question("Compare FPGA demand across different sources")
     assert not is_scope_question("FPGA demand trend in JobVision from 2022-04 to 2024-03")
     with pytest.raises(ValueError, match="Specify one skill"):
         answer(None, "SystemVerilog and VHDL in JobVision FPGA postings")

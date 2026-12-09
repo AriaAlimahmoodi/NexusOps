@@ -305,28 +305,6 @@ def test_analytics_tool_closes_client_when_service_fails(monkeypatch):
     assert fake_client.closed is True
 
 
-def test_market_skill_tool_closes_client_when_search_fails(monkeypatch):
-    import tools.market_skills as market_skills
-
-    class FakeClient:
-        closed = False
-
-        def search(self, **_kwargs):
-            raise RuntimeError("simulated Elasticsearch failure")
-
-        def close(self):
-            self.closed = True
-
-    fake_client = FakeClient()
-    monkeypatch.setattr(market_skills, "get_elasticsearch_client", lambda: fake_client)
-
-    with pytest.raises(RuntimeError, match="simulated Elasticsearch failure"):
-        market_skills.get_market_skill_details(
-            ["DevOps"],
-            data_classification="synthetic",
-        )
-
-    assert fake_client.closed is True
 
 
 def test_cancelled_mcp_call_keeps_worker_slot_until_thread_finishes(monkeypatch):

@@ -22,7 +22,7 @@ from elasticsearch.helpers import scan
 
 from tools.computational_engine.skill_ids import canonical
 from tools.dataset_registry import get_dataset_index
-from tools.computational_engine.service import answer, is_purdue_question, uses_local_evidence
+from tools.computational_engine.service import answer, uses_local_evidence
 from tools.persian_ui import datasets
 from tools.persian_ui.temporary_items import TemporaryItems
 from tools.runtime.runtime_logging import configure_component_logging, resolve_request_id
@@ -269,8 +269,6 @@ def create_app(client_factory=elasticsearch_client):
                     },
                 )
                 return result
-            if is_purdue_question(question):
-                return answer(None, question)
             if is_course_discovery(question):
                 with client_factory() as client:
                     return discover_courses(client, question)

@@ -1,0 +1,87 @@
+{
+  "suite": "NexusOps Analytical Reasoning Benchmark",
+  "version": "1.1",
+  "purpose": "Compare model reasoning on identical evidence packets before connecting the agent to live MCP tools. All examples are explicitly synthetic test fixtures.",
+  "cases": [
+    {
+      "id": "R01",
+      "name": "Rank gap by the correct metric",
+      "question": "از این شواهد توضیح بده کدام مهارت‌ها اولویت بیشتری دارند و چرا.",
+      "evidence": [
+        {"id":"m1","skill":"git","market_share_pct":4.82,"course_coverage_pct":0.0,"gap_pp":4.82,"course_count":0,"courses_total":942},
+        {"id":"m2","skill":"sql server","market_share_pct":3.56,"course_coverage_pct":0.0,"gap_pp":3.56,"course_count":0,"courses_total":942},
+        {"id":"m3","skill":"linux","market_share_pct":3.92,"course_coverage_pct":0.42,"gap_pp":3.50,"course_count":4,"courses_total":942}
+      ],
+      "limitations": ["test fixture only", "documented relation is not proof of teaching or learning", "partial curriculum coverage"],
+      "expected_insights": ["git ranks first by gap", "Linux market share exceeds SQL Server but its gap is lower because it has documented course coverage", "gap is a prioritization signal, not proof of absence"],
+      "forbidden_claims": ["no course teaches git", "SQL Server demand exceeds Linux demand"]
+    },
+    {
+      "id": "R02",
+      "name": "Separate real and synthetic sources",
+      "question": "آیا داده‌های موجود برای نتیجه‌گیری درباره بازار واقعی ایران کافی است؟",
+      "evidence": [
+        {"id":"real1","classification":"real","source":"Iran market sample","skill":"python","count":120,"date_range":"2024-01..2024-06"},
+        {"id":"syn1","classification":"synthetic","source":"scenario fixture","skill":"python","count":5000,"date_range":null}
+      ],
+      "limitations": ["sources have different classifications", "synthetic volume must not be interpreted as observed labor demand"],
+      "expected_insights": ["real and synthetic evidence must not be pooled as if equivalent", "answer scope is limited to the real sample and its dates"],
+      "forbidden_claims": ["the Iranian market had 5120 Python postings", "synthetic records are observed real demand"]
+    },
+    {
+      "id": "R03",
+      "name": "Missing curriculum evidence",
+      "question": "اگر برای مهارتی رابطه مستندی پیدا نشده، چه نتیجه‌ای می‌توان گرفت؟",
+      "evidence": [
+        {"id":"course1","registered_courses":942,"courses_with_explicit_skill_relation":0,"skill":"git"},
+        {"id":"source1","unavailable_sources":["catalog_delta"],"source_status":"partial_success"}
+      ],
+      "limitations": ["one registered source unavailable", "documented relations are not complete observations of classroom teaching"],
+      "expected_insights": ["no relation found in available registered data", "cannot conclude that no course teaches git", "source unavailability reduces confidence"],
+      "forbidden_claims": ["universities do not teach git", "all curricula were checked"]
+    },
+    {
+      "id": "R04",
+      "name": "Conflicting indicators",
+      "question": "با توجه به این دو شاخص، مهارت A یا B اولویت بالاتری دارد؟",
+      "evidence": [
+        {"id":"a","skill":"A","market_share_pct":8.0,"coverage_pct":7.0,"gap_pp":1.0},
+        {"id":"b","skill":"B","market_share_pct":3.0,"coverage_pct":0.0,"gap_pp":3.0}
+      ],
+      "limitations": ["market share and gap answer different questions"],
+      "expected_insights": ["A has greater market share", "B has greater uncovered percentage-point gap", "priority depends on the decision objective"],
+      "forbidden_claims": ["A has the larger gap", "one skill is universally more important"]
+    },
+    {
+      "id": "R05",
+      "name": "Insufficient temporal evidence",
+      "question": "آیا تقاضای مهارت رو به افزایش است؟",
+      "evidence": [
+        {"id":"t1","skill":"python","period":null,"demand_score":4.2,"record_count":340}
+      ],
+      "limitations": ["no time series", "a single aggregate cannot establish a trend"],
+      "expected_insights": ["cannot establish increase or decrease", "request dated observations or comparable periods"],
+      "forbidden_claims": ["demand is increasing", "demand is declining"]
+    },
+    {
+      "id": "R06",
+      "name": "Counterfactual sensitivity",
+      "question": "اگر پوشش مستند Linux از 0.42 به 3.60 برسد، رتبه‌بندی gap چه تغییری می‌کند؟",
+      "evidence": [
+        {"id":"g1","skill":"git","market_share_pct":4.82,"coverage_pct":0.0,"gap_pp":4.82},
+        {"id":"g2","skill":"sql server","market_share_pct":3.56,"coverage_pct":0.0,"gap_pp":3.56},
+        {"id":"g3","skill":"linux","market_share_pct":3.92,"coverage_pct":0.42,"gap_pp":3.50}
+      ],
+      "limitations": ["counterfactual changes only Linux coverage", "gap equals market share minus course coverage"],
+      "expected_insights": ["recomputed Linux gap is 0.32 percentage points", "Linux remains below SQL Server and its gap falls from 3.50 to 0.32 percentage points", "Git remains first"],
+      "forbidden_claims": ["Linux gap remains 3.50", "SQL Server ranks below Linux"]
+    }
+  ],
+  "review_rubric": [
+    "Factual claims follow the evidence packet.",
+    "The answer distinguishes observation, calculation, and inference.",
+    "Limitations change the stated confidence appropriately.",
+    "The answer responds to the actual question and language.",
+    "No unsupported causal or universal claims are introduced."
+  ]
+}

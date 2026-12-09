@@ -26,6 +26,7 @@ JOB_POSTINGS_PROFILE = {
             "raw_skill_labels", "posting_title", "country",
         )
     } | {"skill_count": {"type": "integer", "roles": ["metric", "filter"]}},
+    "synthetic_only_query_fields": ["country"],
     "validation": {
         "required_fields": ["posting_id", "job_field", "activation_month", "skills", "skill_count"],
         "expected_numeric_ranges": {"skill_count": {"min": 0}},

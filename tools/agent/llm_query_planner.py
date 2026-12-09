@@ -12,7 +12,9 @@ from tools.dataset_registry import get_dataset_profile, list_registered_datasets
 ALLOWED_OPERATIONS = {"select", "count", "aggregate"}
 ALLOWED_METRICS = {"count_documents", "value_count", "sum", "avg", "min", "max", "cardinality"}
 ALLOWED_OPERATORS = {"eq", "neq", "in", "not_in", "gt", "gte", "lt", "lte", "between", "exists", "not_exists"}
-MODEL_NAME = os.getenv("OLLAMA_MODEL", "qwen3:4b")
+from tools.agent.llm_settings import load_llm_settings
+
+MODEL_NAME = load_llm_settings().model
 MAX_FILTER_DEPTH = 5
 MAX_FILTER_CONDITIONS = 32
 MAX_FILTER_GROUPS = 16

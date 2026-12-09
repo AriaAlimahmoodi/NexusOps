@@ -40,8 +40,10 @@ _COMPUTING_TRACKS = frozenset({
 })
 
 
-def is_computing_major(value):
-    """Match complete catalog labels, including named computer engineering tracks."""
+def is_computing_major(value, program_id=None):
+    """Match computing labels and courses in the official national CE catalog."""
+    if isinstance(program_id, str) and program_id.startswith("iran_national_computer_engineering_"):
+        return True
     if not isinstance(value, str):
         return False
     value = unicodedata.normalize("NFKC", value).casefold().translate(str.maketrans(
@@ -119,7 +121,7 @@ def evaluate(courses, postings, market_reviews=(), statements=()):
     # One document represents one posting within its published snapshot.
     results = []
     for course in courses:
-        if not is_computing_major(course.get("major")):
+        if not is_computing_major(course.get("major"), course.get("program_id")):
             continue
         skills = skill_ids(course)
         supplement = evidence[(course["program_id"], course["course_id"])]
@@ -128,7 +130,14 @@ def evaluate(courses, postings, market_reviews=(), statements=()):
             canonical(item["skill_id"]) for item in supplement
             if item["term_status"] == "undated" and str(item.get("source_phrase") or "").strip()
         }
-        content_skills = (skills | undated_skills) - {""}
+        # Approved literal mentions support content comparison, not the formal skill score.
+        approved_textual_mentions = {
+            canonical(item["skill_id"]) for item in supplement
+            if item.get("review_status") == "approved"
+            and item.get("term_status") == "explicit_textual_mention"
+            and str(item.get("source_phrase") or "").strip()
+        }
+        content_skills = (skills | undated_skills | approved_textual_mentions) - {""}
         for batch in sorted(markets) or [None]:
             counts = {s: markets[batch][s] for s in sorted(skills)} if batch else {}
             matches = sum(n > 0 for n in counts.values())
@@ -159,6 +168,7 @@ def evaluate(courses, postings, market_reviews=(), statements=()):
                 "status": content_status,
                 "postings_by_skill": content_counts,
                 "included_undated_skills": sorted(undated_skills - {""}),
+                "included_approved_textual_mentions": sorted(approved_textual_mentions - {""}),
                 "scope": "documented curriculum content; no assertion of term or teaching outcome",
             }
             row["market_sources"] = sorted(sources[batch])
@@ -199,6 +209,10 @@ def live_report(client):
     from elasticsearch.helpers import scan
 
     courses = get_dataset_index("curriculum_catalog", "real")
+    try:
+        national_courses_index = get_dataset_index("national_curriculum_catalog", "real")
+    except ValueError:
+        national_courses_index = "curriculum_catalog_national_real"
     postings = get_dataset_index("job_postings", "real")
     evidence_index = get_dataset_index("course_skill_evidence", "real")
     required_indices = (courses, postings)
@@ -234,18 +248,35 @@ def live_report(client):
             if index and index not in inventory and index not in inventory_limitations:
                 inspect(index, required=False)
 
+    if national_courses_index not in inventory and national_courses_index not in inventory_limitations:
+        inspect(national_courses_index, required=False)
+
+    if national_courses_index in inventory:
+        inventory[national_courses_index]["used_in_score"] = True
+    else:
+        inventory_limitations.setdefault(national_courses_index, "missing_national_curriculum")
+
     def read(index, fields, query):
         for hit in scan(client, index=index, query={"query": query, "_source": fields},
                         allow_partial_search_results=False):
             yield hit["_source"]
 
-    course_rows = read(courses, ["program_id", "course_id", "course_name", "major", "skills", "collection_batch"],
-                       {"match_all": {}})
+    def iter_course_rows():
+        course_fields = ["program_id", "course_id", "course_name", "major", "skills", "collection_batch"]
+        yield from read(courses, course_fields, {"match_all": {}})
+        if national_courses_index in inventory:
+            yield from read(
+                national_courses_index,
+                ["program_id", "course_id", "course_name", "major", "collection_batch"],
+                {"term": {"record_type": "course_membership"}},
+            )
+
+    course_rows = iter_course_rows()
     market_rows = read(postings, ["skills", "collection_batch", "job_field", "activation_month", "posting_title", "source"], {"match_all": {}})
     review_file = Path(__file__).resolve().parents[2] / "configs/evidence/market_reviews.json"
     statements = ()
     if evidence_index in inventory:
-        statements = read(evidence_index, ["program_id", "course_id", "term", "term_status", "source_url",
+        statements = read(evidence_index, ["program_id", "course_id", "term", "term_status", "review_status", "source_url",
                                            "skill_id", "source_phrase", "collection_batch"], {"match_all": {}})
     results = evaluate(course_rows, market_rows, json.loads(review_file.read_text()), statements)
     # Aggregated legacy observations do not have posting IDs or a comparable denominator.
@@ -267,9 +298,10 @@ def live_report(client):
             auxiliary[index] = {"classification": classification, "field": field,
                                 "matching_documents_by_canonical_skill": dict(sorted(matches.items()))}
 
-    return {"computation_id": "gap_priority", "metric_version": "2.5.0",
+    return {"computation_id": "gap_priority", "metric_version": "2.6.0",
             "unit": "review_priority_points", "formula": "100 * unmatched documented skills / documented skills",
             "scope": "Computing programs and recognized specializations, each curriculum batch against each posting batch",
-            "course_index": courses, "market_index": postings, "inventory": inventory,
+            "course_index": courses, "national_course_index": national_courses_index,
+            "market_index": postings, "inventory": inventory,
             "inventory_limitations": inventory_limitations,
             "auxiliary_evidence": auxiliary, "source_context": summarize(read, inventory), "courses": results}

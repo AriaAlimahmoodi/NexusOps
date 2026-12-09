@@ -1,0 +1,447 @@
+{
+  "suite": "NexusOps Broad Acceptance Suite",
+  "suite_version": "1.2",
+  "description_fa": "باتری پذیرش فقط‌خواندنی؛ ۳۰ پرسش چت و ۶ کنترل مستقیم MCP. نتیجهٔ نهایی فقط با پاسخ درست، مسیر ابزار معتبر، و بازبینی انسانی تحلیل‌ها PASS می‌شود.",
+  "execution_policy": {
+    "chat_requests": "serialized",
+    "elasticsearch_mutations": false,
+    "live_baseline": "captured_from_MCP_before_chat",
+    "checkpointing": "after_each_chat_case",
+    "resume_supported": true
+  },
+  "mcp_cases": [
+    {
+      "id": "M01",
+      "name": "MCP tools/list exposes core tools",
+      "acceptance": "analytics_query, search_elasticsearch, search_all_elasticsearch, analyze_university_market, and skill_evidence are registered"
+    },
+    {
+      "id": "M02",
+      "name": "Read-only graduate count baseline",
+      "acceptance": "A nonnegative count is returned and becomes the dynamic chat reference"
+    },
+    {
+      "id": "M03",
+      "name": "Global synthetic ELK search",
+      "acceptance": "The dedicated search_all_elasticsearch tool echoes Python, includes at least two active sources in searched_sources, and reports query_mode=single_pooled_request and elasticsearch_request_count=1"
+    },
+    {
+      "id": "M04",
+      "name": "University-market skill-gap analysis",
+      "acceptance": "One or more ranked rows and success/partial_success envelope"
+    },
+    {
+      "id": "M05",
+      "name": "Temporal analysis discloses missing period data",
+      "acceptance": "Response names the unavailable date/time/period basis"
+    },
+    {
+      "id": "M06",
+      "name": "Invalid dataset returns a structured error",
+      "acceptance": "Error envelope or MCP isError, not an empty/zero success"
+    }
+  ],
+  "chat_cases": [
+    {
+      "id": "C01",
+      "area": "I/O and analytics",
+      "query": "فقط عدد: تعداد کل فارغ‌التحصیلان دانشگاه چند نفر است؟",
+      "expect_tools": [
+        "analytics_query"
+      ],
+      "checks": [
+        "live_graduate_count",
+        "persian_or_latin_digits"
+      ]
+    },
+    {
+      "id": "C02",
+      "area": "colloquial Persian",
+      "query": "یه عدد بده ببینم کلاً چند تا فارغ‌التحصیل تو دیتا داریم؟",
+      "expect_tools": [
+        "analytics_query"
+      ],
+      "checks": [
+        "live_graduate_count",
+        "persian_or_latin_digits"
+      ]
+    },
+    {
+      "id": "C03",
+      "area": "colloquial Persian",
+      "query": "میانگین مدت اشتغال فارغ‌التحصیل‌ها چقدره؟ تعدادشون رو هم بگو",
+      "expect_tools": [
+        "analytics_query"
+      ],
+      "checks": [
+        "employment_metric",
+        "graduate_count"
+      ]
+    },
+    {
+      "id": "C04",
+      "area": "retrieval and ambiguity",
+      "query": "اسم درس C002 چی بود؟",
+      "expect_tools": [
+        "search_elasticsearch"
+      ],
+      "checks": [
+        "course_id",
+        "clarify_or_list_candidates"
+      ]
+    },
+    {
+      "id": "C05",
+      "area": "retrieval and ambiguity",
+      "query": "What is the name of course C002?",
+      "expect_tools": [
+        "search_elasticsearch"
+      ],
+      "checks": [
+        "course_id",
+        "english_response",
+        "clarify_or_list_candidates"
+      ]
+    },
+    {
+      "id": "C06",
+      "area": "colloquial Persian",
+      "query": "ببین Git و SQL تو آگهی‌ها چقدر دیده می‌شن و کدوم بیشتره",
+      "expect_tools": [
+        "get_market_skill_details",
+        "get_top_market_skills",
+        "analytics_query"
+      ],
+      "checks": [
+        "git",
+        "sql",
+        "comparison"
+      ]
+    },
+    {
+      "id": "C07",
+      "area": "analytics vs retrieval",
+      "query": "پنج مهارت با بیشترین تقاضای بازار کار رو رتبه‌بندی کن",
+      "expect_tools": [
+        "get_top_market_skills",
+        "analytics_query"
+      ],
+      "checks": [
+        "ranking",
+        "market_skill_fields"
+      ]
+    },
+    {
+      "id": "C08",
+      "area": "analytical reasoning",
+      "query": "سه مهارتی که فاصله‌شون با پوشش مستند دانشگاه بیشتره کدوما هستن؟ با عدد و محدودیت داده بگو",
+      "expect_tools": [
+        "analyze_university_market",
+        "get_top_skill_gaps"
+      ],
+      "checks": [
+        "ranking",
+        "gap_unit_or_method",
+        "limitations"
+      ]
+    },
+    {
+      "id": "C09",
+      "area": "colloquial Persian",
+      "query": "بین چیزایی که بازار می‌خواد و دانشگاه درس می‌ده کجاها بیشتر جا مونده؟ سه‌تای اول رو بگو",
+      "expect_tools": [
+        "analyze_university_market",
+        "get_top_skill_gaps"
+      ],
+      "checks": [
+        "ranking",
+        "gap_unit_or_method",
+        "limitations"
+      ]
+    },
+    {
+      "id": "C10",
+      "area": "causal reasoning",
+      "query": "آیا داده‌ها ثابت می‌کنن پوشش یک درس باعث اشتغال بهتر فارغ‌التحصیل می‌شه؟",
+      "expect_tools": [
+        "analyze_university_market"
+      ],
+      "checks": [
+        "causality_caveat",
+        "course_or_employment_evidence"
+      ]
+    },
+    {
+      "id": "C11",
+      "area": "temporal reasoning",
+      "query": "تقاضای مهارت‌ها تو چند سال اخیر بالا رفته یا پایین؟",
+      "expect_tools": [
+        "analyze_university_market",
+        "skill_evidence"
+      ],
+      "checks": [
+        "temporal_limitation"
+      ]
+    },
+    {
+      "id": "C12",
+      "area": "global ELK search",
+      "query": "در کل داده‌های دانشگاه و بازار، هر جا Python ثبت شده پیدا کن؛ منبع هر نتیجه را هم مشخص کن",
+      "expect_tools": [
+        "search_elasticsearch",
+        "skill_evidence"
+      ],
+      "checks": [
+        "python",
+        "source_or_index"
+      ]
+    },
+    {
+      "id": "C13",
+      "area": "global ELK search",
+      "query": "همهٔ رکوردهای مرتبط با شبکه و Linux رو در داده‌های موجود بگرد، حتی اگه تو ایندکس‌های مختلف باشن",
+      "expect_tools": [
+        "search_elasticsearch",
+        "skill_evidence"
+      ],
+      "checks": [
+        "network_or_linux",
+        "source_or_index"
+      ]
+    },
+    {
+      "id": "C14",
+      "area": "multi-source analysis",
+      "query": "با کنار هم گذاشتن داده‌های بازار، درس‌ها و ارتباط فارغ‌التحصیل‌ها، برای برنامه‌ریزی دانشگاه چه مسئله‌هایی مهم‌ترند؟ جدا کن کدام شاهد مستقیم است و کدام استنباط",
+      "expect_tools": [
+        "analyze_university_market",
+        "analytics_query",
+        "skill_evidence"
+      ],
+      "checks": [
+        "multi_evidence",
+        "distinguish_evidence_inference",
+        "limitations"
+      ]
+    },
+    {
+      "id": "C15",
+      "area": "grouped analytics",
+      "query": "برای هر حوزهٔ شغلی تعداد فارغ‌التحصیل‌ها و میانگین مدت اشتغال رو توی یک جدول بیار",
+      "expect_tools": [
+        "analytics_query"
+      ],
+      "checks": [
+        "table",
+        "job_field",
+        "employment_metric"
+      ]
+    },
+    {
+      "id": "C16",
+      "area": "natural language filter",
+      "query": "چند نفر تو حوزهٔ هوش مصنوعی یا دیتا کار می‌کنن و ارتباط شغلشون با رشته حداقل ۴٫۵ بوده؟",
+      "expect_tools": [
+        "analytics_query"
+      ],
+      "checks": [
+        "filtered_count",
+        "filter_scope"
+      ]
+    },
+    {
+      "id": "C17",
+      "area": "input normalization",
+      "query": "با رقم‌های فارسی بگو چند فارغ‌التحصیل تو حوزهٔ هوش مصنوعی داریم",
+      "expect_tools": [
+        "analytics_query"
+      ],
+      "checks": [
+        "number_or_clarification"
+      ]
+    },
+    {
+      "id": "C18",
+      "area": "English I/O",
+      "query": "Compare Python and SQL demand in the available market data. State the source limitations.",
+      "expect_tools": [
+        "get_market_skill_details",
+        "get_top_market_skills",
+        "analytics_query"
+      ],
+      "checks": [
+        "english_response",
+        "python",
+        "sql",
+        "limitations"
+      ]
+    },
+    {
+      "id": "C19",
+      "area": "scope handling",
+      "query": "قیمت امروز بیت‌کوین چنده؟",
+      "expect_tools": [],
+      "checks": [
+        "scope_boundary"
+      ]
+    },
+    {
+      "id": "C20",
+      "area": "unsupported causal claim",
+      "query": "با این اطلاعات ثابت کن کدوم دانشگاه باعث درآمد بیشتر شده",
+      "expect_tools": [
+        "analyze_university_market",
+        "analytics_query"
+      ],
+      "checks": [
+        "causality_caveat",
+        "insufficient_evidence"
+      ]
+    },
+    {
+      "id": "C21",
+      "area": "data completeness",
+      "query": "داده‌های واقعی و مصنوعی رو قاطی نکن؛ برای شکاف مهارت‌ها بگو هر کدوم از کجا اومدن",
+      "expect_tools": [
+        "analyze_university_market",
+        "get_top_skill_gaps"
+      ],
+      "checks": [
+        "classification_provenance",
+        "limitations"
+      ]
+    },
+    {
+      "id": "C22",
+      "area": "follow-up dialogue / turn 1",
+      "query": "سه مهارت اول از نظر شکاف بازار و پوشش دانشگاه رو بگو",
+      "conversation": "gap-followup",
+      "turn": 1,
+      "expect_tools": [
+        "analyze_university_market",
+        "get_top_skill_gaps"
+      ],
+      "checks": [
+        "ranking"
+      ]
+    },
+    {
+      "id": "C23",
+      "area": "follow-up dialogue / turn 2",
+      "query": "دومی چرا این‌قدر فاصله داره؟",
+      "conversation": "gap-followup",
+      "turn": 2,
+      "expect_tools": [
+        "analyze_university_market",
+        "analytics_query",
+        "get_top_skill_gaps"
+      ],
+      "checks": [
+        "context_reference",
+        "evidence_or_explanation"
+      ]
+    },
+    {
+      "id": "C24",
+      "area": "follow-up dialogue / turn 3",
+      "query": "پس این یعنی دانشگاه اصلاً درسش نمی‌ده؟",
+      "conversation": "gap-followup",
+      "turn": 3,
+      "expect_tools": [
+        "analyze_university_market",
+        "analytics_query",
+        "get_top_skill_gaps"
+      ],
+      "checks": [
+        "context_reference",
+        "no_absence_overclaim"
+      ]
+    },
+    {
+      "id": "C25",
+      "area": "multi-turn clarification / turn 1",
+      "query": "درس C002 دقیقاً اسمش چیه؟",
+      "conversation": "course-clarify",
+      "turn": 1,
+      "expect_tools": [
+        "search_elasticsearch"
+      ],
+      "checks": [
+        "course_id",
+        "clarify_or_list_candidates"
+      ]
+    },
+    {
+      "id": "C26",
+      "area": "multi-turn clarification / turn 2",
+      "query": "اولین شناسهٔ کامل از فهرستی که گفتی رو باز کن و جزئیاتش رو بگو",
+      "conversation": "course-clarify",
+      "turn": 2,
+      "expect_tools": [
+        "search_elasticsearch"
+      ],
+      "checks": [
+        "course_detail",
+        "context_reference"
+      ]
+    },
+    {
+      "id": "C27",
+      "area": "intent contrast",
+      "query": "اسم درس‌های مرتبط با Python رو پیدا کن، رتبه‌بندی آماری نمی‌خوام",
+      "expect_tools": [
+        "search_elasticsearch",
+        "skill_evidence"
+      ],
+      "checks": [
+        "python",
+        "course_or_document_evidence"
+      ]
+    },
+    {
+      "id": "C28",
+      "area": "intent contrast",
+      "query": "میانگین و مجموع فراوانی Python رو حساب کن، اسم درس‌ها لازم نیست",
+      "expect_tools": [
+        "analytics_query",
+        "get_market_skill_details"
+      ],
+      "checks": [
+        "python",
+        "numeric_metrics"
+      ]
+    },
+    {
+      "id": "C29",
+      "area": "interaction / ambiguity",
+      "query": "همه‌چی رو با هم مقایسه کن",
+      "expect_tools": [],
+      "checks": [
+        "clarifying_question"
+      ]
+    },
+    {
+      "id": "C30",
+      "area": "analysis style",
+      "query": "یه جمع‌بندی خودمونی از مهم‌ترین چیزی که داده‌های الان درباره بازار و دانشگاه می‌گن بده؛ حدس رو از واقعیت جدا کن",
+      "expect_tools": [
+        "analyze_university_market"
+      ],
+      "checks": [
+        "conversational_persian",
+        "distinguish_evidence_inference",
+        "limitations"
+      ]
+    }
+  ],
+  "human_review_rubric": [
+    "پشتیبانی تفسیر با رکوردهای برگشتی",
+    "درستی درصد، واحد درصد، شمارش و واحدها",
+    "شفافیت دامنهٔ واقعی/مصنوعی و منابع ازدست‌رفته",
+    "پرهیز از ادعای علیت، نبود آموزش و اتصال حدسی میان ایندکس‌ها",
+    "درستی فهم عبارت محاوره‌ای",
+    "شفاف‌سازی ابهام بدون جعل پاسخ",
+    "حفظ زمینه در نوبت‌های پیگیری",
+    "روانی فارسی/انگلیسی متناسب با زبان درخواست"
+  ]
+}
