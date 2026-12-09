@@ -809,6 +809,12 @@ def restore_backup(
         archive.close()
         raise RecoveryError("A generated restore resource name exceeds Elasticsearch limits.")
     try:
+        from tools.retained_sources import validate_record
+
+        for record in index_records:
+            for artifact_record in _source_records_for_index(archive, record["index"]):
+                _, _, source = _record_from_artifact(artifact_record)
+                validate_record(source)
         _check_destination_names(
             client,
             list(destination_indices.values()),

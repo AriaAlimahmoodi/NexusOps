@@ -133,6 +133,14 @@ def ingest_real_records_atomically(
     if not isinstance(batch_size, int) or isinstance(batch_size, bool) or batch_size < 1:
         raise ValueError("batch_size must be a positive integer.")
 
+    from tools.retained_sources import validate_record
+
+    if dataset_id in {"curriculum_catalog", "course_skill_evidence", "university_courses",
+                      "university_graduates", "course_graduate_records"}:
+        records = list(records)
+        for record in records:
+            validate_record(record)
+
     manifest_issues = _manifest_issues(manifest)
     if manifest_issues:
         error = ValueError(

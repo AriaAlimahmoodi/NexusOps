@@ -373,6 +373,10 @@ def publish(es, path, *, preflight_only=False):
 
 
 def main():
+    raise SystemExit("Sharif publication is retired under the retained-source policy.")
+
+
+def _historical_main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", nargs="?", type=Path, help="NexusOps-university_courses-phase-D1-extracted.json")
     parser.add_argument("--repair-evidence-only", action="store_true")

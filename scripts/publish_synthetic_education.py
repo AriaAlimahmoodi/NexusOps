@@ -407,6 +407,9 @@ def inspect_cluster(client):
 
 
 def publish(client, source_path, manifest, source_hash, rows_by_dataset):
+    from tools.retained_sources import validate_synthetic_batch
+
+    validate_synthetic_batch(rows_by_dataset)
     from elasticsearch.helpers import bulk, scan
 
     health, inventory = inspect_cluster(client)
