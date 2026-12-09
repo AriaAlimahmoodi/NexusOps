@@ -66,6 +66,8 @@ services:
     restart: unless-stopped
     <<: *app
     command: ["python", "server.py"]
+    ports:
+      - "127.0.0.1:18000:8001"
     depends_on:
       es-bootstrap:
         condition: service_completed_successfully
@@ -75,7 +77,14 @@ services:
       ELASTICSEARCH_PASSWORD: ${NEXUSOPS_ES_MCP_PASSWORD:?Set NEXUSOPS_ES_MCP_PASSWORD}
       NEXUSOPS_MCP_HOST: 0.0.0.0
       NEXUSOPS_MCP_PORT: "8001"
-      NEXUSOPS_MCP_ALLOWED_HOSTS: mcp:8001
+      NEXUSOPS_LLM_PROVIDER: ${NEXUSOPS_LLM_PROVIDER:-ollama}
+      NEXUSOPS_LLM_MODEL: ${NEXUSOPS_LLM_MODEL:-}
+      NEXUSOPS_LLM_BASE_URL: ${NEXUSOPS_LLM_BASE_URL:-}
+      NEXUSOPS_LLM_TIMEOUT_SECONDS: ${NEXUSOPS_LLM_TIMEOUT_SECONDS:-180}
+      NEXUSOPS_ANALYSIS_MODEL: ${NEXUSOPS_ANALYSIS_MODEL:-}
+      NEXUSOPS_ANALYSIS_CRITIC_MODEL: ${NEXUSOPS_ANALYSIS_CRITIC_MODEL:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      NEXUSOPS_MCP_ALLOWED_HOSTS: mcp:8001,127.0.0.1:18000,localhost:18000
     volumes:
       - es-ca:/run/es-ca:ro
     healthcheck:
