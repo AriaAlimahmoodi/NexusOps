@@ -181,7 +181,7 @@ def generate(config):
                 yield record("graduate_outcome", due, f"{horizon}m", **fields)
 
 
-def validate(rows, config, mapping):
+def validate(rows, config, mapping, *, require_cohort=True):
     """Fail closed on identity, mapping, reference or timeline problems."""
     def need(condition, label):
         if not condition:
@@ -215,7 +215,8 @@ def validate(rows, config, mapping):
         need(start <= observed <= end and enrolled <= observed, "observation chronology")
         people[r["person_id"]].append(r)
 
-    need(len(people) == sum(p["people"] for p in programs.values()), "people quota")
+    if require_cohort:
+        need(len(people) == sum(p["people"] for p in programs.values()), "people quota")
     if "scenario" in config:
         need(all(p.startswith(config["id_prefix"] + "-") for p in people), "main person namespace")
     profiles = Counter()
@@ -303,7 +304,8 @@ def validate(rows, config, mapping):
                     need(state == "no_job_observed" and known_job is None
                          and r["employment_status"] == "not_employed", "negative observation")
             need(set(r) == fields, "conditional outcome fields")
-    need(profiles == {p["program_id"]: p["people"] for p in programs.values()}, "cohort quotas")
+    if require_cohort:
+        need(profiles == {p["program_id"]: p["people"] for p in programs.values()}, "cohort quotas")
 
 
 def query_examples(rows, as_of="2024-12-31", cohort="2024"):

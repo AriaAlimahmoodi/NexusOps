@@ -45,4 +45,12 @@ The versioned [main scenario](../configs/mappings/student-outcomes-iran-ce-main-
 
 Scheduled horizons outside the observation window have no outcome row. The summary derives their not-yet-eligible counts from the graduation cohort minus scheduled rows. Eligible missing follow-ups, observed follow-ups with no job, and observed jobs remain separate. The employment report retains the synthetic first-job persistence assumption.
 
-The local audit reads the generated JSONL back through the strict validator, independently computes reference answers with SQLite, and compares all three selected-dataset Persian chat handlers against those answers. The main file is not accepted by the pilot's digest-pinned live publisher. Publication of the main file requires a separately reviewed manifest or publisher configuration.
+The local audit reads the generated JSONL back through the strict validator, independently computes reference answers with SQLite, and compares all three selected-dataset Persian chat handlers against those answers. The main file uses a separate exact-input contract. Validate it without any Elasticsearch connection:
+
+```powershell
+python -B -m scripts.publish_student_outcomes_iran_ce 'D:\Downloads\NexusOps-Iran-CE-Student-Outcomes-Synthetic-Main-v1.jsonl' --main
+```
+
+The main contract pins the input digest, generation revision, batch, population and record counts. It validates one person at a time from a private SQLite spool. With separate live approval, `--main --publish` verifies the exact current pilot, creates one strict versioned index using create-only bulk batches, and verifies all staged IDs and bodies using bounded multi-get batches plus the total count. It then rechecks the pilot before atomically moving the read-only alias. An already active identical main version is verified and reused. An unexpected destination or leftover staging index blocks promotion until reviewed. The original pilot index remains available.
+
+Selected chat resolves an exact national program and course before counting feedback. A course with no registered response returns a null mean and zero respondents. Follow-up summaries distinguish not yet eligible from eligible but missing. Employment rates use observed follow-ups as the denominator and are unavailable when there are no observed follow-ups.
