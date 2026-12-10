@@ -14,7 +14,17 @@ WITNESSES = "course_skill_evidence_real"
 _EXPLICIT = re.compile(r"دانشگاه|تهران|شریف|فردوسی|مصنوعی|\b(?:tehran|sharif|synthetic|train)\b", re.I)
 _EDUCATION = re.compile(r"درس|دروس|سرفصل|برنامه.{0,6}درسی|دکتری|کارشناسی|ارشد")
 _COURSE_CODE = re.compile(r"\b(?:CSE|SCI)-\d{3}\b", re.I)
-_SKILL_LOOKUP = re.compile(r"^(.+?)\s+در\s+کدام\s+درس", re.I)
+_SKILL_LOOKUP = re.compile(r"^(?:مهارت\s+)?(.+?)\s+در\s+(?:کدام|چند)\s+درس", re.I)
+
+# (National witness IDs, V2 posting label), verified against both sources.
+_SKILL_CROSSWALK = (
+    (("python", "پایتون"), "python"),
+    (("linux", "لینوکس"), "linux"),
+    (("javascript", "جاوا اسکریپت"), "javascript"),
+    (("powerbi",), "power bi"),
+    (("spark",), "apache spark"),
+    (("natural_language_processing",), "nlp"),
+)
 
 
 def select_education(question):
@@ -129,32 +139,46 @@ def _skill_courses(client, q, requested):
     catalog = {_pair(r): r for r in _rows(client, CATALOG,
                                          fields=["program_id", "course_id", "course_name_fa"])}
     label = canonical(requested)
-    query = {"bool": {"should": [{"term": {"skill_id": label}},
+    crosswalk = next(
+        ((ids, market_label) for ids, market_label in _SKILL_CROSSWALK
+         if label in (*ids, market_label)),
+        None,
+    )
+    skill_ids = list(crosswalk[0]) if crosswalk else [label]
+    query = {"bool": {"should": [{"terms": {"skill_id": skill_ids}},
                                 {"term": {"skill_name_fa": requested}}],
                       "minimum_should_match": 1}}
     matches = [e for e in _rows(client, WITNESSES, query) if _pair(e) in catalog]
     matches.sort(key=_pair)
-    lines = ["شاهدهای مهارت در برنامهٔ ملی:"]
-    lines.extend(f'- {catalog[_pair(e)]["course_name_fa"]} ({e["course_id"]}) — {_cite(e)}' for e in matches)
+    citations = {}
+    for witness in matches:
+        citations.setdefault(_pair(witness), set()).add(_cite(witness))
+    lines = [f"شاهد این مهارت در {len(citations):,} زوج یکتای درس و برنامهٔ ملی ثبت شده است."]
+    for key, sources_for_course in citations.items():
+        name = catalog[key]["course_name_fa"]
+        lines.append(f'- {name} ({key[1]}) — {"؛ ".join(sorted(sources_for_course))}')
     if not matches:
         lines.append("شاهدی برای این نام مهارت در برنامهٔ ملی پیدا نشد.")
     sources = [CATALOG, WITNESSES]
-    evidence = {"witness_count": len(matches), "course_ids": [e["course_id"] for e in matches],
+    evidence = {"witness_count": len(matches), "distinct_course_pairs": len(citations),
+                "course_ids": [course_id for _, course_id in citations],
                 "skill_ids": sorted({e["skill_id"] for e in matches})}
     if re.search(r"بازار.{0,4}کار|آگهی", q):
         sources.append(IRAN_CE_POSTINGS_ID)
         # Exact shared canonical IDs or reviewed aliases qualify as a match.
         # Underscore-to-space conversion alone is not a reviewed crosswalk.
         ids = evidence["skill_ids"]
-        labels = sorted({*ids, *(k for k, v in ALIASES.items() if v in ids)})
+        labels = ([crosswalk[1]] if crosswalk else
+                  sorted({*ids, *(k for k, v in ALIASES.items() if v in ids)}))
         count = client.count(index=IRAN_CE_POSTINGS_ID, query={"bool": {"filter": [
             {"term": {"data_classification": "synthetic"}}, {"terms": {"skills": labels}}
         ]}}) if labels else None
         if count and count["_shards"]["failed"]:
             raise RuntimeError("Scenario skill count returned failed shards.")
-        if count and count["count"]:
+        if count and (crosswalk or count["count"]):
             evidence["market_posting_count"] = count["count"]
-            lines.append(f'در سناریوی مصنوعی بازار کار، {count["count"]:,} آگهی با همان شناسهٔ مهارت ثبت شده است.')
+            evidence["market_skill_labels"] = labels
+            lines.append(f'در سناریوی مصنوعی بازار کار، این مهارت در {count["count"]:,} آگهی ثبت شده است.')
         else:
             evidence["market_mapping"] = "unverified"
             lines.append("در داده‌های سناریوی مصنوعی بازار کار، نگاشت تأییدشده‌ای برای شمارش آگهی‌های این مهارت پیدا نشد؛ تعداد قابل گزارش نیست.")
