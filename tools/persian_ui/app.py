@@ -29,7 +29,7 @@ from elasticsearch.helpers import scan
 from tools.computational_engine.skill_ids import canonical
 from tools.dataset_registry import get_dataset_index
 from tools.computational_engine.service import answer, uses_local_evidence
-from tools.persian_ui import datasets, market_chat, posting_stage, synthetic_postings
+from tools.persian_ui import datasets, education_chat, market_chat, posting_stage, synthetic_postings
 from tools.persian_ui.temporary_items import TemporaryItems
 from tools.runtime.runtime_logging import configure_component_logging, resolve_request_id
 
@@ -371,6 +371,9 @@ def create_app(client_factory=elasticsearch_client):
                     if request.dataset_id == synthetic_postings.IRAN_CE_POSTINGS_ID:
                         return synthetic_postings.answer_selected(client, question)
                     return datasets.answer_dataset(client, request.dataset_id, question)
+            if education_chat.select_education(question):
+                with client_factory() as client:
+                    return education_chat.answer_education(client, question)
             market_selection = market_chat.select_market(question)
             if market_selection:
                 with client_factory() as client:
