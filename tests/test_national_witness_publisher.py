@@ -6,10 +6,11 @@ import pytest
 from tools import national_witness_publisher as publisher
 
 
-def build_case(monkeypatch, fault=None):
+def build_case(monkeypatch, fault=None, readonly=False):
     old, catalog = "evidence-old", "catalog-old"
     active = {publisher.ALIAS: old, publisher.CATALOG: catalog}
     docs = {old: {}, catalog: {}}
+    options = {publisher.ALIAS: {"is_write_index": False} if readonly else {}, publisher.CATALOG: {}}
     promotions = []
     calls = []
     sha = "a" * 64
@@ -70,6 +71,8 @@ def build_case(monkeypatch, fault=None):
         docs[index][id]["_source"].update(deepcopy(doc))
         if fault == "source_during_stage":
             docs[old]["opaque-10"]["_source"]["extra_unregistered_source"] = "drift"
+        if fault == "option_drift":
+            options[publisher.ALIAS] = {}
         if fault == "alias_during_stage":
             active[publisher.ALIAS] = "unexpected-target"
 
@@ -77,13 +80,14 @@ def build_case(monkeypatch, fault=None):
         remove, add = actions
         assert remove["remove"] == {"index": old, "alias": publisher.ALIAS, "must_exist": True}
         active[publisher.ALIAS] = add["add"]["index"]
+        options[publisher.ALIAS] = {k: v for k, v in add["add"].items() if k not in ("index", "alias")}
         promotions.append(actions)
         return {"acknowledged": True}
 
     client = SimpleNamespace(
         indices=SimpleNamespace(
             exists_alias=lambda name: name in active,
-            get_alias=lambda name: {active[name]: {"aliases": {name: {}}}},
+            get_alias=lambda name: {active[name]: {"aliases": {name: options[name]}}},
             get_mapping=lambda index: {index: {"mappings": {"dynamic": "strict"}}},
             create=init, refresh=lambda index: None, update_aliases=promote,
         ), create=create, update=update,
@@ -142,7 +146,7 @@ def test_exact_snapshot_and_atomic_promotion(monkeypatch):
     ("conflict", "create conflict"),
     ("readback", "readback mismatch"),
     ("source_during_stage", "source changed"),
-    ("alias_during_stage", "alias drifted"),
+    ("alias_during_stage", "alias or options drifted"),
 ])
 def test_failure_never_promotes(monkeypatch, fault, error):
     client, manifest, _, aliases, promotions, calls = build_case(monkeypatch, fault)
@@ -152,3 +156,21 @@ def test_failure_never_promotes(monkeypatch, fault, error):
     assert aliases[publisher.ALIAS] == ("unexpected-target" if fault == "alias_during_stage" else "evidence-old")
     if fault in {"precondition", "duplicate_key"}:
         assert not any(action == "stage" for action, _ in calls)
+
+
+def test_explicit_readonly_alias_is_preserved(monkeypatch):
+    client, manifest, _, aliases, promotions, _ = build_case(monkeypatch, readonly=True)
+    invoke(client, manifest)
+    add = promotions[0][1]["add"]
+    assert add["is_write_index"] is False
+    assert client.indices.get_alias(name=publisher.ALIAS)[aliases[publisher.ALIAS]] == {
+        "aliases": {publisher.ALIAS: {"is_write_index": False}}}
+
+
+def test_readonly_option_drift_prevents_promotion(monkeypatch):
+    client, manifest, _, aliases, promotions, _ = build_case(
+        monkeypatch, fault="option_drift", readonly=True
+    )
+    with pytest.raises(RuntimeError, match="alias or options drifted"):
+        invoke(client, manifest)
+    assert not promotions and aliases[publisher.ALIAS] == "evidence-old"

@@ -10,7 +10,7 @@ from uuid import uuid4
 
 from elasticsearch.helpers import scan
 
-from tools.atomic_data_publisher import _PUBLISH_LOCK, _body, _current_alias_target, _flush_actions
+from tools.atomic_data_publisher import _PUBLISH_LOCK, _body, _flush_actions
 from tools.retained_sources import validate_record
 
 ALIAS = "course_skill_evidence_real"
@@ -38,6 +38,17 @@ def _key(source):
 
 def _version(hit):
     return {field: hit[field] for field in ("_index", "_id", "_seq_no", "_primary_term")}
+
+
+def _alias_state(client, alias):
+    targets = _body(client.indices.get_alias(name=alias))
+    _require(len(targets) == 1, f"{alias} must resolve to one backing index.")
+    index, metadata = next(iter(targets.items()))
+    options = metadata["aliases"][alias]
+    _require(not options or (set(options) == {"is_write_index"}
+                             and options["is_write_index"] is False),
+             f"{alias} has unexpected options.")
+    return index, dict(options)
 
 
 def _snapshot(client, index, expected):
@@ -116,7 +127,8 @@ def publish_national_witness_manifest(client, manifest, *, collection_batch, obs
     addition, correction, new_source = _plan(manifest, collection_batch, observed_at)
     previous = manifest["active_index"]
     with _PUBLISH_LOCK:
-        _require(_current_alias_target(client, ALIAS) == previous, "Active evidence alias drifted.")
+        alias_state = _alias_state(client, ALIAS)
+        _require(alias_state[0] == previous, "Active evidence alias drifted.")
         mapping = _body(client.indices.get_mapping(index=previous))[previous]["mappings"]
         before = _snapshot(client, previous, BASELINE)
         originals = _sources(before)
@@ -128,7 +140,8 @@ def publish_national_witness_manifest(client, manifest, *, collection_batch, obs
                  and all(source.get(k) == v for k, v in correction["current_values"].items()),
                  "Current correction document drifted.")
 
-        catalog_index = _current_alias_target(client, CATALOG)
+        catalog_state = _alias_state(client, CATALOG)
+        catalog_index = catalog_state[0]
         catalog = _snapshot(client, catalog_index, 336)
         catalog_keys = Counter(_key(s)[:2] for _, s in catalog.values())
         _require(all(n == 1 for n in catalog_keys.values()), "Duplicate catalog key.")
@@ -171,17 +184,17 @@ def publish_national_witness_manifest(client, manifest, *, collection_batch, obs
         _require(_body(client.indices.get_mapping(index=previous))[previous]["mappings"] == mapping
                  and _same_json(_snapshot(client, previous, BASELINE), before),
                  "Active evidence source changed during staging.")
-        _require(_current_alias_target(client, CATALOG) == catalog_index
+        _require(_alias_state(client, CATALOG) == catalog_state
                  and _same_json(_snapshot(client, catalog_index, 336), catalog),
                  "National catalog changed during staging.")
-        _require(_current_alias_target(client, ALIAS) == previous, "Active evidence alias drifted.")
+        _require(_alias_state(client, ALIAS) == alias_state, "Active evidence alias or options drifted.")
         result = _body(client.indices.update_aliases(actions=[
             {"remove": {"index": previous, "alias": ALIAS, "must_exist": True}},
-            {"add": {"index": staging, "alias": ALIAS}},
+            {"add": {"index": staging, "alias": ALIAS, **alias_state[1]}},
         ]))
         _require(result.get("acknowledged") and not result.get("errors"),
                  "Alias promotion response was ambiguous; inspect the alias before retrying.")
-        _require(_current_alias_target(client, ALIAS) == staging, "Promoted alias readback differs.")
+        _require(_alias_state(client, ALIAS) == (staging, alias_state[1]), "Promoted alias readback differs.")
         return {"alias": ALIAS, "previous_index": previous, "index": staging,
                 "documents": AFTER, "covered_national_courses": COVERAGE_AFTER}
 
