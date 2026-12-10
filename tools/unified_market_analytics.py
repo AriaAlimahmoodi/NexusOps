@@ -49,6 +49,58 @@ def _lexicon_pattern(label: str) -> re.Pattern[str] | None:
     return re.compile(r"(?<!\w)" + body + r"(?!\w)", re.UNICODE)
 
 
+_IRAN_EVIDENCE_FIELDS = ("keywords_raw", "ad_title", "ad_text")
+_EXPLICIT_DEMAND = re.compile(
+    r"^\s+(?:(?:is|are)\s+)?(?P<label>required|preferred|الزامی|مزیت)(?!\w)",
+    re.IGNORECASE,
+)
+
+
+def _source_spans(value: str):
+    """Normalize source chunks while keeping offsets into the original phrase."""
+    parts, offsets = [], []
+    for match in re.finditer(r"[^\s_\-\u200c\u200d]+", value):
+        normalized = _normalize_match_text(match.group())
+        if not normalized:
+            continue
+        if parts:
+            offsets.append((match.start(), match.start()))
+        parts.append(normalized)
+        for pos, char in enumerate(match.group()):
+            # Use prefix lengths to accommodate Unicode expansion and composition.
+            start = len(_normalize_match_text(match.group()[:pos]))
+            end = len(_normalize_match_text(match.group()[:pos + 1]))
+            if start == end and offsets:
+                previous_start, _ = offsets[-1]
+                offsets[-1] = (previous_start, match.start() + pos + 1)
+            offsets.extend([(match.start() + pos, match.start() + pos + 1)] * max(0, end - start))
+    return " ".join(parts), offsets
+
+
+def _iran_skill_evidence(record, patterns):
+    evidence = defaultdict(list)
+    for field in _IRAN_EVIDENCE_FIELDS:
+        for value in _values(record.get(field)):
+            normalized, offsets = _source_spans(value)
+            for skill, candidates in patterns.items():
+                for pattern in candidates:
+                    for match in pattern.finditer(normalized):
+                        start = offsets[match.start()][0]
+                        end = offsets[match.end() - 1][1]
+                        kind = {"keywords_raw": "keyword_tag", "ad_title": "title_mention",
+                                "ad_text": "unclassified"}[field]
+                        if field == "ad_text":
+                            explicit = _EXPLICIT_DEMAND.match(value[end:])
+                            if explicit:
+                                kind = ("required" if explicit["label"].casefold()
+                                        in {"required", "الزامی"} else "preferred")
+                                end += explicit.end()
+                        item = {"source_field": field, "phrase": value[start:end], "kind": kind}
+                        if item not in evidence[skill]:
+                            evidence[skill].append(item)
+    return evidence
+
+
 def _scan_source(client: Any, source: dict[str, Any]) -> Iterable[dict[str, Any]]:
     from elasticsearch.helpers import scan
 
@@ -188,6 +240,7 @@ def collect_market_skill_metrics(
             "records_read": 0,
             "records_with_skill": 0,
         }
+        stats["skill_evidence"] = []
         source_stats[iran_source["source_id"]] = stats
         patterns = {
             skill: tuple(
@@ -199,17 +252,16 @@ def collect_market_skill_metrics(
         for record in _scan_source(client, iran_source):
             stats["records_read"] += 1
             total_posting_records += 1
-            text = _normalize_match_text(" ".join(
-                part for field in ("keywords_raw", "ad_title", "ad_text")
-                for part in _values(record.get(field))
-            ))
-            matched = {
-                skill for skill, candidates in patterns.items()
-                if any(pattern.search(text) for pattern in candidates)
-            }
+            matched = _iran_skill_evidence(record, patterns)
             if matched:
                 stats["records_with_skill"] += 1
-            for skill in matched:
+            for skill, evidence in matched.items():
+                stats["skill_evidence"].append({
+                    "posting_id": record.get("posting_id"),
+                    "source_row_number": record.get("source_row_number"),
+                    "skill_id": skill,
+                    "evidence": evidence,
+                })
                 posting_frequency[skill] += 1
                 posting_records_by_skill[skill] += 1
 

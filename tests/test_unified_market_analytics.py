@@ -24,7 +24,9 @@ def test_market_skills_pool_real_synthetic_text_and_manual_observations(monkeypa
             {"skills": ["Python", "SQL"], "raw_skill_labels": ["SQL"]},
         ],
         "iranitjobs2021_market_real": [
-            {"keywords_raw": "Python, SQL", "ad_title": "Python developer", "ad_text": "uses SQL"},
+            {"posting_id": "example", "keywords_raw": "Python, SQL",
+             "ad_title": "Python developer",
+             "ad_text": "Python preferred. SQL is required. Our projects use SQL."},
         ],
         "labor_market": [
             {"skill": "Python", "frequency": 100, "demand_score": 4.5},
@@ -51,6 +53,21 @@ def test_market_skills_pool_real_synthetic_text_and_manual_observations(monkeypa
     assert rows[1]["total_frequency"] == 52
     assert {source["classification"] for source in sources} == {"real", "synthetic"}
     assert sum(source["records_read"] for source in sources) == 6
+    iran = next(source for source in sources if source["source"] == "iranitjobs2021_real")
+    assert iran["records_with_skill"] == 1
+    by_skill = {row["skill_id"]: row for row in iran["skill_evidence"]}
+    assert len(iran["skill_evidence"]) == len(by_skill) == 2
+    assert by_skill["python"]["posting_id"] == "example"
+    assert by_skill["python"]["evidence"] == [
+        {"source_field": "keywords_raw", "phrase": "Python", "kind": "keyword_tag"},
+        {"source_field": "ad_title", "phrase": "Python", "kind": "title_mention"},
+        {"source_field": "ad_text", "phrase": "Python preferred", "kind": "preferred"},
+    ]
+    assert [item for item in by_skill["sql"]["evidence"] if item["source_field"] == "ad_text"] == [
+        {"source_field": "ad_text", "phrase": "SQL is required", "kind": "required"},
+        {"source_field": "ad_text", "phrase": "SQL", "kind": "unclassified"},
+    ]
+
 
 
 def test_missing_any_configured_market_input_fails_clearly():
