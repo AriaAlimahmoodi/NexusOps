@@ -20,3 +20,15 @@ Choose a fresh output filename if a file already exists. The generator also writ
 Dates use the proleptic Gregorian calendar. Calendar-month addition preserves day of month and clamps to the last day when needed. Durations in days are end date minus start date. Earlier enrollment is allowed, and all record observation dates are within 2020-01-01 through 2025-12-31, inclusive. Horizon zero identifies the graduation record and is never a substitute for missing timing.
 
 The 72 bachelor, 36 master’s and 12 doctoral people, enrollment durations, timing and frequency of follow-up, employment transitions, scores and careers are synthetic assumptions. Graduate and course-graduate train datasets were not used. Doctoral plans are research-area based and advisor reviewed. Doctoral graduates record at least four required courses from the matching MSc specialization across the MSc/PhD period as a synthetic aggregate. No doctoral course feedback is generated because the reviewed doctoral source does not supply a fixed course catalog or an exact doctoral course key. The national rule is sourced to grad-cse.pdf, pp. 12–13.
+
+## Publication and explicit chat
+
+Validate the exact pilot without opening an Elasticsearch connection:
+
+```powershell
+python -B -m scripts.publish_student_outcomes_iran_ce 'D:\Downloads\NexusOps-Iran-CE-Student-Outcomes-Synthetic-Pilot-v1.jsonl'
+```
+
+The publisher verifies the fixed digest, creates only a dedicated versioned backing index, uses create-only bulk batches, and compares every stored document ID and body plus the strict mapping before adding the read-only alias. An already active identical pilot is verified and reused. An unexpected destination or leftover staging index blocks publication. The live execution flag is `--publish`, reserved for separately approved publication. Before running it, verify scoped writer permissions and reader access for the Persian UI.
+
+In the Persian UI, explicitly enter `student_outcomes_synthetic_iran_ce` as the dataset ID. The three supported analyses use the latest status eligible on the requested date, the latest response per person for the exact national BSc/CSE-112 pair, and separate eligible, observed, employed, no-job-observed and missing counts at each requested cohort's 6- and 12-month horizon. Ties in observation dates use record ID as a deterministic secondary ordering. These analyses do not change defaults.

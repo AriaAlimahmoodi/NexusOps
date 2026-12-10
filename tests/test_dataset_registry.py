@@ -13,6 +13,7 @@ EXPECTED_DATASETS = {
     "labor_market",
     "job_postings",
     "job_postings_synthetic_iran_ce",
+    "student_outcomes_synthetic_iran_ce",
     "university_graduates",
     "course_graduate_records",
     "skill_mapping",
@@ -137,6 +138,11 @@ def test_provenance_contract_is_separate_from_analytical_schema():
 
     for profile in DATASET_PROFILES.values():
         assert provenance_fields.isdisjoint(profile["fields"])
+        if profile["dataset_id"] == "student_outcomes_synthetic_iran_ce":
+            assert set(profile["provenance_contract"]["required_fields"]) == {
+                "observed_on", "collection_batch", "generator", "generator_version",
+            }
+            continue
         assert set(profile["provenance_contract"]["required_fields"]) == {
             "source",
             "observed_at",

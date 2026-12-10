@@ -7,6 +7,7 @@ from tools.datasets.job_postings import IRAN_CE_POSTINGS_PROFILE, JOB_POSTINGS_P
 from tools.datasets.iranitjobs2021 import IRANITJOBS2021_PROFILE
 from tools.datasets.labor_market import LABOR_MARKET_PROFILE
 from tools.datasets.skill_mapping import SKILL_MAPPING_PROFILE
+from tools.datasets.student_outcomes import DATASET_ID as STUDENT_OUTCOMES_ID, STUDENT_OUTCOMES_PROFILE, outcomes_mapping
 from tools.datasets.university_courses import UNIVERSITY_COURSES_PROFILE
 from tools.datasets.university_graduates import UNIVERSITY_GRADUATES_PROFILE
 DATASET_PROFILES = {
@@ -20,6 +21,7 @@ DATASET_PROFILES = {
         UNIVERSITY_GRADUATES_PROFILE,
         COURSE_GRADUATE_RECORDS_PROFILE,
         SKILL_MAPPING_PROFILE,
+        STUDENT_OUTCOMES_PROFILE,
         COURSE_EVIDENCE_PROFILE,
         CURRICULUM_CATALOG_PROFILE,
         NATIONAL_CURRICULUM_PROFILE,
@@ -175,6 +177,8 @@ def get_dataset_query_fields(profile: dict, classification: str) -> dict:
 
 
 def canonical_mapping(dataset_id: str) -> dict:
+    if dataset_id == STUDENT_OUTCOMES_ID:
+        return outcomes_mapping()
     profile = get_dataset_profile(dataset_id)
     properties = {}
     for field, config in profile.get("fields", {}).items():
