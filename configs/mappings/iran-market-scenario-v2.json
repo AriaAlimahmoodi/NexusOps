@@ -1,0 +1,24 @@
+{
+  "seed": 20251211,
+  "batch": "synthetic-iran-ce-final-2020-2025-v2",
+  "version": "2.0.0",
+  "baseline_month_weight": 100,
+  "month_weight_overrides": {
+    "2024-07": 90, "2024-08": 89, "2024-09": 90,
+    "2025-06": 75, "2025-07": 76, "2025-08": 88
+  },
+  "evidence": [
+    {
+      "reference": "https://digiato.com/iran-technology-news/jobvision-quarterly-labor-market-report-summer-1403",
+      "observation": "JobVision reported aggregate summer 1403 job opportunities 8% below the prior summer and 11% below spring 1403.",
+      "assumption": "Approximate that quarter with Gregorian July–September 2024. The 10%, 11%, 10% weight reductions are scenario parameters, not monthly observations."
+    },
+    {
+      "reference": "https://www.iranintl.com/202507233875",
+      "observation": "JobVision reported 24% fewer opportunities after the June 2025 war compared with before it.",
+      "assumption": "Apply reduced weights in June and July 2025 and a partial recovery in August. The 25%, 24%, 12% monthly weight reductions are modeled, not direct measurements."
+    }
+  ],
+  "skill_evidence": "Reviewed pilot role cohorts inform the conditional vocabulary, core skills, co-occurring pairs and within-year availability. They are synthetic evidence. The preceding JobVision audit only validated broader job-field signals and a small FPGA title subset. It does not supply role-year probabilities for the 26 titles.",
+  "date_assumption": "Choose a seeded uniform calendar day. Publication and validity start coincide. Sample a 14-, 21- or 30-day duration from the assigned pilot role template."
+}
