@@ -63,8 +63,8 @@ def main():
 
         def lineage():
             def keys(index):
-                data = request("GET", index + "/_search", json.dumps({
-                    "size": 0, "allow_partial_search_results": False,
+                data = request("GET", index + "/_search?allow_partial_search_results=false", json.dumps({
+                    "size": 0,
                     "aggs": {"ids": {"terms": {"field": "graduate_id", "size": 20000}}},
                 }).encode())
                 agg = data["aggregations"]["ids"]
