@@ -5,7 +5,13 @@ import re
 import time
 from urllib.parse import urlsplit
 from pathlib import Path
-from threading import Lock
+from threading import BoundedSemaphore, Lock, Timer
+from tempfile import TemporaryFile
+from collections import OrderedDict
+import csv
+import hashlib
+from time import monotonic
+from starlette.concurrency import run_in_threadpool
 from typing import Literal
 from uuid import uuid4
 
@@ -23,13 +29,14 @@ from elasticsearch.helpers import scan
 from tools.computational_engine.skill_ids import canonical
 from tools.dataset_registry import get_dataset_index
 from tools.computational_engine.service import answer, uses_local_evidence
-from tools.persian_ui import datasets, synthetic_postings
+from tools.persian_ui import datasets, posting_stage, synthetic_postings
 from tools.persian_ui.temporary_items import TemporaryItems
 from tools.runtime.runtime_logging import configure_component_logging, resolve_request_id
 
 STATIC = Path(__file__).with_name("static")
 ui_logger = configure_component_logging("nexusops.ui")
 PUBLICATION_LOCK = Lock()
+POSTING_UPLOADS = BoundedSemaphore(2)
 COURSE_SKILL_QUESTION = re.compile(
     r"کدام\s+درس[\s‌-]*ها(?:یی?)?\s+(?P<skill>.+?)\s+(?:را\s+)?"
     r"(?:آموزش\s+می[\s‌-]*دهند|تدریس\s+می[\s‌-]*کنند)\s*[؟?]?"
@@ -68,6 +75,42 @@ def get_temporary_item(store, key):
         return store.get(key)
     except KeyError:
         raise HTTPException(404, "بازبینی موقت منقضی شده است. داده را دوباره دریافت کنید.") from None
+
+
+class PostingItems:
+    def __init__(self):
+        self.items = OrderedDict()
+        self.lock = Lock()
+
+    def _expire(self, key):
+        with self.lock:
+            self._remove(key)
+
+    def _remove(self, key):
+        entry = self.items.pop(key, None)
+        if entry:
+            entry[2].cancel()
+
+    def put(self, item):
+        key = uuid4().hex
+        timer = Timer(1800, self._expire, args=(key,))
+        timer.daemon = True
+        with self.lock:
+            self.items[key] = (monotonic() + 1800, item, timer)
+            while len(self.items) > 8:
+                self._remove(next(iter(self.items)))
+            timer.start()
+        return key
+
+    def get(self, key, *, consume=False):
+        with self.lock:
+            expiry, value, _ = self.items.get(key, (0, None, None))
+            if expiry <= monotonic():
+                self._remove(key)
+                raise HTTPException(404, "بازبینی موقت منقضی شده است. داده را دوباره دریافت کنید.")
+            if consume:
+                self._remove(key)
+            return value
 
 
 def elasticsearch_client():
@@ -199,6 +242,10 @@ def create_app(client_factory=elasticsearch_client):
     drafts = TemporaryItems(state_file, "draft")
     reviews = TemporaryItems(state_file, "review")
 
+    posting_drafts = PostingItems()
+    posting_reviews = PostingItems()
+    posting_generation = 0
+
     @app.get("/")
     def home():
         return FileResponse(STATIC / "index.html")
@@ -222,6 +269,30 @@ def create_app(client_factory=elasticsearch_client):
                           schema_id: IntakeSchema = datasets.SCHEMA):
         if request.headers.get("content-type") != "application/octet-stream":
             raise HTTPException(415, "فایل را از بخش دریافت داده انتخاب کنید.")
+        if schema_id == synthetic_postings.SCHEMA and kind == "csv":
+            if not POSTING_UPLOADS.acquire(blocking=False):
+                raise HTTPException(429, "Posting upload capacity is busy.")
+            try:
+                with TemporaryFile(mode="w+b") as raw:
+                    total = 0
+                    digest = hashlib.sha256()
+                    async for chunk in request.stream():
+                        total += len(chunk)
+                        if total > posting_stage.MAX_BYTES:
+                            raise HTTPException(413, "Synthetic posting CSV exceeds 128 MiB.")
+                        raw.write(chunk)
+                        digest.update(chunk)
+                    raw.seek(0)
+                    source = {"kind": "csv", "name": filename.replace(chr(92), "/").rsplit("/", 1)[-1][:200],
+                              "sha256": digest.hexdigest()}
+                    stage = await run_in_threadpool(posting_stage.PostingStage.parse, raw, source)
+            except (ValueError, csv.Error) as exc:
+                raise HTTPException(422, str(exc)) from None
+            finally:
+                POSTING_UPLOADS.release()
+            draft = {"schema_id": schema_id, "stage": stage}
+            return {"draft_id": posting_drafts.put(draft), "columns": stage.columns, "row_count": stage.count,
+                    "sample": stage.sample[:3], "source": stage.source, **stage.totals()}
         payload = bytearray()
         async for chunk in request.stream():
             payload.extend(chunk)
@@ -239,24 +310,46 @@ def create_app(client_factory=elasticsearch_client):
 
     @app.post("/api/review")
     def review_mapping(request: MappingReview):
-        draft = get_temporary_item(drafts, request.draft_id)
         try:
-            if draft["schema_id"] == synthetic_postings.SCHEMA:
+            draft = posting_drafts.get(request.draft_id)
+        except HTTPException:
+            draft = get_temporary_item(drafts, request.draft_id)
+        try:
+            if "stage" in draft:
+                document = draft["stage"].review(request.dataset_id, request.title)
+            elif draft["schema_id"] == synthetic_postings.SCHEMA:
                 document = synthetic_postings.review_postings(draft, request.dataset_id, request.title)
             else:
                 document = datasets.review(draft, request.dataset_id, request.title,
                                            request.skill_field, request.course_field)
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from None
-        return {"review_id": reviews.put((request.dataset_id, document)), "row_count": document["row_count"],
-                "mapping": document["data"]["mapping"], "sample": document["data"]["records"][:5]}
+        stage = draft.get("stage")
+        if document["schema"] == synthetic_postings.SCHEMA:
+            with PUBLICATION_LOCK:
+                document["approval_generation"] = posting_generation
+                review_id = posting_reviews.put((request.dataset_id, document))
+        else:
+            review_id = reviews.put((request.dataset_id, document))
+        return {"review_id": review_id, "row_count": document["row_count"],
+                "mapping": document["data"]["mapping"],
+                "sample": stage.sample if stage else document["data"]["records"][:5],
+                **(stage.totals() if stage else {})}
 
     @app.post("/api/publish")
     def publish_dataset(request: Approval):
-        dataset_id, document = get_temporary_item(reviews, request.review_id)
+        nonlocal posting_generation
+        try:
+            dataset_id, document = posting_reviews.get(request.review_id)
+        except HTTPException:
+            dataset_id, document = get_temporary_item(reviews, request.review_id)
         try:
             with client_factory() as client, PUBLICATION_LOCK:
                 if document["schema"] == synthetic_postings.SCHEMA:
+                    if document["approval_generation"] != posting_generation:
+                        raise HTTPException(409, "A newer publication attempt superseded this review.")
+                    posting_reviews.get(request.review_id, consume=True)
+                    posting_generation += 1
                     synthetic_postings.publish_postings(client, dataset_id, document)
                     return {"dataset_id": dataset_id, "row_count": document["row_count"]}
                 datasets.publish(client, dataset_id, document)

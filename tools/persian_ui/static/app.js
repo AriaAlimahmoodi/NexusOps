@@ -172,7 +172,7 @@ submit("mapping-form", async () => {
   });
   if (current !== revision) return;
   reviewId = result.review_id;
-  get("mapped-json").textContent = JSON.stringify({ mapping: result.mapping, sample: result.sample }, null, 2);
+  get("mapped-json").textContent = JSON.stringify({ mapping: result.mapping, publication_years: result.publication_years, job_fields: result.job_fields, sample: result.sample }, null, 2);
   get("publish-form").hidden = false;
   status("نگاشت برای " + result.row_count + " ردیف اعتبارسنجی شد. پیش‌نمایش را تأیید کنید.");
 }, status);
