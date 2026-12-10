@@ -1,0 +1,111 @@
+{
+  "dynamic": "strict",
+  "properties": {
+    "record_id": {
+      "type": "keyword"
+    },
+    "person_id": {
+      "type": "keyword"
+    },
+    "record_type": {
+      "type": "keyword"
+    },
+    "program_id": {
+      "type": "keyword"
+    },
+    "degree": {
+      "type": "keyword"
+    },
+    "data_classification": {
+      "type": "keyword"
+    },
+    "collection_batch": {
+      "type": "keyword"
+    },
+    "generator_version": {
+      "type": "keyword"
+    },
+    "generator": {
+      "type": "keyword"
+    },
+    "status": {
+      "type": "keyword"
+    },
+    "course_id": {
+      "type": "keyword"
+    },
+    "feedback_term_id": {
+      "type": "keyword"
+    },
+    "self_reported_skill_ids": {
+      "type": "keyword"
+    },
+    "job_field": {
+      "type": "keyword"
+    },
+    "first_job_state": {
+      "type": "keyword"
+    },
+    "employment_status": {
+      "type": "keyword"
+    },
+    "research_area": {
+      "type": "keyword"
+    },
+    "matching_msc_program_id": {
+      "type": "keyword"
+    },
+    "doctoral_plan_basis": {
+      "type": "keyword"
+    },
+    "observed_on": {
+      "type": "date",
+      "format": "strict_date"
+    },
+    "enrolled_on": {
+      "type": "date",
+      "format": "strict_date"
+    },
+    "term_anchor_on": {
+      "type": "date",
+      "format": "strict_date"
+    },
+    "graduated_on": {
+      "type": "date",
+      "format": "strict_date"
+    },
+    "follow_up_due_on": {
+      "type": "date",
+      "format": "strict_date"
+    },
+    "follow_up_observed_on": {
+      "type": "date",
+      "format": "strict_date"
+    },
+    "first_job_on": {
+      "type": "date",
+      "format": "strict_date"
+    },
+    "satisfaction_score": {
+      "type": "integer"
+    },
+    "horizon_months": {
+      "type": "integer"
+    },
+    "elapsed_enrollment_days": {
+      "type": "integer"
+    },
+    "days_to_first_job": {
+      "type": "integer"
+    },
+    "completed_matching_msc_required_courses_msc_phd": {
+      "type": "integer"
+    },
+    "advisor_reviewed_plan": {
+      "type": "boolean"
+    },
+    "fixed_course_catalog": {
+      "type": "boolean"
+    }
+  }
+}

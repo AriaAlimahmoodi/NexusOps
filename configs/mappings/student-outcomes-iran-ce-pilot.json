@@ -1,0 +1,30 @@
+{
+  "dataset_id": "student_outcomes_synthetic_iran_ce",
+  "proposed_index": "student_outcomes_synthetic_iran_ce__v1",
+  "batch": "synthetic-iran-ce-student-outcomes-pilot-v1",
+  "version": "1.0.0",
+  "seed": 20251211,
+  "window_start": "2020-01-01",
+  "window_end": "2025-12-31",
+  "programs": [
+    {"program_id":"iran_national_computer_engineering_bsc","degree":"bachelor","people":72,"duration_months":48,"courses":{"SCI-101":[27,28],"CSE-105":[54],"CSE-112":[71]},"document":"bs-cse.pdf","sha256":"4408feb09daf981e6006e1f10f7c690678fc91831c8a80a58361f894892e5a67"},
+    {"program_id":"iran_national_computer_engineering_msc_software","degree":"master","people":24,"duration_months":24,"courses":{"NCE-MSC-SOFTWARE-P048":[48,49],"NCE-MSC-SOFTWARE-P075":[75,76]},"document":"grad-cse.pdf","sha256":"e890eedc2e85eef33c4a9352a0e01d2cc8340e14df4d87b923cf835c2d0c75bd"},
+    {"program_id":"iran_national_computer_engineering_msc_algorithms_computation","degree":"master","people":12,"duration_months":24,"courses":{"NCE-MSC-ALGORITHMS_COMPUTATION-P257":[257,258]},"document":"grad-cse.pdf","sha256":"e890eedc2e85eef33c4a9352a0e01d2cc8340e14df4d87b923cf835c2d0c75bd"},
+    {"program_id":"iran_national_computer_engineering_phd","degree":"doctoral","people":12,"duration_months":48,"courses":{},"document":"grad-cse.pdf","rule_pages":[12,13],"sha256":"e890eedc2e85eef33c4a9352a0e01d2cc8340e14df4d87b923cf835c2d0c75bd"}
+  ],
+  "market_reference": "job_postings_synthetic_iran_ce / synthetic-iran-ce-final-2020-2025-v2",
+  "roles": {
+    "توسعهٔ نرم‌افزار و وب":["python","git","rest api"],
+    "مهندسی داده و پایگاه داده":["python","sql","sql server","t-sql"],
+    "تحلیل داده و هوش تجاری":["power bi","sql","excel"],
+    "توسعهٔ موبایل":["android","kotlin","flutter","dart"],
+    "زیرساخت، ابر و DevOps":["linux","docker","bash","prometheus"],
+    "امنیت سایبری":["log analysis","siem"],
+    "شبکه و پشتیبانی فناوری اطلاعات":["ccna","network+"],
+    "هوش مصنوعی و یادگیری ماشین":["python","nlp","machine learning"],
+    "تست و تضمین کیفیت نرم‌افزار":["manual testing","test design","selenium"],
+    "طراحی محصول و تجربهٔ کاربر":["figma","ui design","ux research"],
+    "تحلیل سیستم و فرایندهای سازمانی":["requirements analysis","uml","bpmn"],
+    "سخت‌افزار، سیستم‌های نهفته و FPGA":["c","stm32","fpga","vhdl"]
+  }
+}
