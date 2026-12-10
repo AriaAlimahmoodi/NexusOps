@@ -12,6 +12,7 @@ from tools.computational_engine.skill_ids import canonical
 
 ROOT = Path(__file__).resolve().parents[1] / "configs" / "mappings"
 SETTINGS = ROOT / "student-outcomes-iran-ce-pilot.json"
+MAIN_SETTINGS = ROOT / "student-outcomes-iran-ce-main-v1.json"
 MAPPING = ROOT / "student-outcomes-iran-ce-v1-mapping.json"
 GENERATOR = "scripts.generate_student_outcomes_iran_ce"
 TYPES = ("student_profile", "student_status", "course_feedback", "graduate_outcome")
@@ -27,28 +28,77 @@ def load_config():
     return json.loads(SETTINGS.read_text(encoding="utf-8-sig"))
 
 
+def load_main_config():
+    base = load_config()
+    main = json.loads(MAIN_SETTINGS.read_text(encoding="utf-8-sig"))
+    if main["base_config"] != SETTINGS.name or main["dataset_id"] != base["dataset_id"]:
+        raise ValueError("Unexpected main scenario reference.")
+    quotas = main["program_quotas"]
+    if set(quotas) != {p["program_id"] for p in base["programs"]}:
+        raise ValueError("Main program quotas differ from the verified reference set.")
+    return {**base, **main, "programs": [
+        {**p, "people": quotas[p["program_id"]]} for p in base["programs"]
+    ]}
+
+
+
 def generate(config):
     rng = Random(config["seed"])
     start, end = map(date.fromisoformat, (config["window_start"], config["window_end"]))
     roles = list(config["roles"])
     masters = [p["program_id"] for p in config["programs"] if p["degree"] == "master"]
+    scenario = config.get("scenario")
+    pilot_keys = set()
+    if scenario:
+        terminal_by_person = {}
+        for record in generate(load_config()):
+            if record["record_type"] == "student_status":
+                terminal_by_person[record["person_id"]] = record
+        pilot_keys = {(r["program_id"], r["enrolled_on"], r["observed_on"], r["status"])
+                      for r in terminal_by_person.values()}
     ordinal = 0
     for program in config["programs"]:
         for _ in range(program["people"]):
             i = ordinal
             ordinal += 1
-            person = f"ir-ce-syn-person-v1-{ordinal:04}"
             degree = program["degree"]
-            # Synthetic quota patterns supply graduates, continuing students and withdrawals.
-            kind = ("withdrawn" if i % 10 == 0 else "active" if i % 5 == 0 else "graduated")
-            terminal = date(2020 + i % 6, rng.randint(2, 11), rng.randint(1, 25))
-            if kind == "active":
-                enrolled = date(2023 + i % 3, 9, rng.randint(1, 25))
+            if scenario:
+                person = f'{config["id_prefix"]}-{ordinal:06}'
+                kind = rng.choices(scenario["status_order"], scenario["status_weights"][degree], k=1)[0]
+                ty = rng.choices(range(start.year, end.year + 1), scenario["terminal_year_weights"], k=1)[0]
+                terminal = date(ty, rng.randint(1, 12), rng.randint(1, 28))
+                if kind == "active":
+                    ey = rng.choices(scenario["active_enrollment_years"],
+                                     scenario["active_enrollment_year_weights"], k=1)[0]
+                    enrolled = date(ey, rng.choice((2, 9, 10)), rng.randint(1, 28))
+                else:
+                    bounds = (scenario["graduation_duration_months"][degree] if kind == "graduated"
+                              else scenario["withdrawal_duration_months"])
+                    enrolled = add_months(terminal, -rng.randint(*bounds))
+                # Independently drawn dates can coincide with a pilot timeline.
+                # Rotate the enrollment day within its month to exclude those collisions.
+                last = terminal if kind != "active" else end
+                for _ in range(monthrange(enrolled.year, enrolled.month)[1]):
+                    identity = (program["program_id"], enrolled.isoformat(), last.isoformat(), kind)
+                    if identity not in pilot_keys and enrolled <= last:
+                        break
+                    enrolled = enrolled.replace(day=enrolled.day % monthrange(enrolled.year, enrolled.month)[1] + 1)
+                else:
+                    raise ValueError("No non-pilot enrollment day available.")
+                role = rng.choice(roles)
+                reported = sorted(rng.sample(config["roles"][role], rng.randint(1, len(config["roles"][role]))))
             else:
-                months = program["duration_months"] if kind == "graduated" else rng.choice([8, 14, 20])
-                enrolled = add_months(terminal, -months)
-            role = roles[i % len(roles)]
-            reported = sorted(rng.sample(config["roles"][role], 2))
+                person = f"ir-ce-syn-person-v1-{ordinal:04}"
+                # Preserve the reviewed pilot bytes, including its original seed sequence.
+                kind = ("withdrawn" if i % 10 == 0 else "active" if i % 5 == 0 else "graduated")
+                terminal = date(2020 + i % 6, rng.randint(2, 11), rng.randint(1, 25))
+                if kind == "active":
+                    enrolled = date(2023 + i % 3, 9, rng.randint(1, 25))
+                else:
+                    months = program["duration_months"] if kind == "graduated" else rng.choice([8, 14, 20])
+                    enrolled = add_months(terminal, -months)
+                role = roles[i % len(roles)]
+                reported = sorted(rng.sample(config["roles"][role], 2))
             base = {
                 "person_id": person, "program_id": program["program_id"], "degree": degree,
                 "enrolled_on": enrolled.isoformat(), "data_classification": "synthetic",
@@ -61,8 +111,11 @@ def generate(config):
 
             profile = {"self_reported_skill_ids": reported}
             if degree == "doctoral":
-                profile.update(research_area=("software verification" if i % 2 else "parallel algorithms"),
-                               matching_msc_program_id=masters[i % 2], advisor_reviewed_plan=True,
+                track = rng.randrange(2) if scenario else i % 2
+                area = ("parallel algorithms" if track else "software verification") if scenario else (
+                    "software verification" if i % 2 else "parallel algorithms")
+                profile.update(research_area=area,
+                               matching_msc_program_id=masters[track], advisor_reviewed_plan=True,
                                fixed_course_catalog=False,
                                doctoral_plan_basis="research_area_and_advisor")
             first_observation = max(start, enrolled)
@@ -85,11 +138,17 @@ def generate(config):
             # One response per selected exact national course, spaced three months apart.
             if program["courses"]:
                 for j, course in enumerate(program["courses"]):
-                    response_on = max(start, add_months(enrolled, 4 + 3*j))
+                    if scenario and rng.random() >= scenario["course_response_probability"]:
+                        continue
+                    offset = (scenario["feedback_month_offsets"][j] + rng.randint(*scenario["feedback_offset_jitter_months"])
+                              if scenario else 4 + 3*j)
+                    response_on = max(start, add_months(enrolled, offset))
                     if response_on < last:
                         term = f"{response_on.year}-{'H1' if response_on.month <= 6 else 'H2'}"
                         yield record("course_feedback", response_on, course, course_id=course,
-                                     feedback_term_id=term, satisfaction_score=rng.randint(1, 5))
+                                     feedback_term_id=term, satisfaction_score=(
+                                         rng.choices(range(1, 6), scenario["satisfaction_weights"], k=1)[0]
+                                         if scenario else rng.randint(1, 5)))
 
             if kind != "graduated":
                 continue
@@ -98,7 +157,8 @@ def generate(config):
                 graduation_fields["completed_matching_msc_required_courses_msc_phd"] = rng.randint(4, 6)
             yield record("graduate_outcome", terminal, "graduation", horizon_months=0,
                          **graduation_fields)
-            delay = rng.choice([None, 2, 4, 6, 8, 11, 12, 15])
+            delay = (rng.choices(scenario["job_delay_months"], scenario["job_delay_weights"], k=1)[0]
+                     if scenario else rng.choice([None, 2, 4, 6, 8, 11, 12, 15]))
             job = add_months(terminal, delay) if delay is not None else None
             for horizon in (6, 12):
                 due = add_months(terminal, horizon)
@@ -106,7 +166,9 @@ def generate(config):
                     continue
                 fields = dict(graduated_on=terminal.isoformat(), horizon_months=horizon,
                               follow_up_due_on=due.isoformat())
-                if rng.randrange(5) == 0:
+                missing = (rng.random() < scenario["missing_follow_up_probability"][str(horizon)]
+                           if scenario else rng.randrange(5) == 0)
+                if missing:
                     fields["first_job_state"] = "missing_follow_up"
                 else:
                     fields["follow_up_observed_on"] = due.isoformat()
@@ -153,7 +215,9 @@ def validate(rows, config, mapping):
         need(start <= observed <= end and enrolled <= observed, "observation chronology")
         people[r["person_id"]].append(r)
 
-    need(len(people) == 120, "people quota")
+    need(len(people) == sum(p["people"] for p in programs.values()), "people quota")
+    if "scenario" in config:
+        need(all(p.startswith(config["id_prefix"] + "-") for p in people), "main person namespace")
     profiles = Counter()
     base_fields = {"person_id", "program_id", "degree", "enrolled_on", "data_classification",
                    "collection_batch", "generator_version", "generator", "record_id", "record_type", "observed_on"}
@@ -232,7 +296,8 @@ def validate(rows, config, mapping):
                     job = date.fromisoformat(r["first_job_on"])
                     need(grad < job <= due and (known_job is None or known_job == job)
                          and r["days_to_first_job"] == (job-grad).days and r["job_field"] in config["roles"]
-                         and r["employment_status"] == "employed", "job chronology and fields")
+                         and r["employment_status"] == "employed"
+                         and set(skills) <= set(config["roles"][r["job_field"]]), "job chronology and fields")
                     known_job = job
                 else:
                     need(state == "no_job_observed" and known_job is None

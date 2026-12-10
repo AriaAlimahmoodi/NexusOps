@@ -1,0 +1,33 @@
+{
+  "base_config": "student-outcomes-iran-ce-pilot.json",
+  "dataset_id": "student_outcomes_synthetic_iran_ce",
+  "batch": "synthetic-iran-ce-student-outcomes-main-v1",
+  "version": "2.0.0",
+  "id_prefix": "ir-ce-syn-person-main-v1",
+  "seed": 20261211,
+  "window_start": "2020-01-01",
+  "window_end": "2025-12-31",
+  "program_quotas": {
+    "iran_national_computer_engineering_bsc": 8400,
+    "iran_national_computer_engineering_msc_software": 2000,
+    "iran_national_computer_engineering_msc_algorithms_computation": 1000,
+    "iran_national_computer_engineering_phd": 600
+  },
+  "scenario": {
+    "status_order": ["graduated", "active", "withdrawn"],
+    "status_weights": {"bachelor":[76,16,8],"master":[80,14,6],"doctoral":[69,24,7]},
+    "terminal_year_weights": [13,14,16,18,19,20],
+    "graduation_duration_months": {"bachelor":[42,60],"master":[18,36],"doctoral":[42,66]},
+    "withdrawal_duration_months": [7,26],
+    "active_enrollment_years": [2022,2023,2024,2025],
+    "active_enrollment_year_weights": [12,22,30,36],
+    "course_response_probability": 0.79,
+    "feedback_month_offsets": [4,8,13],
+    "feedback_offset_jitter_months": [0,2],
+    "satisfaction_weights": [7,13,28,34,18],
+    "job_delay_months": [null,1,2,3,4,5,6,7,8,9,10,11,12,15,18],
+    "job_delay_weights": [14,5,8,9,8,7,6,6,6,5,5,5,5,6,5],
+    "missing_follow_up_probability": {"6":0.18,"12":0.24},
+    "first_job_persistence_assumed": true
+  }
+}

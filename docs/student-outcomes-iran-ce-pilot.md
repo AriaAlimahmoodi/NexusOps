@@ -32,3 +32,17 @@ python -B -m scripts.publish_student_outcomes_iran_ce 'D:\Downloads\NexusOps-Ira
 The publisher verifies the fixed digest, creates only a dedicated versioned backing index, uses create-only bulk batches, and compares every stored document ID and body plus the strict mapping before adding the read-only alias. An already active identical pilot is verified and reused. An unexpected destination or leftover staging index blocks publication. The live execution flag is `--publish`, reserved for separately approved publication. Before running it, verify scoped writer permissions and reader access for the Persian UI.
 
 In the Persian UI, explicitly enter `student_outcomes_synthetic_iran_ce` as the dataset ID. The three supported analyses use the latest status eligible on the requested date, the latest response per person for the exact national BSc/CSE-112 pair, and separate eligible, observed, employed, no-job-observed and missing counts at each requested cohort's 6- and 12-month horizon. Ties in observation dates use record ID as a deterministic secondary ordering. These analyses do not change defaults.
+
+## Main 12,000-person scenario
+
+Generate and validate the main file and its summary locally:
+
+```powershell
+python -B -m scripts.audit_student_outcomes_main 'D:\Downloads\NexusOps-Iran-CE-Student-Outcomes-Synthetic-Main-v1.jsonl'
+```
+
+The versioned [main scenario](../configs/mappings/student-outcomes-iran-ce-main-v1.json) references the existing national and V2 vocabularies, but has its own seed, IDs, batch, quotas, timing ranges and distributions. Its generator independently samples timelines, excludes any coincident pilot timeline by rotating the enrollment day within the same month, and leaves the original pilot bytes reproducible. It samples career outcomes independently of posting frequencies. The job-field label and self-reported skills are consistent with the V2 vocabulary. Self-reported skills are still profile data, separate from syllabus evidence.
+
+Scheduled horizons outside the observation window have no outcome row. The summary derives their not-yet-eligible counts from the graduation cohort minus scheduled rows. Eligible missing follow-ups, observed follow-ups with no job, and observed jobs remain separate. The employment report retains the synthetic first-job persistence assumption.
+
+The local audit reads the generated JSONL back through the strict validator, independently computes reference answers with SQLite, and compares all three selected-dataset Persian chat handlers against those answers. The main file is not accepted by the pilot's digest-pinned live publisher. Publication of the main file requires a separately reviewed manifest or publisher configuration.
