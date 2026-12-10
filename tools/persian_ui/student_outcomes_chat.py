@@ -95,6 +95,24 @@ def _employment(client, year):
                              "first_job_persistence_assumed": True})
 
 
+_GREGORIAN_MONTHS_FA = {name: month for month, name in enumerate(
+    ("ژانویه", "فوریه", "مارس", "آوریل", "مه", "ژوئن", "ژوئیه", "اوت",
+     "سپتامبر", "اکتبر", "نوامبر", "دسامبر"), 1
+)}
+
+
+def _status_date(question):
+    iso = re.search(r"\b\d{4}-\d{2}-\d{2}\b", question)
+    if iso:
+        return date.fromisoformat(iso[0]).isoformat()
+    months = "|".join(_GREGORIAN_MONTHS_FA)
+    written = re.search(rf"(?<!\d)(\d{{1,2}})\s+({months})\s+(\d{{4}})(?!\d)", question)
+    if written:
+        day, month, year = written.groups()
+        return date(int(year), _GREGORIAN_MONTHS_FA[month], int(day)).isoformat()
+    return None
+
+
 def answer_selected(client, question):
     q = _normalize(question)
     if re.search(r"رضایت|رضایتمندی", q) and re.search(r"\bCSE-112\b", q, re.I):
@@ -104,7 +122,7 @@ def answer_selected(client, question):
         if year:
             return _employment(client, year[0])
     if re.search(r"وضعیت|دانشجو", q):
-        day = re.search(r"\b\d{4}-\d{2}-\d{2}\b", q)
+        day = _status_date(q)
         if day:
-            return _status(client, date.fromisoformat(day[0]).isoformat())
+            return _status(client, day)
     raise ValueError("Specify a status date, CSE-112 satisfaction, or a graduation cohort year.")
