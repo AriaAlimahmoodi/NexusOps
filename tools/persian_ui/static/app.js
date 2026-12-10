@@ -129,17 +129,24 @@ submit("intake-form", async () => {
   get("raw-preview").hidden = true;
   status("در حال دریافت داده…");
   const kind = get("kind").value;
+  const schema_id = get("schema-id").value;
   const records_path = kind === "csv" ? "" : get("records-path").value.trim();
   let result;
   if (kind === "api") {
-    result = await request("/api/intake/source", { url: get("url").value.trim(), records_path });
+    result = await request("/api/intake/source", { url: get("url").value.trim(), records_path, schema_id });
   } else {
     const file = get("file").files[0];
     if (!file) throw new Error("یک فایل انتخاب کنید.");
-    const query = new URLSearchParams({ kind, records_path, filename: file.name });
+    const query = new URLSearchParams({ kind, records_path, filename: file.name, schema_id });
     result = await request("/api/intake/file?" + query, file, "application/octet-stream");
   }
   draftId = result.draft_id;
+  const postings = schema_id === "synthetic-job-postings-v1";
+  get("new-id").readOnly = postings;
+  if (postings) get("new-id").value = "job_postings_synthetic_iran_ce";
+  get("skill-label").hidden = postings;
+  get("course-label").hidden = postings;
+  get("skill").required = !postings;
   get("skill").replaceChildren(new Option("ستون را انتخاب کنید", ""));
   get("course").replaceChildren(new Option("بدون ستون درس", ""));
   for (const column of result.columns) {

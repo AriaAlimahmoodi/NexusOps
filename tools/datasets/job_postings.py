@@ -41,3 +41,13 @@ JOB_POSTINGS_PROFILE = {
         "expected_numeric_ranges": {"skill_count": {"min": 0}},
     },
 }
+
+IRAN_CE_POSTINGS_ID = "job_postings_synthetic_iran_ce"
+IRAN_CE_POSTINGS_PROFILE = {
+    **JOB_POSTINGS_PROFILE,
+    "dataset_id": IRAN_CE_POSTINGS_ID,
+    "index": IRAN_CE_POSTINGS_ID,
+    "real_index": None,
+    "supported_classifications": ["synthetic"],
+    "description": "Reviewed synthetic Iran computer engineering job postings.",
+}

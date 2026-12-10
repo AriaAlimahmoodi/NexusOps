@@ -12,6 +12,7 @@ EXPECTED_DATASETS = {
     "university_courses",
     "labor_market",
     "job_postings",
+    "job_postings_synthetic_iran_ce",
     "university_graduates",
     "course_graduate_records",
     "skill_mapping",
@@ -93,6 +94,11 @@ def test_registered_profiles_separate_synthetic_and_real_indexes():
     from tools.dataset_registry import get_dataset_index
 
     for dataset_id, profile in DATASET_PROFILES.items():
+        if profile.get("supported_classifications") == ["synthetic"]:
+            assert get_dataset_index(dataset_id, "synthetic") == profile["index"]
+            with pytest.raises(ValueError, match="does not support real"):
+                get_dataset_index(dataset_id, "real")
+            continue
         if profile.get("supported_classifications") == ["real"]:
             assert profile["data_classification"] == "real"
             assert get_dataset_index(dataset_id, "real") == profile["real_index"]

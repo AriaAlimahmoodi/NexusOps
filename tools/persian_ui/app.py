@@ -23,7 +23,7 @@ from elasticsearch.helpers import scan
 from tools.computational_engine.skill_ids import canonical
 from tools.dataset_registry import get_dataset_index
 from tools.computational_engine.service import answer, uses_local_evidence
-from tools.persian_ui import datasets
+from tools.persian_ui import datasets, synthetic_postings
 from tools.persian_ui.temporary_items import TemporaryItems
 from tools.runtime.runtime_logging import configure_component_logging, resolve_request_id
 
@@ -36,7 +36,11 @@ COURSE_SKILL_QUESTION = re.compile(
 )
 
 
+IntakeSchema = Literal[datasets.SCHEMA, synthetic_postings.SCHEMA]
+
+
 class ApiSource(BaseModel):
+    schema_id: IntakeSchema = datasets.SCHEMA
     url: str = Field(max_length=2048)
     records_path: str = Field(default="", max_length=200)
 
@@ -45,7 +49,7 @@ class MappingReview(BaseModel):
     draft_id: str = Field(max_length=32)
     dataset_id: str = Field(max_length=64)
     title: str = Field(max_length=120)
-    skill_field: str
+    skill_field: str = ""
     course_field: str = ""
 
 
@@ -199,16 +203,23 @@ def create_app(client_factory=elasticsearch_client):
     def home():
         return FileResponse(STATIC / "index.html")
 
-    def save_draft(data, kind, records_path, source):
+    def save_draft(data, kind, records_path, source, schema_id):
         try:
             draft = datasets.intake(data, kind, records_path=records_path, source=source)
+            draft["schema_id"] = schema_id
+            if schema_id == synthetic_postings.SCHEMA:
+                reviewed = synthetic_postings.review_postings(
+                    draft, synthetic_postings.IRAN_CE_POSTINGS_ID, "Preview"
+                )
+                draft["rows"] = reviewed["data"]["records"]
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from None
         return {"draft_id": drafts.put(draft), "columns": draft["columns"], "row_count": len(draft["rows"]),
                 "sample": draft["rows"][:3], "source": draft["source"]}
 
     @app.post("/api/intake/file")
-    async def intake_file(request: Request, kind: Literal["csv", "json"], records_path: str = "", filename: str = ""):
+    async def intake_file(request: Request, kind: Literal["csv", "json"], records_path: str = "", filename: str = "",
+                          schema_id: IntakeSchema = datasets.SCHEMA):
         if request.headers.get("content-type") != "application/octet-stream":
             raise HTTPException(415, "فایل را از بخش دریافت داده انتخاب کنید.")
         payload = bytearray()
@@ -216,7 +227,7 @@ def create_app(client_factory=elasticsearch_client):
             payload.extend(chunk)
             if len(payload) > datasets.MAX_BYTES:
                 raise HTTPException(413, "فایل از ۲ مگابایت بیشتر است.")
-        return save_draft(payload, kind, records_path[:200], filename.replace("\\", "/").rsplit("/", 1)[-1][:200])
+        return save_draft(payload, kind, records_path[:200], filename.replace("\\", "/").rsplit("/", 1)[-1][:200], schema_id)
 
     @app.post("/api/intake/source")
     def intake_source(request: ApiSource):
@@ -224,13 +235,17 @@ def create_app(client_factory=elasticsearch_client):
             payload, host = datasets.fetch_api(request.url)
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from None
-        return save_draft(payload, "api", request.records_path, host)
+        return save_draft(payload, "api", request.records_path, host, request.schema_id)
 
     @app.post("/api/review")
     def review_mapping(request: MappingReview):
         draft = get_temporary_item(drafts, request.draft_id)
         try:
-            document = datasets.review(draft, request.dataset_id, request.title, request.skill_field, request.course_field)
+            if draft["schema_id"] == synthetic_postings.SCHEMA:
+                document = synthetic_postings.review_postings(draft, request.dataset_id, request.title)
+            else:
+                document = datasets.review(draft, request.dataset_id, request.title,
+                                           request.skill_field, request.course_field)
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from None
         return {"review_id": reviews.put((request.dataset_id, document)), "row_count": document["row_count"],
@@ -241,6 +256,9 @@ def create_app(client_factory=elasticsearch_client):
         dataset_id, document = get_temporary_item(reviews, request.review_id)
         try:
             with client_factory() as client, PUBLICATION_LOCK:
+                if document["schema"] == synthetic_postings.SCHEMA:
+                    synthetic_postings.publish_postings(client, dataset_id, document)
+                    return {"dataset_id": dataset_id, "row_count": document["row_count"]}
                 datasets.publish(client, dataset_id, document)
         except ConflictError:
             raise HTTPException(409, "این شناسه قبلاً منتشر شده است. برای نسخهٔ تازه شناسهٔ دیگری انتخاب کنید.") from None
@@ -257,6 +275,8 @@ def create_app(client_factory=elasticsearch_client):
         try:
             if request.dataset_id:
                 with client_factory() as client:
+                    if request.dataset_id == synthetic_postings.IRAN_CE_POSTINGS_ID:
+                        return synthetic_postings.answer_selected(client, question)
                     return datasets.answer_dataset(client, request.dataset_id, question)
             if n8n_url:
                 result = ask_n8n(n8n_url, question)

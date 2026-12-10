@@ -38,6 +38,10 @@
       <section id="intake-panel" aria-labelledby="intake-title" hidden>
         <header><h1 id="intake-title">دریافت و انتشار داده</h1></header>
         <form id="intake-form" class="card">
+          <label>نوع داده<select id="schema-id">
+            <option value="phase17-skill-course-v1">نگاشت مهارت و درس</option>
+            <option value="synthetic-job-postings-v1">آگهی‌های شغلی مصنوعی</option>
+          </select></label>
           <h2>دریافت</h2>
           <label for="kind">نوع منبع</label>
           <select id="kind"><option value="csv">فایل CSV</option><option value="json">فایل JSON</option><option value="api">نشانی API</option></select>
@@ -53,8 +57,8 @@
           <div class="grid">
             <label>عنوان دیتاست<input id="title" maxlength="120" required></label>
             <label>شناسهٔ دیتاست<input id="new-id" dir="ltr" pattern="[a-z][a-z0-9_\-]{1,63}" required></label>
-            <label>ستون مهارت<select id="skill" required></select></label>
-            <label>ستون درس <small>اختیاری</small><select id="course"></select></label>
+            <label id="skill-label">ستون مهارت<select id="skill" required></select></label>
+            <label id="course-label">ستون درس <small>اختیاری</small><select id="course"></select></label>
           </div>
           <button type="submit">پیش‌نمایش نگاشت</button>
         </form>
