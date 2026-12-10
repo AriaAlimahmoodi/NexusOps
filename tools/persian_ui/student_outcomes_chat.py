@@ -1,4 +1,4 @@
-"""Persian analyses for the explicitly selected synthetic outcomes pilot."""
+"""Persian analyses for synthetic student and graduate outcomes."""
 from collections import Counter, defaultdict
 from datetime import date
 import re
@@ -23,7 +23,7 @@ def _rows(client, *filters):
 
 
 def _response(lines, evidence):
-    return {"answer": "داده‌های پایلوت مصنوعی پیامدهای دانشجویی\n" + "\n".join(lines),
+    return {"answer": "داده‌های سناریوی مصنوعی وضعیت دانشجویان و فارغ‌التحصیلان\n" + "\n".join(lines),
             "dataset_id": DATASET_ID, "trace_id": "ui-" + uuid4().hex,
             "evidence": {"data_classification": "synthetic", **evidence}}
 
@@ -137,17 +137,33 @@ def _status_date(question):
     return None
 
 
-def answer_selected(client, question):
+def _parse_question(question):
     q = _normalize(question)
     course = re.search(r"\b(?:CSE-\d{3}|SCI-\d{3}|NCE-MSC-[A-Z_]+-P\d+)\b", q, re.I)
     if course and re.search(r"رضایت|بازخورد|پاسخ‌دهنده", q):
-        return _feedback(client, course[0].upper())
+        return _feedback, course[0].upper()
     if re.search(r"اشتغال|شغل", q) and re.search(r"فارغ|دانش.{0,3}آموخت|پیگیری", q):
         year = re.search(r"(?<!\d)20\d\d(?!\d)", q)
         if year:
-            return _employment(client, year[0])
+            return _employment, year[0]
     if re.search(r"وضعیت|دانشجو", q):
         day = _status_date(q)
         if day:
-            return _status(client, day)
-    raise ValueError("Specify a status date, CSE-112 satisfaction, or a graduation cohort year.")
+            return _status, day
+    return None
+
+
+def select_outcomes(question):
+    selection = _parse_question(question)
+    if selection is None:
+        return False
+    handler, _ = selection
+    return handler is not _status or bool(re.search(r"دانشجو|تحصیل|مقطع", _normalize(question)))
+
+
+def answer_selected(client, question):
+    selection = _parse_question(question)
+    if selection is None:
+        raise ValueError("Specify a status date, course satisfaction, or a graduation cohort year.")
+    handler, argument = selection
+    return handler(client, argument)

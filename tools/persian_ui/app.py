@@ -373,6 +373,9 @@ def create_app(client_factory=elasticsearch_client):
                     if request.dataset_id == student_outcomes_chat.DATASET_ID:
                         return student_outcomes_chat.answer_selected(client, question)
                     return datasets.answer_dataset(client, request.dataset_id, question)
+            if student_outcomes_chat.select_outcomes(question):
+                with client_factory() as client:
+                    return student_outcomes_chat.answer_selected(client, question)
             if education_chat.select_education(question):
                 with client_factory() as client:
                     return education_chat.answer_education(client, question)
