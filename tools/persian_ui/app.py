@@ -617,8 +617,6 @@ def create_app(client_factory=elasticsearch_client):
 
     @app.post("/api/publish")
     def publish_dataset(request: Approval):
-        from scripts.plan_phase19_migration import load_reviews, plan
-        from scripts.publish_phase19_evidence import REVIEW, publish, records_from
         nonlocal posting_generation
         try:
             dataset_id, document = posting_reviews.get(request.review_id)
