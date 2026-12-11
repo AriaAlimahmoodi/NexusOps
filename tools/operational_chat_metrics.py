@@ -284,4 +284,3 @@ def answer_metric(client, question):
                        national=national, **details)
     return _report(f"سهم {skill} از رخدادهای مهارت در سناریوی مصنوعی: {share:.4f}٪.",
                    index, metric="market_frequency_share", **details)
-
