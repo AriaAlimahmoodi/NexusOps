@@ -1,0 +1,170 @@
+"""Publication-month and documented curriculum metrics for operational chat."""
+import re
+from collections import Counter
+
+from elasticsearch.helpers import scan
+from tools.computational_engine.course_alignment import evaluate
+from tools.computational_engine.service import compute, DEFINITIONS
+from tools.computational_engine.skill_comparison import _curriculum
+from tools.computational_engine.skill_ids import canonical
+from tools.dataset_registry import get_dataset_index
+from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID
+from tools.persian_ui.market_chat import _normalize
+
+def trend_report(client, skill, dates, question):
+    from datetime import date
+    from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID
+
+    index = get_dataset_index(IRAN_CE_POSTINGS_ID, "synthetic")
+    scope = {"source": IRAN_CE_POSTINGS_ID, "time_basis": "published_at",
+             "classification": "synthetic"}
+    query = {"term": {"data_classification": "synthetic"}}
+    filters = {}
+    for m in dates:
+        day = date.fromisoformat(m + "-01")
+        end = date(day.year + (day.month == 12), day.month % 12 + 1, 1)
+        filters[m] = {"range": {"published_at": {"gte": day.isoformat(), "lt": end.isoformat()}}}
+    response = client.search(index=index, size=0, allow_partial_search_results=False,
+        query=query,
+        aggs={"months": {"filters": {"filters": filters}, "aggs": {
+            "matched": {"filter": {"term": {"skills": skill}}},
+            "missing": {"filter": {"term": {"skill_count": 0}}}
+        }}})
+    if response["timed_out"]:
+        raise RuntimeError("Incomplete Elasticsearch response")
+    months = {}
+    for m in dates:
+        bucket = response["aggregations"]["months"]["buckets"][m]
+        months[m] = dict(share=compute("demand_share", bucket["matched"]["doc_count"], bucket["doc_count"]),
+                         without_skills=bucket["missing"]["doc_count"])
+    previous, current = [months[m]["share"]["result"] for m in dates]
+    if previous is None or current is None:
+        growth = dict(computation_id="demand_growth", metric_version="1.0.0", result=None,
+                      percent=None, numerator=None, denominator=previous, unit="percent",
+                      formula=DEFINITIONS["demand_growth", "1.0.0"].formula,
+                      status="not_computable", limitation="empty_period")
+    else:
+        growth = compute("demand_growth", current - previous, previous)
+    return dict(question=question, skill_id=skill, executed_at=now(), months=months, growth=growth,
+                scope={**scope, "index": index, "country": "Iran"})
+
+
+def operational_report(client, question):
+    """Compare exact national course evidence with the synthetic posting scenario."""
+    from elasticsearch.helpers import scan
+    from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID
+
+    catalog = get_dataset_index("national_curriculum_catalog", "real")
+    evidence = get_dataset_index("course_skill_evidence", "real")
+    market = get_dataset_index(IRAN_CE_POSTINGS_ID, "synthetic")
+    course_ids = re.findall(r"\b(?:CSE-\d+|SCI-\d+|NCE-MSC-[A-Z_]+-P\d+)\b", question.upper())
+    filters = [{"term": {"record_type": "course_membership"}}]
+    if course_ids:
+        filters.append({"terms": {"course_id": sorted(set(course_ids))}})
+
+    def read(index, filters, fields):
+        return (hit["_source"] for hit in scan(
+            client, index=index,
+            query={"query": {"bool": {"filter": filters}}, "_source": fields},
+            allow_partial_search_results=False,
+        ))
+
+    courses = list(read(catalog, filters, [
+        "program_id", "course_id", "course_name", "major", "collection_batch",
+    ]))
+    if not courses:
+        return {"status": "unavailable", "limitation": "No matching national course identity."}
+    identities = {(r["program_id"], r["course_id"]) for r in courses}
+    if len(identities) != len(courses):
+        raise ValueError("Duplicate national program/course identity.")
+    witnesses = (
+        row for row in read(evidence, [
+            {"term": {"review_status": "approved"}},
+            {"terms": {"course_id": sorted({key[1] for key in identities})}},
+        ], ["program_id", "course_id", "term", "term_status", "skill_id",
+            "source_phrase", "review_status", "source_document", "source_page"])
+        if (row["program_id"], row["course_id"]) in identities
+    )
+    postings = read(market, [{"term": {"data_classification": "synthetic"}}],
+                    ["collection_batch", "skills", "posting_title", "job_field", "source"])
+    return {
+        "computation_id": "gap_priority", "metric_version": "2.6.0",
+        "metric_id": "documented_skill_alignment_shortfall",
+        "course_index": catalog, "evidence_index": evidence, "market_index": market,
+        "market_classification": "synthetic", "courses": evaluate(courses, postings, statements=witnesses),
+    }
+
+def _report(answer, dataset, **evidence):
+    return {"answer": answer, "dataset_id": dataset, "evidence": evidence}
+
+
+def answer_metric(client, question):
+    q = _normalize(question)
+    trend = re.search(r"رشد|تغییر سهم", q)
+    frequency_share = "سهم فراوانی" in q and "رخداد" in q
+    coverage = "پوشش مستند" in q
+    gap = "شکاف مستند" in q
+    alignment = bool(re.search(r"همسویی محتوای مستند|هم‌ترازی محتوای مستند", q))
+    if not any((trend, frequency_share, coverage, gap, alignment)):
+        return None
+
+    if alignment:
+        if not re.search(r"\b(?:CSE|SCI)-\d+\b", q, re.I):
+            raise ValueError("A course identifier is required for documented alignment.")
+        report = operational_report(client, q)
+        rows = report.get("courses", [])
+        if len(rows) != 1:
+            raise ValueError("A unique national program-course and market batch are required.")
+        row = rows[0]
+        metric = row["content_alignment"]
+        value = metric["result"]
+        return _report(
+            f"هم‌ترازی محتوای مستند {row['course_id']} با سناریوی مصنوعی: {value:g}٪." if value is not None
+            else "شواهد کافی برای محاسبهٔ هم‌ترازی محتوای مستند وجود ندارد.",
+            IRAN_CE_POSTINGS_ID, metric="documented_content_alignment", content_alignment=value,
+            numerator=metric["numerator"], denominator=metric["denominator"], program_id=row["program_id"],
+            course_id=row["course_id"], sources=[report["course_index"], report["evidence_index"], report["market_index"]],
+        )
+
+    label = re.search(r"(?<![\w-])[A-Za-z][A-Za-z0-9+#.-]*", q)
+    skill = canonical(label[0]) if label else "digital_design" if "طراحی دیجیتال" in q else None
+    if not skill:
+        raise ValueError("A verified canonical skill is required.")
+    if trend:
+        months = re.findall(r"(?<!\d)20\d{2}-(?:0[1-9]|1[0-2])(?!\d)", q)
+        if len(months) != 2 or months[0] >= months[1]:
+            raise ValueError("Two increasing publication months are required.")
+        report = trend_report(client, skill, months, q)
+        growth = report["growth"]
+        percent = growth["percent"]
+        return _report(
+            f"رشد نسبی سهم {skill} بر اساس ماه انتشار در سناریوی مصنوعی: {percent:.2f}٪." if percent is not None
+            else "رشد سهم در این دو ماه انتشار قابل محاسبه نیست.",
+            IRAN_CE_POSTINGS_ID, metric="demand_growth", **growth, skill_id=skill,
+            time_basis="published_at", months=report["months"], index=report["scope"]["index"],
+        )
+
+    national = _curriculum(client, skill) if coverage or gap else {}
+    if coverage and not gap:
+        return _report(f"پوشش مستند {skill}: {national['matching_count']} از {national['total_count']} درس ملی.",
+                       national["catalog_index"], metric="documented_course_coverage", **national)
+    index = get_dataset_index(IRAN_CE_POSTINGS_ID, "synthetic")
+    frequencies = Counter()
+    for hit in scan(client, index=index,
+                    query={"query": {"term": {"data_classification": "synthetic"}}, "_source": ["skills"]},
+                    allow_partial_search_results=False):
+        frequencies.update({canonical(label) for label in hit["_source"]["skills"]})
+    denominator = sum(frequencies.values())
+    if not denominator:
+        raise ValueError("No recorded skill occurrences in the synthetic market scope.")
+    share = 100 * frequencies[skill] / denominator
+    details = dict(skill_id=skill, numerator=frequencies[skill], denominator=denominator,
+                   market_frequency_share_pct=round(share, 4), index=index, data_classification="synthetic")
+    if gap:
+        course_share = 100 * national["matching_count"] / national["total_count"]
+        value = round(share - course_share, 4)
+        return _report(f"شکاف مستند {skill} در سناریوی بازار و برنامهٔ ملی: {value:.4f} واحد درصد.",
+                       index, metric="documented_market_curriculum_gap", market_gap_percentage_points=value,
+                       national=national, **details)
+    return _report(f"سهم {skill} از رخدادهای مهارت در سناریوی مصنوعی: {share:.4f}٪.",
+                   index, metric="market_frequency_share", **details)
