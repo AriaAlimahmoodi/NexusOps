@@ -8,7 +8,7 @@ from tools.computational_engine.course_alignment import evaluate
 from tools.computational_engine.monthly_demand import monthly_demand
 from tools.computational_engine.service import compute, DEFINITIONS, now
 from tools.computational_engine.skill_comparison import _curriculum
-from tools.computational_engine.skill_ids import canonical
+from tools.computational_engine.skill_ids import ALIASES, canonical
 from tools.dataset_registry import get_dataset_index
 from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID
 from tools.persian_ui.market_chat import JOBVISION, OTHER_SOURCE, _normalize
@@ -100,23 +100,72 @@ def _report(answer, dataset, **evidence):
     return {"answer": answer, "dataset_id": dataset, "evidence": evidence}
 
 
+PUBLICATION_MONTHS = (
+    "ژانویه", "فوریه", "مارس", "آوریل", "مه", "ژوئن",
+    "ژوئیه", "اوت", "سپتامبر", "اکتبر", "نوامبر", "دسامبر",
+)
+NAMED_MONTH = "|".join(PUBLICATION_MONTHS)
+MONTH_TOKEN = re.compile(
+    rf"(?<!\w)(?:(?P<iso>\d{{4}}-(?:0[1-9]|1[0-2]))|"
+    rf"(?P<month>{NAMED_MONTH})(?:[ٔ‌]*\s+(?P<year>\d{{4}}))?)(?!\w)"
+)
+SKILL_LABEL = r"[A-Za-z][A-Za-z0-9+#._/-]*(?: +[A-Za-z][A-Za-z0-9+#._/-]*)*"
+
+
+def _monthly_scope(question):
+    label = re.search(
+        rf"(?:مهارت|\bskill)\s*[:«]?\s*(?P<skill>{SKILL_LABEL})(?=[»\s؟?,]|$)"
+        rf"|امتیاز\s+تقاضا(?:ی|ي)?(?:\s+ماهانه[ٔی‌]*)?\s+"
+        rf"(?P<direct>{SKILL_LABEL})(?=[»\s؟?,]|$)",
+        question, re.I,
+    )
+    skill = None
+    if label:
+        skill = canonical((label["skill"] or label["direct"]).rstrip("."))
+    else:
+        aliases = {
+            canonical(alias) for alias in ALIASES
+            if re.search(r"[\u0600-\u06ff]", alias)
+            and re.search(r"(?<!\w)" + re.escape(alias) + r"(?!\w)", question)
+        }
+        if len(aliases) == 1:
+            skill = aliases.pop()
+    tokens = list(MONTH_TOKEN.finditer(question))
+    years = re.findall(r"\b\d{4}\b", question) if not tokens else []
+    if tokens:
+        # A single explicit year also scopes a coordinated pair such as ژانویه و فوریهٔ ۲۰۲۳.
+        supplied = {m["year"] or m["iso"][:4] for m in tokens if m["year"] or m["iso"]}
+        shared = next(iter(supplied)) if len(supplied) == 1 else None
+        months = []
+        for token in tokens:
+            if token["iso"]:
+                months.append(token["iso"])
+            elif year := token["year"] or shared:
+                months.append(f"{year}-{PUBLICATION_MONTHS.index(token['month']) + 1:02d}")
+            else:
+                return skill, []
+    elif 1 <= len(years) <= 2:
+        months = [years[0] + "-01", years[-1] + "-12"]
+    elif not years and re.search(r"کل سناریو|تمام سناریو|full scenario", question, re.I):
+        months = ["2020-01", "2025-12"]
+    else:
+        months = []
+    return skill, months
+
+
 def answer_monthly_demand(client, question):
     q = _normalize(question)
     if not re.search(r"امتیاز\s+تقاضا|\b(?:average[ _])?demand[ _]score\b", q, re.I):
         return None
     if JOBVISION.search(q) or OTHER_SOURCE.search(q) or re.search(r"\blabor_market\b", q, re.I):
         return None
-    label = re.search(r"(?:مهارت|\bskill)\s*[:«]?\s*(\w[\w+#.-]*(?: [A-Za-z]+)?)(?=[»\s؟?,]|$)", q, re.I)
-    months = re.findall(r"(?<!\d)\d{4}-(?:0[1-9]|1[0-2])(?!\d)", q)
-    years = re.findall(r"\b\d{4}\b", q) if not months else []
-    if not months and years:
-        months = [years[0] + "-01", years[-1] + "-12"] if len(years) <= 2 else []
-    if not months and not years and re.search(r"کل سناریو|تمام سناریو|full scenario", q, re.I):
-        months = ["2020-01", "2025-12"]
-    if not label or not 1 <= len(months) <= 2:
-        return _report("برای امتیاز تقاضا، مهارت و بازهٔ ماه انتشار را مشخص کنید.",
-                       IRAN_CE_POSTINGS_ID, status="invalid_scope")
-    report = monthly_demand(client, label[1], *(date.fromisoformat(m + "-01") for m in (months[0], months[-1])))
+    skill, months = _monthly_scope(q)
+    if not skill or not 1 <= len(months) <= 2 or months[0] > months[-1]:
+        return {"status": "invalid_scope", **_report(
+            "برای امتیاز تقاضا، مهارت و بازهٔ ماه انتشار را مشخص کنید.",
+            IRAN_CE_POSTINGS_ID, status="invalid_scope", skill_id=skill, parsed_months=months,
+        )}
+    report = monthly_demand(client, skill, *(date.fromisoformat(m + "-01") for m in (months[0], months[-1])))
     average = report["average_demand_score"]
     display = f"{average:.2f}٪" if average is not None else "قابل محاسبه نیست"
     lines = [
