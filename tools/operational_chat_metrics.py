@@ -6,6 +6,7 @@ from datetime import date
 from elasticsearch.helpers import scan
 from tools.computational_engine.course_alignment import evaluate
 from tools.computational_engine.monthly_demand import monthly_demand
+from tools.computational_engine.operational_curriculum_coverage import CATALOG, national_mandatory_coverage
 from tools.computational_engine.service import compute, DEFINITIONS, now
 from tools.computational_engine.skill_comparison import _curriculum
 from tools.computational_engine.skill_ids import ALIASES, canonical
@@ -181,10 +182,39 @@ def answer_monthly_demand(client, question):
 
 
 def answer_metric(client, question):
+    q = _normalize(question)
+    if re.search(r"پوشش.*الزامی|mandatory_(?:course|credit)_coverage", q, re.I):
+        labels = re.findall(r"(?<![\w-])[A-Za-z][A-Za-z0-9_+#.-]*", q)
+        excluded = {"mandatory_course_coverage", "mandatory_credit_coverage", "bachelor", "master", "doctoral"}
+        skills = {canonical(label) for label in labels
+                  if label.casefold() not in excluded and not label.startswith("iran_national_")}
+        report = national_mandatory_coverage(client, q, next(iter(skills)) if len(skills) == 1 else None)
+        messages = {
+            "unresolved_program_or_track": "برای محاسبه، یک مقطع و در صورت نیاز یک گرایش را مشخص کنید.",
+            "unverified_required_course_inventory": "فهرست دقیق درس‌های الزامی برای این برنامه احراز نشد.",
+            "unknown_required_course_evidence": "وضعیت شواهد مهارتی برخی درس‌های الزامی مشخص نیست.",
+            "skill_not_in_reviewed_vocabulary": "مهارت درخواست‌شده در واژگان بازبینی‌شده احراز نشد.",
+            "missing_required_course_credits": "تعداد واحد بعضی درس‌های الزامی ثبت نشده است.",
+        }
+        inventory_messages = {
+            "advisor_selected_courses_no_fixed_catalog": "برنامهٔ دکتری فهرست ثابت ندارد و درس‌ها با نظر استاد راهنما انتخاب می‌شوند.",
+            "track_course_selection_not_specified": "جدول گرایش گزینه‌های مجاز را دارد، اما درس‌های الزامیِ منتخب مشخص نشده‌اند.",
+            "no_verified_complete_required_course_list": "فهرست کامل و تأییدشدهٔ درس‌های الزامی در داده‌های فعلی موجود نیست.",
+        }
+        if report.get("inventory_issue") in inventory_messages:
+            messages["unverified_required_course_inventory"] = inventory_messages[report["inventory_issue"]]
+        lines = []
+        for name, title in (("mandatory_course_coverage", "پوشش درس‌های الزامی"),
+                            ("mandatory_credit_coverage", "پوشش واحدهای الزامی")):
+            item = report["indicators"][name]
+            value = item["result"]
+            detail = (f"{value:.2f}٪ ({item['numerator']:g}/{item['denominator']:g})" if value is not None
+                      else messages.get(item["limitation"], "شواهد کافی برای محاسبه وجود ندارد."))
+            lines.append(f"{title} — {detail}")
+        return _report("\n".join(lines), CATALOG, metric="mandatory_curriculum_coverage", **report)
     result = answer_monthly_demand(client, question)
     if result is not None:
         return result
-    q = _normalize(question)
     trend = re.search(r"رشد|تغییر سهم", q)
     frequency_share = "سهم فراوانی" in q and "رخداد" in q
     coverage = "پوشش مستند" in q
