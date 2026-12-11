@@ -13,6 +13,7 @@ from elasticsearch.helpers import scan
 
 from scripts.generate_student_outcomes_iran_ce import generate, load_config, load_main_config, validate
 from scripts.generate_completed_courses import dump, from_live
+from scripts.generate_academic_paths import from_live as academic_from_live
 from tools.atomic_data_publisher import _PUBLISH_LOCK, _body, _flush_actions
 from tools.datasets.student_outcomes import DATASET_ID, outcomes_mapping
 
@@ -27,6 +28,8 @@ MAIN_COUNTS = {"student_profile": 12000, "student_status": 76684,
                "course_feedback": 22526, "graduate_outcome": 24845}
 PILOT_INDEX = f"{DATASET_ID}__v_{PILOT_SHA256[:16]}"
 MAIN_INDEX = f"{DATASET_ID}__v_{MAIN_SHA256[:16]}"
+COMPLETION_INDEX = f"{DATASET_ID}__v_completed_bfb35c1cad4e3d21"
+COMPLETION_DIGEST = "bfb35c1cad4e3d21db0963d9d07dd2c0b8013f4054231b6239719a7f81267801"
 
 
 def completion_mapping():
@@ -38,6 +41,21 @@ def completion_mapping():
         )
     })
     mapping["properties"].update(completed_on={"type": "date"}, credits={"type": "integer"})
+    return mapping
+
+
+def academic_mapping():
+    mapping = completion_mapping()
+    mapping["properties"].update({
+        field: {"type": "keyword"} for field in (
+            "component_id", "component_type", "component_status", "research_topic",
+            "episode_status", "rule_applicability", "track_provenance", "catalog_program_id",
+            "attempt_status", "completion_record_id", "path_completeness", "path_blocker",
+        )
+    })
+    mapping["properties"].update({field: {"type": "integer"} for field in (
+        "rule_source_pages", "term_number", "completed_catalog_course_count",
+    )})
     return mapping
 
 
@@ -153,6 +171,57 @@ def publish_completions(client, path, *, apply=False):
         return dict(result, status="published", total=total)
 
 
+def publish_academic_paths(client, path, *, apply=False):
+    with stage_main(path) as db, _PUBLISH_LOCK:
+        source = COMPLETION_INDEX if apply else DATASET_ID
+        rows, summary = academic_from_live(client, source)
+        repeat, _ = academic_from_live(client, source)
+        if not rows or rows != repeat:
+            raise RuntimeError("Academic path generation changed on repeat.")
+        digest = hashlib.sha256("\n".join(map(dump, rows)).encode()).hexdigest()
+        staging = f"{DATASET_ID}__v_academic_{digest[:16]}"
+        result = dict(summary, digest=digest, staging=staging)
+        if not apply:
+            return dict(result, status="verified_dry_run")
+        previous = _target(client)
+        if previous not in {COMPLETION_INDEX, staging}:
+            raise RuntimeError("Unexpected student outcomes alias target.")
+        base, _ = from_live(client, MAIN_INDEX)
+        if hashlib.sha256("\n".join(map(dump, base)).encode()).hexdigest() != COMPLETION_DIGEST:
+            raise RuntimeError("Prior completion generation drifted.")
+        db.executemany("INSERT INTO records VALUES (?,?,?)",
+                       ((r["record_id"], r["person_id"], dump(r)) for r in base))
+        old_count = sum(MAIN_COUNTS.values()) + len(base)
+        _verify_main(client, COMPLETION_INDEX, db, mapping=completion_mapping(), count_expected=old_count)
+        db.executemany("INSERT INTO records VALUES (?,?,?)",
+                       ((r["record_id"], r["person_id"], dump(r)) for r in rows))
+        mapping, total = academic_mapping(), old_count + len(rows)
+        if previous == staging:
+            _verify_main(client, staging, db, mapping=mapping, count_expected=total)
+            return dict(result, status="already_present", total=total)
+        if not _body(client.indices.create(index=staging, mappings=mapping)).get("acknowledged"):
+            raise RuntimeError("Academic staging creation was not acknowledged.")
+        for batch in _main_batches(db):
+            _flush_actions(client, [{"_index": staging, "_id": identity, "_op_type": "create", "_source": row}
+                                    for identity,row in batch.items()])
+        client.indices.refresh(index=staging)
+        _verify_main(client, staging, db, mapping=mapping, count_expected=total)
+        with stage_main(path) as original:
+            original.executemany("INSERT INTO records VALUES (?,?,?)",
+                                 ((r["record_id"], r["person_id"], dump(r)) for r in base))
+            _verify_main(client, COMPLETION_INDEX, original, mapping=completion_mapping(), count_expected=old_count)
+        final, _ = academic_from_live(client, COMPLETION_INDEX)
+        if final != rows or _target(client) != previous:
+            raise RuntimeError("Academic path inputs or alias drifted during staging.")
+        update = _body(client.indices.update_aliases(actions=[
+            {"remove": {"index": previous, "alias": DATASET_ID, "must_exist": True}},
+            {"add": {"index": staging, "alias": DATASET_ID, "is_write_index": False}},
+        ]))
+        if not update.get("acknowledged") or update.get("errors") or _target(client) != staging:
+            raise RuntimeError("Academic path promotion uncertain; inspect alias before retry.")
+        return dict(result, status="published", total=total)
+
+
 def _pilot_expected():
     rows = list(generate(load_config()))
     raw = "".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in rows).encode()
@@ -264,13 +333,15 @@ def main():
     parser.add_argument("pilot", type=Path)
     parser.add_argument("--main", action="store_true", help="Select the exact approved main file contract")
     parser.add_argument("--completions", action="store_true", help="Extend the verified main snapshot")
+    parser.add_argument("--academic-paths", action="store_true", help="Extend the verified completed-course snapshot")
     parser.add_argument("--publish", action="store_true", help="Execute only after separate live approval")
     args = parser.parse_args()
-    if args.completions:
+    if args.completions or args.academic_paths:
         from config import get_elasticsearch_client
 
         with get_elasticsearch_client() as client:
-            print(json.dumps(publish_completions(client, args.pilot, apply=args.publish)))
+            publisher = publish_academic_paths if args.academic_paths else publish_completions
+            print(json.dumps(publisher(client, args.pilot, apply=args.publish)))
         return
     if not args.publish:
         if args.main:

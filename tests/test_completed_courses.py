@@ -25,7 +25,12 @@ def test_path_uses_exact_join_and_returns_null_for_unknown(monkeypatch):
         dict(program_id=BSC, course_id="A", skill_id="git", term_status="explicit_textual_mention"),
         dict(program_id="other", course_id="B", skill_id="git", term_status="explicit_textual_mention"),
     ]
-    monkeypatch.setattr(coverage, "read", lambda _, index, *args: iter(evidence if index == coverage.EVIDENCE else path))
+    def read(_, index, query, *args):
+        if index == coverage.EVIDENCE:
+            return iter(evidence)
+        return iter([] if "terms" in query["bool"]["filter"][0] else path)
+
+    monkeypatch.setattr(coverage, "read", read)
     unknown = coverage.completed_required_path(None, "S1", "Git")
     assert unknown["unknown_course_ids"] == ["B"] and unknown["credit_coverage"]["result"] is None
     evidence.append(dict(program_id=BSC, course_id="B", skill_id="git", term_status="reviewed_absent"))

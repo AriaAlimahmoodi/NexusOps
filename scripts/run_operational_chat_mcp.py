@@ -3,7 +3,7 @@ import os
 
 from server import server, run_sync_tool
 from config import get_elasticsearch_client
-from tools.computational_engine.completed_course_coverage import completed_required_path
+from tools.computational_engine.completed_course_coverage import answer_path_question, completed_required_path
 from tools.operational_chat_metrics import answer_metric
 from tools.persian_ui import education_chat, market_chat, student_outcomes_chat
 from tools.dataset_registry import DATASET_PROFILES
@@ -17,7 +17,9 @@ for profile in (IRAN_CE_POSTINGS_PROFILE, STUDENT_OUTCOMES_PROFILE):
 def answer_operational(question, dataset_id=""):
     """Read the selected operational domain and return its evidence envelope."""
     with get_elasticsearch_client() as client:
-        metric = answer_metric(client, question) if not dataset_id or dataset_id == IRAN_CE_POSTINGS_ID else None
+        metric = answer_path_question(client, question) if dataset_id in {"", student_outcomes_chat.DATASET_ID} else None
+        if metric is None and (not dataset_id or dataset_id == IRAN_CE_POSTINGS_ID):
+            metric = answer_metric(client, question)
         if metric is not None:
             result = metric
         elif dataset_id == student_outcomes_chat.DATASET_ID or (
