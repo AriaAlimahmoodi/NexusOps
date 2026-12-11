@@ -68,6 +68,7 @@ class Approval(BaseModel):
 class ChatQuestion(BaseModel):
     question: str = Field(min_length=1, max_length=1000)
     dataset_id: str = Field(default="", max_length=64)
+    session_id: str = Field(default="", max_length=128)
 
 
 def get_temporary_item(store, key):
@@ -158,12 +159,13 @@ def discover_courses(client, question):
     return {"answer": summary, "evidence": {"courses": rows}}
 
 
-def ask_n8n(url, question):
-    session_id = uuid4().hex
+def ask_n8n(url, question, dataset_id="", session_id=""):
+    session_id = session_id or uuid4().hex
     loopback = urlsplit(url).hostname in {"localhost", "127.0.0.1", "::1"}
     try:
         response = httpx.post(url, json={
             "action": "sendMessage", "chatInput": question, "sessionId": session_id,
+            "datasetId": dataset_id,
         }, timeout=httpx.Timeout(420, connect=5), follow_redirects=False, trust_env=not loopback)
         response.raise_for_status()
     except httpx.TimeoutException:
@@ -184,7 +186,9 @@ def ask_n8n(url, question):
     output = payload.get("output") or payload.get("text")
     if not isinstance(output, str) or not output.strip():
         raise HTTPException(502, "متن پاسخ در خروجی n8n پیدا نشد.")
-    return {"answer": output, "evidence": {
+    return {"answer": output, "dataset_id": payload.get("datasetId"),
+            "trace_id": payload.get("traceId"), "execution_id": payload.get("executionId"),
+            "evidence": {
         "n8n_session_id": session_id, "trace_id": payload.get("traceId"),
         "successful_results": payload.get("successfulResults"),
         "failed_results": payload.get("failedResults"),
@@ -364,58 +368,8 @@ def create_app(client_factory=elasticsearch_client):
         question = request.question.strip()
         if not question:
             raise HTTPException(422, "متن سؤال را وارد کنید.")
-        request_id = getattr(http_request.state, "request_id", None)
-        try:
-            if request.dataset_id:
-                with client_factory() as client:
-                    if request.dataset_id == synthetic_postings.IRAN_CE_POSTINGS_ID:
-                        return synthetic_postings.answer_selected(client, question)
-                    if request.dataset_id == student_outcomes_chat.DATASET_ID:
-                        return student_outcomes_chat.answer_selected(client, question)
-                    return datasets.answer_dataset(client, request.dataset_id, question)
-            if student_outcomes_chat.select_outcomes(question):
-                with client_factory() as client:
-                    return student_outcomes_chat.answer_selected(client, question)
-            if education_chat.select_education(question):
-                with client_factory() as client:
-                    return education_chat.answer_education(client, question)
-            market_selection = market_chat.select_market(question)
-            if market_selection:
-                with client_factory() as client:
-                    if market_selection == "jobvision_python_count":
-                        return market_chat.answer_jobvision_python(client)
-                    return market_chat.answer_scenario(client, question)
-            if n8n_url:
-                result = ask_n8n(n8n_url, question)
-                evidence = result.get("evidence") if isinstance(result, dict) else {}
-                ui_logger.info(
-                    "UI chat completed",
-                    extra={
-                        "request_id": request_id,
-                        "trace_id": evidence.get("trace_id") if isinstance(evidence, dict) else None,
-                    },
-                )
-                return result
-            if is_course_discovery(question):
-                with client_factory() as client:
-                    return discover_courses(client, question)
-            if uses_local_evidence(question):
-                result = answer(None, question)
-            else:
-                with client_factory() as client:
-                    result = answer(client, question)
-        except NotFoundError:
-            raise HTTPException(404, "دیتاست منتشرشده با این شناسه پیدا نشد.") from None
-        except ValueError:
-            return {"answer": "برای این سؤال شواهد کافی در مسیر انتخاب‌شده پیدا نشد. برای داده‌های قبلی، سؤال پایلوت FPGA را امتحان کنید."}
-        except (ApiError, TransportError):
-            raise HTTPException(502, "خواندن داده از Elasticsearch ممکن نشد.") from None
-        if result.get("status") == "unavailable" and isinstance(result.get("answer"), str):
-            return {"answer": result["answer"], "evidence": result}
-        if "published_fpga" in result:
-            summary = result["published_fpga"]["answer_markdown"]
-        else:
-            summary = "شواهد بازیابی شد. جزئیات را در بخش داده‌های پاسخ ببینید."
-        return {"answer": summary, "evidence": result}
+        if not n8n_url:
+            raise HTTPException(503, "مسیر گفت‌وگوی n8n تنظیم نشده است.")
+        return ask_n8n(n8n_url, question, request.dataset_id.strip(), request.session_id.strip())
 
     return app

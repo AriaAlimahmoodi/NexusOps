@@ -1,3 +1,4 @@
+const chatSessionId = crypto.randomUUID();
 "use strict";
 
 const get = (id) => document.getElementById(id);
@@ -97,7 +98,7 @@ submit("chat-form", async () => {
   const dataset_id = get("dataset").value.trim();
   addMessage(question, "user");
   get("question").value = "";
-  const result = await request("/api/chat", { question, dataset_id });
+  const result = await request("/api/chat", { question, dataset_id, session_id: chatSessionId });
   addMessage(result.answer, "assistant", result.evidence);
 }, (text) => addMessage(text, "assistant"));
 
