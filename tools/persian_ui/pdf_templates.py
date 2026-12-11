@@ -81,6 +81,6 @@ def extract_pdf_templates(
         fields["source_document_sha256"] = source_sha256
         fields["pdf_page_start"] = page_number
         fields["pdf_page_end"] = page_number
-        fields["syllabus_source_pages"] = [page_number]
+        fields["syllabus_source_pages"] = 1
         records.append(fields)
     return records, errors
