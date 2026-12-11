@@ -30,6 +30,7 @@ PILOT_INDEX = f"{DATASET_ID}__v_{PILOT_SHA256[:16]}"
 MAIN_INDEX = f"{DATASET_ID}__v_{MAIN_SHA256[:16]}"
 COMPLETION_INDEX = f"{DATASET_ID}__v_completed_bfb35c1cad4e3d21"
 COMPLETION_DIGEST = "bfb35c1cad4e3d21db0963d9d07dd2c0b8013f4054231b6239719a7f81267801"
+ACADEMIC_INDEX = f"{DATASET_ID}__v_academic_05f5958e676c7791"
 
 
 def completion_mapping():
@@ -57,6 +58,90 @@ def academic_mapping():
         "rule_source_pages", "term_number", "completed_catalog_course_count",
     )})
     return mapping
+
+
+def publish_academic_v2(client, *, apply=False):
+    from scripts.generate_academic_paths_v2 import extend
+    from scripts.generate_completed_courses import read
+
+    def snapshot(index):
+        return {hit["_id"]: dump(hit["_source"]) for hit in scan(
+            client, index=index, size=1000, allow_partial_search_results=False,
+        )}
+
+    def source_inputs():
+        return (
+            list(read(client, "curriculum_catalog_national_real", {"term": {"record_type": "course_membership"}})),
+            list(read(client, "curriculum_program_rules_national_real", {"term": {"data_classification": "real"}})),
+        )
+
+    with _PUBLISH_LOCK:
+        previous = _target(client)
+        if not apply and previous != ACADEMIC_INDEX:
+            raise RuntimeError("Dry run requires the pinned academic alias; use the verified publication replay after promotion.")
+        source = ACADEMIC_INDEX if apply else DATASET_ID
+        original = snapshot(source)
+        if len(original) != 219676 or any(json.loads(body)["record_id"] != identity for identity,body in original.items()):
+            raise RuntimeError("Baseline count or record identity drifted")
+        catalog, rules = source_inputs()
+        rows, replaced = extend((json.loads(body) for body in original.values()), catalog, rules)
+        expected = {r["record_id"]: dump(r) for r in rows}
+        del rows
+        replay, replay_replaced = extend((json.loads(body) for body in original.values()), catalog, rules)
+        if replay_replaced != replaced or any(expected.get(r["record_id"]) != dump(r) for r in replay):
+            raise RuntimeError("Academic V2 changed on deterministic replay")
+        if len(replay) != len(expected):
+            raise RuntimeError("Academic V2 replay count drifted")
+        digest = hashlib.sha256()
+        for identity in sorted(expected):
+            digest.update(expected[identity].encode())
+            digest.update(b"\n")
+        digest = digest.hexdigest()
+        staging = f"{DATASET_ID}__v_academic2_{digest[:16]}"
+        result = dict(staging=staging,digest=digest,total=len(replay),superseded=replaced,
+                      record_types=dict(Counter(r["record_type"] for r in replay)))
+        unchanged = {"student_profile","student_status","graduate_outcome","course_feedback","completed_course"}
+        if any(expected.get(i) != item for i,item in original.items()
+               if json.loads(item)["record_type"] in unchanged):
+            raise RuntimeError("An existing outcome or completed-course document changed")
+        del replay
+        mapping = academic_mapping()
+        mapping["properties"].update({field: {"type":"keyword"} for field in (
+            "selection_provenance","linked_prior_episode_id","advisor_plan_provenance",
+            "qualifying_course_ids","history_provenance",
+        )})
+        if not apply:
+            return dict(result,status="verified_dry_run")
+        if previous not in {ACADEMIC_INDEX,staging}:
+            raise RuntimeError("Unexpected academic V2 predecessor")
+
+        def verify():
+            if snapshot(staging) != expected or _body(client.indices.get_mapping(index=staging))[staging]["mappings"] != mapping:
+                raise RuntimeError("Academic V2 staged readback or mapping mismatch")
+
+        if previous == staging:
+            verify()
+            return dict(result,status="already_present")
+        if not _body(client.indices.create(index=staging,mappings=mapping)).get("acknowledged"):
+            raise RuntimeError("Academic V2 index creation not acknowledged")
+        keys = sorted(expected)
+        for start in range(0,len(keys),400):
+            _flush_actions(client,[{"_index":staging,"_id":identity,"_op_type":"create",
+                "_source":json.loads(expected[identity])} for identity in keys[start:start+400]])
+        client.indices.refresh(index=staging)
+        verify()
+        if snapshot(ACADEMIC_INDEX) != original or _target(client) != previous:
+            raise RuntimeError("Academic V2 predecessor drifted")
+        current_catalog,current_rules = source_inputs()
+        if sorted(map(dump,current_catalog)) != sorted(map(dump,catalog)) or sorted(map(dump,current_rules)) != sorted(map(dump,rules)):
+            raise RuntimeError("National curriculum inputs drifted")
+        moved = _body(client.indices.update_aliases(actions=[
+            {"remove":{"index":previous,"alias":DATASET_ID,"must_exist":True}},
+            {"add":{"index":staging,"alias":DATASET_ID,"is_write_index":False}},
+        ]))
+        if not moved.get("acknowledged") or moved.get("errors") or _target(client)!=staging:
+            raise RuntimeError("Academic V2 promotion uncertain; inspect the alias")
+        return dict(result,status="published")
 
 
 @contextmanager
@@ -330,12 +415,21 @@ def publish_pilot(client, path):
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("pilot", type=Path)
+    parser.add_argument("pilot", type=Path, nargs="?")
     parser.add_argument("--main", action="store_true", help="Select the exact approved main file contract")
     parser.add_argument("--completions", action="store_true", help="Extend the verified main snapshot")
     parser.add_argument("--academic-paths", action="store_true", help="Extend the verified completed-course snapshot")
+    parser.add_argument("--academic-v2", action="store_true", help="Extend the pinned academic-path snapshot")
     parser.add_argument("--publish", action="store_true", help="Execute only after separate live approval")
     args = parser.parse_args()
+    if args.academic_v2:
+        from config import get_elasticsearch_client
+
+        with get_elasticsearch_client() as client:
+            print(json.dumps(publish_academic_v2(client,apply=args.publish)))
+        return
+    if args.pilot is None:
+        parser.error("This publication mode requires the approved input file.")
     if args.completions or args.academic_paths:
         from config import get_elasticsearch_client
 

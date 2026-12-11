@@ -39,13 +39,14 @@ def completed_required_path(client, person_id, skill_id, degree_episode_id=None,
     courses = {row["course_id"]: row for row in paths}
     if len(courses) != len(paths):
         raise ValueError("Duplicate course in completed episode")
+    catalog_programs = {cid: row.get("catalog_program_id", program) for cid,row in courses.items()}
     witnesses = read(client, EVIDENCE, {"bool": {"filter": [
-        {"term": {"program_id": program}}, {"terms": {"course_id": sorted(courses)}},
+        {"terms": {"program_id": sorted(set(catalog_programs.values()))}}, {"terms": {"course_id": sorted(courses)}},
         {"term": {"review_status": "approved"}}, {"term": {"skill_id": skill}},
     ]}}, ["program_id", "course_id", "term_status", "skill_id"]) if courses else ()
     accepted, absent = set(), set()
     for row in witnesses:
-        if row["program_id"] != program or row["course_id"] not in courses or row["skill_id"] != skill:
+        if catalog_programs.get(row["course_id"]) != row["program_id"] or row["skill_id"] != skill:
             continue
         if row["term_status"] == "explicit_textual_mention":
             accepted.add(row["course_id"])
@@ -67,6 +68,8 @@ def completed_required_path(client, person_id, skill_id, degree_episode_id=None,
                 scope="completed_required_including_components" if include_research else "completed_required_courses_only",
                 path_completeness=meta["path_completeness"] if meta else "partial",
                 path_blocker=meta.get("path_blocker") if meta else None,
+                linked_prior_episode_id=meta.get("linked_prior_episode_id") if meta else None,
+                catalog_program_ids=catalog_programs,
                 person_id=person_id, program_id=program,
                 degree_episode_id=meta["degree_episode_id"] if meta else next(iter(episodes)),
                 skill_id=skill, course_ids=sorted(courses),
@@ -81,7 +84,7 @@ def completed_required_path(client, person_id, skill_id, degree_episode_id=None,
 
 
 def answer_path_question(client, question):
-    person = re.search(r"\bir-ce-syn-person-main-v1-\d{6}\b", question)
+    person = re.search(r"\bir-ce-syn-person-main-v[12]-\d{6}\b", question)
     if not person or "پوشش" not in question:
         return None
     episode = re.search(r"\b[a-f0-9]{24}\b", question)
