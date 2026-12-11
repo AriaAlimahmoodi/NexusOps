@@ -1,0 +1,213 @@
+services:
+  nexusops-es01:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.5.5
+    mem_limit: 1536m
+    restart: unless-stopped
+    networks:
+    - es-ha
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - test "$$(curl -sS --max-time 3 --cacert config/ha-ca/ca.crt -o /dev/null -w
+        '%{http_code}' https://localhost:9200/)" = 401
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 30s
+    environment:
+      cluster.name: nexusops-ha
+      discovery.seed_hosts: nexusops-es01,nexusops-es02,nexusops-es03
+      node.name: nexusops-es01
+      network.host: 0.0.0.0
+      node.store.allow_mmap: 'false'
+      xpack.security.enabled: 'true'
+      xpack.security.autoconfiguration.enabled: 'false'
+      xpack.security.http.ssl.enabled: 'true'
+      xpack.security.http.ssl.key: ha-node/nexusops-es01.key
+      xpack.security.http.ssl.certificate: ha-node/nexusops-es01.crt
+      xpack.security.transport.ssl.enabled: 'true'
+      xpack.security.transport.ssl.verification_mode: certificate
+      xpack.security.transport.ssl.client_authentication: required
+      xpack.security.transport.ssl.certificate_authorities: ha-ca/ca.crt
+      xpack.security.transport.ssl.key: ha-node/nexusops-es01.key
+      xpack.security.transport.ssl.certificate: ha-node/nexusops-es01.crt
+      path.repo: /mnt/source-snapshots
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+    volumes:
+    - type: volume
+      source: ha-data-01
+      target: /usr/share/elasticsearch/data
+    - type: bind
+      source: ${NEXUSOPS_HA_TLS_DIR:?Set NEXUSOPS_HA_TLS_DIR}/nodes/nexusops-es01
+      target: /usr/share/elasticsearch/config/ha-node
+      read_only: true
+      bind:
+        create_host_path: false
+    - type: bind
+      source: ${NEXUSOPS_HA_TLS_DIR:?Set NEXUSOPS_HA_TLS_DIR}/trust
+      target: /usr/share/elasticsearch/config/ha-ca
+      read_only: true
+      bind:
+        create_host_path: false
+    - type: bind
+      source: ${NEXUSOPS_HA_REALM_DIR:?Set NEXUSOPS_HA_REALM_DIR}/users
+      target: /usr/share/elasticsearch/config/users
+      read_only: true
+      bind:
+        create_host_path: false
+    - type: bind
+      source: ${NEXUSOPS_HA_REALM_DIR:?Set NEXUSOPS_HA_REALM_DIR}/users_roles
+      target: /usr/share/elasticsearch/config/users_roles
+      read_only: true
+      bind:
+        create_host_path: false
+    - type: bind
+      source: ${NEXUSOPS_HA_SNAPSHOT_DIR:?Set NEXUSOPS_HA_SNAPSHOT_DIR}
+      target: /mnt/source-snapshots
+      read_only: true
+      bind:
+        create_host_path: false
+  nexusops-es02:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.5.5
+    mem_limit: 1536m
+    restart: unless-stopped
+    networks:
+    - es-ha
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - test "$$(curl -sS --max-time 3 --cacert config/ha-ca/ca.crt -o /dev/null -w
+        '%{http_code}' https://localhost:9200/)" = 401
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 30s
+    environment:
+      cluster.name: nexusops-ha
+      discovery.seed_hosts: nexusops-es01,nexusops-es02,nexusops-es03
+      node.name: nexusops-es02
+      network.host: 0.0.0.0
+      node.store.allow_mmap: 'false'
+      xpack.security.enabled: 'true'
+      xpack.security.autoconfiguration.enabled: 'false'
+      xpack.security.http.ssl.enabled: 'true'
+      xpack.security.http.ssl.key: ha-node/nexusops-es02.key
+      xpack.security.http.ssl.certificate: ha-node/nexusops-es02.crt
+      xpack.security.transport.ssl.enabled: 'true'
+      xpack.security.transport.ssl.verification_mode: certificate
+      xpack.security.transport.ssl.client_authentication: required
+      xpack.security.transport.ssl.certificate_authorities: ha-ca/ca.crt
+      xpack.security.transport.ssl.key: ha-node/nexusops-es02.key
+      xpack.security.transport.ssl.certificate: ha-node/nexusops-es02.crt
+      path.repo: /mnt/source-snapshots
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+    volumes:
+    - type: volume
+      source: ha-data-02
+      target: /usr/share/elasticsearch/data
+    - type: bind
+      source: ${NEXUSOPS_HA_TLS_DIR:?Set NEXUSOPS_HA_TLS_DIR}/nodes/nexusops-es02
+      target: /usr/share/elasticsearch/config/ha-node
+      read_only: true
+      bind:
+        create_host_path: false
+    - type: bind
+      source: ${NEXUSOPS_HA_TLS_DIR:?Set NEXUSOPS_HA_TLS_DIR}/trust
+      target: /usr/share/elasticsearch/config/ha-ca
+      read_only: true
+      bind:
+        create_host_path: false
+    - type: bind
+      source: ${NEXUSOPS_HA_REALM_DIR:?Set NEXUSOPS_HA_REALM_DIR}/users
+      target: /usr/share/elasticsearch/config/users
+      read_only: true
+      bind:
+        create_host_path: false
+    - type: bind
+      source: ${NEXUSOPS_HA_REALM_DIR:?Set NEXUSOPS_HA_REALM_DIR}/users_roles
+      target: /usr/share/elasticsearch/config/users_roles
+      read_only: true
+      bind:
+        create_host_path: false
+    - type: bind
+      source: ${NEXUSOPS_HA_SNAPSHOT_DIR:?Set NEXUSOPS_HA_SNAPSHOT_DIR}
+      target: /mnt/source-snapshots
+      read_only: true
+      bind:
+        create_host_path: false
+  nexusops-es03:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.5.5
+    mem_limit: 1536m
+    restart: unless-stopped
+    networks:
+    - es-ha
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - test "$$(curl -sS --max-time 3 --cacert config/ha-ca/ca.crt -o /dev/null -w
+        '%{http_code}' https://localhost:9200/)" = 401
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 30s
+    environment:
+      cluster.name: nexusops-ha
+      discovery.seed_hosts: nexusops-es01,nexusops-es02,nexusops-es03
+      node.name: nexusops-es03
+      network.host: 0.0.0.0
+      node.store.allow_mmap: 'false'
+      xpack.security.enabled: 'true'
+      xpack.security.autoconfiguration.enabled: 'false'
+      xpack.security.http.ssl.enabled: 'true'
+      xpack.security.http.ssl.key: ha-node/nexusops-es03.key
+      xpack.security.http.ssl.certificate: ha-node/nexusops-es03.crt
+      xpack.security.transport.ssl.enabled: 'true'
+      xpack.security.transport.ssl.verification_mode: certificate
+      xpack.security.transport.ssl.client_authentication: required
+      xpack.security.transport.ssl.certificate_authorities: ha-ca/ca.crt
+      xpack.security.transport.ssl.key: ha-node/nexusops-es03.key
+      xpack.security.transport.ssl.certificate: ha-node/nexusops-es03.crt
+      path.repo: /mnt/source-snapshots
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+    volumes:
+    - type: volume
+      source: ha-data-03
+      target: /usr/share/elasticsearch/data
+    - type: bind
+      source: ${NEXUSOPS_HA_TLS_DIR:?Set NEXUSOPS_HA_TLS_DIR}/nodes/nexusops-es03
+      target: /usr/share/elasticsearch/config/ha-node
+      read_only: true
+      bind:
+        create_host_path: false
+    - type: bind
+      source: ${NEXUSOPS_HA_TLS_DIR:?Set NEXUSOPS_HA_TLS_DIR}/trust
+      target: /usr/share/elasticsearch/config/ha-ca
+      read_only: true
+      bind:
+        create_host_path: false
+    - type: bind
+      source: ${NEXUSOPS_HA_REALM_DIR:?Set NEXUSOPS_HA_REALM_DIR}/users
+      target: /usr/share/elasticsearch/config/users
+      read_only: true
+      bind:
+        create_host_path: false
+    - type: bind
+      source: ${NEXUSOPS_HA_REALM_DIR:?Set NEXUSOPS_HA_REALM_DIR}/users_roles
+      target: /usr/share/elasticsearch/config/users_roles
+      read_only: true
+      bind:
+        create_host_path: false
+    - type: bind
+      source: ${NEXUSOPS_HA_SNAPSHOT_DIR:?Set NEXUSOPS_HA_SNAPSHOT_DIR}
+      target: /mnt/source-snapshots
+      read_only: true
+      bind:
+        create_host_path: false
+networks:
+  es-ha:
+    name: nexusops-ha-backend
+    internal: true
+volumes:
+  ha-data-01: null
+  ha-data-02: null
+  ha-data-03: null

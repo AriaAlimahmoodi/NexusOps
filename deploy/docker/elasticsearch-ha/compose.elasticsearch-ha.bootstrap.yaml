@@ -1,0 +1,11 @@
+# Use only for the first start of the new cluster.
+services:
+  nexusops-es01:
+    environment:
+      cluster.initial_master_nodes: nexusops-es01,nexusops-es02,nexusops-es03
+  nexusops-es02:
+    environment:
+      cluster.initial_master_nodes: nexusops-es01,nexusops-es02,nexusops-es03
+  nexusops-es03:
+    environment:
+      cluster.initial_master_nodes: nexusops-es01,nexusops-es02,nexusops-es03
