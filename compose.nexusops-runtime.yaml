@@ -1,0 +1,110 @@
+name: nexusops-local
+
+x-app: &app
+  image: nexusops-app:${NEXUSOPS_REVISION:?Set the source Git revision}
+  build:
+    context: .
+    dockerfile: Dockerfile
+    labels:
+      org.opencontainers.image.revision: ${NEXUSOPS_REVISION}
+  restart: unless-stopped
+
+x-elasticsearch: &elasticsearch
+  ELASTICSEARCH_URL: https://nexusops-es01:9200
+  ELASTICSEARCH_HOSTS: https://nexusops-es01:9200,https://nexusops-es02:9200,https://nexusops-es03:9200
+  ELASTICSEARCH_VERIFY_CERTS: "true"
+  ELASTICSEARCH_CA_CERTS: /run/es-ca/ca.crt
+
+services:
+  ui:
+    <<: *app
+    command: ["python", "-m", "scripts.run_persian_ui", "--host", "0.0.0.0", "--port", "8018", "--workers", "1"]
+    environment:
+      <<: *elasticsearch
+      ELASTICSEARCH_USERNAME: nexusops_ui
+      ELASTICSEARCH_PASSWORD: ${NEXUSOPS_ES_UI_PASSWORD:?Set the existing UI password}
+      NEXUSOPS_UI_STATE_FILE: /state/ui.sqlite3
+      NEXUSOPS_N8N_CHAT_URL: ${NEXUSOPS_N8N_CHAT_URL:?Set the existing production webhook URL}
+    ports:
+      - "127.0.0.1:18018:8018"
+    networks: [default, es-ha]
+    volumes:
+      - ui-state:/state
+      - es-client-ca:/run/es-ca:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8018/', timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  mcp:
+    <<: *app
+    command: ["python", "-m", "scripts.run_operational_chat_mcp"]
+    environment:
+      <<: *elasticsearch
+      ELASTICSEARCH_USERNAME: nexusops_mcp_reader
+      ELASTICSEARCH_PASSWORD: ${NEXUSOPS_ES_MCP_PASSWORD:?Set the existing MCP password}
+      NEXUSOPS_MCP_HOST: "0.0.0.0"
+      NEXUSOPS_MCP_PORT: "8001"
+      NEXUSOPS_MCP_ALLOWED_HOSTS: "mcp:8001,127.0.0.1:18000,localhost:18000"
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      NEXUSOPS_ANALYSIS_CRITIC_MODEL: ${NEXUSOPS_ANALYSIS_CRITIC_MODEL:-}
+      NEXUSOPS_ANALYSIS_MODEL: ${NEXUSOPS_ANALYSIS_MODEL:-}
+      NEXUSOPS_LLM_BASE_URL: ${NEXUSOPS_LLM_BASE_URL:-}
+      NEXUSOPS_LLM_MODEL: ${NEXUSOPS_LLM_MODEL:-}
+      NEXUSOPS_LLM_PROVIDER: ${NEXUSOPS_LLM_PROVIDER:?Set the active MCP LLM provider}
+      NEXUSOPS_LLM_TIMEOUT_SECONDS: ${NEXUSOPS_LLM_TIMEOUT_SECONDS:?Set the active MCP LLM timeout}
+    ports:
+      - "127.0.0.1:18000:8001"
+    networks: [default, es-ha]
+    volumes:
+      - es-client-ca:/run/es-ca:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8001), 2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:2.45.6
+    restart: unless-stopped
+    environment:
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?Set the existing n8n encryption key}
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_HOST: localhost
+      N8N_PROTOCOL: http
+      WEBHOOK_URL: http://localhost:15678/
+    ports:
+      - "127.0.0.1:15678:5678"
+    volumes:
+      - n8n-data:/home/node/.n8n
+      - type: bind
+        source: ${NEXUSOPS_N8N_IMPORTS_DIR:?Set the existing n8n imports directory}
+        target: /imports
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5678/healthz/readiness').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 24
+
+networks:
+  default:
+    external: true
+    name: nexusops-local_default
+  es-ha:
+    external: true
+    name: ${NEXUSOPS_ES_HA_NETWORK:?Set the active Elasticsearch network}
+
+volumes:
+  ui-state:
+    external: true
+    name: nexusops-local_ui-state
+  n8n-data:
+    external: true
+    name: nexusops-local_n8n-data
+  es-client-ca:
+    external: true
+    name: ${NEXUSOPS_ES_CA_VOLUME:?Set the active public CA volume}
