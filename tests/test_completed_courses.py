@@ -55,6 +55,7 @@ def test_path_uses_exact_join_and_returns_null_for_unknown(monkeypatch):
     assert unknown["credit_denominator"] == 6
     assert unknown["unknown_items"][0]["cause"] == "identity_mismatch"
     assert unknown["unknown_component_ids"] == ["project"]
+    assert unknown["unknown_items"][-1]["cause"] == "missing_component_evidence"
     assert unknown["course_coverage"]["result"] is None
     assert unknown["credit_coverage"]["result"] is None
 

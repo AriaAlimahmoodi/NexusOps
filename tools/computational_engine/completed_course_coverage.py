@@ -180,7 +180,7 @@ def completed_required_path(
         "record_id": row.get("record_id"), "component_id": row.get("component_id"),
         "component_type": row.get("component_type"), "credits": row.get("credits"),
         "requirement_category": row.get("requirement_category"), "status": row.get("component_status"),
-        "evidence_state": "missing_component_evidence",
+        "evidence_state": "missing_component_evidence", "cause": "missing_component_evidence",
     } for row in components]
     excluded_rows = [{
         "record_id": row.get("record_id"), "course_id": row.get("course_id"),
