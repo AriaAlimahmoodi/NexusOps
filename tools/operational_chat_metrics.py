@@ -4,7 +4,7 @@ from collections import Counter
 
 from elasticsearch.helpers import scan
 from tools.computational_engine.course_alignment import evaluate
-from tools.computational_engine.service import compute, DEFINITIONS
+from tools.computational_engine.service import compute, DEFINITIONS, now
 from tools.computational_engine.skill_comparison import _curriculum
 from tools.computational_engine.skill_ids import canonical
 from tools.dataset_registry import get_dataset_index
@@ -168,3 +168,4 @@ def answer_metric(client, question):
                        national=national, **details)
     return _report(f"سهم {skill} از رخدادهای مهارت در سناریوی مصنوعی: {share:.4f}٪.",
                    index, metric="market_frequency_share", **details)
+
