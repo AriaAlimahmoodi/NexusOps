@@ -3,6 +3,7 @@ import os
 
 from server import server, run_sync_tool
 from config import get_elasticsearch_client
+from tools.computational_engine.completed_course_coverage import completed_required_path
 from tools.operational_chat_metrics import answer_metric
 from tools.persian_ui import education_chat, market_chat, student_outcomes_chat
 from tools.dataset_registry import DATASET_PROFILES
@@ -40,6 +41,17 @@ def answer_operational(question, dataset_id=""):
 async def answer_operational_chat(question: str, dataset_id: str = "") -> str:
     """Answer operational market, national curriculum or student questions with source evidence."""
     return await run_sync_tool("answer_operational_chat", answer_operational, question, dataset_id)
+
+
+def _completed_path(person_id, skill_id, degree_episode_id):
+    with get_elasticsearch_client() as client:
+        return completed_required_path(client, person_id, skill_id, degree_episode_id)
+
+
+@server.tool(name="completed_required_path")
+async def completed_path(person_id: str, skill_id: str, degree_episode_id: str | None = None) -> str:
+    """Measure syllabus skill evidence over one synthetic completed required path."""
+    return await run_sync_tool("completed_required_path", _completed_path, person_id, skill_id, degree_episode_id)
 
 
 if __name__ == "__main__":
