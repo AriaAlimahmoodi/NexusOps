@@ -45,15 +45,27 @@ async def answer_operational_chat(question: str, dataset_id: str = "") -> str:
     return await run_sync_tool("answer_operational_chat", answer_operational, question, dataset_id)
 
 
-def _completed_path(person_id, skill_id, degree_episode_id):
+def _completed_path(person_id, skill_id, degree_episode_id, scope="mandatory", include_components=False):
     with get_elasticsearch_client() as client:
-        return completed_required_path(client, person_id, skill_id, degree_episode_id)
+        return completed_required_path(
+            client, person_id, skill_id, degree_episode_id,
+            scope=scope, include_components=include_components,
+        )
 
 
 @server.tool(name="completed_required_path")
-async def completed_path(person_id: str, skill_id: str, degree_episode_id: str | None = None) -> str:
-    """Measure syllabus skill evidence over one synthetic completed required path."""
-    return await run_sync_tool("completed_required_path", _completed_path, person_id, skill_id, degree_episode_id)
+async def completed_path(
+    person_id: str,
+    skill_id: str,
+    degree_episode_id: str | None = None,
+    scope: str = "mandatory",
+    include_components: bool = False,
+) -> str:
+    """Measure course or whole-degree skill coverage for one synthetic episode."""
+    return await run_sync_tool(
+        "completed_required_path", _completed_path, person_id, skill_id,
+        degree_episode_id, scope, include_components,
+    )
 
 
 if __name__ == "__main__":
