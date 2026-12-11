@@ -183,7 +183,7 @@ def answer_monthly_demand(client, question):
 
 def answer_metric(client, question):
     q = _normalize(question)
-    if re.search(r"پوشش.*الزامی|mandatory_(?:course|credit)_coverage", q, re.I):
+    if re.search(r"پوشش.*(?:الزامی|اجباری)|mandatory_(?:course|credit)_coverage", q, re.I):
         labels = re.findall(r"(?<![\w-])[A-Za-z][A-Za-z0-9_+#.-]*", q)
         excluded = {"mandatory_course_coverage", "mandatory_credit_coverage", "bachelor", "master", "doctoral"}
         skills = {canonical(label) for label in labels
@@ -197,6 +197,7 @@ def answer_metric(client, question):
             "missing_required_course_credits": "تعداد واحد بعضی درس‌های الزامی ثبت نشده است.",
         }
         inventory_messages = {
+            "bsc_required_selection_not_specified": "جدول ۴ برنامهٔ ملی انتخاب ۷ درس از ۱۴ گزینه را الزامی می‌داند. فهرست درس‌های منتخب احراز نشده است.",
             "advisor_selected_courses_no_fixed_catalog": "برنامهٔ دکتری فهرست ثابت ندارد و درس‌ها با نظر استاد راهنما انتخاب می‌شوند.",
             "track_course_selection_not_specified": "جدول گرایش گزینه‌های مجاز را دارد، اما درس‌های الزامیِ منتخب مشخص نشده‌اند.",
             "no_verified_complete_required_course_list": "فهرست کامل و تأییدشدهٔ درس‌های الزامی در داده‌های فعلی موجود نیست.",

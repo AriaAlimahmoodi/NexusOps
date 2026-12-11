@@ -14,6 +14,15 @@ RULES = "curriculum_program_rules_national_real"
 EVIDENCE = "course_skill_evidence_real"
 ACCEPTED_MENTION = "explicit_textual_mention"
 TRACK_CATEGORIES = {"core_required", "foundation", "required"}
+BSC_PROGRAM_ID = "iran_national_computer_engineering_bsc"
+BSC_SOURCE_SHA256 = "4408feb09daf981e6006e1f10f7c690678fc91831c8a80a58361f894892e5a67"
+# bs-cse.pdf pp. 14–16, tables 2–4, in table order.
+BSC_TABLES = (
+    (14, "SCI", 101, "foundation", (3, 3, 3, 3, 3, 3, 1, 1)),
+    (15, "CSE", 101, "core_required", (3, 1, 3, 3, 1, 3, 2, 3, 1, 3, 3, 1,
+                                       3, 3, 3, 3, 3, 3, 1, 3, 3, 3, 1, 3)),
+    (16, "CSE", 201, "core_required", (3,) * 14),
+)
 DEGREES = {
     "bachelor": r"کارشناسی(?!\s*ارشد)|\bbachelor\b",
     "master": r"ارشد|\bmaster\b",
@@ -23,6 +32,34 @@ DEGREES = {
 
 def _key(row):
     return row["program_id"], row["course_id"]
+
+
+def reconcile_bsc_catalog(courses, result):
+    observed = {row["course_id"]: row for row in courses}
+    fixed, pool, mismatches = [], [], []
+    for page, prefix, start, category, credits in BSC_TABLES:
+        for number, credit in enumerate(credits, start):
+            cid = f"{prefix}-{number}"
+            (pool if page == 16 else fixed).append(cid)
+            row = observed.get(cid)
+            if not row or (row.get("course_type"), row.get("credits"),
+                           row.get("source_document_sha256")) != (category, credit, BSC_SOURCE_SHA256):
+                mismatches.append(cid)
+    mismatches.extend(set(result["catalog_candidate_ids"]) - set(fixed) - set(pool))
+    reviewed_matches = set(result["candidate_ids_with_skill"])
+    fixed_hits = sorted(reviewed_matches.intersection(fixed))
+    return {
+        "source_document": "bs-cse.pdf", "source_document_sha256": BSC_SOURCE_SHA256,
+        "fixed_table_pages": [14, 15], "selection_table_page": 16,
+        "catalog_matches_official_tables": not mismatches,
+        "table_mismatch_course_ids": sorted(mismatches),
+        "fixed_table_course_ids": fixed, "fixed_table_credits": 79,
+        "selection_pool_course_ids": pool, "selection_required_courses": 7,
+        "selection_required_credits": 21,
+        "fixed_table_ids_without_reviewed_evidence": sorted(set(fixed) & set(result["candidate_ids_without_reviewed_evidence"])),
+        "observed_fixed_matches": fixed_hits,
+        "observed_fixed_match_credits": None if mismatches else sum(observed[cid]["credits"] for cid in fixed_hits),
+    }
 
 
 def prepare_coverage(courses, witnesses, *, scope, skill_id, required_ids):
@@ -180,13 +217,17 @@ def national_mandatory_coverage(client, question, skill):
     result = prepare_coverage(courses, witnesses, scope=scope, skill_id=skill, required_ids=required)
     if required:
         inventory_issue = None
+    elif pid == BSC_PROGRAM_ID:
+        inventory_issue = "bsc_required_selection_not_specified"
     elif rule.get("fixed_course_catalog") is False:
         inventory_issue = "advisor_selected_courses_no_fixed_catalog"
     elif parent_rules:
         inventory_issue = "track_course_selection_not_specified"
     else:
         inventory_issue = "no_verified_complete_required_course_list"
+    reconciliation = reconcile_bsc_catalog(scoped, result) if pid == BSC_PROGRAM_ID else None
     return dict(**base, **result, scope={**scope, "track": program.get("specialization_fa")},
                 applicable_rule=rule, inventory_basis="program_rule_exact_ids" if required else "unverified",
                 inventory_issue=inventory_issue,
+                catalog_reconciliation=reconciliation,
                 evidence_definition="Approved explicit textual mentions and explicit approved reviewed-empty records.")
