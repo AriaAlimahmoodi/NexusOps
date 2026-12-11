@@ -12,6 +12,7 @@ from tempfile import TemporaryFile
 from collections import OrderedDict
 import csv
 import hashlib
+import hmac
 import json
 from time import monotonic
 from starlette.concurrency import run_in_threadpool
@@ -34,6 +35,7 @@ from tools.dataset_registry import get_dataset_index
 from tools.computational_engine.service import answer, uses_local_evidence
 from tools.persian_ui import datasets, education_chat, market_chat, posting_stage, student_outcomes_chat, synthetic_postings
 from tools.persian_ui.temporary_items import TemporaryItems
+from tools.persian_ui.api_hosts import ApiHostRegistry, normalize_host
 from tools.runtime.runtime_logging import configure_component_logging, resolve_request_id
 from tools.persian_ui import data_gateway
 
@@ -82,6 +84,10 @@ class GatewayApproval(BaseModel):
 class GatewayApiSource(BaseModel):
     url: str = Field(max_length=2048)
     records_path: str = Field(default="", max_length=200)
+
+
+class ApiHostChange(BaseModel):
+    host: str = Field(min_length=1, max_length=253)
 
 
 class ChatQuestion(BaseModel):
@@ -265,6 +271,9 @@ def create_app(client_factory=elasticsearch_client):
     )).expanduser().resolve()
     drafts = TemporaryItems(state_file, "draft")
     reviews = TemporaryItems(state_file, "review")
+    api_hosts = ApiHostRegistry(
+        state_file, bootstrap_hosts=os.getenv("NEXUSOPS_INGEST_API_HOSTS", "")
+    )
 
     posting_drafts = PostingItems()
     posting_reviews = PostingItems()
@@ -277,6 +286,38 @@ def create_app(client_factory=elasticsearch_client):
     @app.get("/")
     def home():
         return FileResponse(STATIC / "index.html")
+
+    def require_api_host_admin(request: Request):
+        expected = os.getenv("NEXUSOPS_INGEST_API_ADMIN_TOKEN", "")
+        provided = request.headers.get("X-NexusOps-Admin-Token", "")
+        if not expected:
+            raise HTTPException(503, "مدیر سیستم باید یک‌بار رمز مدیریت دامنه‌های API را در استقرار تنظیم کند.")
+        if not hmac.compare_digest(provided.encode("utf-8"), expected.encode("utf-8")):
+            raise HTTPException(403, "رمز مدیریت دامنه‌های API معتبر نیست.")
+
+    @app.get("/api/gateway/api-hosts")
+    def list_api_hosts():
+        return {"hosts": api_hosts.list(),
+                "management_enabled": bool(os.getenv("NEXUSOPS_INGEST_API_ADMIN_TOKEN", ""))}
+
+    @app.post("/api/gateway/api-hosts")
+    def add_api_host(request: Request, change: ApiHostChange):
+        require_api_host_admin(request)
+        try:
+            host = api_hosts.add(change.host)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from None
+        return {"host": host, "hosts": api_hosts.list()}
+
+    @app.delete("/api/gateway/api-hosts/{host}")
+    def remove_api_host(request: Request, host: str):
+        require_api_host_admin(request)
+        try:
+            normalized = normalize_host(host)
+            removed = api_hosts.remove(normalized)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from None
+        return {"host": normalized, "removed": removed, "hosts": api_hosts.list()}
 
     def save_draft(data, kind, records_path, source, schema_id):
         try:
@@ -333,7 +374,7 @@ def create_app(client_factory=elasticsearch_client):
     @app.post("/api/intake/source")
     def intake_source(request: ApiSource):
         try:
-            payload, host = datasets.fetch_api(request.url)
+            payload, host = datasets.fetch_api(request.url, allowed_hosts=api_hosts.list())
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from None
         return save_draft(payload, "api", request.records_path, host, request.schema_id)
@@ -414,7 +455,7 @@ def create_app(client_factory=elasticsearch_client):
     @app.post("/api/gateway/source")
     def gateway_source(request: GatewayApiSource):
         try:
-            host = datasets.validate_api_url(request.url)
+            host = datasets.validate_api_url(request.url, allowed_hosts=api_hosts.list())
             from tools.adapters.base import SourceSpec
             from tools.adapters.registry import create_default_adapter_registry
             receipt = {}

@@ -25,22 +25,25 @@ def validate_id(dataset_id):
         raise ValueError("شناسه باید ۲ تا ۶۴ نویسهٔ انگلیسی کوچک، عدد، خط تیره یا زیرخط باشد و با حرف شروع شود.")
 
 
-def validate_api_url(url):
+def validate_api_url(url, allowed_hosts=None):
     try:
         target = urlsplit(url)
-        allowed = {host.strip().lower() for host in os.getenv("NEXUSOPS_INGEST_API_HOSTS", "").split(",") if host.strip()}
-        permitted = (target.scheme == "https" and target.hostname in allowed
+        configured = os.getenv("NEXUSOPS_INGEST_API_HOSTS", "")
+        allowed = ({host.strip().lower().rstrip(".") for host in configured.split(",") if host.strip()}
+                   if allowed_hosts is None else set(allowed_hosts))
+        host = target.hostname.encode("idna").decode("ascii").lower().rstrip(".") if target.hostname else None
+        permitted = (target.scheme == "https" and host in allowed
                      and target.port in (None, 443) and target.username is None and target.password is None
                      and not target.fragment)
     except ValueError:
         permitted = False
     if not permitted:
-        raise ValueError("نشانی باید HTTPS و دامنه در فهرست مجاز دریافت API باشد.")
-    return target.hostname
+        raise ValueError("نشانی باید HTTPS باشد و دامنه پیش از دریافت در رابط برنامه ثبت شده باشد.")
+    return host
 
 
-def fetch_api(url):
-    host = validate_api_url(url)
+def fetch_api(url, allowed_hosts=None):
+    host = validate_api_url(url, allowed_hosts=allowed_hosts)
     try:
         with httpx.Client(timeout=12, follow_redirects=False, trust_env=False) as client:
             with client.stream("GET", url, headers={"Accept": "application/json"}) as response:

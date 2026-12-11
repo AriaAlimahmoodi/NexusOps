@@ -424,6 +424,50 @@ def test_gateway_api_envelope_streams_more_than_10000_records(monkeypatch):
     assert response.json()["row_count"] == 10_001
 
 
+def test_api_hosts_are_registered_in_ui_and_persist_without_compose_changes(tmp_path, monkeypatch):
+    from io import BytesIO
+    from fastapi.testclient import TestClient
+    from tools.adapters import api_adapter
+    from tools.persian_ui.app import create_app
+
+    class Response(BytesIO):
+        def __enter__(self): return self
+        def __exit__(self, *_): self.close()
+
+    monkeypatch.setenv("NEXUSOPS_UI_STATE_FILE", str(tmp_path / "ui.sqlite3"))
+    monkeypatch.setenv("NEXUSOPS_INGEST_API_ADMIN_TOKEN", "test-admin-secret")
+    monkeypatch.delenv("NEXUSOPS_INGEST_API_HOSTS", raising=False)
+    monkeypatch.setattr(api_adapter, "urlopen", lambda *args, **kwargs: Response(b'[{"id":1}]'))
+
+    client = TestClient(create_app())
+    url = "https://api.new-source.example/items"
+    assert client.post("/api/gateway/source", json={"url": url}).status_code == 422
+
+    denied = client.post("/api/gateway/api-hosts", json={"host": "api.new-source.example"})
+    assert denied.status_code == 403
+    added = client.post("/api/gateway/api-hosts", json={"host": "API.New-Source.Example."},
+                        headers={"X-NexusOps-Admin-Token": "test-admin-secret"})
+    assert added.status_code == 200
+    assert added.json()["host"] == "api.new-source.example"
+    assert client.post("/api/gateway/source", json={"url": url}).status_code == 200
+
+    restarted_client = TestClient(create_app())
+    assert restarted_client.get("/api/gateway/api-hosts").json()["hosts"] == ["api.new-source.example"]
+    removed = restarted_client.delete("/api/gateway/api-hosts/api.new-source.example",
+                                      headers={"X-NexusOps-Admin-Token": "test-admin-secret"})
+    assert removed.status_code == 200
+    assert removed.json()["hosts"] == []
+
+
+@pytest.mark.parametrize("host", ["127.0.0.1", "localhost", "files.example.local", "https://example.com/path"])
+def test_api_host_registry_rejects_non_public_or_malformed_hostnames(tmp_path, host):
+    from tools.persian_ui.api_hosts import ApiHostRegistry
+
+    registry = ApiHostRegistry(tmp_path / "hosts.sqlite3")
+    with pytest.raises(ValueError):
+        registry.add(host)
+
+
 def test_gateway_100k_synthetic_market_upload_reviews_and_publishes_to_fake_target(monkeypatch):
     import csv
     import io

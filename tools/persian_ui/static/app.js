@@ -110,8 +110,69 @@ get("kind").onchange = () => {
   get("url-label").hidden = kind !== "api";
   get("url").required = kind === "api";
   get("path-label").hidden = kind !== "api";
+  get("api-host-settings").hidden = kind !== "api";
 };
 get("kind").onchange();
+
+async function loadApiHosts() {
+  const response = await fetch("/api/gateway/api-hosts");
+  const result = await response.json();
+  const list = get("api-host-list");
+  list.replaceChildren();
+  for (const host of result.hosts || []) {
+    const item = document.createElement("li");
+    item.append(document.createTextNode(host + " "));
+    if (result.management_enabled) {
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "حذف";
+      remove.onclick = async () => {
+        try {
+          const deleted = await fetch("/api/gateway/api-hosts/" + encodeURIComponent(host), {
+            method: "DELETE",
+            headers: { "X-NexusOps-Admin-Token": get("api-host-token").value },
+          });
+          const body = await deleted.json();
+          if (!deleted.ok) throw new Error(body.detail || "حذف دامنه انجام نشد.");
+          get("api-host-status").textContent = "دامنه حذف شد.";
+          await loadApiHosts();
+        } catch (error) {
+          get("api-host-status").textContent = error.message;
+        }
+      };
+      item.append(remove);
+    }
+    list.append(item);
+  }
+  if (!result.management_enabled) {
+    get("api-host-status").textContent = "ثبت دامنه از رابط غیرفعال است؛ مدیر سیستم باید رمز مدیریتی را یک‌بار در تنظیم استقرار تعریف کند.";
+    get("api-host-add").disabled = true;
+  } else {
+    get("api-host-add").disabled = false;
+  }
+}
+
+get("api-host-add").onclick = async () => {
+  try {
+    const response = await fetch("/api/gateway/api-hosts", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-NexusOps-Admin-Token": get("api-host-token").value,
+      },
+      body: JSON.stringify({ host: get("api-host").value.trim() }),
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.detail || "ثبت دامنه انجام نشد.");
+    get("api-host").value = "";
+    get("api-host-status").textContent = "دامنه ثبت شد و برای دریافت‌های بعدی می‌ماند.";
+    await loadApiHosts();
+  } catch (error) {
+    get("api-host-status").textContent = error.message;
+  }
+};
+
+loadApiHosts().catch((error) => { get("api-host-status").textContent = error.message; });
 
 function invalidateReview() {
   revision++;

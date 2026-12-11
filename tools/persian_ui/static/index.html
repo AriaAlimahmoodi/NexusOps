@@ -44,6 +44,15 @@
           <label id="file-label">فایل <input id="file" type="file" accept=".csv" required></label>
           <label id="url-label" hidden>نشانی HTTPS <input id="url" dir="ltr" type="url" maxlength="2048"></label>
           <label id="path-label" hidden>مسیر آرایهٔ رکوردها <small>برای آرایهٔ سطح اول خالی بگذارید</small><input id="records-path" dir="ltr" placeholder="data.items"></label>
+          <details id="api-host-settings" hidden>
+            <summary>ثبت و مدیریت دامنه‌های مجاز API</summary>
+            <p>هر دامنه را یک‌بار ثبت کنید؛ فهرست در فضای پایدار برنامه می‌ماند. برای ثبت، رمز مدیریتی استقرار لازم است.</p>
+            <label for="api-host">دامنه، بدون مسیر و پروتکل<input id="api-host" dir="ltr" maxlength="253" placeholder="api.example.com"></label>
+            <label for="api-host-token">رمز مدیریت<input id="api-host-token" dir="ltr" type="password" autocomplete="current-password"></label>
+            <button id="api-host-add" type="button">ثبت دامنه</button>
+            <p id="api-host-status" role="status" aria-live="polite"></p>
+            <ul id="api-host-list" dir="ltr"></ul>
+          </details>
           <button type="submit">دریافت و مشاهدهٔ نمونه</button>
           <small>سقف مشترک هر فایل یا پاسخ API: ۵۰۰ مگابایت (۵۲۴٬۲۸۸٬۰۰۰ بایت).</small>
         </form>
