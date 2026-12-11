@@ -24,6 +24,7 @@ services:
       ELASTICSEARCH_USERNAME: nexusops_ui
       ELASTICSEARCH_PASSWORD: ${NEXUSOPS_ES_UI_PASSWORD:?Set the existing UI password}
       NEXUSOPS_UI_STATE_FILE: /state/ui.sqlite3
+      NEXUSOPS_INGEST_API_HOSTS: ${NEXUSOPS_INGEST_API_HOSTS:-}
       NEXUSOPS_N8N_CHAT_URL: ${NEXUSOPS_N8N_CHAT_URL:?Set the existing production webhook URL}
     ports:
       - "127.0.0.1:18018:8018"
