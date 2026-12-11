@@ -1,15 +1,17 @@
 """Publication-month and documented curriculum metrics for operational chat."""
 import re
 from collections import Counter
+from datetime import date
 
 from elasticsearch.helpers import scan
 from tools.computational_engine.course_alignment import evaluate
+from tools.computational_engine.monthly_demand import monthly_demand
 from tools.computational_engine.service import compute, DEFINITIONS, now
 from tools.computational_engine.skill_comparison import _curriculum
 from tools.computational_engine.skill_ids import canonical
 from tools.dataset_registry import get_dataset_index
 from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID
-from tools.persian_ui.market_chat import _normalize
+from tools.persian_ui.market_chat import JOBVISION, OTHER_SOURCE, _normalize
 
 def trend_report(client, skill, dates, question):
     from datetime import date
@@ -98,7 +100,41 @@ def _report(answer, dataset, **evidence):
     return {"answer": answer, "dataset_id": dataset, "evidence": evidence}
 
 
+def answer_monthly_demand(client, question):
+    q = _normalize(question)
+    if not re.search(r"امتیاز\s+تقاضا|\b(?:average[ _])?demand[ _]score\b", q, re.I):
+        return None
+    if JOBVISION.search(q) or OTHER_SOURCE.search(q) or re.search(r"\blabor_market\b", q, re.I):
+        return None
+    label = re.search(r"(?:مهارت|\bskill)\s*[:«]?\s*(\w[\w+#.-]*(?: [A-Za-z]+)?)(?=[»\s؟?,]|$)", q, re.I)
+    months = re.findall(r"(?<!\d)\d{4}-(?:0[1-9]|1[0-2])(?!\d)", q)
+    years = re.findall(r"\b\d{4}\b", q) if not months else []
+    if not months and years:
+        months = [years[0] + "-01", years[-1] + "-12"] if len(years) <= 2 else []
+    if not months and not years and re.search(r"کل سناریو|تمام سناریو|full scenario", q, re.I):
+        months = ["2020-01", "2025-12"]
+    if not label or not 1 <= len(months) <= 2:
+        return _report("برای امتیاز تقاضا، مهارت و بازهٔ ماه انتشار را مشخص کنید.",
+                       IRAN_CE_POSTINGS_ID, status="invalid_scope")
+    report = monthly_demand(client, label[1], *(date.fromisoformat(m + "-01") for m in (months[0], months[-1])))
+    average = report["average_demand_score"]
+    display = f"{average:.2f}٪" if average is not None else "قابل محاسبه نیست"
+    lines = [
+        f"سناریوی مصنوعی بازار، {report['skill_id']}، ماه انتشار {months[0]} تا {months[-1]}.",
+        f"میانگین امتیاز تقاضا: {display} ({report['computable_months']} ماه قابل محاسبه).",
+        f"فراوانی در کل دوره: {report['frequency']:,} آگهی یکتا.",
+    ]
+    for row in report["months"]:
+        score = row["demand_score"]
+        value = f"{score:.2f}٪" if score is not None else "قابل محاسبه نیست"
+        lines.append(f"{row['month']}: {value} ({row['numerator']}/{row['denominator']})")
+    return _report("\n".join(lines), IRAN_CE_POSTINGS_ID, metric="average_demand_score", **report)
+
+
 def answer_metric(client, question):
+    result = answer_monthly_demand(client, question)
+    if result is not None:
+        return result
     q = _normalize(question)
     trend = re.search(r"رشد|تغییر سهم", q)
     frequency_share = "سهم فراوانی" in q and "رخداد" in q
