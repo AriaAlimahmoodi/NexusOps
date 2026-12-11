@@ -305,6 +305,11 @@ def review_records(
                     row_errors.append({"code": "CLASSIFICATION_CONFLICT", "field": "data_classification",
                                        "record_id": str(position), "message": "Selected classification conflicts with source record metadata."})
                 projected = {target: row.get(source_name) for source_name, target in field_mapping.items()}
+                # CSV represents missing optional values as empty strings.
+                projected = {
+                    field: value for field, value in projected.items()
+                    if field in required or not isinstance(value, str) or value.strip()
+                }
                 for field in manifest_fields:
                     if field in provenance_fields and field not in projected:
                         projected[field] = {
