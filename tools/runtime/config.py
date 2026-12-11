@@ -6,6 +6,8 @@ import logging
 from dotenv import load_dotenv
 from elasticsearch import Elasticsearch
 
+from tools.runtime.elasticsearch_hosts import elasticsearch_hosts
+
 load_dotenv()
 
 logger = logging.getLogger("nexusops.elasticsearch")
@@ -180,7 +182,7 @@ def get_elasticsearch_client(*, client_type=Elasticsearch) -> Elasticsearch:
     Callers remain responsible for closing the returned client.
     """
     return client_type(
-        ELASTICSEARCH_URL,
+        elasticsearch_hosts(ELASTICSEARCH_URL, verify_certs=ELASTICSEARCH_VERIFY_CERTS),
         basic_auth=(
             ELASTICSEARCH_USERNAME,
             ELASTICSEARCH_PASSWORD,
