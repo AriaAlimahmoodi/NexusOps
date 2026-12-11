@@ -267,9 +267,9 @@ def review_records(
     if not isinstance(field_mapping, Mapping) or not field_mapping:
         raise ValueError("At least one source-to-contract field mapping is required.")
 
-    canonical_fields = set(profile.get("fields", {}))
+    canonical_fields = set(canonical_mapping(dataset_id)["properties"])
     provenance_fields = set(profile.get("provenance_contract", {}).get("required_fields", ()))
-    if any(not isinstance(src, str) or not isinstance(dst, str) or dst not in canonical_fields | provenance_fields
+    if any(not isinstance(src, str) or not isinstance(dst, str) or dst not in canonical_fields
            for src, dst in field_mapping.items()):
         raise ValueError("Field mapping includes a field outside the registered contract.")
     if len(set(field_mapping.values())) != len(field_mapping):
