@@ -58,7 +58,7 @@ def answer_jobvision_python(client):
 
 
 def _named_skill_metric(question):
-    share = re.search(r"درصد|سهم|percent(?:age)?|share|%", question, re.I)
+    share = re.search(r"درصد|سهم|از\s+هر\s+100\s+آگهی|percent(?:age)?|share|%", question, re.I)
     frequency = re.search(r"فراوانی|frequency", question, re.I)
     count = re.search(r"چند|تعداد|شمار|how many|count", question, re.I)
     if not (share or frequency or count):
@@ -78,7 +78,7 @@ def _named_skill_metric(question):
             canonical(alias) for alias in ALIASES
             if re.search(r"(?<!\w)" + re.escape(alias) + r"(?!\w)", question, re.I)
         }
-        if not matches and re.search(r"مهارت|دارای|شامل|آمده|ذکر", question):
+        if not matches and re.search(r"مهارت|دارای|شامل|آمده|ذکر|ثبت شده|سند آگهی", question):
             matches = {canonical(word) for word in re.findall(
                 r"(?<![\w-])[A-Za-z][A-Za-z0-9+#.-]*(?![\w-])", question
             )}
@@ -101,7 +101,7 @@ def _answer_named_skill(client, question, filters, skill, metric):
         "metric": metric, "skill_id": skill, "index": IRAN_CE_POSTINGS_ID,
         "matched_postings": matched, "matching_field": "skills", "data_classification": "synthetic",
     }
-    numeric_only = re.search(r"فقط\s+(?:عدد|رقم|مقدار عددی)|(?:number|numeric) only|only (?:the )?number", question, re.I)
+    numeric_only = re.search(r"فقط\s+(?:عدد|رقم|تعداد|مقدار عددی)|(?:number|numeric) only|only (?:the )?number", question, re.I)
     if metric == "demand_share":
         recorded = re.search(r"(?:دارای|با)\s+مهارت(?:[‌ ]های)?\s+ثبت|recorded skills", question, re.I)
         denominator_filters = [*filters, {"exists": {"field": "skills"}}] if recorded else filters
@@ -111,6 +111,8 @@ def _answer_named_skill(client, question, filters, skill, metric):
                         denominator_scope="postings_with_recorded_skills" if recorded else "all_scoped_postings")
         if share is None:
             answer = "در این دامنه درصد قابل محاسبه نیست."
+        elif re.search(r"از\s+هر\s+100\s+آگهی", question) and not numeric_only:
+            answer = f"در سناریوی مصنوعی، به‌طور میانگین {share:.2f} آگهی از هر ۱۰۰ آگهی مهارت {skill} دارند."
         else:
             answer = f"{share:.2f}" if numeric_only else (
                 f"در سناریوی مصنوعی، {skill} در {matched:,} آگهی از {total:,} آگهی این دامنه ثبت شده است ({share:.2f}٪)."
@@ -125,7 +127,7 @@ def answer_scenario(client, question):
     q = _normalize(question)
     yearly = bool(re.search(r"هر سال|سالانه|به تفکیک سال|کدام سال", q))
     pair_requested = bool(re.search(r"جفت|هم.{0,3}رخداد|هم.{0,3}وقوع", q))
-    top_requested = bool(re.search(r"پرتکرار|پرتقاضا|بیشترین.{0,8}مهارت", q))
+    top_requested = bool(re.search(r"پرتکرار|پرتقاضا|بیشترین.{0,8}مهارت|(?:پنج|5)\s+مهارت\s+اول", q))
     conditions = [{"term": {"data_classification": "synthetic"}}]
     if "امنیت سایبری" in q:
         conditions.append({"term": {"job_field": "امنیت سایبری"}})
@@ -166,7 +168,8 @@ def answer_scenario(client, question):
         lines.append(f"بیشترین تعداد در سال {peak} است.")
     if skills:
         top = ranked(skills, 5)
-        evidence["top_skills"] = dict(top)
+        evidence.update(metric="skill_frequency_ranking", index=IRAN_CE_POSTINGS_ID,
+                        limit=5, top_skills=dict(top))
         lines.append("پنج مهارت پرتکرار: " + "، ".join(f"{skill}: {n:,}" for skill, n in top))
     if pairs:
         (left, right), n = ranked(pairs, 1)[0]
