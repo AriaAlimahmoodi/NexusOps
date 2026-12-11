@@ -3,6 +3,8 @@ import logging
 import os
 import re
 import time
+import tempfile
+from datetime import datetime
 from urllib.parse import urlsplit
 from pathlib import Path
 from threading import BoundedSemaphore, Lock, Timer
@@ -10,6 +12,7 @@ from tempfile import TemporaryFile
 from collections import OrderedDict
 import csv
 import hashlib
+import json
 from time import monotonic
 from starlette.concurrency import run_in_threadpool
 from typing import Literal
@@ -32,6 +35,7 @@ from tools.computational_engine.service import answer, uses_local_evidence
 from tools.persian_ui import datasets, education_chat, market_chat, posting_stage, student_outcomes_chat, synthetic_postings
 from tools.persian_ui.temporary_items import TemporaryItems
 from tools.runtime.runtime_logging import configure_component_logging, resolve_request_id
+from tools.persian_ui import data_gateway
 
 STATIC = Path(__file__).with_name("static")
 ui_logger = configure_component_logging("nexusops.ui")
@@ -63,6 +67,21 @@ class MappingReview(BaseModel):
 class Approval(BaseModel):
     review_id: str = Field(max_length=32)
     approved: Literal[True]
+
+
+class GatewayReviewRequest(BaseModel):
+    draft_id: str = Field(max_length=32)
+    collection_batch: str = Field(min_length=1, max_length=200)
+
+
+class GatewayApproval(BaseModel):
+    review_id: str = Field(max_length=32)
+    approved: Literal[True]
+
+
+class GatewayApiSource(BaseModel):
+    url: str = Field(max_length=2048)
+    records_path: str = Field(default="", max_length=200)
 
 
 class ChatQuestion(BaseModel):
@@ -128,6 +147,7 @@ def is_course_discovery(question):
 
 
 def discover_courses(client, question):
+    from scripts.publish_phase19_evidence import search
     if question.rstrip("؟? .") in CATALOG_QUESTIONS:
         hits = scan(client, index=get_dataset_index("curriculum_catalog", "real"),
                     query={"query": {"term": {"data_classification": "real"}}},
@@ -249,6 +269,10 @@ def create_app(client_factory=elasticsearch_client):
     posting_drafts = PostingItems()
     posting_reviews = PostingItems()
     posting_generation = 0
+    gateway_drafts = PostingItems()
+    gateway_reviews = PostingItems()
+    gateway_submissions = set()
+    gateway_submission_lock = Lock()
 
     @app.get("/")
     def home():
@@ -257,6 +281,8 @@ def create_app(client_factory=elasticsearch_client):
     def save_draft(data, kind, records_path, source, schema_id):
         try:
             draft = datasets.intake(data, kind, records_path=records_path, source=source)
+            if not draft["rows"]:
+                raise ValueError("ورودی رکورد قابل انتشار ندارد.")
             draft["schema_id"] = schema_id
             if schema_id == synthetic_postings.SCHEMA:
                 reviewed = synthetic_postings.review_postings(
@@ -283,7 +309,7 @@ def create_app(client_factory=elasticsearch_client):
                     async for chunk in request.stream():
                         total += len(chunk)
                         if total > posting_stage.MAX_BYTES:
-                            raise HTTPException(413, "Synthetic posting CSV exceeds 128 MiB.")
+                            raise HTTPException(413, "حداکثر اندازهٔ فایل ۵۰۰ مگابایت (۵۲۴٬۲۸۸٬۰۰۰ بایت) است.")
                         raw.write(chunk)
                         digest.update(chunk)
                     raw.seek(0)
@@ -301,7 +327,7 @@ def create_app(client_factory=elasticsearch_client):
         async for chunk in request.stream():
             payload.extend(chunk)
             if len(payload) > datasets.MAX_BYTES:
-                raise HTTPException(413, "فایل از ۲ مگابایت بیشتر است.")
+                raise HTTPException(413, "حداکثر اندازهٔ فایل ۵۰۰ مگابایت (۵۲۴٬۲۸۸٬۰۰۰ بایت) است.")
         return save_draft(payload, kind, records_path[:200], filename.replace("\\", "/").rsplit("/", 1)[-1][:200], schema_id)
 
     @app.post("/api/intake/source")
@@ -311,6 +337,255 @@ def create_app(client_factory=elasticsearch_client):
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from None
         return save_draft(payload, "api", request.records_path, host, request.schema_id)
+
+    @app.post("/api/gateway/intake")
+    async def gateway_intake(request: Request, kind: Literal["csv", "json", "xlsx", "pdf"], filename: str = ""):
+        if request.headers.get("content-type") != "application/octet-stream":
+            raise HTTPException(415, "فایل را از بخش دریافت داده انتخاب کنید.")
+        safe_name = filename.replace("\\", "/").rsplit("/", 1)[-1][:200]
+        try:
+            with tempfile.TemporaryDirectory(prefix="nexusops-ui-intake-") as temp_dir:
+                path = Path(temp_dir) / ("source." + kind)
+                total = 0
+                digest = hashlib.sha256()
+                with path.open("wb") as raw:
+                    async for chunk in request.stream():
+                        for offset in range(0, len(chunk), 64 * 1024):
+                            block = chunk[offset:offset + 64 * 1024]
+                            total += len(block)
+                            try:
+                                data_gateway.enforce_byte_budget(total)
+                            except ValueError:
+                                raise HTTPException(413, "حداکثر اندازهٔ فایل ۵۰۰ مگابایت (۵۲۴٬۲۸۸٬۰۰۰ بایت) است.") from None
+                            raw.write(block)
+                            digest.update(block)
+                if total == 0:
+                    raise HTTPException(422, "ورودی در محدودهٔ اندازه است اما رکورد قابل انتشار ندارد.")
+                actual = data_gateway.sniff_file_format(str(path))
+                if actual != kind:
+                    raise HTTPException(415, f"قالب انتخاب‌شده {kind} با محتوای فایل ({actual}) سازگار نیست.")
+                from tools.adapters.base import SourceSpec
+                from tools.adapters.registry import create_default_adapter_registry
+                options = {}
+                if kind == "json":
+                    with path.open("rb") as probe:
+                        leading = probe.read(8192).decode("utf-8-sig", errors="replace").lstrip()
+                    options["mode"] = "array" if leading.startswith("[") else "jsonl"
+                raw_rows = create_default_adapter_registry().iter_records(kind, SourceSpec(str(path), options=options))
+                extraction_errors = []
+                if kind == "pdf":
+                    from tools.persian_ui.pdf_templates import extract_pdf_templates
+                    rows, extraction_errors = extract_pdf_templates(
+                        raw_rows, source_name=safe_name, source_sha256=digest.hexdigest()
+                    )
+                else:
+                    rows = data_gateway.RecordSpool()
+                    for row in raw_rows:
+                        rows.append(dict(row))
+                if not len(rows) and kind != "pdf":
+                    raise ValueError("Input is within the byte limit but contains no publishable records.")
+                columns = sorted(rows.columns)
+                source = {"kind": kind, "name": safe_name, "sha256": digest.hexdigest()}
+                inference = data_gateway.infer_dataset_type(columns, rows)
+                dataset_id = inference.get("dataset_type")
+                mapping = data_gateway.suggested_mapping(dataset_id, columns)
+                synthetic_stage = None
+                if dataset_id == "job_postings_synthetic_iran_ce":
+                    synthetic_stage = await run_in_threadpool(posting_stage.PostingStage.from_records, rows, source)
+                draft = {"gateway": True, "rows": rows, "columns": columns, "source": source,
+                         "actual_format": kind, "inference": inference, "mapping": mapping,
+                         "extraction_errors": extraction_errors, "posting_stage": synthetic_stage}
+                draft_id = gateway_drafts.put(draft)
+        except HTTPException:
+            raise
+        except (ValueError, KeyError, csv.Error, OSError) as exc:
+            raise HTTPException(422, str(exc)) from None
+        missing_fields = data_gateway.contract_missing_fields(dataset_id, mapping) if dataset_id else []
+        return {"draft_id": draft_id, "columns": columns, "row_count": len(rows),
+                "sample": rows.sample, "source": source, "actual_format": kind,
+                "inference_status": inference["status"], "dataset_type": dataset_id,
+                "classification": inference.get("classification"),
+                "destination_alias": data_gateway.SUPPORTED_DATASETS.get(dataset_id),
+                "mapping": mapping, "missing_fields": missing_fields,
+                "conflicting_fields": inference.get("conflicting_fields", []),
+                "diagnostics": inference.get("diagnostics", []),
+                "extraction_errors": extraction_errors}
+
+    @app.post("/api/gateway/source")
+    def gateway_source(request: GatewayApiSource):
+        try:
+            host = datasets.validate_api_url(request.url)
+            from tools.adapters.base import SourceSpec
+            from tools.adapters.registry import create_default_adapter_registry
+            receipt = {}
+            options = {"mode": "array" if request.records_path else "auto",
+                       "source_receipt": receipt}
+            if request.records_path:
+                options["records_path"] = request.records_path
+            rows = data_gateway.RecordSpool()
+            for row in create_default_adapter_registry().iter_records(
+                "api", SourceSpec(request.url, options=options)
+            ):
+                rows.append(dict(row))
+            if not len(rows):
+                raise ValueError("API response contains no publishable records.")
+            source = {"kind": "api", "name": host, "url": request.url, **receipt}
+            columns = sorted(rows.columns)
+            inference = data_gateway.infer_dataset_type(columns, rows)
+            dataset_id = inference.get("dataset_type")
+            mapping = data_gateway.suggested_mapping(dataset_id, columns)
+            draft = {"gateway": True, "rows": rows, "columns": columns, "source": source,
+                     "actual_format": "json", "inference": inference, "mapping": mapping,
+                     "extraction_errors": [], "posting_stage": None}
+            if dataset_id == "job_postings_synthetic_iran_ce":
+                draft["posting_stage"] = posting_stage.PostingStage.from_records(rows, source)
+            draft_id = gateway_drafts.put(draft)
+        except (ValueError, KeyError) as exc:
+            if "byte limit" in str(exc).casefold():
+                raise HTTPException(413, "پاسخ API از سقف مشترک ۵۰۰ مگابایت (۵۲۴٬۲۸۸٬۰۰۰ بایت) بیشتر است.") from None
+            raise HTTPException(422, str(exc)) from None
+        missing_fields = data_gateway.contract_missing_fields(dataset_id, mapping) if dataset_id else []
+        return {"draft_id": draft_id, "columns": columns, "row_count": len(rows),
+                "sample": rows.sample, "source": source, "actual_format": "json",
+                "inference_status": inference["status"], "dataset_type": dataset_id,
+                "classification": inference.get("classification"),
+                "destination_alias": data_gateway.SUPPORTED_DATASETS.get(dataset_id),
+                "mapping": mapping, "missing_fields": missing_fields,
+                "conflicting_fields": inference.get("conflicting_fields", []),
+                "diagnostics": inference.get("diagnostics", []), "extraction_errors": []}
+
+    @app.post("/api/gateway/review")
+    def gateway_review(request: GatewayReviewRequest):
+        draft = gateway_drafts.get(request.draft_id)
+        if not draft.get("gateway"):
+            raise HTTPException(422, "این ورودی از مسیر دریافت قراردادمحور نیامده است.")
+        inference = draft["inference"]
+        if inference.get("status") != "detected":
+            return {"status": inference.get("status"), "dataset_type": None,
+                    "destination_alias": None, "row_count": len(draft["rows"]),
+                    "mapping": draft.get("mapping", {}), "errors": [],
+                    "diagnostics": inference.get("diagnostics", []),
+                    "extraction_errors": draft.get("extraction_errors", []),
+                    "publication_blocked": "Dataset contract is not uniquely established from parsed content."}
+        if draft.get("extraction_errors"):
+            return {"status": "failed", "dataset_type": inference["dataset_type"],
+                    "destination_alias": data_gateway.SUPPORTED_DATASETS.get(inference["dataset_type"]),
+                    "row_count": len(draft["rows"]), "mapping": draft["mapping"],
+                    "error_count": len(draft["extraction_errors"]), "errors": [],
+                    "extraction_errors": draft["extraction_errors"],
+                    "publication_blocked": "PDF template extraction was incomplete."}
+        dataset_id = inference["dataset_type"]
+        classification = inference.get("classification") or "real"
+        if data_gateway.contract_missing_fields(dataset_id, draft["mapping"]):
+            missing = data_gateway.contract_missing_fields(dataset_id, draft["mapping"])
+            return {"status": "failed", "dataset_type": dataset_id,
+                    "destination_alias": data_gateway.SUPPORTED_DATASETS[dataset_id],
+                    "row_count": len(draft["rows"]), "mapping": draft["mapping"],
+                    "missing_fields": missing,
+                    "errors": [{"code": "MISSING_CONTRACT_FIELDS", "fields": missing}],
+                    "publication_blocked": "Required registered fields are not present in the parsed source."}
+        try:
+            if draft.get("posting_stage") is not None:
+                document = draft["posting_stage"].review(dataset_id, "Persian UI intake")
+                result = {"status": "ready_for_review", "dataset_type": dataset_id,
+                          "classification": "synthetic", "destination_alias": dataset_id,
+                          "backing_index": None, "source": draft["source"],
+                          "mapping": draft["mapping"], "row_count": draft["posting_stage"].count,
+                          "collection_batch": request.collection_batch,
+                          "retrieved_at": datetime.now().astimezone().isoformat(),
+                          "sample": draft["posting_stage"].sample,
+                          "errors": [], "error_count": 0,
+                          "posting_document": document}
+            else:
+                result = data_gateway.review_records(
+                    draft["rows"], dataset_id=dataset_id,
+                    field_mapping=draft["mapping"], source=draft["source"],
+                    collection_batch=request.collection_batch, classification=classification,
+                    columns=draft["columns"],
+                )
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from None
+        result["actual_format"] = draft["actual_format"]
+        result["extraction_errors"] = draft.get("extraction_errors", [])
+        result["retrieved_at"] = datetime.now().astimezone().isoformat()
+        if result["status"] == "contract_validated_blocked":
+            try:
+                with client_factory() as client:
+                    result["backing_index"] = data_gateway.resolve_backing_index(client, result["destination_alias"])
+            except Exception:
+                result["backing_index"] = None
+            return {key: value for key, value in result.items() if key != "records"}
+        if result["status"] != "ready_for_review":
+            return {key: value for key, value in result.items() if key not in {"records", "posting_document"}}
+        if result["status"] == "ready_for_review" and dataset_id == "course_skill_evidence":
+            try:
+                with client_factory() as client:
+                    reference_issues = data_gateway.reference_errors(client, result)
+            except (ApiError, TransportError, OSError, ValueError):
+                raise HTTPException(502, "بررسی کلیدهای مرجع از کاتالوگ ملی انجام نشد؛ انتشار متوقف شد.") from None
+            if reference_issues:
+                result["status"] = "failed"
+                result["errors"] = reference_issues[:100]
+                result["error_count"] = len(reference_issues)
+                result["records"] = []
+                return {key: value for key, value in result.items() if key != "records"}
+        if result.get("error_count"):
+            return {key: value for key, value in result.items() if key not in {"records", "posting_document"}}
+        try:
+            with client_factory() as client:
+                result["backing_index"] = data_gateway.resolve_backing_index(client, result["destination_alias"])
+        except Exception:
+            result["backing_index"] = None
+        review_id = gateway_reviews.put((dataset_id, result))
+        return {"review_id": review_id, **{key: value for key, value in result.items() if key not in {"records", "posting_document"}}}
+
+    @app.post("/api/gateway/publish")
+    def gateway_publish(request: GatewayApproval):
+        dataset_id, review = gateway_reviews.get(request.review_id)
+        signature = (dataset_id, review["source"].get("sha256"), review["collection_batch"])
+        with gateway_submission_lock:
+            if signature in gateway_submissions:
+                raise HTTPException(409, "این فایل با همین دسته قبلاً ارسال شده است.")
+            try:
+                with client_factory() as client:
+                    if review.get("posting_document"):
+                        document = review["posting_document"]
+                        synthetic_postings.publish_postings(client, dataset_id, document)
+                        alias = dataset_id
+                        targets = client.indices.get_alias(name=alias)
+                        targets = getattr(targets, "body", targets)
+                        if len(targets) != 1:
+                            raise RuntimeError("Synthetic market alias must resolve to one backing index.")
+                        backing = next(iter(targets))
+                        count_result = client.count(index=alias)
+                        count_result = getattr(count_result, "body", count_result)
+                        if int(count_result.get("count", -1)) != review["row_count"]:
+                            raise RuntimeError("Synthetic market alias readback count failed.")
+                        from itertools import islice
+                        stage = document["data"]["stage"]
+                        iterator = iter(stage.records())
+                        while batch := list(islice(iterator, 200)):
+                            expected = {synthetic_postings._document_id(row): row for row in batch}
+                            response = client.mget(index=alias, ids=list(expected))
+                            response = getattr(response, "body", response)
+                            docs = response.get("docs", [])
+                            if (len(docs) != len(expected) or any(
+                                not doc.get("found") or doc.get("_index") != backing
+                                or doc.get("_source") != expected.get(doc.get("_id"))
+                                for doc in docs
+                            )):
+                                raise RuntimeError("Synthetic market alias record readback failed.")
+                        receipt = {"status": "published", "source_file": review["source"].get("name"),
+                                   "source_sha256": review["source"].get("sha256"),
+                                   "dataset_type": dataset_id, "classification": "synthetic",
+                                   "alias": alias, "backing_index": backing,
+                                   "verified_record_count": review["row_count"]}
+                    else:
+                        receipt = data_gateway.publish_review(client, review)
+                gateway_submissions.add(signature)
+                return receipt
+            except (ApiError, TransportError, RuntimeError, OSError, ValueError) as exc:
+                raise HTTPException(502, f"انتشار تأیید نشد: {str(exc)[:240]}") from None
 
     @app.post("/api/review")
     def review_mapping(request: MappingReview):
@@ -342,6 +617,8 @@ def create_app(client_factory=elasticsearch_client):
 
     @app.post("/api/publish")
     def publish_dataset(request: Approval):
+        from scripts.plan_phase19_migration import load_reviews, plan
+        from scripts.publish_phase19_evidence import REVIEW, publish, records_from
         nonlocal posting_generation
         try:
             dataset_id, document = posting_reviews.get(request.review_id)

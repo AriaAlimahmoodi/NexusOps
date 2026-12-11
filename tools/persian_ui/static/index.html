@@ -38,34 +38,27 @@
       <section id="intake-panel" aria-labelledby="intake-title" hidden>
         <header><h1 id="intake-title">دریافت و انتشار داده</h1></header>
         <form id="intake-form" class="card">
-          <label>نوع داده<select id="schema-id">
-            <option value="phase17-skill-course-v1">نگاشت مهارت و درس</option>
-            <option value="synthetic-job-postings-v1">آگهی‌های شغلی مصنوعی</option>
-          </select></label>
           <h2>دریافت</h2>
           <label for="kind">نوع منبع</label>
-          <select id="kind"><option value="csv">فایل CSV</option><option value="json">فایل JSON</option><option value="api">نشانی API</option></select>
+          <select id="kind"><option value="csv">فایل CSV</option><option value="json">فایل JSON</option><option value="xlsx">فایل Excel</option><option value="pdf">فایل PDF</option><option value="api">نشانی API</option></select>
           <label id="file-label">فایل <input id="file" type="file" accept=".csv" required></label>
           <label id="url-label" hidden>نشانی HTTPS <input id="url" dir="ltr" type="url" maxlength="2048"></label>
           <label id="path-label" hidden>مسیر آرایهٔ رکوردها <small>برای آرایهٔ سطح اول خالی بگذارید</small><input id="records-path" dir="ltr" placeholder="data.items"></label>
           <button type="submit">دریافت و مشاهدهٔ نمونه</button>
+          <small>سقف مشترک هر فایل یا پاسخ API: ۵۰۰ مگابایت (۵۲۴٬۲۸۸٬۰۰۰ بایت).</small>
         </form>
         <p id="intake-status" class="status" role="status" aria-live="polite"></p>
         <details id="raw-preview" class="card" hidden><summary>نمونهٔ دادهٔ دریافت‌شده</summary><pre id="raw-json" dir="ltr"></pre></details>
         <form id="mapping-form" class="card" hidden>
-          <h2>بازبینی نگاشت</h2>
-          <div class="grid">
-            <label>عنوان دیتاست<input id="title" maxlength="120" required></label>
-            <label>شناسهٔ دیتاست<input id="new-id" dir="ltr" pattern="[a-z][a-z0-9_\-]{1,63}" required></label>
-            <label id="skill-label">ستون مهارت<select id="skill" required></select></label>
-            <label id="course-label">ستون درس <small>اختیاری</small><select id="course"></select></label>
-          </div>
-          <button type="submit">پیش‌نمایش نگاشت</button>
+          <h2>تشخیص و بازبینی قرارداد</h2>
+          <pre id="detected-contract" dir="ltr"></pre>
+          <label>شناسهٔ دستهٔ گردآوری<input id="collection-batch" dir="ltr" maxlength="200" required></label>
+          <button type="submit">اعتبارسنجی پیش‌نمایش</button>
         </form>
         <form id="publish-form" class="card" hidden>
           <h2>تأیید و انتشار</h2>
           <pre id="mapped-json" dir="ltr"></pre>
-          <label class="check"><input id="approved" type="checkbox" required> نگاشت، داده و مجوز انتشار این مجموعه را تأیید می‌کنم.</label>
+          <label class="check"><input id="approved" type="checkbox" required> نمونه، نگاشت، مقصد و مجوز انتشار را بررسی و تأیید می‌کنم.</label>
           <button type="submit">انتشار و باز کردن گفت‌وگو</button>
         </form>
       </section>

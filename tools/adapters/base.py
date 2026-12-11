@@ -12,6 +12,7 @@ from typing import Any, Protocol, runtime_checkable
 
 
 RawRecord = Mapping[str, Any]
+MAX_SOURCE_BYTES = 524_288_000
 
 
 @dataclass(frozen=True, slots=True)

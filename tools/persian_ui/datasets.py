@@ -12,10 +12,10 @@ import httpx
 from elasticsearch import BadRequestError
 
 from tools.computational_engine.skill_ids import canonical
+from tools.adapters.base import MAX_SOURCE_BYTES
 
 INDEX = "nexusops_real_dynamic_datasets_v1"
-MAX_BYTES = 2 * 1024 * 1024
-MAX_ROWS = 10_000
+MAX_BYTES = MAX_SOURCE_BYTES
 SCHEMA = "phase17-skill-course-v1"
 DATASET_ID = re.compile(r"[a-z][a-z0-9_-]{1,63}")
 
@@ -25,7 +25,7 @@ def validate_id(dataset_id):
         raise ValueError("شناسه باید ۲ تا ۶۴ نویسهٔ انگلیسی کوچک، عدد، خط تیره یا زیرخط باشد و با حرف شروع شود.")
 
 
-def fetch_api(url):
+def validate_api_url(url):
     try:
         target = urlsplit(url)
         allowed = {host.strip().lower() for host in os.getenv("NEXUSOPS_INGEST_API_HOSTS", "").split(",") if host.strip()}
@@ -36,6 +36,11 @@ def fetch_api(url):
         permitted = False
     if not permitted:
         raise ValueError("نشانی باید HTTPS و دامنه در فهرست مجاز دریافت API باشد.")
+    return target.hostname
+
+
+def fetch_api(url):
+    host = validate_api_url(url)
     try:
         with httpx.Client(timeout=12, follow_redirects=False, trust_env=False) as client:
             with client.stream("GET", url, headers={"Accept": "application/json"}) as response:
@@ -44,11 +49,11 @@ def fetch_api(url):
                 for block in response.iter_bytes(chunk_size=64 * 1024):
                     data.extend(block)
                     if len(data) > MAX_BYTES:
-                        raise ValueError("پاسخ API از ۲ مگابایت بیشتر است.")
+                        raise ValueError("پاسخ API از سقف مشترک ۵۰۰ مگابایت بیشتر است.")
     except httpx.HTTPError as exc:
         detail = f"HTTP {exc.response.status_code}" if isinstance(exc, httpx.HTTPStatusError) else type(exc).__name__
         raise ValueError(f"دریافت API ناموفق بود ({detail}).") from None
-    return bytes(data), target.hostname
+    return bytes(data), host
 
 
 def _json_object(pairs):
@@ -59,8 +64,10 @@ def _json_object(pairs):
 
 
 def intake(payload, kind, *, records_path="", source=None):
-    if not payload or len(payload) > MAX_BYTES:
-        raise ValueError("اندازهٔ داده باید بین ۱ بایت و ۲ مگابایت باشد.")
+    if len(payload) > MAX_BYTES:
+        raise ValueError("اندازهٔ داده از سقف مشترک ۵۰۰ مگابایت بیشتر است.")
+    if not payload:
+        raise ValueError("ورودی رکورد قابل انتشار ندارد.")
     try:
         text = payload.decode("utf-8-sig")
         if kind == "csv":
@@ -81,11 +88,7 @@ def intake(payload, kind, *, records_path="", source=None):
                 raise ValueError("داده باید آرایه‌ای از اشیای JSON باشد.")
     except (UnicodeDecodeError, csv.Error, json.JSONDecodeError, RecursionError):
         raise ValueError("ساختار فایل معتبر نیست. فایل CSV یا JSON با کدگذاری UTF-8 بدهید.") from None
-    if not 0 < len(rows) <= MAX_ROWS:
-        raise ValueError("مجموعه باید بین ۱ تا ۱۰٬۰۰۰ ردیف داشته باشد.")
     columns = sorted({key for row in rows for key in row})
-    if not columns or len(columns) > 128:
-        raise ValueError("داده باید بین ۱ تا ۱۲۸ ستون داشته باشد.")
     return {"rows": rows, "columns": columns, "source": {"kind": kind, "name": source,
             "sha256": hashlib.sha256(payload).hexdigest()}}
 
@@ -137,24 +140,28 @@ def answer_dataset(client, dataset_id, question):
     rows = data["records"]
     count_query = re.search(r"چند\s*(?:ردیف|رکورد)|تعداد\s*(?:ردیف|رکورد)", question)
     top_query = re.search(r"پرتقاضا|پرتکرار|بیشترین\s*تکرار|بیشترین\s*تقاضا", question)
+    parts = []
+    evidence = {}
     if count_query:
-        answer = f"دیتاست «{document['title']}» {len(rows)} ردیف منتشرشده دارد."
-        evidence = {"row_count": len(rows)}
-    elif top_query:
+        parts.append(f"دیتاست «{document['title']}» {len(rows)} ردیف منتشرشده دارد.")
+        evidence["row_count"] = len(rows)
+    if top_query:
         counts = Counter(row["skill"] for row in rows)
         maximum = max(counts.values())
         leaders = sorted(skill for skill, count in counts.items() if count == maximum)
         displayed = leaders[:10]
-        answer = f"در «{document['title']}»، بیشترین فراوانی ثبت‌شده {maximum} از {len(rows)} ردیف است."
-        evidence = {"skills": {}}
+        top_answer = f"در «{document['title']}»، بیشترین فراوانی ثبت‌شده {maximum} از {len(rows)} ردیف است."
+        evidence["skills"] = {}
         for skill in displayed:
             matches = [row for row in rows if row["skill"] == skill]
             courses = sorted({row["course"] for row in matches if row["course"]})
-            answer += f"\n{skill} | درس‌های ثبت‌شده: " + ("، ".join(courses[:5]) if courses else "شاهدی در نگاشت ثبت نشده است.")
+            top_answer += f"\n{skill} | درس‌های ثبت‌شده: " + ("، ".join(courses[:5]) if courses else "شاهدی در نگاشت ثبت نشده است.")
             evidence["skills"][skill] = {"source_rows": [row["source_row"] for row in matches], "courses": courses}
         if len(leaders) > len(displayed):
-            answer += f"\n{len(leaders)} مهارت در بیشترین فراوانی مساوی‌اند. ۱۰ مورد نخست نمایش داده شد."
+            top_answer += f"\n{len(leaders)} مهارت در بیشترین فراوانی مساوی‌اند. ۱۰ مورد نخست نمایش داده شد."
+        parts.append(top_answer)
+    if parts:
+        answer = "\n".join(parts)
     else:
         answer = "برای پاسخ قطعی به این سؤال شواهد کافی نداریم. در این دیتاست می‌توان تعداد ردیف‌ها، مهارت‌های پرتکرار و درس‌های نگاشت‌شدهٔ آن‌ها را بررسی کرد."
-        evidence = {}
     return {"answer": answer, "dataset_id": dataset_id, "source": data["source"], "evidence": evidence}

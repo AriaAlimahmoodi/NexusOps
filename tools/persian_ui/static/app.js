@@ -106,11 +106,12 @@ get("kind").onchange = () => {
   const kind = get("kind").value;
   get("file-label").hidden = kind === "api";
   get("file").required = kind !== "api";
-  get("file").accept = kind === "json" ? ".json" : ".csv";
+  get("file").accept = ({ csv: ".csv", json: ".json,.jsonl", xlsx: ".xlsx", pdf: ".pdf" })[kind] || "";
   get("url-label").hidden = kind !== "api";
   get("url").required = kind === "api";
-  get("path-label").hidden = kind === "csv";
+  get("path-label").hidden = kind !== "api";
 };
+get("kind").onchange();
 
 function invalidateReview() {
   revision++;
@@ -119,8 +120,10 @@ function invalidateReview() {
   get("publish-form").hidden = true;
 }
 
-function status(text) {
-  get("intake-status").textContent = text;
+function status(text, state = "failed") {
+  const target = get("intake-status");
+  target.dataset.state = state;
+  target.textContent = text;
 }
 
 submit("intake-form", async () => {
@@ -128,70 +131,68 @@ submit("intake-form", async () => {
   draftId = null;
   get("mapping-form").hidden = true;
   get("raw-preview").hidden = true;
-  status("در حال دریافت داده…");
+  status("در حال دریافت داده…", "received");
   const kind = get("kind").value;
-  const schema_id = get("schema-id").value;
-  const records_path = kind === "csv" ? "" : get("records-path").value.trim();
+  const records_path = kind === "api" ? get("records-path").value.trim() : "";
   let result;
   if (kind === "api") {
-    result = await request("/api/intake/source", { url: get("url").value.trim(), records_path, schema_id });
+    result = await request("/api/gateway/source", { url: get("url").value.trim(), records_path });
   } else {
     const file = get("file").files[0];
     if (!file) throw new Error("یک فایل انتخاب کنید.");
-    const query = new URLSearchParams({ kind, records_path, filename: file.name, schema_id });
-    result = await request("/api/intake/file?" + query, file, "application/octet-stream");
+    const query = new URLSearchParams({ kind, records_path, filename: file.name });
+    result = await request("/api/gateway/intake?" + query, file, "application/octet-stream");
   }
   draftId = result.draft_id;
-  const postings = schema_id === "synthetic-job-postings-v1";
-  get("new-id").readOnly = postings;
-  if (postings) get("new-id").value = "job_postings_synthetic_iran_ce";
-  get("skill-label").hidden = postings;
-  get("course-label").hidden = postings;
-  get("skill").required = !postings;
-  get("skill").replaceChildren(new Option("ستون را انتخاب کنید", ""));
-  get("course").replaceChildren(new Option("بدون ستون درس", ""));
-  for (const column of result.columns) {
-    get("skill").append(new Option(column, column));
-    get("course").append(new Option(column, column));
-  }
+  if (!get("collection-batch").value) get("collection-batch").value = "ui-" + crypto.randomUUID();
+  get("detected-contract").textContent = JSON.stringify({
+    actual_format: result.actual_format,
+    destination: result.destination_alias,
+    classification: result.classification,
+    mapping: result.mapping,
+    missing_fields: result.missing_fields,
+    conflicting_fields: result.conflicting_fields,
+    candidates: result.diagnostics,
+    extraction_errors: result.extraction_errors,
+  }, null, 2);
   get("raw-json").textContent = JSON.stringify(result.sample, null, 2);
   get("raw-preview").hidden = false;
   get("mapping-form").hidden = false;
-  status(result.row_count + " ردیف دریافت شد. ستون‌های تحلیل را انتخاب کنید.");
+  const unclear = result.inference_status !== "detected";
+  status(result.row_count + " رکورد دریافت شد؛ " + (unclear ? "قرارداد یکتا از محتوا مشخص نشد؛ فیلدهای ناسازگار و مفقود را ببینید. انتشار مسدود است." : "مقصد از محتوای رکوردها تشخیص داده شد."), "received");
 }, status);
 
 get("mapping-form").addEventListener("input", invalidateReview);
 submit("mapping-form", async () => {
   invalidateReview();
   const current = revision;
-  const result = await request("/api/review", {
+  const result = await request("/api/gateway/review", {
     draft_id: draftId,
-    dataset_id: get("new-id").value.trim(),
-    title: get("title").value,
-    skill_field: get("skill").value,
-    course_field: get("course").value,
+    collection_batch: get("collection-batch").value.trim(),
   });
   if (current !== revision) return;
+  if (!result.review_id) {
+    get("mapped-json").textContent = JSON.stringify({ destination: result.destination_alias, mapping: result.mapping, missing_fields: result.missing_fields, conflicting_fields: result.conflicting_fields, errors: result.errors, extraction_errors: result.extraction_errors, sample: result.sample, diagnostics: result.diagnostics }, null, 2);
+    get("publish-form").hidden = true;
+    status("ورودی برای بازبینی نگه داشته شد؛ قرارداد یا نگاشت خطا دارد.", "failed");
+    return;
+  }
   reviewId = result.review_id;
-  get("mapped-json").textContent = JSON.stringify({ mapping: result.mapping, publication_years: result.publication_years, job_fields: result.job_fields, sample: result.sample }, null, 2);
+  get("mapped-json").textContent = JSON.stringify({ format: result.actual_format, dataset_type: result.dataset_type, classification: result.classification, destination_alias: result.destination_alias, backing_index: result.backing_index, row_count: result.row_count, error_count: result.error_count, mapping: result.mapping, sample: result.sample, errors: result.errors }, null, 2);
   get("publish-form").hidden = false;
-  status("نگاشت برای " + result.row_count + " ردیف اعتبارسنجی شد. پیش‌نمایش را تأیید کنید.");
+  status(result.row_count + " ردیف برای بازبینی آماده است. نمونه، نگاشت و مقصد را پیش از تأیید انتشار بررسی کنید.", "ready_for_review");
 }, status);
 
 submit("publish-form", async () => {
   if (!reviewId || !get("approved").checked) return;
-  status("در حال انتشار…");
-  const result = await request("/api/publish", { review_id: reviewId, approved: true });
+  status("در حال انتشار…", "ready_for_review");
+  const result = await request("/api/gateway/publish", { review_id: reviewId, approved: true });
   invalidateReview();
-  get("dataset").value = result.shared_search ? "" : result.dataset_id;
-  get("question").placeholder = result.shared_search
-    ? "مثلاً کدام درس‌ها VHDL آموزش می‌دهند؟"
-    : "مثلاً پرتکرارترین مهارت این دیتاست چیست؟";
-  status(result.row_count + " ردیف با شناسهٔ " + result.dataset_id + " منتشر شد.");
+  get("dataset").value = result.dataset_type;
+  get("question").placeholder = "سؤالی دربارهٔ داده‌های منتشرشده بنویسید";
+  status(result.verified_record_count + " رکورد منتشر و از مقصد بازخوانی شد: " + result.alias + " → " + result.backing_index, "published");
   show("chat");
-  const message = result.shared_search
-    ? "شواهد تأییدشدهٔ این دیتاست در جست‌وجوی مشترک در دسترس است."
-    : "دیتاست «" + result.dataset_id + "» منتشر شد و برای سؤال بعدی انتخاب شده است.";
+  const message = "رسید انتشار: " + result.source_file + "؛ نوع «" + result.dataset_type + "»؛ alias «" + result.alias + "»؛ ایندکس «" + result.backing_index + "»؛ " + result.verified_record_count + " رکورد تأیید شد.";
   addMessage(message, "assistant");
   get("question").focus();
 }, status);

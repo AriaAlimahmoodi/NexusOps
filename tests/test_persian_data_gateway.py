@@ -1,0 +1,491 @@
+from datetime import datetime, timezone
+
+import pytest
+
+from tools.persian_ui import data_gateway as gateway
+
+
+@pytest.mark.parametrize("dataset_id, row, mapping", [
+    ("national_curriculum_catalog", {
+        "program_id": "p1", "major": "CE", "study_level": "bachelor", "course_id": "c1",
+        "course_name": "Networks", "course_category": "required", "credits": "3",
+        "syllabus_text_fa": "متن", "source_document_sha256": "a" * 64,
+    }, {key: key for key in ("program_id", "major", "study_level", "course_id", "course_name",
+                             "course_category", "credits", "syllabus_text_fa", "source_document_sha256")}),
+    ("national_curriculum_program_rules", {
+        "record_type": "program_rule", "program_id": "p1", "degree_level": "phd",
+        "fixed_course_catalog": "false", "source_document_sha256": "b" * 64,
+    }, {key: key for key in ("record_type", "program_id", "degree_level", "fixed_course_catalog",
+                             "source_document_sha256")}),
+    ("course_skill_evidence", {
+        "program_id": "p1", "course_id": "c1", "term_status": "not_stated",
+        "skill_id": "python", "source_phrase": "Python programming",
+    }, {key: key for key in ("program_id", "course_id", "term_status", "skill_id", "source_phrase")}),
+    ("job_postings", {
+        "posting_id": "j1", "job_field": "software", "activation_month": "2026-01",
+        "skills": "python", "skill_count": "1",
+    }, {key: key for key in ("posting_id", "job_field", "activation_month", "skills", "skill_count")}),
+])
+def test_registered_operational_contracts_review_to_server_resolved_alias(dataset_id, row, mapping):
+    result = gateway.review_records(
+        [row], dataset_id=dataset_id, field_mapping=mapping,
+        source={"name": "fixture.csv", "sha256": "c" * 64},
+        collection_batch="gateway-fixture-v1", classification="real",
+    )
+    assert result["status"] == "ready_for_review"
+    assert result["destination_alias"] == gateway.SUPPORTED_DATASETS[dataset_id]
+    assert result["records"][0]["data_classification"] == "real"
+    assert result["records"][0]["collection_batch"] == "gateway-fixture-v1"
+
+
+def test_ambiguous_headers_require_user_confirmation():
+    result = gateway.infer_dataset_type(["program_id"])
+    assert result["status"] == "ambiguous"
+    assert result["dataset_type"] is None
+    assert len(result["candidates"]) > 1
+
+
+def test_unknown_mapping_is_rejected_without_records():
+    with pytest.raises(ValueError, match="outside the registered contract"):
+        gateway.review_records(
+            [{"program_id": "p1"}], dataset_id="course_skill_evidence",
+            field_mapping={"program_id": "unregistered_field"},
+            source={"name": "bad.csv"}, collection_batch="batch", classification="real",
+        )
+
+
+def test_duplicate_submission_keys_remain_in_review():
+    row = {"program_id": "p1", "course_id": "c1", "term_status": "not_stated",
+           "skill_id": "python", "source_phrase": "Python"}
+    result = gateway.review_records(
+        [row, row], dataset_id="course_skill_evidence", field_mapping={key: key for key in row},
+        source={"name": "duplicate.csv"}, collection_batch="batch", classification="real",
+    )
+    assert result["status"] == "failed"
+    assert result["records"] == []
+    assert any(issue["code"] == "DUPLICATE_REFERENCE_KEY" for issue in result["errors"])
+
+
+def test_course_skill_evidence_requires_a_registered_catalog_reference():
+    row = {"program_id": "missing", "course_id": "missing-course", "term_status": "not_stated",
+           "skill_id": "python", "source_phrase": "Python"}
+    reviewed = gateway.review_records(
+        [row], dataset_id="course_skill_evidence", field_mapping={key: key for key in row},
+        source={"name": "evidence.csv"}, collection_batch="batch", classification="real",
+    )
+
+    class Client:
+        def search(self, **kwargs):
+            return {"hits": {"hits": []}}
+
+    issues = gateway.reference_errors(Client(), reviewed)
+    assert issues[0]["code"] == "UNRESOLVED_REFERENCE_KEY"
+
+
+def test_student_outcomes_generic_upload_is_not_published_to_academic2():
+    from scripts.publish_student_outcomes_iran_ce import academic_mapping
+
+    required = {
+        "record_id": "outcome-1", "person_id": "person-1", "record_type": "completed_course",
+        "program_id": "ce-bsc", "degree": "bachelor", "data_classification": "synthetic",
+        "collection_batch": "batch", "generator": "gateway-fixture", "generator_version": "1",
+        "observed_on": "2026-01-01",
+    }
+    active_fields = academic_mapping()["properties"]
+    required.update({field: "test" for field in active_fields if field.endswith("_provenance")})
+    review = gateway.review_academic2_records(
+        [required], field_mapping={field: field for field in required},
+        source={"name": "outcomes.jsonl", "sha256": "a" * 64},
+        collection_batch="batch", columns=list(required),
+    )
+    assert review["status"] == "contract_validated_blocked"
+    assert review["destination_alias"] == "student_outcomes_synthetic_iran_ce"
+    assert review["row_count"] == 1
+    assert review["publication_blocked"]
+
+
+def test_failed_readback_has_no_success_receipt(monkeypatch):
+    row = {"program_id": "p1", "course_id": "c1", "term_status": "not_stated",
+           "skill_id": "python", "source_phrase": "Python"}
+    reviewed = gateway.review_records(
+        [row], dataset_id="course_skill_evidence", field_mapping={key: key for key in row},
+        source={"name": "evidence.csv", "sha256": "d" * 64},
+        collection_batch="batch", classification="real",
+    )
+
+    class Indices:
+        def get_alias(self, name):
+            return {"course_skill_evidence_real__v_test": {"aliases": {name: {}}}}
+
+    class Client:
+        indices = Indices()
+
+        def mget(self, **kwargs):
+            return {"docs": [{"found": False}]}
+
+    monkeypatch.setattr(gateway, "ingest_real_records", lambda *args, **kwargs: {
+        "physical_index": "course_skill_evidence_real__v_test",
+    }, raising=False)
+    # publish_review imports the ingestion function inside its body.
+    import tools.data_ingestion as ingestion
+    monkeypatch.setattr(ingestion, "ingest_real_records", lambda *args, **kwargs: {
+        "physical_index": "course_skill_evidence_real__v_test",
+    })
+    with pytest.raises(RuntimeError, match="readback verification"):
+        gateway.publish_review(Client(), {
+            **reviewed, "collection_batch": "batch",
+            "retrieved_at": datetime.now(timezone.utc).isoformat(),
+        })
+
+
+def test_publisher_receipt_requires_alias_and_record_readback(monkeypatch):
+    row = {"program_id": "p1", "course_id": "c1", "term_status": "not_stated",
+           "skill_id": "python", "source_phrase": "Python"}
+    reviewed = gateway.review_records(
+        [row], dataset_id="course_skill_evidence", field_mapping={key: key for key in row},
+        source={"name": "evidence.csv", "sha256": "e" * 64},
+        collection_batch="batch", classification="real",
+    )
+    alias = gateway.SUPPORTED_DATASETS["course_skill_evidence"]
+    backing = alias + "__v_verified"
+
+    class Client:
+        def __init__(self):
+            self.stored = []
+            self.indices = type("Indices", (), {"get_alias": lambda _, name: {
+                backing: {"aliases": {name: {}}}
+            }})()
+
+        def mget(self, **kwargs):
+            return {"docs": [{"found": True, "_index": backing, "_source": record}
+                              for record in self.stored]}
+
+    import tools.data_ingestion as ingestion
+
+    def fake_ingest(client, dataset_id, records, manifest):
+        client.stored.extend(records)
+        return {"physical_index": backing}
+
+    monkeypatch.setattr(ingestion, "ingest_real_records", fake_ingest)
+    receipt = gateway.publish_review(Client(), {
+        **reviewed, "collection_batch": "batch",
+        "retrieved_at": datetime.now(timezone.utc).isoformat(),
+    })
+    assert receipt["status"] == "published"
+    assert receipt["alias"] == alias
+    assert receipt["backing_index"] == backing
+    assert receipt["source_file"] == "evidence.csv"
+    assert receipt["verified_record_count"] == 1
+
+
+def test_intake_and_duplicate_approval_are_idempotently_rejected(monkeypatch):
+    from fastapi.testclient import TestClient
+    from tools.persian_ui import app as ui
+
+    class ClientContext:
+        class Fake:
+            def search(self, **kwargs):
+                return {"hits": {"hits": [{"_source": {"program_id": "p1", "course_id": "c1"}}]}}
+        def __enter__(self): return self.Fake()
+        def __exit__(self, *_): return False
+
+    monkeypatch.setattr(gateway, "publish_review", lambda client, review: {
+        "status": "published", "source_file": review["source"]["name"],
+        "dataset_type": review["dataset_type"], "alias": review["destination_alias"],
+        "backing_index": "course_skill_evidence_real__v_test",
+        "verified_record_count": review["row_count"],
+    })
+    client = TestClient(ui.create_app(client_factory=ClientContext))
+    payload = ("program_id,course_id,term_status,skill_id,source_phrase\n"
+               "p1,c1,not_stated,python,Python programming\n").encode()
+    intake = client.post("/api/gateway/intake?kind=csv&filename=evidence.csv",
+                         content=payload, headers={"content-type": "application/octet-stream"})
+    assert intake.status_code == 200
+    reviewed = client.post("/api/gateway/review", json={
+        "draft_id": intake.json()["draft_id"], "collection_batch": "app-test-v1",
+    })
+    assert reviewed.status_code == 200
+    approval = {"review_id": reviewed.json()["review_id"], "approved": True}
+    first = client.post("/api/gateway/publish", json=approval)
+    second = client.post("/api/gateway/publish", json=approval)
+    assert first.status_code == 200
+    assert first.json()["verified_record_count"] == 1
+    assert second.status_code == 409
+
+
+def _tiny_pdf(text):
+    from io import BytesIO
+    from pypdf import PdfWriter
+    from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
+
+    writer = PdfWriter()
+    page = writer.add_blank_page(width=612, height=792)
+    font = DictionaryObject({
+        NameObject("/Type"): NameObject("/Font"),
+        NameObject("/Subtype"): NameObject("/Type1"),
+        NameObject("/BaseFont"): NameObject("/Helvetica"),
+    })
+    page[NameObject("/Resources")] = DictionaryObject({
+        NameObject("/Font"): DictionaryObject({NameObject("/F1"): font}),
+    })
+    content = DecodedStreamObject()
+    segments = [line.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+                for line in text.splitlines()]
+    content.set_data(("BT /F1 12 Tf 50 700 Td (" + ") Tj T* (".join(segments) + ") Tj ET").encode())
+    page[NameObject("/Contents")] = writer._add_object(content)
+    output = BytesIO()
+    writer.write(output)
+    return output.getvalue()
+
+
+@pytest.mark.parametrize("kind,payload", [
+    ("csv", b"program_id,course_id,term_status,skill_id,source_phrase\np1,c1,not_stated,python,Python\n"),
+    ("json", b'[{"program_id":"p1","course_id":"c1","term_status":"not_stated","skill_id":"python","source_phrase":"Python"}]'),
+])
+def test_gateway_file_adapters_dispatch_and_infer(kind, payload):
+    from fastapi.testclient import TestClient
+    from tools.persian_ui.app import create_app
+
+    response = TestClient(create_app()).post(
+        f"/api/gateway/intake?kind={kind}&filename=source.{kind}", content=payload,
+        headers={"content-type": "application/octet-stream"},
+    )
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["actual_format"] == kind
+    assert result["dataset_type"] == "course_skill_evidence"
+    assert result["destination_alias"] == gateway.SUPPORTED_DATASETS["course_skill_evidence"]
+
+
+def test_gateway_xlsx_and_pdf_existing_adapters_and_extraction():
+    from io import BytesIO
+    from openpyxl import Workbook
+    from fastapi.testclient import TestClient
+    from tools.persian_ui.app import create_app
+
+    workbook = Workbook()
+    sheet = workbook.active
+    fields = ["program_id", "course_id", "term_status", "skill_id", "source_phrase"]
+    sheet.append(fields)
+    sheet.append(["p1", "c1", "not_stated", "python", "Python"])
+    xlsx = BytesIO()
+    workbook.save(xlsx)
+    client = TestClient(create_app())
+    excel = client.post("/api/gateway/intake?kind=xlsx&filename=source.xlsx", content=xlsx.getvalue(),
+                        headers={"content-type": "application/octet-stream"})
+    assert excel.status_code == 200 and excel.json()["actual_format"] == "xlsx"
+    assert excel.json()["dataset_type"] == "course_skill_evidence"
+
+    pdf = _tiny_pdf("program_id: p1\ncourse_id: c1\nterm_status: not_stated\nskill_id: python\nsource_phrase: Python")
+    response = client.post("/api/gateway/intake?kind=pdf&filename=source.pdf", content=pdf,
+                           headers={"content-type": "application/octet-stream"})
+    assert response.status_code == 200, response.text
+    assert response.json()["actual_format"] == "pdf"
+    assert response.json()["dataset_type"] == "course_skill_evidence"
+    assert not response.json()["extraction_errors"]
+
+    bad_pdf = _tiny_pdf("Unrecognized prose without labeled fields")
+    invalid = client.post("/api/gateway/intake?kind=pdf&filename=unknown.pdf", content=bad_pdf,
+                          headers={"content-type": "application/octet-stream"})
+    assert invalid.status_code == 200
+    review = client.post("/api/gateway/review", json={"draft_id": invalid.json()["draft_id"],
+                                                       "collection_batch": "pdf-test"})
+    assert review.json()["status"] in {"unknown", "ambiguous"}
+    assert review.json()["publication_blocked"]
+
+
+def test_gateway_exact_shared_byte_limit_and_one_byte_over(monkeypatch):
+    from fastapi.testclient import TestClient
+    from tools.persian_ui import app as ui
+
+    monkeypatch.setattr(gateway, "MAX_UPLOAD_BYTES", 10)
+    client = TestClient(ui.create_app())
+    exact = client.post("/api/gateway/intake?kind=csv&filename=exact.csv", content=b"a\n12345678",
+                        headers={"content-type": "application/octet-stream"})
+    over = client.post("/api/gateway/intake?kind=csv&filename=over.csv", content=b"a\n123456789",
+                       headers={"content-type": "application/octet-stream"})
+    assert exact.status_code == 200
+    assert over.status_code == 413
+    monkeypatch.setattr(gateway, "MAX_UPLOAD_BYTES", 524288000)
+    gateway.enforce_byte_budget(524288000)
+    with pytest.raises(ValueError, match="524288000-byte limit"):
+        gateway.enforce_byte_budget(524288001)
+
+
+def test_empty_file_is_in_range_but_has_no_publishable_records():
+    from fastapi.testclient import TestClient
+    from tools.persian_ui.app import create_app
+
+    response = TestClient(create_app()).post("/api/gateway/intake?kind=csv&filename=empty.csv", content=b"",
+                                             headers={"content-type": "application/octet-stream"})
+    assert response.status_code == 422
+    assert "رکورد قابل انتشار ندارد" in response.json()["detail"]
+
+
+def test_gateway_ambiguous_route_keeps_exact_contract_gaps_blocked():
+    from fastapi.testclient import TestClient
+    from tools.persian_ui.app import create_app
+
+    client = TestClient(create_app())
+    upload = client.post("/api/gateway/intake?kind=csv&filename=partial.csv", content=b"program_id\np1\n",
+                         headers={"content-type": "application/octet-stream"})
+    assert upload.status_code == 200
+    assert upload.json()["inference_status"] == "ambiguous"
+    review = client.post("/api/gateway/review", json={"draft_id": upload.json()["draft_id"],
+                                                       "collection_batch": "ambiguous-test"})
+    assert review.json()["publication_blocked"]
+    assert len(review.json()["diagnostics"]) > 1
+    assert all("missing_fields" in item and "conflicting_fields" in item
+               for item in review.json()["diagnostics"])
+
+
+def test_student_outcome_gateway_uses_active_academic2_mapping_and_blocks_generic_publish():
+    from contextlib import AbstractContextManager
+    from types import SimpleNamespace
+    from fastapi.testclient import TestClient
+    from tools.persian_ui.app import create_app
+
+    class ClientContext(AbstractContextManager):
+        def __enter__(self):
+            alias = "student_outcomes_synthetic_iran_ce"
+            client = SimpleNamespace(indices=SimpleNamespace(get_alias=lambda name: {
+                alias + "__v_active": {"aliases": {name: {}}}
+            }))
+            return client
+        def __exit__(self, *_): return False
+
+    row = {
+        "record_id": "outcome-1", "person_id": "person-1", "record_type": "completed_course",
+        "program_id": "ce-bsc", "degree": "bachelor", "data_classification": "synthetic",
+        "collection_batch": "outcomes-batch", "generator": "fixture", "generator_version": "1",
+        "observed_on": "2026-01-01",
+    }
+    payload = __import__("json").dumps([row]).encode()
+    client = TestClient(create_app(client_factory=ClientContext))
+    upload = client.post("/api/gateway/intake?kind=json&filename=outcomes.json", content=payload,
+                         headers={"content-type": "application/octet-stream"})
+    assert upload.status_code == 200, upload.text
+    assert upload.json()["dataset_type"] == "student_outcomes_synthetic_iran_ce"
+    review = client.post("/api/gateway/review", json={"draft_id": upload.json()["draft_id"],
+                                                       "collection_batch": "outcomes-batch"})
+    assert review.status_code == 200
+    assert review.json()["status"] == "contract_validated_blocked"
+    assert review.json()["backing_index"] == "student_outcomes_synthetic_iran_ce__v_active"
+    assert review.json()["publication_blocked"]
+    assert "review_id" not in review.json()
+
+
+def test_gateway_api_adapter_detects_json_and_enforces_shared_response_budget(monkeypatch):
+    from io import BytesIO
+    from fastapi.testclient import TestClient
+    from tools.adapters import api_adapter
+    from tools.persian_ui.app import create_app
+
+    class Response(BytesIO):
+        def __enter__(self): return self
+        def __exit__(self, *_): self.close()
+
+    monkeypatch.setenv("NEXUSOPS_INGEST_API_HOSTS", "api.example.test")
+    monkeypatch.setattr(api_adapter, "MAX_SOURCE_BYTES", 9)
+    payload = b'[{"a":1}]'
+    monkeypatch.setattr(api_adapter, "urlopen", lambda *args, **kwargs: Response(payload))
+    client = TestClient(create_app())
+    exact = client.post("/api/gateway/source", json={"url": "https://api.example.test/items"})
+    assert exact.status_code == 200, exact.text
+    assert exact.json()["actual_format"] == "json"
+    assert exact.json()["row_count"] == 1
+    monkeypatch.setattr(api_adapter, "urlopen", lambda *args, **kwargs: Response(payload + b" "))
+    over = client.post("/api/gateway/source", json={"url": "https://api.example.test/items"})
+    assert over.status_code == 413
+
+
+def test_gateway_api_envelope_streams_more_than_10000_records(monkeypatch):
+    import json
+    from io import BytesIO
+    from fastapi.testclient import TestClient
+    from tools.adapters import api_adapter
+    from tools.persian_ui.app import create_app
+
+    class Response(BytesIO):
+        def __enter__(self): return self
+        def __exit__(self, *_): self.close()
+
+    monkeypatch.setenv("NEXUSOPS_INGEST_API_HOSTS", "api.example.test")
+    body = (b'{"data":{"items":[' + b",".join(
+        json.dumps({"row_id": number}, separators=(",", ":")).encode()
+        for number in range(10_001)
+    ) + b"]}}")
+    monkeypatch.setattr(api_adapter, "urlopen", lambda *args, **kwargs: Response(body))
+    monkeypatch.setattr(api_adapter, "MAX_SOURCE_BYTES", 524288000)
+    response = TestClient(create_app()).post(
+        "/api/gateway/source", json={"url": "https://api.example.test/items", "records_path": "data.items"}
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["row_count"] == 10_001
+
+
+def test_gateway_100k_synthetic_market_upload_reviews_and_publishes_to_fake_target(monkeypatch):
+    import csv
+    import io
+    from contextlib import AbstractContextManager
+    from types import SimpleNamespace
+    from fastapi.testclient import TestClient
+    from tools.persian_ui import app as ui
+    from tools.persian_ui.synthetic_postings import IRAN_CE_POSTINGS_ID, _document_id
+
+    posting = {
+        "posting_id": "seed", "posting_title": "Developer", "job_field": "Software",
+        "country": "IR", "raw_skill_labels": '["Python","پایتون"]',
+        "skills": '["Python","پایتون"]', "skill_count": "2", "activation_month": "2020-12",
+        "time_granularity": "month", "data_classification": "synthetic", "collection_batch": "pilot",
+        "source": "scenario", "generator": "fixture", "generation_version": "1",
+        "observed_at": "2026-12-10T00:00:00Z", "published_at": "2020-12-20",
+        "valid_from": "2020-12-20", "valid_until": "2021-01-03",
+    }
+
+    text = io.StringIO(newline="")
+    writer = csv.DictWriter(text, fieldnames=list(posting))
+    writer.writeheader()
+    for number in range(100_000):
+        writer.writerow({**posting, "posting_id": f"gateway-{number}"})
+    stored = {}
+    backing = IRAN_CE_POSTINGS_ID + "__test"
+
+    class FakeClient:
+        def __init__(self):
+            self.indices = SimpleNamespace(get_alias=lambda name: {
+                backing: {"aliases": {name: {}}}
+            })
+
+        def count(self, index):
+            return {"count": len(stored)}
+
+        def mget(self, index, ids):
+            return {"docs": [{"_id": item, "_index": backing, "found": item in stored,
+                              "_source": stored.get(item)} for item in ids]}
+
+    class ClientContext(AbstractContextManager):
+        def __enter__(self): return FakeClient()
+        def __exit__(self, *_): return False
+
+    def fake_publish(client, dataset_id, document):
+        assert dataset_id == IRAN_CE_POSTINGS_ID
+        for row in document["data"]["stage"].records():
+            stored[_document_id(row)] = row
+
+    monkeypatch.setattr(ui.synthetic_postings, "publish_postings", fake_publish)
+    client = TestClient(ui.create_app(client_factory=ClientContext))
+    intake = client.post("/api/gateway/intake?kind=csv&filename=market.csv",
+                         content=text.getvalue().encode(),
+                         headers={"content-type": "application/octet-stream"})
+    assert intake.status_code == 200, intake.text
+    assert intake.json()["row_count"] == 100_000
+    assert intake.json()["dataset_type"] == IRAN_CE_POSTINGS_ID
+    review = client.post("/api/gateway/review", json={"draft_id": intake.json()["draft_id"],
+                                                       "collection_batch": "pilot"})
+    assert review.status_code == 200, review.text
+    assert review.json()["status"] == "ready_for_review"
+    receipt = client.post("/api/gateway/publish", json={"review_id": review.json()["review_id"],
+                                                         "approved": True})
+    assert receipt.status_code == 200, receipt.text
+    assert receipt.json()["verified_record_count"] == 100_000

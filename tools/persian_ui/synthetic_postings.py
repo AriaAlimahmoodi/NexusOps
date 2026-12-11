@@ -46,36 +46,43 @@ def review_postings(draft, dataset_id, title):
 
 
 def validated_postings(rows, fields):
-    seen = set()
-    for number, row in enumerate(rows, 1):
-        try:
-            if set(row) != fields:
-                raise ValueError("expected exactly the 18 synthetic posting fields")
-            for field in fields - {"skills", "raw_skill_labels", "skill_count"}:
-                if not isinstance(row[field], str) or not row[field].strip():
-                    raise ValueError(f"{field} must be a nonblank string")
-            if row["data_classification"] != "synthetic":
-                raise ValueError("data_classification must be synthetic")
-            posting_id = row["posting_id"].strip()
-            if posting_id in seen:
-                raise ValueError("duplicate posting_id")
-            seen.add(posting_id)
-            dates = {key: _timestamp(row[key]) for key in DATE_FIELDS}
-            if not dates["published_at"] <= dates["valid_from"] < dates["valid_until"]:
-                raise ValueError("expected published_at <= valid_from < valid_until")
-            if row["activation_month"] != dates["valid_from"].strftime("%Y-%m"):
-                raise ValueError("activation_month must match valid_from")
-            supplied_count = row["skill_count"]
-            if (isinstance(supplied_count, bool)
-                    or not isinstance(supplied_count, (int, str))
-                    or not str(supplied_count).isdigit()):
-                raise ValueError("skill_count must be a nonnegative integer")
-            labels = _labels(row["raw_skill_labels"])
-            skills = list(dict.fromkeys(map(canonical, _labels(row["skills"]))))
-            yield {**row, "posting_id": posting_id, "raw_skill_labels": labels,
-                   "skills": skills, "skill_count": len(skills)}
-        except ValueError as exc:
-            raise ValueError(f"Posting row {number}: {exc}") from exc
+    import sqlite3
+
+    seen = sqlite3.connect("")
+    seen.execute("CREATE TABLE posting_ids (posting_id TEXT PRIMARY KEY)")
+    try:
+        for number, row in enumerate(rows, 1):
+            try:
+                if set(row) != fields:
+                    raise ValueError("expected exactly the 18 synthetic posting fields")
+                for field in fields - {"skills", "raw_skill_labels", "skill_count"}:
+                    if not isinstance(row[field], str) or not row[field].strip():
+                        raise ValueError(f"{field} must be a nonblank string")
+                if row["data_classification"] != "synthetic":
+                    raise ValueError("data_classification must be synthetic")
+                posting_id = row["posting_id"].strip()
+                try:
+                    seen.execute("INSERT INTO posting_ids VALUES (?)", (posting_id,))
+                except sqlite3.IntegrityError:
+                    raise ValueError("duplicate posting_id") from None
+                dates = {key: _timestamp(row[key]) for key in DATE_FIELDS}
+                if not dates["published_at"] <= dates["valid_from"] < dates["valid_until"]:
+                    raise ValueError("expected published_at <= valid_from < valid_until")
+                if row["activation_month"] != dates["valid_from"].strftime("%Y-%m"):
+                    raise ValueError("activation_month must match valid_from")
+                supplied_count = row["skill_count"]
+                if (isinstance(supplied_count, bool)
+                        or not isinstance(supplied_count, (int, str))
+                        or not str(supplied_count).isdigit()):
+                    raise ValueError("skill_count must be a nonnegative integer")
+                labels = _labels(row["raw_skill_labels"])
+                skills = list(dict.fromkeys(map(canonical, _labels(row["skills"]))))
+                yield {**row, "posting_id": posting_id, "raw_skill_labels": labels,
+                       "skills": skills, "skill_count": len(skills)}
+            except ValueError as exc:
+                raise ValueError(f"Posting row {number}: {exc}") from exc
+    finally:
+        seen.close()
 def _batches(records):
     records = iter(records)
     while batch := list(islice(records, 200)):

@@ -59,7 +59,8 @@ def test_preview_and_review_keep_postings_and_legacy_compatible(monkeypatch):
                           "skill_field": "skill", "course_field": "course"})
     assert reviewed.status_code == 200
     assert reviewed.json()["sample"] == [{"source_row": 1, "skill": "python", "course": "Intro"}]
-    assert datasets.MAX_BYTES == 2097152 and datasets.MAX_ROWS == 10000
+    assert datasets.MAX_BYTES == 524288000
+    assert not hasattr(datasets, "MAX_ROWS")
 
 
 @pytest.mark.parametrize("corrupt", [False, True, "bulk"])

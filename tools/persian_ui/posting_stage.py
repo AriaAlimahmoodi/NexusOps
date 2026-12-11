@@ -8,11 +8,11 @@ from tempfile import TemporaryFile
 from threading import BoundedSemaphore, Lock
 from weakref import finalize
 
+from tools.adapters.base import MAX_SOURCE_BYTES
 from tools.dataset_registry import canonical_mapping
 from tools.persian_ui.synthetic_postings import IRAN_CE_POSTINGS_ID, SCHEMA, validated_postings
 
-MAX_ROWS = 100_000
-MAX_BYTES = 128 * 1024 * 1024
+MAX_BYTES = MAX_SOURCE_BYTES
 _SLOTS = BoundedSemaphore(4)
 
 
@@ -53,30 +53,57 @@ class PostingStage:
         fields = set(canonical_mapping(IRAN_CE_POSTINGS_ID)["properties"])
         self.columns = sorted(fields)
         self.source = source
-        digest = hashlib.sha256()
-        size = 0
         with io.TextIOWrapper(raw, encoding="utf-8-sig", newline="") as stream:
             reader = csv.DictReader(stream, strict=True)
             if set(reader.fieldnames or ()) != fields or len(reader.fieldnames) != len(fields):
                 raise ValueError("Expected 18 unique synthetic posting columns.")
-            for row in validated_postings(reader, fields):
-                self.count += 1
-                if self.count > MAX_ROWS:
-                    raise ValueError("Synthetic posting CSV exceeds 100,000 rows.")
-                line = (json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n").encode()
-                size += len(line)
-                if size > MAX_BYTES:
-                    raise ValueError("Validated posting records exceed the staging byte limit.")
-                self._file.write(line)
-                digest.update(line)
-                self.years[row["published_at"][:4]] += 1
-                self.job_fields[row["job_field"]] += 1
-                if len(self.sample) < 5:
-                    self.sample.append(row)
+            self._spool(validated_postings(reader, fields))
+
+    @classmethod
+    def from_records(cls, records, source):
+        stage = cls()
+        try:
+            fields = set(canonical_mapping(IRAN_CE_POSTINGS_ID)["properties"])
+            columns = set(getattr(records, "columns", ()))
+            if not columns and hasattr(records, "sample") and records.sample:
+                columns = set(records.sample[0])
+            if columns != fields:
+                raise ValueError("Expected the registered 18-field synthetic posting contract.")
+            stage.columns = sorted(fields)
+            stage.source = source
+            stage._spool(validated_postings(records, fields))
+            if not stage.count:
+                raise ValueError("Input contains no publishable records.")
+            stage._file.flush()
+            stage.digest = stage._content_digest()
+            return stage
+        except BaseException:
+            stage._cleanup()
+            raise
+
+    def _spool(self, rows):
+        digest = hashlib.sha256()
+        for row in rows:
+            self.count += 1
+            line = (json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n").encode()
+            self._file.write(line)
+            digest.update(line)
+            self.years[row["published_at"][:4]] += 1
+            self.job_fields[row["job_field"]] += 1
+            if len(self.sample) < 5:
+                self.sample.append(row)
         if not self.count:
-            raise ValueError("Expected at least one posting.")
+            raise ValueError("Input contains no publishable records.")
         self._file.flush()
         self.digest = digest.hexdigest()
+
+    def _content_digest(self):
+        digest = hashlib.sha256()
+        with self._lock:
+            self._file.seek(0)
+            for line in self._file:
+                digest.update(line)
+        return digest.hexdigest()
 
     def records(self):
         with self._lock:

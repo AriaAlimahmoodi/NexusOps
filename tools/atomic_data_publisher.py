@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import threading
 import uuid
+import sqlite3
 from collections.abc import Iterable, Mapping
 from typing import Any
 
@@ -137,9 +138,11 @@ def ingest_real_records_atomically(
 
     if dataset_id in {"curriculum_catalog", "course_skill_evidence", "university_courses",
                       "university_graduates", "course_graduate_records"}:
-        records = list(records)
-        for record in records:
-            validate_record(record)
+        def validated_stream(source):
+            for record in source:
+                validate_record(record)
+                yield record
+        records = validated_stream(records)
 
     manifest_issues = _manifest_issues(manifest)
     if manifest_issues:
@@ -161,6 +164,8 @@ def ingest_real_records_atomically(
         previous_index = _current_alias_target(client, target_alias)
         staging_index = f"{target_alias}__v_{uuid.uuid4().hex[:16]}"
         published = False
+        keys_db = sqlite3.connect("")
+        keys_db.execute("CREATE TABLE seen_ids (identity TEXT PRIMARY KEY)")
 
         try:
             if previous_index:
@@ -194,7 +199,6 @@ def ingest_real_records_atomically(
                 )
                 base_count = 0
 
-            seen_ids: set[str] = set()
             actions: list[dict[str, Any]] = []
             processed = 0
             indexed = 0
@@ -258,7 +262,9 @@ def ingest_real_records_atomically(
                 document_id = "::".join(
                     str(value).strip() for value in identity_values
                 )
-                if document_id in seen_ids:
+                try:
+                    keys_db.execute("INSERT INTO seen_ids(identity) VALUES (?)", (document_id,))
+                except sqlite3.IntegrityError:
                     error = ValueError(
                         f"Duplicate document identity '{document_id}' in collection batch."
                     )
@@ -269,7 +275,6 @@ def ingest_real_records_atomically(
                         "message": str(error),
                     }]
                     raise error
-                seen_ids.add(document_id)
 
                 actions.append({
                     "_op_type": "index",
@@ -335,6 +340,7 @@ def ingest_real_records_atomically(
                 "previous_version_retained": previous_index is not None,
             }
         finally:
+            keys_db.close()
             if not published:
                 # The alias API may have completed even if its response was lost.
                 # Confirm the live target before considering candidate cleanup.

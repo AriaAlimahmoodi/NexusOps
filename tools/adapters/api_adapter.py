@@ -6,6 +6,7 @@ pagination, and JSON envelope extraction. It emits raw JSON objects only.
 from __future__ import annotations
 
 import io
+import hashlib
 import json
 import time
 from collections.abc import Iterator, Mapping
@@ -15,12 +16,202 @@ from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
 from typing import Any
 
-from tools.adapters.base import SourceSpec
+from tools.adapters.base import MAX_SOURCE_BYTES, SourceSpec
 from tools.adapters.json_adapter import JSONSourceError, _iter_json_array, _iter_json_lines
 
 
 class APISourceError(ValueError):
     """Raised when an HTTP API source cannot be read as raw records."""
+
+
+class _ByteBudget:
+    def __init__(self):
+        self.size = 0
+        self.digest = hashlib.sha256()
+
+    def consume(self, block: bytes) -> None:
+        self.size += len(block)
+        if self.size > MAX_SOURCE_BYTES:
+            raise APISourceError("API response exceeds the shared 500 MiB byte limit.")
+        self.digest.update(block)
+
+    def receipt(self) -> dict[str, Any]:
+        return {"bytes": self.size, "sha256": self.digest.hexdigest()}
+
+
+class _BoundedRawReader(io.RawIOBase):
+    """Incrementally meter API response bytes while existing parsers consume them."""
+    def __init__(self, response: Any, budget: _ByteBudget):
+        self.response = response
+        self.budget = budget
+
+    def readable(self) -> bool:
+        return True
+
+    def readinto(self, buffer: Any) -> int:
+        remaining = MAX_SOURCE_BYTES - self.budget.size
+        block = self.response.read(min(len(buffer), max(1, remaining + 1)))
+        if not block:
+            return 0
+        self.budget.consume(block)
+        buffer[:len(block)] = block
+        return len(block)
+
+
+class _JSONCursor:
+    """Small-buffer cursor for extracting one JSON array from an envelope."""
+    def __init__(self, stream: Any, chunk_size: int = 65536):
+        self.stream = stream
+        self.chunk_size = chunk_size
+        self.buffer = ""
+        self.position = 0
+        self.eof = False
+        self.decoder = json.JSONDecoder()
+
+    def _fill(self) -> None:
+        if self.position:
+            self.buffer = self.buffer[self.position:]
+            self.position = 0
+        block = self.stream.read(self.chunk_size)
+        if block:
+            self.buffer += block
+        else:
+            self.eof = True
+
+    def _peek(self) -> str:
+        while self.position >= len(self.buffer) and not self.eof:
+            self._fill()
+        return self.buffer[self.position] if self.position < len(self.buffer) else ""
+
+    def whitespace(self) -> None:
+        while self._peek() and self._peek().isspace():
+            self.position += 1
+
+    def take(self, expected: str) -> None:
+        self.whitespace()
+        if self._peek() != expected:
+            raise APISourceError(f"Invalid JSON API envelope; expected '{expected}'.")
+        self.position += 1
+
+    def decode(self) -> Any:
+        self.whitespace()
+        while True:
+            try:
+                value, end = self.decoder.raw_decode(self.buffer, self.position)
+                self.position = end
+                return value
+            except json.JSONDecodeError as exc:
+                if self.eof:
+                    raise APISourceError(f"Invalid JSON API envelope: {exc.msg}.") from exc
+                self._fill()
+
+    def skip_value(self) -> None:
+        self.whitespace()
+        first = self._peek()
+        if not first:
+            raise APISourceError("Invalid JSON API envelope; expected a value.")
+        if first == '"':
+            self.decode()
+            return
+        if first in "[{":
+            depth = 0
+            quoted = False
+            escaped = False
+            while True:
+                char = self._peek()
+                if not char:
+                    raise APISourceError("Invalid JSON API envelope; unterminated value.")
+                self.position += 1
+                if quoted:
+                    if escaped:
+                        escaped = False
+                    elif char == "\\":
+                        escaped = True
+                    elif char == '"':
+                        quoted = False
+                elif char == '"':
+                    quoted = True
+                elif char in "[{":
+                    depth += 1
+                elif char in "]}":
+                    depth -= 1
+                    if depth == 0:
+                        return
+
+        while self._peek() and self._peek() not in ",]} \t\r\n":
+            self.position += 1
+
+    def seek(self, path: list[str]) -> None:
+        if not path:
+            return
+        self.whitespace()
+        if self._peek() == "{":
+            self.position += 1
+            self.whitespace()
+            if self._peek() == "}":
+                raise APISourceError("Configured records_path does not exist.")
+            while True:
+                key = self.decode()
+                if not isinstance(key, str):
+                    raise APISourceError("Invalid JSON API envelope object key.")
+                self.take(":")
+                if key == path[0]:
+                    self.seek(path[1:])
+                    return
+                self.skip_value()
+                self.whitespace()
+                separator = self._peek()
+                self.position += 1
+                if separator == "}":
+                    raise APISourceError("Configured records_path does not exist.")
+                if separator != ",":
+                    raise APISourceError("Invalid JSON API envelope object separator.")
+        elif self._peek() == "[" and path[0].isdigit():
+            self.position += 1
+            target = int(path[0])
+            for index in range(target + 1):
+                self.whitespace()
+                if self._peek() in "]":
+                    raise APISourceError("Configured records_path does not exist.")
+                if index == target:
+                    self.seek(path[1:])
+                    return
+                self.skip_value()
+                self.whitespace()
+                separator = self._peek()
+                self.position += 1
+                if separator != ",":
+                    raise APISourceError("Configured records_path does not exist.")
+        else:
+            raise APISourceError("Configured records_path does not exist.")
+
+    def records(self, path: str) -> Iterator[dict[str, Any]]:
+        self.seek(path.split("."))
+        self.take("[")
+        index = 0
+        self.whitespace()
+        if self._peek() == "]":
+            self.position += 1
+        else:
+            while True:
+                index += 1
+                record = self.decode()
+                if not isinstance(record, Mapping):
+                    raise APISourceError(f"API record at envelope item {index} must be an object.")
+                yield dict(record)
+                self.whitespace()
+                separator = self._peek()
+                self.position += 1
+                if separator == "]":
+                    break
+                if separator != ",":
+                    raise APISourceError("Invalid JSON API records array separator.")
+        # Drain the response so the shared budget includes trailing envelope data.
+        while not self.eof or self.position < len(self.buffer):
+            if self.position < len(self.buffer):
+                self.position = len(self.buffer)
+            elif not self.eof:
+                self._fill()
 
 
 class APISourceAdapter:
@@ -31,6 +222,7 @@ class APISourceAdapter:
         "headers", "timeout", "mode", "encoding", "chunk_size", "method",
         "body", "content_type", "retries", "retry_backoff_seconds",
         "retry_statuses", "retry_post", "pagination", "records_path",
+        "source_receipt",
     })
     _DEFAULT_RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
 
@@ -104,10 +296,17 @@ class APISourceAdapter:
         raise APISourceError("API source request failed after retry attempts.")
 
     def _read_stream(
-        self, response: Any, *, mode: str, encoding: str, chunk_size: int
+        self, response: Any, *, mode: str, encoding: str, chunk_size: int,
+        budget: _ByteBudget,
     ) -> Iterator[dict[str, Any]]:
         with response:
-            with io.TextIOWrapper(response, encoding=encoding, newline="") as stream:
+            buffered = io.BufferedReader(_BoundedRawReader(response, budget))
+            if mode == "auto":
+                probe = buffered.peek(8192).lstrip()
+                if probe.startswith(b"\xef\xbb\xbf"):
+                    probe = probe[3:].lstrip()
+                mode = "array" if probe.startswith(b"[") else "jsonl"
+            with io.TextIOWrapper(buffered, encoding=encoding, newline="") as stream:
                 try:
                     if mode == "jsonl":
                         yield from _iter_json_lines(stream)
@@ -122,10 +321,10 @@ class APISourceAdapter:
 
     def _read_page(
         self, response: Any, *, encoding: str, records_path: str,
-        next_url_path: str | None,
+        next_url_path: str | None, budget: _ByteBudget,
     ) -> tuple[list[dict[str, Any]], Any]:
         with response:
-            with io.TextIOWrapper(response, encoding=encoding, newline="") as stream:
+            with io.TextIOWrapper(_BoundedRawReader(response, budget), encoding=encoding, newline="") as stream:
                 try:
                     document = json.load(stream)
                 except json.JSONDecodeError as exc:
@@ -154,6 +353,10 @@ class APISourceAdapter:
         if not isinstance(source, SourceSpec):
             raise TypeError("source must be a SourceSpec instance.")
         options = source.options
+        budget = _ByteBudget()
+        receipt = options.get("source_receipt")
+        if receipt is not None and not isinstance(receipt, dict):
+            raise ValueError("API source_receipt must be a dictionary.")
         unknown = set(options) - self._SUPPORTED_OPTIONS
         if unknown:
             raise ValueError(f"Unsupported API source option(s): {sorted(unknown)}.")
@@ -172,8 +375,8 @@ class APISourceAdapter:
         if isinstance(timeout, bool) or not isinstance(timeout, Real) or timeout <= 0:
             raise ValueError("API timeout must be a positive number.")
         mode = options.get("mode", "jsonl")
-        if not isinstance(mode, str) or mode not in {"jsonl", "array"}:
-            raise ValueError("API mode must be 'jsonl' or 'array'.")
+        if not isinstance(mode, str) or mode not in {"jsonl", "array", "auto"}:
+            raise ValueError("API mode must be 'jsonl', 'array', or 'auto'.")
         encoding = options.get("encoding", "utf-8-sig")
         if not isinstance(encoding, str) or not encoding.strip():
             raise ValueError("API encoding must be a non-empty string.")
@@ -228,7 +431,7 @@ class APISourceAdapter:
         if pagination is not None:
             if not records_path:
                 raise ValueError("API pagination requires records_path.")
-            if mode != "array":
+            if mode not in {"array", "auto"}:
                 raise ValueError("API pagination and envelope extraction require mode='array'.")
             if strategy == "page":
                 allowed = {"strategy", "page_param", "start_page", "max_pages",
@@ -267,7 +470,7 @@ class APISourceAdapter:
             else:
                 raise ValueError("API pagination strategy must be 'page' or 'next_url'.")
         elif records_path is not None:
-            if mode != "array":
+            if mode not in {"array", "auto"}:
                 raise ValueError("API records_path requires mode='array'.")
             if method == "POST" and not isinstance(options.get("body"), (Mapping, list)):
                 raise ValueError("API POST body must be a JSON object or array.")
@@ -282,15 +485,18 @@ class APISourceAdapter:
                 retry_allowed=retry_allowed,
             )
             if records_path is not None:
-                records, _ = self._read_page(
-                    response, encoding=encoding, records_path=records_path,
-                    next_url_path=None,
-                )
-                yield from records
+                with response:
+                    with io.TextIOWrapper(
+                        _BoundedRawReader(response, budget), encoding=encoding, newline=""
+                    ) as stream:
+                        yield from _JSONCursor(stream, chunk_size).records(records_path)
             else:
                 yield from self._read_stream(
-                    response, mode=mode, encoding=encoding, chunk_size=chunk_size
+                    response, mode=mode, encoding=encoding, chunk_size=chunk_size,
+                    budget=budget,
                 )
+            if receipt is not None:
+                receipt.update(budget.receipt())
             return
 
         current_url = source.uri
@@ -314,14 +520,18 @@ class APISourceAdapter:
             )
             records, next_url = self._read_page(
                 response, encoding=encoding, records_path=records_path,
-                next_url_path=next_path,
+                next_url_path=next_path, budget=budget,
             )
             yield from records
             if strategy == "page":
                 if len(records) < page_size:
+                    if receipt is not None:
+                        receipt.update(budget.receipt())
                     return
             else:
                 if not next_url:
+                    if receipt is not None:
+                        receipt.update(budget.receipt())
                     return
                 resolved = urljoin(current_url, next_url)
                 self._validate_url(resolved)
@@ -330,6 +540,8 @@ class APISourceAdapter:
                         "API pagination next URL must remain on the original origin."
                     )
                 current_url = resolved
+        if receipt is not None:
+            receipt.update(budget.receipt())
         raise APISourceError(
             f"API pagination exceeded the configured max_pages limit ({max_pages})."
         )
