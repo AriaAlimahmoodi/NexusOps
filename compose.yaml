@@ -119,7 +119,7 @@ services:
   ui:
     restart: unless-stopped
     <<: *app
-    command: ["python", "-m", "scripts.run_persian_ui", "--host", "0.0.0.0", "--port", "8018", "--workers", "2"]
+    command: ["python", "-m", "scripts.run_persian_ui", "--host", "0.0.0.0", "--port", "8018", "--workers", "1"]
     depends_on:
       n8n:
         condition: service_healthy

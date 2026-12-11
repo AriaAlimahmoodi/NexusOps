@@ -3,7 +3,7 @@ import re
 from typing import Any
 
 from config import get_serving_elasticsearch_client as get_elasticsearch_client
-from tools.dataset_registry import get_dataset_index, list_registered_datasets
+from tools.dataset_registry import get_dataset_index, get_dataset_profile, list_registered_datasets
 
 
 # ============================================================
@@ -44,6 +44,14 @@ INDEX_FIELDS = {
         "course_name",
         "skill",
     ],
+    "national_curriculum_catalog": [
+        "course_id", "course_name", "course_name_fa", "course_name_en",
+        "specialization_fa", "syllabus_text_fa",
+    ],
+    "national_curriculum_program_rules": [
+        "program_id", "program_name_fa", "degree_level",
+        "course_selection_rule", "credits_note",
+    ],
 }
 
 
@@ -57,7 +65,7 @@ ENTITY_PATTERNS = {
         re.IGNORECASE,
     ),
     "course_id": re.compile(
-        r"\b(?:SYN(?:-[A-Z0-9]+)+-)?C\d{3,}\b",
+        r"\b(?:NCE-MSC-[A-Z0-9_]+-P\d{3}|CSE-\d{3}|(?:SYN(?:-[A-Z0-9]+)+-)?C\d{3,})\b",
         re.IGNORECASE,
     ),
 }
@@ -588,6 +596,10 @@ This tool performs document retrieval, not analytical aggregation.
             ):
                 continue
 
+            profile = get_dataset_profile(dataset_id)
+            supported = profile.get("supported_classifications")
+            if supported and data_classification not in supported:
+                continue
             index = get_dataset_index(dataset_id, data_classification)
 
             if not es.indices.exists(index=index):
