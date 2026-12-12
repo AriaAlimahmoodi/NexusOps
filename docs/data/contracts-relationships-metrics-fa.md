@@ -91,3 +91,7 @@ erDiagram
 ```powershell
 python -m pytest -q tests/test_data_layer_reference_case.py
 ```
+
+## Course alignment indicators
+
+Formal Alignment (`observed_alignment_percent`) is retired because the operational datasets lack the formal course-skill verification it requires. Documented Content Alignment (`documented_content_alignment`) remains available from documented syllabus evidence. GapPriority 2.6.0 and 1.0.0 retain their existing formulas and evidence requirements.

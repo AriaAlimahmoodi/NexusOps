@@ -33,13 +33,6 @@ def alignment_summary(report):
         groups[key].append(row)
     result = []
     for key, rows in sorted(groups.items(), key=lambda item: repr(item[0])):
-        eligible = [row for row in rows if row["status"] == "computed"
-                    and row["observed_alignment_percent"] is not None]
-        ranked = sorted(eligible, key=lambda row: (-row["observed_alignment_percent"], row["course_id"]))
-        ranked_rows = [{field: row[field] for field in (
-            "course_id", "course_name", "observed_alignment_percent", "documented_skills",
-            "postings_by_course_skill", "course_evidence", "market_review_reference")}
-            for row in ranked]
         review = []
         for row in rows:
             unmatched = sorted(skill for skill, count in row["postings_by_course_skill"].items()
@@ -66,7 +59,7 @@ def alignment_summary(report):
             "total_postings": rows[0]["total_postings"],
             "assessable_postings": rows[0]["assessable_postings"],
             "status_counts": dict(Counter(row["status"] for row in rows)),
-            "ranked_courses": ranked_rows, "review_items": review,
+            "review_items": review,
         })
     return {"metric_version": report["metric_version"], "scopes": result}
 

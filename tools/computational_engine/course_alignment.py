@@ -130,7 +130,7 @@ def evaluate(courses, postings, market_reviews=(), statements=()):
             canonical(item["skill_id"]) for item in supplement
             if item["term_status"] == "undated" and str(item.get("source_phrase") or "").strip()
         }
-        # Approved literal mentions support content comparison, not the formal skill score.
+        # Approved literal mentions support documented content comparison.
         approved_textual_mentions = {
             canonical(item["skill_id"]) for item in supplement
             if item.get("review_status") == "approved"
@@ -147,9 +147,6 @@ def evaluate(courses, postings, market_reviews=(), statements=()):
                        job_fields=sorted(fields[batch]), first_month=min(months[batch], default=None),
                        last_month=max(months[batch], default=None), postings_by_course_skill=counts, documented_skills=sorted(skills),
                        matched_skill_count=matches, documented_skill_count=len(skills))
-            row["observed_alignment_percent"] = (
-                100 * matches / len(skills) if skills and markets.get(batch) else None
-            )
             content_counts = {skill: markets[batch][skill] for skill in sorted(content_skills)} if batch else {}
             content_matches = sum(count > 0 for count in content_counts.values())
             content_status = (

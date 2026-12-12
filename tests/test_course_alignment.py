@@ -12,7 +12,6 @@ def test_alignment_keeps_snapshots_separate_and_counts_unique_skills():
     jobs = [dict(collection_batch=b, skills=s) for b, s in
             [("a", ["python", "python"]), ("a", []), ("b", ["sql"])]]
     a, b = evaluate([course(["python", "net", "python"])], jobs)
-    assert (a["observed_alignment_percent"], b["observed_alignment_percent"]) == (50, 0)
     assert (a["result"], b["result"]) == (None, None)
     assert a["postings_by_course_skill"] == {"net": 0, "python": 1}
     assert a["total_postings"] == 2
@@ -38,7 +37,6 @@ def test_computing_specializations_are_in_scope(major):
     ])
     assert len(rows) == 1
     assert rows[0]["major"] == major
-    assert rows[0]["observed_alignment_percent"] == 100
 
 
 @pytest.mark.parametrize("major", [
@@ -79,7 +77,7 @@ def test_course_evidence_preserves_real_terms_and_returns_null_for_missing(recor
     (["sql"], 0, 0),
     ([], None, None),
 ])
-def test_content_alignment_deduplicates_and_keeps_undated_evidence_out_of_formal_score(
+def test_content_alignment_deduplicates_and_keeps_undated_evidence_out_of_shortfall(
     market_skills, numerator, percentage
 ):
     statements = [
