@@ -269,8 +269,17 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False, pre
     goal = ValidatedGoal(intent, operation)
     stage = "operation"
     try:
+        compatible_operations = {
+            "count": {"count"},
+            "rank": {"group", "metric"},
+            "compare": {"compare", "relationship"},
+            "forecast": {"forecast"},
+            "analysis": {"count", "select", "group", "metric", "relationship", "compare"},
+        }
         if operation not in {"count", "select", "group", "metric", "relationship", "compare", "forecast", "rank"}:
             raise ValueError("unsupported_operation")
+        if operation not in compatible_operations.get(intent, set()):
+            raise ValueError("incompatible_intent_operation")
         if operation == "forecast":
             return replace(goal, status="deferred")
         stage = "source_scope"
@@ -492,7 +501,8 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False, pre
                       "unverified_filter_polarity", "unverified_limit", "metric_not_applicable",
                       "relationship_not_applicable", "missing_projection", "missing_metric", "missing_relationship",
                       "missing_metric_skill", "missing_metric_period", "unsupported_filter_operator",
-                      "unsupported_output_format", "invalid_filters", "missing_ranking_parameters", "missing_goal_span", "unresolved_continuation"}
+                      "unsupported_output_format", "invalid_filters", "missing_ranking_parameters", "missing_goal_span", "unresolved_continuation",
+                      "incompatible_intent_operation"}
         if stage == "phase3_read" and isinstance(exc, ValueError):
             for prefix, diagnostic in (
                 ("Parameters are incompatible", "incompatible_read_parameters"),

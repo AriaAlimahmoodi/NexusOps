@@ -53,8 +53,7 @@ def test_social_slots_are_discarded_before_grounding():
 
     class SocialGateway(ModelGateway):
         def _send(self, url, payload):
-            obj = {"intents": ["capabilities"], "entities": ["assistant topics"], "constraints": [],
-                   "periods": [], "metrics": [], "relationships": []}
+            obj = {"dialogue_acts": ["capabilities"], "goals": [], "reply": "I can help with NexusOps data."}
             return json.dumps({"model":"fixture","message":{"content":json.dumps(obj)}}).encode()
 
     gateway = SocialGateway(LLMSettings("ollama", "http://localhost/v1", "fixture", "", 1))
@@ -578,8 +577,7 @@ def test_gateway_receives_registry_catalog_without_keyword_gate():
             assert '"job_postings"' in prompt
             assert '"classification_span"' in prompt
             return json.dumps({"model": "fixture", "message": {"content": json.dumps({
-                "intents": ["greeting"], "entities": [], "constraints": [], "periods": [],
-                "metrics": [], "relationships": [], "reply": "Welcome."
+                    "dialogue_acts": ["greeting"], "goals": [], "reply": "Welcome."
             })}}).encode()
 
     gateway = Gateway(LLMSettings("ollama", "http://localhost/v1", "fixture", "", 1))

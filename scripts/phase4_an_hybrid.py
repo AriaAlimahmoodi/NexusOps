@@ -30,9 +30,12 @@ GROUP_COUNTS = {"A":30, "B":20, "C":30, "D":25, "F":30, "G":15, "L":25}
 
 def load_fixture():
     raw = FIXTURE.read_bytes()
-    if hashlib.sha256(raw).hexdigest() != DIGEST:
+    # Git's Windows checkout may convert the tracked UTF-8/LF fixture to CRLF.
+    # Hash canonical LF bytes so the frozen semantic content remains verifiable.
+    canonical = raw.replace(b"\r\n", b"\n")
+    if hashlib.sha256(canonical).hexdigest() != DIGEST:
         raise ValueError("Frozen fixture changed; use a new version.")
-    cases = json.loads(raw)["cases"]
+    cases = json.loads(canonical)["cases"]
     if len({c["id"] for c in cases}) != 175:
         raise ValueError("Invalid scenario identities.")
     for group, size in GROUP_COUNTS.items():

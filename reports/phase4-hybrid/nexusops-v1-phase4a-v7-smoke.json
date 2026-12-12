@@ -1,0 +1,246 @@
+{
+  "contract_version": "v7",
+  "dataset": "synthetic_semantic_smoke",
+  "rows": [
+    {
+      "id": "en-count",
+      "request": "Count synthetic job postings that include Python.",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "contract_version": "v7",
+      "structural_valid": true,
+      "intents": [
+        "count",
+        "general"
+      ],
+      "goals": [
+        {
+          "intent": "count",
+          "operation": "select",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Count synthetic job postings that include Python.",
+          "scope": "operational",
+          "classification": "synthetic",
+          "metric": "demand_count",
+          "filters": [
+            {
+              "field": "skills",
+              "operator": "eq",
+              "value": "Python",
+              "evidence": "Python"
+            }
+          ]
+        }
+      ],
+      "validation": [
+        {
+          "status": "needs_clarification",
+          "issue": "incompatible_intent_operation",
+          "planner_ready": false
+        }
+      ],
+      "input_tokens": 3202,
+      "output_tokens": 146
+    },
+    {
+      "id": "fa-negation-time",
+      "request": "شمار آگهی‌های استخدام مصنوعی بدون SQL را در سال ۱۴۰۲ بگو.",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "contract_version": "v7",
+      "structural_valid": true,
+      "intents": [
+        "count",
+        "general"
+      ],
+      "goals": [
+        {
+          "intent": "count",
+          "operation": "select",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "شمار آگهی‌های استخدام مصنوعی بدون SQL را در سال ۱۴۰۲ بگو",
+          "scope": "operational",
+          "classification": "synthetic",
+          "metric": "row_count",
+          "filters": [
+            {
+              "field": "activation_month",
+              "operator": "eq",
+              "value": "1402",
+              "evidence": "سال ۱۴۰۲"
+            },
+            {
+              "field": "skills",
+              "operator": "neq",
+              "value": "SQL",
+              "evidence": "بدون SQL"
+            }
+          ]
+        }
+      ],
+      "validation": [
+        {
+          "status": "needs_clarification",
+          "issue": "incompatible_intent_operation",
+          "planner_ready": false
+        }
+      ],
+      "input_tokens": 3228,
+      "output_tokens": 258
+    },
+    {
+      "id": "en-group",
+      "request": "Group the national course catalog by specialization.",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "contract_version": "v7",
+      "structural_valid": true,
+      "intents": [
+        "analysis",
+        "general"
+      ],
+      "goals": [
+        {
+          "intent": "analysis",
+          "operation": "group",
+          "dataset": "national_curriculum_catalog",
+          "goal_span": "Group the national course catalog by specialization",
+          "scope": "operational",
+          "classification": "real",
+          "metric": "record_count",
+          "fields": [
+            "specialization"
+          ],
+          "sort": "specialization",
+          "order": "asc"
+        }
+      ],
+      "validation": [
+        {
+          "status": "needs_clarification",
+          "issue": "incompatible_read_parameters",
+          "planner_ready": false
+        }
+      ],
+      "input_tokens": 3202,
+      "output_tokens": 126
+    },
+    {
+      "id": "mixed-retrieve",
+      "request": "از national course catalog فقط course_name و specialization رو فهرست کن؛ حداکثر ۵ مورد.",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "contract_version": "v7",
+      "structural_valid": true,
+      "intents": [
+        "forecast",
+        "general"
+      ],
+      "goals": [
+        {
+          "intent": "forecast",
+          "operation": "select",
+          "dataset": "national_curriculum_catalog",
+          "goal_span": "فقط course_name و specialization رو فهرست کن",
+          "scope": "operational",
+          "fields": [
+            "course_name",
+            "specialization"
+          ],
+          "limit": 5,
+          "limit_span": "حداکثر ۵ مورد"
+        }
+      ],
+      "validation": [
+        {
+          "status": "needs_clarification",
+          "issue": "incompatible_intent_operation",
+          "planner_ready": false
+        }
+      ],
+      "input_tokens": 3220,
+      "output_tokens": 141
+    },
+    {
+      "id": "fa-multigoal",
+      "request": "تعداد آگهی‌های استخدامی synthetic را بگو و دوره‌های catalog ملی را بر حسب specialization گروه‌بندی کن.",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "contract_version": "v7",
+      "structural_valid": true,
+      "intents": [
+        "count",
+        "general"
+      ],
+      "goals": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "تعداد آگهی‌های استخدامی synthetic",
+          "scope": "operational",
+          "classification": "synthetic",
+          "metric": "row_count"
+        },
+        {
+          "intent": "count",
+          "operation": "group",
+          "dataset": "national_curriculum_catalog",
+          "goal_span": "دوره‌های catalog ملی بر حسب specialization",
+          "scope": "operational",
+          "classification": "real",
+          "fields": [
+            "specialization"
+          ],
+          "sort": "specialization",
+          "order": "asc"
+        }
+      ],
+      "validation": [
+        {
+          "status": "ready",
+          "issue": null,
+          "planner_ready": true
+        },
+        {
+          "status": "needs_clarification",
+          "issue": "incompatible_intent_operation",
+          "planner_ready": false
+        }
+      ],
+      "input_tokens": 3238,
+      "output_tokens": 258
+    },
+    {
+      "id": "en-metric",
+      "request": "Which publication year had the largest number of synthetic job postings?",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "contract_version": "v7",
+      "structural_valid": true,
+      "intents": [
+        "analysis",
+        "general"
+      ],
+      "goals": [
+        {
+          "intent": "analysis",
+          "operation": "metric",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "publication_years",
+          "scope": "operational",
+          "metric": "peak_year"
+        }
+      ],
+      "validation": [
+        {
+          "status": "needs_clarification",
+          "issue": "invalid_source_scope",
+          "planner_ready": false
+        }
+      ],
+      "input_tokens": 3206,
+      "output_tokens": 101
+    }
+  ]
+}

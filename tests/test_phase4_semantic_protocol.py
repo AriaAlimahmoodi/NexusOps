@@ -20,15 +20,45 @@ def envelope(content, reason="stop"):
     return {"model":"fixture","done_reason":reason,"message":{"content":content}}
 
 def test_common_catalog_json_protocol_and_multigoal_budget():
-    inbound={"intents":["greeting"],"entities":[],"constraints":[],"periods":[],"metrics":[],"relationships":[],"reply":"Hello"}
+    inbound={"dialogue_acts":["greeting"],"goals":[],"reply":"Hello"}
     model=Local(envelope(json.dumps(inbound)))
     assert model.classify("hi").intent=="greeting"
-    assert model.payload["format"]=="json"
+    assert model.payload["format"]["type"]=="object"
+    assert {"dialogue_acts","goals","reply"} <= set(model.payload["format"]["required"])
+    assert model.payload["format"]["additionalProperties"] is False
     assert model.payload["options"]["num_predict"]>=2048
     prompt=model.payload["messages"][0]["content"]
     assert all(token in prompt for token in ("fields_by_role","Relationship catalog","Metric catalog","course_witness","peak_year"))
 
-@pytest.mark.parametrize("result,stage",[(envelope("{","length"),"completion_length"),(envelope("{"),"json_payload"),(envelope("{}"),"top_level_keys")])
+def test_canonical_plan_derives_redundant_intent_and_metric_slots():
+    goal={"intent":"analysis","operation":"metric","dataset":"job_postings_synthetic_iran_ce",
+          "source":None,"goal_span":"Peak publication year of job postings","scope":"operational",
+          "classification":None,"scope_span":None,"classification_span":None,"metric":"peak_year",
+          "relationship":None,"fields":[],"output_fields":[],"keys":[],"sort":None,"order":None,
+          "logic":None,"rank_by":None,"limit":None,"limit_span":None,"format":None,"filters":[],
+          "date_field":None,"date_span":None}
+    inbound={"dialogue_acts":[],"goals":[goal],"reply":None}
+    model=Local(envelope(json.dumps(inbound)))
+    result=model.classify("Peak publication year of job postings")
+    assert result.intents==("analysis",)
+    assert result.metrics==("peak_year",)
+    assert result.goals[0]["metric"]=="peak_year"
+
+def test_groq_uses_same_json_schema_contract():
+    class Groq(ModelGateway):
+        def _send(self,url,payload):
+            self.payload=payload
+            data={"dialogue_acts":["greeting"],"goals":[],"reply":"Hello"}
+            return json.dumps({"model":self.settings.model,"choices":[{"finish_reason":"stop",
+                                "message":{"content":json.dumps(data)}}]}).encode()
+    model=Groq(LLMSettings("groq","https://api.groq.com/openai/v1","qwen/qwen3.8-27b","test",1))
+    assert model.classify("hello").intent=="greeting"
+    response=model.payload["response_format"]
+    assert response["type"]=="json_schema"
+    assert response["json_schema"]["strict"] is False
+    assert response["json_schema"]["schema"]["required"]==["dialogue_acts","goals","reply"]
+
+@pytest.mark.parametrize("result,stage",[(envelope("{","length"),"completion_length"),(envelope("{"),"json_payload"),(envelope("{}"),"dialogue_acts")])
 def test_non_sensitive_validation_stage(result,stage):
     model=Local(result)
     with pytest.raises(ValueError):
@@ -49,3 +79,11 @@ def test_projection_conflict_and_protected_field_never_discarded():
     assert resolve_goal(base|{"fields":["course_name"],"output_fields":[]},question,NOW,None).planner_ready
     assert not resolve_goal(base|{"fields":["course_name"],"output_fields":["course_id"]},question,NOW,None).planner_ready
     assert resolve_goal(base|{"fields":["person_id"],"output_fields":["course_name"]},question,NOW,None).status=="unauthorized"
+
+@pytest.mark.parametrize("intent,operation",[("count","select"),("forecast","count"),("rank","select")])
+def test_incompatible_intent_and_operation_cannot_become_ready(intent,operation):
+    proposal={"intent":intent,"operation":operation,"dataset":CATALOG,
+             "scope":"operational","goal_span":"Count courses"}
+    goal=resolve_goal(proposal,"Count courses",NOW,None)
+    assert not goal.planner_ready
+    assert goal.issue=="incompatible_intent_operation"

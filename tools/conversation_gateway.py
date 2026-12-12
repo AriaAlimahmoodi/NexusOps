@@ -141,8 +141,8 @@ class ModelGateway:
             if values is not None:
                 item["enum"] = values
             return {"type": "array", "items": item, "maxItems": 8}
-        fields = {"intents": array(list(INTENTS)), "entities": array(), "constraints": array(),
-                  "periods": array(), "metrics": array(metrics), "relationships": array(relations)}
+        dialogue_intents = sorted(set(INTENTS) - ANALYTICAL_INTENTS)
+        fields = {"dialogue_acts": array(dialogue_intents)}
         string = {"type": "string", "minLength": 1}
         dataset_ids = list(operational_dataset_ids())
         from tools.dataset_registry import list_registered_datasets, resolve_scope
@@ -188,17 +188,22 @@ class ModelGateway:
                        "with literal evidence from this message. The unchanged operation and dataset come from this "
                        "trusted context. For a new topic, leave continuation absent. Prior query shape: " +
                        json.dumps(context, ensure_ascii=False))
+        # Optional evidence/controls stay optional in the provider schema. Requiring
+        # nullable copies encouraged small local models to invent values for every slot.
+        required_goal_fields = ["intent", "operation", "dataset", "scope", "goal_span"]
+        optional_goal_fields = set(goal_fields) - set(required_goal_fields)
         goal_schema = {"type":"array", "maxItems": 4, "items": {"type":"object", "properties":goal_fields,
-                       "required":["intent","operation","dataset","scope","goal_span"], "additionalProperties":False}}
+                       "required":required_goal_fields, "additionalProperties":False}}
         from tools.conversation_semantics import PROTECTED_IDENTITY_FIELDS as protected_fields
         prompt += (" Supply one goal per requested operation; goal_span is the exact relevant clause. "
                    "dataset is a registry ID. Operational scope is default; source is optional literal wording. "
                    "Reference requires literal source, scope_span and classification_span, plus valid classification. "
                    "Use literal filter values and evidence; eq means inclusion, neq means exclusion. "
-                   "Every constraint must be covered by filter evidence or date_span; never drop exclusions. "
-                   "Entities contain named skills, courses, programs or identifiers, not source labels. "
+                   "Every requested constraint belongs in its goal filter or date_span; never drop exclusions. "
+                   "Filter values and evidence are the entity and constraint evidence; do not repeat them elsewhere. "
                    "Periods use original text, not translated dates. Use published_at for posting publication. "
-                   "Top-level intents must agree with goals. Registry field roles: f=filter, g=group_by, s=sort; "
+                  "Analytical intents belong only in goals; dialogue_acts contains only non-analytical acts. "
+                  "Do not repeat goal data in another property. Registry field roles: f=filter, g=group_by, s=sort; "
                    "all listed fields are selectable. Data contracts: " +
                    json.dumps({d:{"description":c["description"],"classification":c["classification"],
                                    "fields_by_role":{f:"".join(short for role,short in (("filter","f"),("group_by","g"),("sort","s")) if role in spec["roles"])
@@ -214,7 +219,7 @@ class ModelGateway:
                    "For relationship choose the registered relationship ID and one applicable endpoint, not invented join filters. "
                    "Dates are literal user spans, never generated ISO dates. A date range must be one complete source phrase "
                    "including the connector; do not emit date bounds as equality filters. "
-                   "Omit all unused optional keys entirely; do not emit empty strings, zero defaults, or unused rank_by. "
+                   "Omit unspecified optional goal fields. Do not emit empty strings, zero defaults, or unused rank_by. "
                    "Preserve explicit limit with its literal numeric span. "
                    "Emit concise JSON only, including all goals; never copy the schema or provide a reply for analytical turns. ")
         metric_catalog = {key: {"scope": definition.scope, "formula": definition.definition.formula,
@@ -225,18 +230,21 @@ class ModelGateway:
                                 for name in relations for relation in [get_relationship(name)]}
         prompt += " Metric catalog: " + json.dumps(metric_catalog, ensure_ascii=False, separators=(",", ":"))
         prompt += " Relationship catalog: " + json.dumps(relationship_catalog, ensure_ascii=False, separators=(",", ":"))
-        schema = {"type": "object", "properties": {**fields, "goals": goal_schema, "reply": string}, "required": list(fields), "additionalProperties": False}
-        messages = [{"role": "system", "content": prompt + (" Output JSON object with required arrays intents, entities, constraints, periods, metrics, relationships; optional goals array and reply string. " + "Intent labels: " + ",".join(INTENTS) + ". Goal keys: " + json.dumps(list(goal_fields), separators=(",", ":")) + ". Required goal keys: intent,operation,dataset,scope,goal_span. filters are objects {field,operator,value,evidence}. All identifiers are strings; limit is a positive integer, fields/output_fields/keys are string arrays; scope operational/reference, classification real/synthetic, logic and/or, order asc/desc, format table/list/summary. Empty top-level arrays are valid; omit unused goal keys.")},
+        schema = {"type": "object", "properties": {**fields, "goals": goal_schema,
+                  "reply": {"anyOf": [string, {"type": "null"}]}},
+                  "required": [*fields, "goals", "reply"], "additionalProperties": False}
+        messages = [{"role": "system", "content": prompt + (" Return one JSON object with dialogue_acts, goals and reply. dialogue_acts labels: " + ",".join(dialogue_intents) + ". Goal keys: " + json.dumps(list(goal_fields), separators=(",", ":")) + ". Required goal keys: intent,operation,dataset,scope,goal_span. Omit unused optional goal keys; filters are arrays of {field,operator,value,evidence}. All identifiers are strings; limit is a positive integer, fields/output_fields/keys are string arrays, scope operational/reference, classification real/synthetic, logic and/or, order asc/desc, format table/list/summary. Empty arrays are valid.")},
                     {"role": "user", "content": text}]
         native = self.settings.provider == "ollama" and self.settings.base_url.endswith("/v1")
         if native:
             url = self.settings.base_url[:-3] + "/api/chat"
             payload = {"model": self.settings.model, "messages": messages, "stream": False,
-                       "think": False, "format": "json", "options": {"num_predict": 2048, "temperature": 0}}
+                       "think": False, "format": schema, "options": {"num_predict": 2048, "temperature": 0}}
         else:
             url = self.settings.base_url + "/chat/completions"
             payload = {"model": self.settings.model, "messages": messages, "max_tokens": 2048,
-                       "temperature": 0, "response_format": {"type": "json_object"}}
+                       "temperature": 0, "response_format": {"type": "json_schema", "json_schema": {
+                           "name": "nexusops_semantic_request_v7", "strict": False, "schema": schema}}}
         start = monotonic()
         if self.retry_after_seconds > 0:
             self.last_rate_limit = True
@@ -276,36 +284,36 @@ class ModelGateway:
             reply = obj.pop("reply", None)
             if reply is not None and (not isinstance(reply, str) or len(reply) > 4000):
                 raise ValueError()
+            stage = "dialogue_acts"
+            dialogue_acts = obj.pop("dialogue_acts", None)
+            if (not isinstance(dialogue_acts, list) or len(dialogue_acts) > 8 or
+                    any(not isinstance(value, str) or value not in dialogue_intents for value in dialogue_acts)):
+                raise ValueError()
             stage = "goal_shape"
             goals = obj.pop("goals", [])
             if not isinstance(goals, list) or len(goals) > 4 or any(
-                not isinstance(g, dict) or set(g)-set(goal_fields) for g in goals
+                not isinstance(g, dict) or not set(required_goal_fields) <= set(g) or set(g) - set(goal_fields) for g in goals
             ):
                 raise ValueError()
+            for goal in goals:
+                for key in optional_goal_fields:
+                    if key in goal and goal[key] is None:
+                        del goal[key]
             stage = "top_level_keys"
-            if set(obj) != set(fields):
+            if obj:
                 raise ValueError()
-            proposed_intents = obj["intents"]
-            if isinstance(proposed_intents, list) and all(isinstance(v, str) and v in INTENTS for v in proposed_intents):
-                if not ANALYTICAL_INTENTS.intersection(proposed_intents):
-                    obj = {key: obj[key] if key == "intents" else [] for key in fields}
-            for key, spec in fields.items():
-                stage = "slot_" + key
-                values = obj[key]
-                if not isinstance(values, list) or len(values) > 8:
-                    raise ValueError()
-                choices = spec["items"].get("enum")
-                if any(not isinstance(v, str) or not v or len(v) > 160 or
-                       (choices is not None and v not in choices) for v in values):
-                    raise ValueError()
-                if choices is None:
-                    obj[key] = [source_span(text, v) for v in values]
-            intents = tuple(dict.fromkeys(obj["intents"])) or ("unknown",)
+            intents = tuple(dict.fromkeys([*(goal["intent"] for goal in goals), *dialogue_acts])) or ("unknown",)
+            entities = tuple(dict.fromkeys(entry["value"] for goal in goals for entry in goal.get("filters", [])))
+            constraints = tuple(dict.fromkeys([*(entry["evidence"] for goal in goals for entry in goal.get("filters", [])),
+                                               *(goal["date_span"] for goal in goals if goal.get("date_span"))]))
+            periods = tuple(dict.fromkeys(goal["date_span"] for goal in goals if goal.get("date_span")))
+            proposed_metrics = tuple(dict.fromkeys(goal["metric"] for goal in goals if goal.get("metric")))
+            proposed_relationships = tuple(dict.fromkeys(goal["relationship"] for goal in goals if goal.get("relationship")))
             usage = result.get("usage") or {}
             return Classification(intents[0], result["model"], round((monotonic()-start)*1000, 2),
                                   result.get("prompt_eval_count", usage.get("prompt_tokens")),
                                   result.get("eval_count", usage.get("completion_tokens")), intents,
-                                  *(tuple(obj[k]) for k in ("entities", "constraints", "periods", "metrics", "relationships")),
+                                  entities, constraints, periods, proposed_metrics, proposed_relationships,
                                   tuple(goals), reply, self.settings.provider)
         except (ValueError, TypeError, KeyError, IndexError, AttributeError):
             self.last_semantic_error = stage
