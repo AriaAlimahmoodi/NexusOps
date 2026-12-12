@@ -300,6 +300,11 @@ def _plan(request, contract):
     }
 
 
+def validate_read_request(request: ReadRequest) -> None:
+    """Validate a planner handoff without contacting Elasticsearch."""
+    _plan(request, _contract(request))
+
+
 def _eq(name, value):
     return FilterCondition(name, FilterOperator.EQ, value)
 

@@ -82,3 +82,38 @@ def test_natural_metric_handoff():
     assert turn.semantic.metric_versions == (("mean_satisfaction_1_to_5", "1.0.0"),)
     assert turn.semantic.analytical_goals == ("analysis",)
     assert turn.semantic.clarification_reasons
+
+@pytest.mark.parametrize(("text", "condition"), [
+    ("How many job postings mention Python?", "eq"),
+    ("Count job ads without Python during 2024.", "neq"),
+    ("چند آگهی استخدام با Python در ۲۰۲۴ منتشر شد؟", "eq"),
+])
+def test_grounded_count_handoff(text, condition):
+    from types import SimpleNamespace
+    from tools.conversation import Conversation
+    from tools.conversation_gateway import Classification
+
+    class Gateway:
+        def classify(self, text):
+            return Classification("count", "fixture", 0, None, None, ("count",), ("Python",))
+
+    class Access:
+        def execute(self, request):
+            assert request.operation == "counts"
+            return SimpleNamespace(complete=True, status="success", data={"counts": {"0": 20}}, trace_id="fixture")
+
+    turn = Conversation(Gateway(), Access()).respond(text)
+    assert turn.status == "ready"
+    assert turn.handoff.filters[0].operator.value == condition
+    assert turn.semantic.goal_slots[0].filters == turn.handoff.filters
+    assert turn.semantic.classification == "synthetic"
+
+
+def test_personal_identifier_is_not_sent_to_gateway():
+    from tools.conversation import Conversation
+
+    class Gateway:
+        def classify(self, text):
+            pytest.fail("Sensitive identifier was sent to the model")
+
+    assert Conversation(Gateway()).respond("Find student ID ST-000014").status == "unauthorized"

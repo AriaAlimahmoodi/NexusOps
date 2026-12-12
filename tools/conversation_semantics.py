@@ -170,11 +170,56 @@ def named_contracts(text, terms):
             yield identifier
 
 
+def posting_count_plan(message, model, entities, now):
+    """Recognize a bounded, fully consumed posting-count request with one skill."""
+    from tools.analytical_access import ReadRequest, validate_read_request
+    from tools.analytics_engine.models import FilterCondition, FilterOperator as Op
+    from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID
+
+    if not model or tuple(model.intents) != ("count",) or len(entities) != 1:
+        return None
+    entity, = entities
+    if entity.dataset != IRAN_CE_POSTINGS_ID or entity.field != "skills":
+        return None
+    skill = re.escape(entity.source)
+    text = message.strip().rstrip("?؟.").strip()
+    match = re.fullmatch(
+        r"(?:how many|count) (?:job postings|job ads) "
+        r"(?P<operator>mention(?:ing)?|with|without|excluding) " + skill +
+        r"(?: (?:in|during) (?P<period>.+))?", text, re.IGNORECASE)
+    if not match:
+        match = re.fullmatch(
+            r"چند آگهی استخدام (?P<operator>با|بدون) " + skill +
+            r"(?: در (?P<period>.+?))? (?:بود|وجود داشت|منتشر شد)", text, re.IGNORECASE)
+    if not match:
+        return None
+    excluded = match["operator"].casefold() in {"without", "excluding", "بدون"}
+    filters = [FilterCondition("skills", Op.NEQ if excluded else Op.EQ, entity.canonical)]
+    if match["period"]:
+        try:
+            period = interpret_period(match["period"], now)
+        except (ValueError, OverflowError):
+            return None
+        if not period:
+            return None
+        if period.start:
+            filters.append(FilterCondition("published_at", Op.GTE, period.start.isoformat()))
+        if period.end_exclusive:
+            filters.append(FilterCondition("published_at", Op.LT, period.end_exclusive.isoformat()))
+    request = ReadRequest(IRAN_CE_POSTINGS_ID, "count", filters=tuple(filters))
+    validate_read_request(request)
+    return request
+
+
 @dataclass(frozen=True)
 class GoalSlots:
     intent: str
     entity_spans: tuple[str, ...]
     constraint_spans: tuple[str, ...]
+    status: str = "needs_clarification"
+    dataset: str | None = None
+    classification: str | None = None
+    filters: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -196,6 +241,7 @@ class SemanticRequest:
 
     grounded_entities: tuple[GroundedEntity, ...] = ()
     classification: str | None = None
+    filters: tuple = ()
 
     @property
     def unresolved_entities(self):
@@ -207,7 +253,8 @@ class SemanticRequest:
         goals = self.analytical_goals
         if len(goals) != 1:
             return tuple(GoalSlots(goal, (), ()) for goal in goals)
-        return (GoalSlots(goals[0], self.proposed_entities, self.constraint_spans),)
+        return (GoalSlots(goals[0], self.proposed_entities, self.constraint_spans, self.status,
+                          self.dataset, self.classification, self.filters),)
 
     @property
     def clarification_reasons(self):

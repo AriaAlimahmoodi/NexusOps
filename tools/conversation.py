@@ -1,7 +1,7 @@
 """Source-level conversational interface. Instances belong to a trusted caller's session."""
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
-from tools.conversation_semantics import SemanticRequest, ground_entities, explicit_reference, operational_entity_source
+from tools.conversation_semantics import SemanticRequest, ground_entities, explicit_reference, operational_entity_source, posting_count_plan
 import re
 import unicodedata
 from uuid import uuid4
@@ -163,7 +163,8 @@ class Conversation:
 
     def respond(self, raw: str) -> Turn:
         turn = self._respond(raw)
-        semantic = SemanticRequest.from_turn(turn, self.clock())
+        now = self.clock()
+        semantic = SemanticRequest.from_turn(turn, now)
         reference = explicit_reference(raw) if turn.model_call and set(semantic.intents) & {"analysis", "count", "rank", "compare"} else None
         if reference:
             scope, dataset, classification = reference
@@ -190,6 +191,13 @@ class Conversation:
                 grounded = ground_entities(semantic.proposed_entities, dataset, self.access, field=field)
                 semantic = replace(semantic, dataset=dataset, grounded_entities=grounded,
                                    classification=get_operational_contract(dataset)["classification"])
+        if semantic.scope == "operational" and not turn.handoff:
+            plan = posting_count_plan(turn.message.normalized, turn.model_call, semantic.grounded_entities, now)
+            if plan is not None:
+                turn = replace(turn, status="ready", handoff=plan, response=(
+                    "درخواست شمارش آماده است." if turn.message.language == "fa" else "Count request prepared."))
+                metric = () if any(f.operator.value == "neq" for f in plan.filters) else (("demand_count", "1.0.0"),)
+                semantic = replace(semantic, status=turn.status, filters=plan.filters, metric_versions=metric)
         return replace(turn, semantic=semantic)
 
     def _respond(self, raw: str) -> Turn:
@@ -222,6 +230,13 @@ class Conversation:
                 return Turn(self.conversation_id, message, "count", "verified", answer, handoff=request, evidence=result)
             return Turn(self.conversation_id, message, "count", "data_unavailable",
                         "نتیجه تأیید نشد." if fa else "No verified result.", handoff=request)
+        # Identity-specific data access requires a separate authorized local boundary.
+        # Explicitly labeled identifiers must never be included in an external prompt.
+        if re.search(r"(?<!\w)(?:person[_ -]id|student[_ -]id|degree[_ -]episode[_ -]id|"
+                     r"episode[_ -]id|شناسه دانشجو|شماره دانشجویی|شناسه دوره تحصیلی)(?!\w)", key):
+            return Turn(self.conversation_id, message, "analysis", "unauthorized",
+                        "دسترسی به شناسه‌های شخصی فعال نیست." if message.language == "fa" else
+                        "Lookup by personal identifier requires authorized access.")
         model_call = None
         if act is None and self.gateway is not None:
             try:

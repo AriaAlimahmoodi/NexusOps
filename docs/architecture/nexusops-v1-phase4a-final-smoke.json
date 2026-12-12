@@ -1,0 +1,402 @@
+{
+  "initial_smoke": [
+    {
+      "text": "How many job postings mention Python?",
+      "expected": {
+        "status": "ready",
+        "classification": "synthetic",
+        "operator": "eq",
+        "count": 22029
+      },
+      "observed": {
+        "status": "ready",
+        "classification": "synthetic",
+        "operator": "eq",
+        "dates": [],
+        "count": 22029,
+        "read_status": "success",
+        "entities": [
+          "python"
+        ],
+        "metrics": [
+          [
+            "demand_count",
+            "1.0.0"
+          ]
+        ]
+      },
+      "first_status": "ready",
+      "success": true,
+      "model": {
+        "intent": "count",
+        "model": "qwen/qwen3.8-27b",
+        "duration_ms": 1191.84,
+        "input_tokens": 596,
+        "output_tokens": 81,
+        "intents": [
+          "count"
+        ],
+        "entities": [
+          "Python"
+        ],
+        "constraints": [
+          "job postings"
+        ],
+        "periods": [],
+        "metrics": [
+          "record_count"
+        ],
+        "relationships": []
+      }
+    },
+    {
+      "text": "Count job ads without Linux.",
+      "expected": {
+        "status": "ready",
+        "classification": "synthetic",
+        "operator": "neq",
+        "count": 92000
+      },
+      "observed": {
+        "status": "ready",
+        "classification": "synthetic",
+        "operator": "neq",
+        "dates": [],
+        "count": 92000,
+        "read_status": "success",
+        "entities": [
+          "linux"
+        ],
+        "metrics": []
+      },
+      "first_status": "ready",
+      "success": true,
+      "model": {
+        "intent": "count",
+        "model": "qwen/qwen3.8-27b",
+        "duration_ms": 1539.37,
+        "input_tokens": 595,
+        "output_tokens": 81,
+        "intents": [
+          "count"
+        ],
+        "entities": [
+          "Linux"
+        ],
+        "constraints": [
+          "without Linux"
+        ],
+        "periods": [],
+        "metrics": [
+          "record_count"
+        ],
+        "relationships": []
+      }
+    },
+    {
+      "text": "چند آگهی استخدام با Python در ۲۰۲۴ منتشر شد؟",
+      "expected": {
+        "status": "ready",
+        "classification": "synthetic",
+        "operator": "eq",
+        "dates": [
+          "2024-01-01",
+          "2025-01-01"
+        ]
+      },
+      "observed": {
+        "status": "ready",
+        "classification": "synthetic",
+        "operator": "eq",
+        "dates": [
+          "2024-01-01",
+          "2025-01-01"
+        ],
+        "count": 4399,
+        "read_status": "success",
+        "entities": [
+          "python"
+        ],
+        "metrics": [
+          [
+            "demand_count",
+            "1.0.0"
+          ]
+        ]
+      },
+      "first_status": "ready",
+      "success": true,
+      "model": {
+        "intent": "count",
+        "model": "qwen/qwen3.8-27b",
+        "duration_ms": 1503.84,
+        "input_tokens": 610,
+        "output_tokens": 93,
+        "intents": [
+          "count"
+        ],
+        "entities": [
+          "Python"
+        ],
+        "constraints": [
+          "آگهی استخدام"
+        ],
+        "periods": [
+          "۲۰۲۴"
+        ],
+        "metrics": [
+          "record_count"
+        ],
+        "relationships": []
+      }
+    },
+    {
+      "text": "Count job postings with SQL during 2023.",
+      "expected": {
+        "status": "ready",
+        "classification": "synthetic",
+        "operator": "eq",
+        "dates": [
+          "2023-01-01",
+          "2024-01-01"
+        ]
+      },
+      "observed": {
+        "status": "needs_clarification"
+      },
+      "first_status": "needs_clarification",
+      "success": false,
+      "model": {
+        "intent": "count",
+        "model": "qwen/qwen3.8-27b",
+        "duration_ms": 1013.13,
+        "input_tokens": 601,
+        "output_tokens": 88,
+        "intents": [
+          "count",
+          "unsupported"
+        ],
+        "entities": [],
+        "constraints": [
+          "SQL"
+        ],
+        "periods": [
+          "2023"
+        ],
+        "metrics": [
+          "record_count"
+        ],
+        "relationships": []
+      }
+    }
+  ],
+  "current_smoke": [
+    {
+      "text": "How many job postings mention Python?",
+      "expected": {
+        "status": "ready",
+        "classification": "synthetic",
+        "operator": "eq",
+        "count": 22029
+      },
+      "observed": {
+        "status": "ready",
+        "classification": "synthetic",
+        "operator": "eq",
+        "dates": [],
+        "count": 22029,
+        "read_status": "success",
+        "entities": [
+          "python"
+        ],
+        "metrics": [
+          [
+            "demand_count",
+            "1.0.0"
+          ]
+        ]
+      },
+      "first_status": "ready",
+      "success": true,
+      "model": {
+        "intent": "count",
+        "model": "qwen/qwen3.8-27b",
+        "duration_ms": 1548.16,
+        "input_tokens": 632,
+        "output_tokens": 81,
+        "intents": [
+          "count"
+        ],
+        "entities": [
+          "Python"
+        ],
+        "constraints": [
+          "job postings"
+        ],
+        "periods": [],
+        "metrics": [
+          "record_count"
+        ],
+        "relationships": []
+      }
+    },
+    {
+      "text": "Count job ads without Linux.",
+      "expected": {
+        "status": "ready",
+        "classification": "synthetic",
+        "operator": "neq",
+        "count": 92000
+      },
+      "observed": {
+        "status": "ready",
+        "classification": "synthetic",
+        "operator": "neq",
+        "dates": [],
+        "count": 92000,
+        "read_status": "success",
+        "entities": [
+          "linux"
+        ],
+        "metrics": []
+      },
+      "first_status": "ready",
+      "success": true,
+      "model": {
+        "intent": "count",
+        "model": "qwen/qwen3.8-27b",
+        "duration_ms": 1574.21,
+        "input_tokens": 631,
+        "output_tokens": 57,
+        "intents": [
+          "count"
+        ],
+        "entities": [
+          "Linux"
+        ],
+        "constraints": [
+          "without Linux"
+        ],
+        "periods": [],
+        "metrics": [
+          "record_count"
+        ],
+        "relationships": []
+      }
+    },
+    {
+      "text": "چند آگهی استخدام با Python در ۲۰۲۴ منتشر شد؟",
+      "expected": {
+        "status": "ready",
+        "classification": "synthetic",
+        "operator": "eq",
+        "dates": [
+          "2024-01-01",
+          "2025-01-01"
+        ]
+      },
+      "observed": {
+        "status": "ready",
+        "classification": "synthetic",
+        "operator": "eq",
+        "dates": [
+          "2024-01-01",
+          "2025-01-01"
+        ],
+        "count": 4399,
+        "read_status": "success",
+        "entities": [
+          "python"
+        ],
+        "metrics": [
+          [
+            "demand_count",
+            "1.0.0"
+          ]
+        ]
+      },
+      "first_status": "ready",
+      "success": true,
+      "model": {
+        "intent": "count",
+        "model": "qwen/qwen3.8-27b",
+        "duration_ms": 1705.68,
+        "input_tokens": 646,
+        "output_tokens": 93,
+        "intents": [
+          "count"
+        ],
+        "entities": [
+          "Python"
+        ],
+        "constraints": [
+          "آگهی استخدام"
+        ],
+        "periods": [
+          "۲۰۲۴"
+        ],
+        "metrics": [
+          "record_count"
+        ],
+        "relationships": []
+      }
+    },
+    {
+      "text": "Count job postings with SQL during 2023.",
+      "expected": {
+        "status": "ready",
+        "classification": "synthetic",
+        "operator": "eq",
+        "dates": [
+          "2023-01-01",
+          "2024-01-01"
+        ]
+      },
+      "observed": {
+        "status": "ready",
+        "classification": "synthetic",
+        "operator": "eq",
+        "dates": [
+          "2023-01-01",
+          "2024-01-01"
+        ],
+        "count": 2911,
+        "read_status": "success",
+        "entities": [
+          "sql"
+        ],
+        "metrics": [
+          [
+            "demand_count",
+            "1.0.0"
+          ]
+        ]
+      },
+      "first_status": "ready",
+      "success": true,
+      "model": {
+        "intent": "count",
+        "model": "qwen/qwen3.8-27b",
+        "duration_ms": 1175.18,
+        "input_tokens": 637,
+        "output_tokens": 92,
+        "intents": [
+          "count"
+        ],
+        "entities": [
+          "SQL"
+        ],
+        "constraints": [
+          "job postings"
+        ],
+        "periods": [
+          "2023"
+        ],
+        "metrics": [
+          "record_count"
+        ],
+        "relationships": []
+      }
+    }
+  ]
+}
