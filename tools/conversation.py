@@ -238,18 +238,19 @@ class Conversation:
                         if goal.planner_ready for item in proposal.get("filters", [])
                         if isinstance(item, dict) and isinstance(item.get("evidence"), str)]
             evidence.extend(covered_periods)
+            def _literal_span_covers(literal, span):
+                try:
+                    source_span(literal, span)
+                    return True
+                except ValueError:
+                    return False
             def covered_constraint(span):
-                for literal in evidence:
-                    try:
-                        source_span(literal, span)
-                        return True
-                    except ValueError:
-                        continue
-                return False
+                return any(_literal_span_covers(literal, span) for literal in evidence)
             consistent = ({goal.intent for goal in goals} == analytical.intersection(semantic.intents)
                           and set(turn.model_call.entities) <=
                               (covered_values | covered_sources | covered_schema_mentions)
-                          and set(turn.model_call.periods) <= covered_periods
+                          and all(any(_literal_span_covers(literal, span) for literal in covered_periods)
+                                  for span in turn.model_call.periods)
                           and all(covered_constraint(span) for span in turn.model_call.constraints))
             semantic = replace(semantic, resolved_goals=goals)
             if consistent and len(goals) == 1:

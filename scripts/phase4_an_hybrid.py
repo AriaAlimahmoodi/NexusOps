@@ -211,7 +211,7 @@ def main(directory, groups):
     cases = [case for case in load_fixture() if case["group"] in groups]
     with _reader("nexusops-local-mcp-1") as transport:
         access = AnalyticalAccess(ElasticsearchAdapter(transport))
-        rows = evaluate(cases, access, model, directory/"nexusops-v1-phase4-an-hybrid-v1.json")
+        rows = evaluate(cases, access, model, directory/"nexusops-v1-phase4-an-hybrid-v2.json")
     for group in groups:
         observed = [r for r in rows if r["group"] == group and r["state"] == "completed"]
         print(group, sum(r["passed"] for r in observed), "/", GROUP_COUNTS[group],

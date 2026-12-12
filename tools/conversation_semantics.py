@@ -37,6 +37,15 @@ def interpret_period(text: str, now: datetime) -> Period | None:
             if endpoint and endpoint.start and endpoint.end_exclusive:
                 return Period(None, endpoint.start) if before else Period(endpoint.end_exclusive, None)
             return None
+    # Adjacent full years joined by 'and' describe a contiguous interval;
+    # non-adjacent years require disjunction, not invented intermediate years.
+    adjacent = re.fullmatch(r"([0-9]{4}) (?:and|و) ([0-9]{4})(?: combined| با هم)?", value)
+    if adjacent:
+        left, right = adjacent.groups()
+        if int(right) != int(left) + 1:
+            return None
+        start, end = interpret_period(left, now), interpret_period(right, now)
+        return Period(start.start, end.end_exclusive) if start and end and start.end_exclusive == end.start else None
     range_match = re.fullmatch(r"(?:from |از )?(.+?) (?:to|through|تا|–) (.+)", value)
     if range_match:
         left, right = range_match.groups()
@@ -308,7 +317,14 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False, pre
                        classification=classification, scope=scope)
         blocked = PROTECTED_IDENTITY_FIELDS
         stage = "projection"
-        fields = tuple(proposal.get("output_fields", proposal.get("fields", ())))
+        explicit_fields = tuple(proposal.get("output_fields", ()))
+        legacy_fields = tuple(proposal.get("fields", ()))
+        if (set(explicit_fields) | set(legacy_fields)) & PROTECTED_IDENTITY_FIELDS:
+            return replace(goal, status="unauthorized", issue="protected_identity")
+        # Two nonempty projections may not silently contradict one another.
+        if explicit_fields and legacy_fields and explicit_fields != legacy_fields:
+            raise ValueError("conflicting_projection")
+        fields = explicit_fields or legacy_fields
         keys = tuple(proposal.get("keys", ()))
         sort_field = proposal.get("sort")
         raw_filters = proposal.get("filters", [])

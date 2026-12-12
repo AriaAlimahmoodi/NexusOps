@@ -61,22 +61,8 @@ def resume(directory, *, hybrid=True):
     with _reader("nexusops-local-mcp-1") as transport:
         access = AnalyticalAccess(ElasticsearchAdapter(transport))
         for suffix, fixture in (("live", FROZEN), ("controls", Path("tests/phase4a_stabilization_controls_cases.json"))):
-            output = directory / f"nexusops-v1-phase4a-v4-{'hybrid-' if hybrid else ''}{suffix}.json"
-            seed = ROOT / f"nexusops-v1-phase4a-v4-{suffix}.json"
-            previous = directory / seed.name
-            if hybrid and previous.exists():
-                seed = previous
-            if not output.exists() and seed.exists():
-                if hybrid:
-                    rows = json.loads(seed.read_text(encoding="utf-8-sig"))
-                    for row in rows:
-                        row["imported_from"] = seed.name
-                        if row.get("proposal"):
-                            row["proposal"]["provider"] = "groq"
-                            row["proposal"]["routing_reason"] = "prior_v4_observation"
-                    output.write_text(json.dumps(rows,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-                else:
-                    output.write_bytes(seed.read_bytes())
+            output = directory / f"nexusops-v1-phase4a-v5-{'hybrid-' if hybrid else ''}{suffix}.json"
+            # Interpretation contract changed: v4 observations cannot be imported.
             cases = frozen_cases(fixture, suffix)
             evaluate(cases, access, model, output, quota=None if hybrid else budget, hybrid=hybrid)
             if model.last_rate_limit or (hybrid and model.last_attempts and
