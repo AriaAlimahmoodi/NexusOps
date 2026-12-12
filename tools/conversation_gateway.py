@@ -378,6 +378,11 @@ class ModelGateway:
             stage = "top_level_keys"
             if obj:
                 raise ValueError()
+            # 'general' is the catch-all dialogue act. With analytical goals
+            # and no separate reply, it has no independent meaning. Preserve
+            # all specific acts and any actual general-dialogue content.
+            if goals and reply is None:
+                dialogue_acts = [act for act in dialogue_acts if act != "general"]
             intents = tuple(dict.fromkeys([*(goal["intent"] for goal in goals), *dialogue_acts])) or ("unknown",)
             entities = tuple(dict.fromkeys(entry["value"] for goal in goals for entry in goal.get("filters", [])))
             constraints = tuple(dict.fromkeys([*(entry["evidence"] for goal in goals for entry in goal.get("filters", [])),

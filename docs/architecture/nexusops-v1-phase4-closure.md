@@ -51,3 +51,9 @@ docker compose --env-file $stagingEnv -f compose.nexusops-runtime.yaml up -d --n
 ```
 
 Production workflow, UI routing and Elasticsearch data were preserved. Phase 5 has not begun.
+
+## Final-gate focused follow-up (post-cdac26a)
+
+The three earlier live S2/S4/S6 read/evidence matches were rejected by the frozen acceptance because the model appended the catch-all general dialogue label. The gateway now canonicalizes that label only where analytical goals exist and the provider supplies no separate dialogue reply. Actual dialogue content and specific acts, goal fields and constraints are preserved. The router retains sanitized provider diagnostics for structural rejection. S1/S3 remain unresolved until a new live response reveals their precise invalid goal shape; S5's exclusion guard remains mandatory and has not been represented as a successful interpretation.
+
+The unchanged selected regression command returned **258 passed, zero failed/skipped** (four extra controlled canonicalization cases, one dependency deprecation warning); the 51 focused protocol, boundary, failover and opt-in integration cases passed. No live model, user Docker runtime, trusted staged MCP URL, service credential, or grant webhook is available from this development environment. No operational activation or data changes were performed. The six frozen live cases require a fresh full rerun using `scripts.verify_phase4_release`; the four staged gates still require the operator's trusted endpoints and actual network verification according to the existing procedure above. Keep the historical 19 pass / 6 failed / 4 blocked outcome unchanged until new evidence exists. Revised V1 remains OPEN.

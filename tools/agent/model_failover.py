@@ -48,7 +48,8 @@ class HybridModelGateway:
                 raise
             except ValueError:
                 self.last_attempts += ({**attempt, "outcome": "semantic_rejected",
-                                        "validation_stage": getattr(gateway, "last_semantic_error", None)},)
+                                        "validation_stage": getattr(gateway, "last_semantic_error", None),
+                                        "diagnostic": getattr(gateway, "last_semantic_diagnostics", None)},)
                 raise
             except RuntimeError:
                 self.last_attempts += ({**attempt, "outcome": "provider_error"},)

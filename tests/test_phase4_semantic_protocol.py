@@ -152,3 +152,18 @@ def test_incompatible_intent_and_operation_cannot_become_ready(intent,operation)
     goal=resolve_goal(proposal,"Count courses",NOW,None)
     assert not goal.planner_ready
     assert goal.issue=="incompatible_intent_operation"
+
+@pytest.mark.parametrize("acts,reply,expected", [
+    (["general"], None, ("count",)),
+    (["general","thanks"], None, ("count","thanks")),
+    (["general"], "Here is a separate explanation.", ("count","general")),
+    (["clarification"], None, ("count","clarification")),
+])
+def test_redundant_general_act_without_dialogue_content(acts, reply, expected):
+    question = "Count all national program rules."
+    goal = {"operation":"count","dataset":"national_curriculum_program_rules",
+            "scope":"operational","goal_span":question}
+    gateway = Local(envelope(json.dumps({"dialogue_acts":acts,"goals":[goal],"reply":reply})))
+    result = gateway.classify(question)
+    assert result.intents == expected
+    assert result.goals == (goal | {"intent":"count"},)
