@@ -8,9 +8,6 @@ from __future__ import annotations
 
 from typing import Any
 
-from tools.analytics_tool import run_analytics_query
-from tools.dataset_registry import get_dataset_profile
-from tools.search import SHORT_COURSE_ID_PATTERN, resolve_course_identifier
 from tools.unified_curriculum_gaps import get_unified_curriculum_skill_gaps
 
 
@@ -18,97 +15,9 @@ ANALYSIS_TYPES = {
     "skill_demand",
     "skill_trends",
     "skill_gaps",
-    "major_comparison",
-    "course_effectiveness",
     "curriculum_recommendations",
     "management_report",
 }
-
-
-def _run_aggregate(
-    dataset_id: str,
-    group_by: list[str],
-    metrics: list[dict[str, str]],
-    *,
-    limit: int,
-    sort: list[dict[str, str]] | None = None,
-    filters: dict[str, Any] | None = None,
-) -> dict[str, Any]:
-    """Execute one validated analytics request against exactly one dataset."""
-    arguments: dict[str, Any] = {
-        "dataset_id": dataset_id,
-        "operation": "aggregate",
-        "group_by": group_by,
-        "metrics": metrics,
-        "sort": sort or [],
-        "limit": limit,
-        "options": {"data_classification": "synthetic"},
-    }
-    if filters:
-        arguments["filters"] = filters
-
-    try:
-        response = run_analytics_query(arguments)
-    except Exception as exc:  # Keep each report section failure explicit.
-        return {
-            "status": "error",
-            "dataset_id": dataset_id,
-            "error": {
-                "code": "DOMAIN_ANALYTICS_EXECUTION_FAILED",
-                "message": str(exc),
-                **(
-                    {"details": getattr(exc, "details")}
-                    if isinstance(getattr(exc, "details", None), dict)
-                    and getattr(exc, "details")
-                    else {}
-                ),
-            },
-        }
-
-    if not isinstance(response, dict) or response.get("status") != "success":
-        error = response.get("error") if isinstance(response, dict) else None
-        return {
-            "status": "error",
-            "dataset_id": dataset_id,
-            "error": error or {
-                "code": "INVALID_ANALYTICS_RESPONSE",
-                "message": "Analytics engine returned an invalid response.",
-            },
-        }
-
-    result = response.get("result") or {}
-    buckets = result.get("buckets", []) if isinstance(result, dict) else []
-    if not isinstance(buckets, list):
-        return {
-            "status": "error",
-            "dataset_id": dataset_id,
-            "error": {
-                "code": "INVALID_AGGREGATION_RESULT",
-                "message": "Analytics engine did not return an aggregation bucket list.",
-            },
-        }
-
-    rows = []
-    for bucket in buckets:
-        if not isinstance(bucket, dict):
-            continue
-        group = bucket.get("group") or {}
-        values = bucket.get("metrics") or {}
-        if isinstance(group, dict) and isinstance(values, dict):
-            rows.append({**group, **values, "document_count": bucket.get("document_count")})
-
-    return {
-        "status": "success",
-        "dataset_id": dataset_id,
-        "data_source": {
-            "classification": "synthetic",
-            "index": get_dataset_profile(dataset_id)["index"],
-        },
-        "rows": rows,
-        "results": rows,
-        "metadata": response.get("metadata") or {},
-        "warnings": response.get("warnings") or [],
-    }
 
 
 def _skill_demand(limit: int, include_sources: bool = False) -> dict[str, Any]:
@@ -179,217 +88,6 @@ def _skill_gaps(limit: int, include_sources: bool = False) -> dict[str, Any]:
         result.pop("market_source_details", None)
         result.pop("curriculum_source_details", None)
     return result
-
-
-def _major_comparison(limit: int, major: str | None = None) -> dict[str, Any]:
-    filters = None
-    if major:
-        filters = {
-            "logic": "and",
-            "conditions": [{"field": "major", "operator": "eq", "value": major}],
-            "groups": [],
-        }
-    result = _run_aggregate(
-        "university_graduates",
-        ["major"],
-        [
-            {"function": "count_documents", "alias": "graduate_count"},
-            {"function": "avg", "field": "career_relevance", "alias": "average_career_relevance"},
-            {"function": "avg", "field": "employment_months", "alias": "average_employment_months"},
-        ],
-        limit=limit,
-        sort=[{"field": "average_career_relevance", "order": "desc"}],
-        filters=filters,
-    )
-    result["analysis_type"] = "major_comparison"
-    if result.get("status") == "success" and len(result.get("rows", [])) < 2:
-        result["metadata"] = {
-            **(result.get("metadata") or {}),
-            "comparison_status": "insufficient_returned_groups",
-            "returned_major_groups": len(result.get("rows", [])),
-        }
-        result.setdefault("warnings", []).append(
-            "Fewer than two major groups were returned; this does not establish that other majors are absent from the full dataset."
-        )
-    result["interpretation"] = (
-        "مقایسه خروجی‌های ثبت‌شده فارغ‌التحصیلان به تفکیک major؛ "
-        "این شاخص‌ها توصیفی‌اند و به‌تنهایی رابطه علّی میان رشته و موفقیت شغلی را اثبات نمی‌کنند."
-    )
-    return result
-
-
-def _course_effectiveness(limit: int, course_id: str | None = None) -> dict[str, Any]:
-    if course_id and SHORT_COURSE_ID_PATTERN.fullmatch(course_id.strip()):
-        try:
-            resolution = resolve_course_identifier(course_id, "synthetic")
-        except Exception as exc:
-            return {
-                "status": "error",
-                "analysis_type": "course_effectiveness",
-                "error": {
-                    "code": "COURSE_ID_RESOLUTION_FAILED",
-                    "message": str(exc),
-                },
-            }
-        if resolution["status"] in {"ambiguous", "not_found"}:
-            return {
-                "status": "success",
-                "analysis_type": "course_effectiveness",
-                "dataset_id": "course_graduate_records",
-                "rows": [],
-                "results": [],
-                "entity_resolution": resolution,
-                "interpretation": (
-                    "شناسه کوتاه درس به یک دوره مشخص اشاره نمی‌کند؛ "
-                    "برای ادامه باید شناسه کامل دوره ارائه شود."
-                    if resolution["status"] == "ambiguous"
-                    else "برای شناسه درس در دامنه synthetic رکوردی یافت نشد."
-                ),
-                "data_source": {
-                    "classification": "synthetic",
-                    "index": get_dataset_profile(
-                        "course_graduate_records"
-                    )["index"],
-                },
-            }
-        course_id = resolution["resolved_course_id"]
-
-    filters = None
-    if course_id:
-        filters = {
-            "logic": "and",
-            "conditions": [{"field": "course_id", "operator": "eq", "value": course_id}],
-            "groups": [],
-        }
-
-    totals = _run_aggregate(
-        "course_graduate_records",
-        ["course_id", "course_name"],
-        [{"function": "count_documents", "alias": "relationship_records"}],
-        limit=1000,
-        sort=[{"field": "relationship_records", "order": "desc"}],
-        filters=filters,
-    )
-    if totals.get("status") != "success":
-        totals["analysis_type"] = "course_effectiveness"
-        return totals
-
-    breakdown = _run_aggregate(
-        "course_graduate_records",
-        ["course_id", "course_name", "job_field"],
-        [{"function": "count_documents", "alias": "job_field_relationship_records"}],
-        limit=1000,
-        sort=[{"field": "job_field_relationship_records", "order": "desc"}],
-        filters=filters,
-    )
-
-    courses: dict[str, dict[str, Any]] = {}
-    for row in totals["rows"]:
-        key = str(row.get("course_id") or "")
-        if not key:
-            continue
-        courses[key] = {
-            "course_id": key,
-            "course_name": row.get("course_name"),
-            "relationship_records": row.get("relationship_records", 0),
-            "represented_job_fields": 0,
-            "job_field_breakdown": [],
-        }
-
-    if breakdown.get("status") == "success":
-        for row in breakdown["rows"]:
-            key = str(row.get("course_id") or "")
-            if key not in courses or row.get("job_field") is None:
-                continue
-            courses[key]["job_field_breakdown"].append({
-                "job_field": row.get("job_field"),
-                "relationship_records": row.get("job_field_relationship_records"),
-            })
-        for item in courses.values():
-            item["represented_job_fields"] = len(item["job_field_breakdown"])
-            classified_records = 0
-            for field_row in item["job_field_breakdown"]:
-                count = field_row.get("relationship_records")
-                if isinstance(count, int) and not isinstance(count, bool):
-                    classified_records += count
-            total_records = item.get("relationship_records")
-            item["classified_job_field_records"] = classified_records
-            if isinstance(total_records, int) and not isinstance(total_records, bool):
-                difference = total_records - classified_records
-                item["unclassified_job_field_records"] = difference if difference >= 0 else None
-            else:
-                item["unclassified_job_field_records"] = None
-    else:
-        for item in courses.values():
-            item["classified_job_field_records"] = None
-            item["unclassified_job_field_records"] = None
-
-    rows = sorted(
-        courses.values(),
-        key=lambda item: (
-            -(item["relationship_records"] if isinstance(item["relationship_records"], int) else 0),
-            item["course_id"],
-        ),
-    )
-    displayed_rows = rows[:limit]
-    source_metadata = totals.get("metadata", {})
-    metadata = {
-        **source_metadata,
-        "aggregation_returned_records": source_metadata.get("returned_records"),
-        "returned_records": len(displayed_rows),
-        "displayed_rows": len(displayed_rows),
-        "returned_records_semantics": "number of course rows exposed by this domain response",
-    }
-    limitations = []
-    unclassified_total = sum(
-        item["unclassified_job_field_records"]
-        for item in displayed_rows
-        if isinstance(item.get("unclassified_job_field_records"), int)
-    )
-    invalid_reconciliation = any(
-        item.get("unclassified_job_field_records") is None
-        for item in displayed_rows
-        if breakdown.get("status") == "success"
-    )
-    if breakdown.get("status") != "success":
-        limitations.append(
-            "تحلیل breakdown حوزه‌های شغلی کامل نشد؛ شمار کل رابطه‌های درس از aggregation مستقل حفظ شده است."
-        )
-    if unclassified_total:
-        limitations.append(
-            f"{unclassified_total} رابطهٔ درس و فارغ‌التحصیل فاقد job_field است و در breakdown حوزه‌های شغلی دسته‌بندی نشده است."
-        )
-    if invalid_reconciliation:
-        limitations.append(
-            "شمار رکوردهای breakdown از شمار کل رابطه‌های درس بیشتر بود یا مقدار شمارش نامعتبر بود؛ مقدار unclassified محاسبه نشد."
-        )
-
-    warnings = totals.get("warnings", []) + breakdown.get("warnings", [])
-    if unclassified_total:
-        warnings.append(
-            "Some course-graduate records have no job_field; their count is reported as unclassified_job_field_records."
-        )
-
-    return {
-        "status": "success" if breakdown.get("status") == "success" else "partial_success",
-        "analysis_type": "course_effectiveness",
-        "dataset_id": "course_graduate_records",
-        "rows": displayed_rows,
-        "results": displayed_rows,
-        "metadata": metadata,
-        "data_source": totals.get("data_source"),
-        "warnings": warnings,
-        "interpretation": (
-            "این تحلیل یک نمایه پوشش/ارتباط درس با سوابق فارغ‌التحصیلان و حوزه‌های شغلی است. "
-            "تعداد رابطه‌های ثبت‌شده و تنوع حوزه‌های شغلی شاخص جانشین هستند، نه سنجش علّی اثربخشی آموزشی؛ "
-            "داده فعلی نمره یادگیری، قبل/بعد آموزش یا گروه کنترل ارائه نمی‌کند."
-        ),
-        "method": (
-            "دو aggregation مستقل روی course_graduate_records: شمارش رابطه‌ها به تفکیک درس، "
-            "و شمارش رابطه‌ها به تفکیک درس و job_field؛ بدون JOIN بین ایندکس‌ها."
-        ),
-        **({"limitations": limitations} if limitations else {}),
-    }
 
 
 def _build_curriculum_recommendations(gaps: dict[str, Any]) -> list[dict[str, Any]]:
@@ -482,10 +180,6 @@ def analyze_university_market(
         return _skill_demand(limit, include_sources)
     if analysis_type == "skill_gaps":
         return _skill_gaps(limit, include_sources)
-    if analysis_type == "major_comparison":
-        return _major_comparison(limit, major)
-    if analysis_type == "course_effectiveness":
-        return _course_effectiveness(limit, course_id)
     if analysis_type == "curriculum_recommendations":
         return _curriculum_recommendations(limit)
     if analysis_type == "skill_trends":
@@ -510,8 +204,6 @@ def analyze_university_market(
     sections = {
         "skill_demand": _skill_demand(limit, include_sources),
         "skill_gaps": _skill_gaps(limit, include_sources),
-        "major_comparison": _major_comparison(limit, major),
-        "course_effectiveness": _course_effectiveness(limit, course_id),
     }
     section_statuses = [section.get("status") for section in sections.values()]
     successes = sum(section_status == "success" for section_status in section_statuses)
@@ -551,12 +243,11 @@ def analyze_university_market(
         "recommendations": recommendations,
         "limitations": [
             "روند زمانی مهارت‌ها در داده فعلی قابل محاسبه نیست؛ labor_market فاقد فیلد زمان است.",
-            "تحلیل اثربخشی درس بر پایه روابط ثبت‌شده درس-فارغ‌التحصیل و تنوع حوزه‌های شغلی است، نه اثبات اثر علّی آموزش.",
             "هر analytics_query فقط یک دیتاست را می‌خواند؛ این گزارش نتایج مستقل را کنار هم قرار می‌دهد و JOIN بین ایندکس‌ها انجام نمی‌دهد.",
         ],
         "methodology": (
-            "گزارش از چهار تحلیل مستقل روی labor_market، skill_mapping، "
-            "university_graduates و course_graduate_records ساخته می‌شود. "
+            "گزارش از دو تحلیل مستقل تقاضا و شکاف مهارت "
+            "ساخته می‌شود. "
             "پیشنهادهای برنامه درسی از رتبه‌بندی market_gap در skill_mapping استخراج می‌شوند."
         ),
         "section_failures": failures,

@@ -1,8 +1,6 @@
 """Course-level, direct skill alignment against independent posting snapshots."""
-import json
 import re
 import unicodedata
-from pathlib import Path
 
 from tools.computational_engine.skill_ids import canonical
 from collections import Counter, defaultdict
@@ -76,12 +74,7 @@ def skill_ids(record):
     return {canonical(v) for v in values if v.strip()}
 
 
-def evaluate(courses, postings, market_reviews=(), statements=()):
-    reviews = {}
-    for item in market_reviews:
-        if not str(item.get("reference", "")).strip():
-            raise ValueError("Market review requires a reference")
-        reviews[(item["program_id"], item["course_id"], item["market_batch"])] = item
+def evaluate(courses, postings, statements=()):
     evidence = defaultdict(list)
     for statement in statements:
         term = statement.get("term")
@@ -140,13 +133,12 @@ def evaluate(courses, postings, market_reviews=(), statements=()):
         content_skills = (skills | undated_skills | approved_textual_mentions) - {""}
         for batch in sorted(markets) or [None]:
             counts = {s: markets[batch][s] for s in sorted(skills)} if batch else {}
-            matches = sum(n > 0 for n in counts.values())
             row = {k: course[k] for k in ("program_id", "course_id", "course_name", "collection_batch")}
             row.update(major=course.get("major"), course_evidence=supplement, market_batch=batch, total_postings=totals[batch],
                        assessable_postings=assessable[batch],
                        job_fields=sorted(fields[batch]), first_month=min(months[batch], default=None),
                        last_month=max(months[batch], default=None), postings_by_course_skill=counts, documented_skills=sorted(skills),
-                       matched_skill_count=matches, documented_skill_count=len(skills))
+                       documented_skill_count=len(skills))
             content_counts = {skill: markets[batch][skill] for skill in sorted(content_skills)} if batch else {}
             content_matches = sum(count > 0 for count in content_counts.values())
             content_status = (
@@ -179,24 +171,6 @@ def evaluate(courses, postings, market_reviews=(), statements=()):
                 }
                 for skill, count in counts.items()
             }
-            review = reviews.get((course["program_id"], course["course_id"], batch), {})
-            reviewed = (review.get("role_scope_checked") is True and review.get("skill_capture_checked") is True
-                        and skills.issubset(review.get("assessed_skills", [])))
-            row["market_review_reference"] = review.get("reference")
-            if not skills or not markets.get(batch):
-                row.update(status="insufficient_evidence", result=None,
-                           limitation=(
-                               "course_skill_evidence_requires_term_verification" if not skills and supplement
-                               else "missing_course_skills" if not skills
-                               else "missing_market_skills"
-                           ))
-            elif matches < len(skills) and not reviewed:
-                row.update(status="insufficient_evidence", result=None,
-                           limitation="market_scope_and_skill_capture_require_review",
-                           observed_unmatched_skills=sorted(s for s, n in counts.items() if not n))
-            else:
-                row.update(status="computed", result=100 * (len(skills) - matches) / len(skills),
-                           limitation="direct_matches_among_documented_skills_only")
             results.append(row)
     return sorted(results, key=lambda r: (r["program_id"], r["collection_batch"], r["course_id"], r["market_batch"] or ""))
 
@@ -270,12 +244,11 @@ def live_report(client):
 
     course_rows = iter_course_rows()
     market_rows = read(postings, ["skills", "collection_batch", "job_field", "activation_month", "posting_title", "source"], {"match_all": {}})
-    review_file = Path(__file__).resolve().parents[2] / "configs/evidence/market_reviews.json"
     statements = ()
     if evidence_index in inventory:
         statements = read(evidence_index, ["program_id", "course_id", "term", "term_status", "review_status", "source_url",
                                            "skill_id", "source_phrase", "collection_batch"], {"match_all": {}})
-    results = evaluate(course_rows, market_rows, json.loads(review_file.read_text()), statements)
+    results = evaluate(course_rows, market_rows, statements=statements)
     # Aggregated legacy observations do not have posting IDs or a comparable denominator.
     # Expose exact skill matches as independent evidence with their original classification.
     auxiliary = {}
@@ -295,9 +268,7 @@ def live_report(client):
             auxiliary[index] = {"classification": classification, "field": field,
                                 "matching_documents_by_canonical_skill": dict(sorted(matches.items()))}
 
-    return {"computation_id": "gap_priority", "metric_version": "2.6.0",
-            "unit": "review_priority_points", "formula": "100 * unmatched documented skills / documented skills",
-            "scope": "Computing programs and recognized specializations, each curriculum batch against each posting batch",
+    return {"scope": "Computing programs and recognized specializations, each curriculum batch against each posting batch",
             "course_index": courses, "national_course_index": national_courses_index,
             "market_index": postings, "inventory": inventory,
             "inventory_limitations": inventory_limitations,

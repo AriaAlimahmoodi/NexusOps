@@ -42,14 +42,10 @@ def alignment_summary(report):
             review.append({
                 "course_id": row["course_id"], "course_name": row["course_name"],
                 "observed_unmatched_skills": unmatched,
-                "status": row["status"], "limitation": row["limitation"],
-                "market_review_reference": row["market_review_reference"],
                 "course_evidence": row["course_evidence"],
                 "action": (
                     "Review the official syllabus for documented skills."
                     if not row["documented_skills"] else
-                    "Verify market scope and skill capture before proposing curriculum changes."
-                    if row["status"] != "computed" else
                     "Review the relevance of these skills against the cited market scope."
                 ),
             })
@@ -58,10 +54,9 @@ def alignment_summary(report):
             "market_sources": rows[0]["market_sources"],
             "total_postings": rows[0]["total_postings"],
             "assessable_postings": rows[0]["assessable_postings"],
-            "status_counts": dict(Counter(row["status"] for row in rows)),
             "review_items": review,
         })
-    return {"metric_version": report["metric_version"], "scopes": result}
+    return {"scopes": result}
 
 
 def main():

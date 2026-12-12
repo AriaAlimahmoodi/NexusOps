@@ -313,20 +313,17 @@ async def compare_skill_market_curriculum_tool(
     name="analyze_university_market",
     description=(
         "DOMAIN ANALYTICS TOOL FOR UNIVERSITY-TO-LABOR-MARKET DECISION SUPPORT. "
-        "Use for skill demand analysis, skill gap analysis, major comparisons, "
-        "course-to-career coverage analysis, curriculum review recommendations, "
+        "Use for skill demand analysis, skill gap analysis, "
+        "curriculum review recommendations, "
         "and coordinated management reports. "
         "analysis_type must be one of: skill_demand, skill_trends, skill_gaps, "
-        "major_comparison, course_effectiveness, curriculum_recommendations, "
-        "management_report. Optional major and course_id narrow their respective "
-        "graduate/course analysis. limit is 1..100. "
+        "curriculum_recommendations, "
+        "management_report. "
+        "limit is 1..100. "
         "IMPORTANT EVIDENCE LIMITS: skill_trends is explicitly unavailable as a "
         "temporal trend until labor_market includes a time/period field; it returns "
         "a cross-sectional snapshot and explains the missing data. "
-        "course_effectiveness is a descriptive proxy based on course-graduate "
-        "relationship records and represented job fields, not causal educational "
-        "effectiveness. The management report combines independent single-index "
-        "analyses and does not perform cross-index JOINs. "
+        "The management report does not perform cross-index JOINs. "
         "Use analytics_query for arbitrary user-defined filters, metrics, grouping, "
         "or sorting; use this tool for the named domain-analysis products."
     ),
@@ -337,8 +334,6 @@ async def university_market_analysis_tool(
         "skill_demand",
         "skill_trends",
         "skill_gaps",
-        "major_comparison",
-        "course_effectiveness",
         "curriculum_recommendations",
         "management_report",
     ] = "management_report",

@@ -90,8 +90,7 @@ def operational_report(client, question):
     postings = read(market, [{"term": {"data_classification": "synthetic"}}],
                     ["collection_batch", "skills", "posting_title", "job_field", "source"])
     return {
-        "computation_id": "gap_priority", "metric_version": "2.6.0",
-        "metric_id": "documented_skill_alignment_shortfall",
+        "computation_id": "documented_content_alignment", "metric_version": "1.0.0",
         "course_index": catalog, "evidence_index": evidence, "market_index": market,
         "market_classification": "synthetic", "courses": evaluate(courses, postings, statements=witnesses),
     }

@@ -66,10 +66,6 @@ def plan(question):
     return skills[0], dates
 
 
-def is_course_alignment(question):
-    return bool(re.search(r"gap\s*priority|course.market alignment|همسویی دروس با بازار|ارتباط دروس با بازار", question, re.I))
-
-
 def jobvision_fpga_demand(question):
     skill, evidence, snapshot = market_evidence(question)
     total = snapshot["total_postings"]
@@ -128,7 +124,6 @@ def uses_local_evidence(question):
     return (
         is_legacy_syllabus_request(question)
         or is_scope_question(question)
-        or is_course_alignment(question)
     )
 
 
@@ -141,9 +136,6 @@ def answer(client, question):
         return legacy_syllabus_unavailable(question)
     if is_scope_question(question):
         return jobvision_fpga_demand(question)
-    if is_course_alignment(question):
-        from tools.computational_engine.course_alignment import live_report
-        return live_report(client)
     skill, dates = plan(question)
     if dates:
         return trend_report(client, skill, dates, question)

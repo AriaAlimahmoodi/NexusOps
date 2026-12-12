@@ -35,9 +35,8 @@ def test_domain_analytics_tool_has_explicit_evidence_boundaries():
     source = (Path(__file__).resolve().parents[1] / "server.py").read_text(encoding="utf-8")
     assert 'name="analyze_university_market"' in source
     assert "skill_trends" in source
-    assert "course_effectiveness" in source
+    assert "course_effectiveness" not in source
     assert "does not perform cross-index JOINs" in source
-    assert "not causal educational" in source
 
 def test_analytics_error_results_are_logged_as_rejections_with_correlation():
     source = (Path(__file__).resolve().parents[1] / "server.py").read_text(

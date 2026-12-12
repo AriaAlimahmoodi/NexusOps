@@ -12,15 +12,15 @@ def test_alignment_keeps_snapshots_separate_and_counts_unique_skills():
     jobs = [dict(collection_batch=b, skills=s) for b, s in
             [("a", ["python", "python"]), ("a", []), ("b", ["sql"])]]
     a, b = evaluate([course(["python", "net", "python"])], jobs)
-    assert (a["result"], b["result"]) == (None, None)
+    assert (a["content_alignment"]["result"], b["content_alignment"]["result"]) == (50, 0)
     assert a["postings_by_course_skill"] == {"net": 0, "python": 1}
     assert a["total_postings"] == 2
 
 
 def test_unknown_and_out_of_scope():
-    assert evaluate([course([])], [dict(collection_batch="a", skills=["x"])])[0]["result"] is None
-    assert evaluate([course(["x"])], [dict(collection_batch="a", skills=[])])[0]["result"] is None
-    assert evaluate([course(["x"])], [])[0]["result"] is None
+    assert evaluate([course([])], [dict(collection_batch="a", skills=["x"])])[0]["content_alignment"]["result"] is None
+    assert evaluate([course(["x"])], [dict(collection_batch="a", skills=[])])[0]["content_alignment"]["result"] is None
+    assert evaluate([course(["x"])], [])[0]["content_alignment"]["result"] is None
     assert evaluate([dict(course([]), major="Computer Science")], []) == []
 
 
@@ -54,9 +54,6 @@ def test_undated_specialization_evidence_is_visible_without_becoming_a_score():
                     statements=[statement])
     assert row["course_evidence"] == [{**statement, "term": None}]
     assert row["documented_skills"] == []
-    assert row["status"] == "insufficient_evidence"
-    assert row["result"] is None
-    assert row["limitation"] == "course_skill_evidence_requires_term_verification"
 
 
 @pytest.mark.parametrize("recorded_term, expected_term", [
@@ -68,7 +65,7 @@ def test_course_evidence_preserves_real_terms_and_returns_null_for_missing(recor
     row, = evaluate([course([])], [dict(collection_batch="j", skills=["python"])],
                     statements=[statement])
     assert row["course_evidence"][0]["term"] == expected_term
-    assert row["result"] == 0
+    assert row["content_alignment"]["result"] == 100
 
 
 @pytest.mark.parametrize("market_skills, numerator, percentage", [
@@ -77,7 +74,7 @@ def test_course_evidence_preserves_real_terms_and_returns_null_for_missing(recor
     (["sql"], 0, 0),
     ([], None, None),
 ])
-def test_content_alignment_deduplicates_and_keeps_undated_evidence_out_of_shortfall(
+def test_content_alignment_deduplicates_undated_evidence(
     market_skills, numerator, percentage
 ):
     statements = [
@@ -90,8 +87,6 @@ def test_content_alignment_deduplicates_and_keeps_undated_evidence_out_of_shortf
     metric = row["content_alignment"]
     assert (metric["numerator"], metric["denominator"], metric["result"]) == (numerator, 2, percentage)
     assert metric["status"] == ("computed" if percentage is not None else "missing_market_skills")
-    assert row["status"] == "insufficient_evidence"
-    assert row["result"] is None
     assert all(item["term"] is None and item["term_status"] == "undated"
                for item in row["course_evidence"])
 
@@ -140,12 +135,6 @@ def test_required_inventory_failure_stops_course_alignment(target, operation):
         live_report(client)
 
 
-def test_reviewed_zero_and_skill_aliases():
-    jobs = [dict(collection_batch="j", skills=["Verilog", "Python"])]
-    review = dict(program_id="CE", course_id="01", market_batch="j", reference="review",
-                  role_scope_checked=True, skill_capture_checked=True, assessed_skills=["systemverilog"])
-    assert evaluate([course(["System Verilog"])], jobs, [review])[0]["result"] == 100
-    assert evaluate([course(["پایتون"])], jobs)[0]["result"] == 0
 
 
 def test_candidate_export_preserves_rows_and_ignores_target_skill_for_selection():
