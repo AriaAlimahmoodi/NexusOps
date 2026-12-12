@@ -76,8 +76,9 @@ class RelationshipAccess:
     def __exit__(self, *_):
         self.close()
 
-    def execute(self, request: RelationshipRequest) -> ReadResult:
-        started, budget, trace = monotonic(), ReadBudget(), uuid4().hex
+    def execute(self, request: RelationshipRequest, *, budget: ReadBudget | None = None) -> ReadResult:
+        started, trace = monotonic(), uuid4().hex
+        budget = budget if budget is not None else ReadBudget()
         name = request.name if isinstance(request, RelationshipRequest) and isinstance(request.name, str) else None
         status, data, diagnostics, error, provenance, limitations = "success", {}, {}, None, {}, ()
         try:

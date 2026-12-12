@@ -10,14 +10,16 @@ from uuid import uuid4
 
 from tools.analytical_access import AnalyticalAccess, ReadBudget, ReadRequest, ReadResult, validate_read_request
 from tools.conversation_semantics import PROTECTED_IDENTITY_FIELDS, SemanticRequest, ValidatedGoal
-from tools.analytics_engine.models import FilterGroup
+from tools.analytics_engine.models import FilterCondition, FilterGroup, FilterOperator
 from tools.dataset_registry import get_operational_contract, resolve_scope
+from tools.relationship_access import RelationshipAccess, RelationshipRequest
+from tools.semantic_relationships import get_relationship
 
 
 @dataclass(frozen=True)
 class PlanStep:
     goal_position: int
-    request: ReadRequest
+    request: ReadRequest | RelationshipRequest
     output_format: str | None = None
 
 
@@ -59,23 +61,20 @@ def _filter_fields(nodes):
             yield node.field
 
 
-def _validate_goal(goal: ValidatedGoal) -> ReadRequest:
-    if not isinstance(goal, ValidatedGoal) or not goal.planner_ready or goal.status != "ready":
+class DeferredCapability(ValueError):
+    """Valid semantic goal, but no compatible execution contract yet."""
+
+
+def _validate_anchor(goal: ValidatedGoal) -> ReadRequest:
+    if not isinstance(goal, ValidatedGoal) or not goal.planner_ready:
         raise ValueError("goal_not_ready")
     request = goal.read
     if not isinstance(request, ReadRequest):
         raise ValueError("missing_read")
-    if (goal.operation != request.operation or goal.dataset != request.dataset
-            or goal.scope != request.scope):
+    if goal.dataset != request.dataset or goal.scope != request.scope:
         raise ValueError("inconsistent_goal_read")
-    if goal.metrics or goal.relationship or goal.ranking or request.metrics:
-        raise ValueError("deferred_operation")
     if goal.output_format not in (None, "table", "list", "summary"):
         raise ValueError("invalid_output_format")
-    # No low-level or discovery operation can be smuggled into a conversational
-    # read. The phase 4A handoff currently authorizes these three plan types.
-    if request.operation not in {"count", "select", "group"}:
-        raise ValueError("unsupported_goal_operation")
     validate_read_request(request)
     referenced_fields = set(request.fields) | set(request.keys)
     referenced_fields.update(item.field for item in request.sort)
@@ -92,6 +91,71 @@ def _validate_goal(goal: ValidatedGoal) -> ReadRequest:
     return request
 
 
+def _course_witness(goal, read, relationship):
+    # The existing service supports the catalog endpoint as anchor. Do not
+    # silently switch endpoint, dates, grouping, or projections.
+    if (goal.dataset != relationship.left.dataset or read.keys or read.sort
+            or read.metrics or goal.periods or read.offset or read.after is not None):
+        raise DeferredCapability()
+    anchor = relationship.left
+    validate_read_request(ReadRequest(anchor.dataset, "select", record_type=anchor.record_type,
+                                      fields=tuple(dict.fromkeys((*anchor.fields, *read.fields))),
+                                      filters=read.filters, limit=read.limit))
+    return RelationshipRequest(goal.relationship, filters=read.filters,
+                               fields=read.fields, limit=read.limit)
+
+
+def _witness_market_skill(goal, read, relationship):
+    # One explicitly grounded equality is unambiguous. Other filter logic
+    # requires a richer relationship contract; never drop its constraints.
+    if (goal.dataset != relationship.left.dataset or read.fields or read.keys
+            or read.sort or read.metrics or goal.periods or read.offset or read.after is not None
+            or read.limit != 25 or len(read.filters) != 1):
+        raise DeferredCapability()
+    condition = read.filters[0]
+    if (not isinstance(condition, FilterCondition) or condition.operator != FilterOperator.EQ
+            or condition.field != relationship.left.fields[0]
+            or not any(entity.field == condition.field and entity.dataset == goal.dataset
+                       and entity.canonical == condition.value for entity in goal.entities)):
+        raise DeferredCapability()
+    # The relation's 100 is its fixed service limit, not a user-requested row cap.
+    return RelationshipRequest(goal.relationship, skills=(condition.value,))
+
+
+_PUBLIC_RELATIONSHIP_COMPILERS = {
+    "course_witness": _course_witness,
+    "witness_market_skill": _witness_market_skill,
+}
+
+
+def _validate_goal(goal: ValidatedGoal) -> ReadRequest | RelationshipRequest:
+    if isinstance(goal, ValidatedGoal) and goal.status == "deferred":
+        if goal.operation != "relationship" or goal.relationship not in _PUBLIC_RELATIONSHIP_COMPILERS:
+            raise DeferredCapability()
+    request = _validate_anchor(goal)
+    if goal.status == "deferred":
+        if (goal.operation != "relationship" or goal.metrics or goal.ranking
+                or goal.scope != "operational" or request.operation not in {"count", "select"}
+                or request.record_type is not None or request.facets or request.calendar is not None):
+            raise DeferredCapability()
+        compiler = _PUBLIC_RELATIONSHIP_COMPILERS.get(goal.relationship)
+        if compiler is None:
+            raise DeferredCapability()
+        relationship = get_relationship(goal.relationship)
+        expected_keys = tuple((endpoint.dataset, endpoint.fields)
+                              for endpoint in (relationship.left, relationship.right))
+        if goal.relationship_keys != expected_keys:
+            raise ValueError("inconsistent_relationship_keys")
+        return compiler(goal, request, relationship)
+    if goal.status != "ready" or goal.operation != request.operation:
+        raise ValueError("inconsistent_goal_read")
+    if goal.metrics or goal.relationship or goal.ranking or request.metrics:
+        raise ValueError("deferred_operation")
+    if request.operation not in {"count", "select", "group"}:
+        raise ValueError("unsupported_goal_operation")
+    return request
+
+
 def compile_semantic_plan(semantic: SemanticRequest) -> SemanticPlan:
     """Build a complete plan before executing any read; never guess missing goals."""
     if not isinstance(semantic, SemanticRequest):
@@ -99,15 +163,24 @@ def compile_semantic_plan(semantic: SemanticRequest) -> SemanticPlan:
     base = dict(request_id=semantic.request_id, conversation_id=semantic.conversation_id)
     if semantic.version != "1.0":
         return SemanticPlan(**base, status="invalid", issues=("unsupported_semantic_version",))
-    if semantic.status != "ready":
+    if semantic.status not in {"ready", "deferred"}:
         return SemanticPlan(**base, status=semantic.status, issues=("semantic_not_ready",))
+    if semantic.status == "deferred" and not any(
+        isinstance(g, ValidatedGoal) and g.status == "deferred" for g in semantic.resolved_goals
+    ):
+        return SemanticPlan(**base, status="deferred", issues=("semantic_not_ready",))
     if not semantic.resolved_goals or len(semantic.resolved_goals) > 4:
         return SemanticPlan(**base, status="invalid", issues=("invalid_goal_count",))
     try:
+        if semantic.status == "ready" and any(g.status != "ready" for g in semantic.resolved_goals):
+            raise ValueError("inconsistent_goal_status")
         if {g.intent for g in semantic.resolved_goals} != set(semantic.analytical_goals):
             raise ValueError("inconsistent_intents")
         steps = tuple(PlanStep(i, _validate_goal(goal), goal.output_format)
                       for i, goal in enumerate(semantic.resolved_goals))
+    except DeferredCapability:
+        return SemanticPlan(**base, status="deferred" if semantic.status == "deferred" else "invalid",
+                            issues=("capability_not_implemented",))
     except (ValueError, TypeError, KeyError, AttributeError):
         return SemanticPlan(**base, status="invalid", issues=("invalid_goal_contract",))
     return SemanticPlan(**base, status="ready", steps=steps)
@@ -118,6 +191,7 @@ class SemanticExecution:
 
     def __init__(self, access: AnalyticalAccess):
         self.access = access
+        self.relationships = RelationshipAccess(access)
 
     def execute(self, semantic: SemanticRequest) -> ExecutionOutcome:
         plan = compile_semantic_plan(semantic)
@@ -130,7 +204,10 @@ class SemanticExecution:
         outcomes = []
         for step in plan.steps:
             # Each child retains its own trace; the parent trace ties them to one turn.
-            result = self.access.execute(step.request, budget=budget)
+            if isinstance(step.request, RelationshipRequest):
+                result = self.relationships.execute(step.request, budget=budget)
+            else:
+                result = self.access.execute(step.request, budget=budget)
             outcomes.append(StepOutcome(step.goal_position, result, step.output_format))
             if result.status != "success":
                 return ExecutionOutcome(**base, status="partial" if len(outcomes) > 1 or result.status == "success" else result.status,

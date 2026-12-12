@@ -23,3 +23,21 @@ tools/agent/semantic_execution.py: SemanticPlan، PlanStep، StepOutcome، Execu
 - آزمون زنده بدون Groq: python -m scripts.verify_nexusops_v1_semantic_execution --docker-reader nexusops-local-mcp-1 . خروجی باید status=passed و دو exact=true باشد. تحقق آن در زیرساخت کاربر هنوز مشاهده نشده است.
 
 وضعیت: PARTIAL، پیاده‌سازی اولیه و آزمون کد موفق؛ پذیرش زنده در انتظار اجرای کاربر. هیچ استقرار، فراخوانی Groq، تغییر داده، Workflow یا زیرساخت انجام نشده است.
+
+## پذیرش زنده بخش اولیه روی کامیت 2b2ba8680
+
+طبق خروجی ترمینال کاربر، همان 20 تست اختصاصی بدون شکست در 0.48s اجرا شدند. Smoke روی Elasticsearch عملیاتی با trace 2a1815a33d1146b2a2fb4434ac404c8e و دو درخواست backend و دو درخواست مستقل موفق شد: کاتالوگ ملی real، 336/336 (trace 99f0716f7c924736b46eaa1abc441d0c)؛ آگهی‌های synthetic بدون SQL، 85148/85148 (trace 10940142913640be8da1daa3b5dde619). این پذیرش فقط دو مورد شمارش را پوشش می‌دهد، نه تمام فاز 4B.
+
+## اتصال روابط عمومی و مراحل وابسته به موتور اجرا
+
+نیازمندی این بخش: بدون ساخت موتور Join جدید، دو رابطه عمومی course_witness و witness_market_skill از handoff معتبر فاز 4A به RelationshipAccess موجود هدایت شوند. تمام اهداف پیش‌اعتبارسنجی می‌شوند، joinهای موجود بودجه مشترک با سایر readها دارند، و دامنه/طبقه داده و کلیدهای رجیستری حفظ می‌شوند. هیچ وابستگی یا فیلتر پشتیبانی‌نشده به خواندن ساده تبدیل نمی‌شود.
+
+جدول قابلیت فعلی:
+- course_witness: anchor کاتالوگ ملی، شروط و projection معتبر همان endpoint، حفظ limit و کلید مرکب program_id/course_id؛ قواعد approval و documented mention از سرویس موجود.
+- witness_market_skill: anchor شواهد، یک شناسه مهارت با equality و grounding معتبر، بدون فیلتر یا projection اضافی؛ نگاشت aliasهای بازبینی‌شده و شمارش مستقل دو طرف در سرویس موجود.
+- روابط ناشناس، روابط خصوصی دانشجویی، anchor پشتیبانی‌نشده، تاریخ/گروه‌بندی نامتناسب و سایر عملیات معوق می‌مانند. رابطه معوقی که در این دو compiler پشتیبانی می‌شود قابلیت اجرا پیدا می‌کند؛ معیار فایل‌های ثابت Phase 4A تغییر نکرده است.
+- وابستگی داخل هر Join (خواندن anchor، اعتبارسنجی یکتایی، lookup endpoint، aggregation) در همان سرویس Phase 3 اجرا می‌شود. DAG عمومی بین اهداف، رتبه‌بندی، محاسبات ثبت‌شده، تحلیل ترکیبی مبتنی بر چند رابطه و تولید پاسخ هنوز تکمیل نشده‌اند.
+
+تست‌ها: 28 تست اختصاصی موفق (8 آزمون جدید)، شامل handoff از Conversation، صحت Join و تفکیک real/synthetic، شکست بودجه مشترک، رد رابطه خصوصی، عدم حذف شروط، کلیدهای ناسازگار و harness پذیرش. رگرسیون منتخب 378 passed, 0 failed, 5 skipped (10.63s؛ فایل JSONL در این محیط موجود نیست).
+
+پذیرش زنده جدید: python -m scripts.verify_nexusops_v1_semantic_relationships --docker-reader nexusops-local-mcp-1 . این verifier دو نتیجه relationship را با خواندن مستقل و محدود مقایسه می‌کند. هیچ تماس LLM یا write انجام نمی‌دهد. نتیجه زنده هنوز مشاهده نشده است. هیچ تغییر داده، workflow یا استقرار انجام نشده است.

@@ -175,3 +175,110 @@ def test_live_smoke_harness_compares_independent_reads():
     assert report["backend_requests"] == report["independent_requests"] == 2
     assert [case["observed"] for case in report["cases"]] == [2, 1]
     assert len(client.calls) == 4
+
+
+# Existing Phase 3 fixture exercises the exact join translator, not a new data store.
+from tests.test_phase3_analytical_access import relationship_client
+
+
+def relation_goal(name, dataset, classification, **kwargs):
+    from tools.semantic_relationships import get_relationship
+    definition = get_relationship(name)
+    entities = kwargs.pop("entities", ())
+    request = ReadRequest(dataset, kwargs.pop("operation", "count"), limit=25, **kwargs)
+    return ValidatedGoal("analysis", "relationship", dataset, classification,
+                         read=request, entities=entities, relationship=name, status="deferred",
+                         relationship_keys=tuple((e.dataset, e.fields) for e in (definition.left, definition.right)))
+
+
+def test_course_witness_compiles_existing_join_and_shares_budget(relationship_client):
+    req = semantic(goal(MARKET, "synthetic"),
+                   relation_goal("course_witness", CATALOG, "real", filters=(term("program_id", "A"),)),
+                   status="deferred")
+    plan = compile_semantic_plan(req)
+    assert plan.status == "ready"
+    assert not relationship_client.calls
+    result = SemanticExecution(read(relationship_client)).execute(req)
+    assert result.complete and result.requests == 4
+    assert result.steps[0].read.data["total_documents"] == 2
+    witness = result.steps[1].read
+    assert witness.relationship == "course_witness"
+    assert witness.data["rows"][0]["documented_skills"] == ["python"]
+    assert witness.diagnostics["unmatched"] == 1
+
+
+def test_skill_relationship_uses_existing_crosswalk_without_pooling(relationship_client):
+    from tools.conversation_semantics import GroundedEntity
+    from tools.semantic_relationships import EVIDENCE
+    grounded = GroundedEntity("Python", "python", EVIDENCE, "skill_id", "fixture")
+    req = semantic(relation_goal("witness_market_skill", EVIDENCE, "real",
+                                 filters=(term("skill_id", "python"),), entities=(grounded,)), status="deferred")
+    result = SemanticExecution(read(relationship_client)).execute(req)
+    assert result.complete and result.requests == 3
+    actual = result.steps[0].read
+    assert actual.data["rows"][0]["documented_courses"] == actual.data["rows"][0]["matching_postings"] == 1
+    assert actual.provenance["left"]["classification"] == "real"
+    assert actual.provenance["right"]["classification"] == "synthetic"
+
+
+def test_unsupported_relationship_or_unverified_skill_never_executes(relationship_client):
+    from tools.semantic_relationships import EVIDENCE, OUTCOMES
+    cases = [
+        relation_goal("episode_prior_path", OUTCOMES, "synthetic"),
+        relation_goal("course_witness", EVIDENCE, "real"),
+        relation_goal("witness_market_skill", EVIDENCE, "real",
+                      filters=(term("skill_id", "python"),)),
+    ]
+    controller = SemanticExecution(read(relationship_client))
+    for unsupported in cases:
+        result = controller.execute(semantic(goal(CATALOG, "real"), unsupported, status="deferred"))
+        assert result.status == "deferred" and not result.complete and result.requests == 0
+    assert not relationship_client.calls
+
+
+def test_relationship_mismatched_keys_rejected_before_any_read(relationship_client):
+    invalid = replace(relation_goal("course_witness", CATALOG, "real"), relationship_keys=())
+    result = SemanticExecution(read(relationship_client)).execute(semantic(invalid, status="deferred"))
+    assert result.status == "invalid" and not relationship_client.calls
+
+
+def test_join_dependencies_stop_when_shared_budget_exhausted(relationship_client, monkeypatch):
+    import tools.analytical_access as phase3
+    monkeypatch.setattr(phase3, "MAX_REQUESTS", 2)
+    request = semantic(goal(MARKET, "synthetic"),
+                       relation_goal("course_witness", CATALOG, "real"), status="deferred")
+    result = SemanticExecution(read(relationship_client)).execute(request)
+    assert result.status == "partial" and not result.complete
+    assert result.requests == 2 and len(relationship_client.calls) == 2
+    assert result.steps[1].read.error["code"] == "budget"
+
+
+def test_course_witness_from_conversation_deferred_handoff_is_executable(relationship_client):
+    text = "Show documented evidence for national catalog courses."
+    class Gateway:
+        def classify(self, _):
+            return Classification("analysis", "fixture", 0, None, None, ("analysis",),
+                                  goals=(dict(intent="analysis", operation="relationship", dataset=CATALOG,
+                                              scope="operational", goal_span=text, source="national catalog",
+                                              relationship="course_witness"),))
+    access = read(relationship_client)
+    turn = Conversation(Gateway(), access).respond(text)
+    assert turn.status == "deferred" and not relationship_client.calls
+    outcome = SemanticExecution(access).execute(turn.semantic)
+    assert outcome.complete and outcome.steps[0].read.relationship == "course_witness"
+    assert len(outcome.steps[0].read.data["rows"]) == 4
+
+
+def test_forecast_without_read_remains_deferred(relationship_client):
+    forecast = ValidatedGoal("forecast", "forecast", status="deferred")
+    req = semantic(forecast, status="deferred")
+    result = SemanticExecution(read(relationship_client)).execute(req)
+    assert result.status == "deferred" and not relationship_client.calls
+
+
+def test_join_live_verifier_uses_independent_expected_evidence(relationship_client):
+    from scripts.verify_nexusops_v1_semantic_relationships import verify
+    report = verify(relationship_client)
+    assert report["status"] == "passed"
+    assert report["backend_requests"] == 6
+    assert report["cases"][1]["expected"] == {"documented_courses": 1, "matching_postings": 1}
