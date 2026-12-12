@@ -482,4 +482,3 @@ def test_v1_invalid_reference_source_is_not_recovered():
 
     assert goal.status == "needs_clarification"
     assert goal.read is None
-
