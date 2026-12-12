@@ -4,8 +4,7 @@ from tools.computational_engine.service import compute, plan, answer
 
 @pytest.mark.parametrize("name,n,d,expected", [
     ("demand_count", 1745, None, 1745), ("demand_share",1745,29587,5.90),
-    ("recorded_share",1745,23528,7.42), ("mandatory_course_coverage",1,15,6.67),
-    ("mandatory_credit_coverage",3,41,7.32)])
+    ("recorded_share",1745,23528,7.42)])
 def test_verified_pilot_counts(name,n,d,expected):
     assert round(compute(name,n,d)["result"],2) == expected
 

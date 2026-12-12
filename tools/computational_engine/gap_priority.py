@@ -2,7 +2,7 @@
 from collections.abc import Mapping
 from datetime import date
 
-from tools.computational_engine.curriculum import MetricDefinition
+from tools.computational_engine.metric_definition import MetricDefinition
 
 
 GAP_PRIORITY = MetricDefinition(

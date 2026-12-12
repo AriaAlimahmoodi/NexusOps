@@ -1,9 +1,9 @@
 """MCP entry point for the Persian chat workflow."""
 import os
+import re
 
 from server import server, run_sync_tool
 from config import get_elasticsearch_client
-from tools.computational_engine.completed_course_coverage import answer_path_question, completed_required_path
 from tools.operational_chat_metrics import answer_metric
 from tools.persian_ui import education_chat, market_chat, student_outcomes_chat
 from tools.dataset_registry import DATASET_PROFILES
@@ -16,9 +16,16 @@ for profile in (IRAN_CE_POSTINGS_PROFILE, STUDENT_OUTCOMES_PROFILE):
 
 def answer_operational(question, dataset_id=""):
     """Read the selected operational domain and return its evidence envelope."""
+    if _is_retired_coverage_request(question):
+        return {
+            "status": "unsupported",
+            "reason": "indicator_retired",
+            "answer": "این شاخص دیگر پشتیبانی نمی‌شود.",
+            "evidence": None,
+        }
     with get_elasticsearch_client() as client:
-        metric = answer_path_question(client, question) if dataset_id in {"", student_outcomes_chat.DATASET_ID} else None
-        if metric is None and (not dataset_id or dataset_id == IRAN_CE_POSTINGS_ID):
+        metric = None
+        if not dataset_id or dataset_id == IRAN_CE_POSTINGS_ID:
             metric = answer_metric(client, question)
         if metric is not None:
             result = metric
@@ -39,33 +46,20 @@ def answer_operational(question, dataset_id=""):
     return {"status": "success", **result}
 
 
+def _is_retired_coverage_request(question):
+    return bool(
+        re.search(r"mandatory_(?:course|credit)_coverage", question, re.I)
+        or re.search(
+            r"پوشش.*(?:درس|دروس|واحد|واحدهای).*(?:الزامی|اجباری)|"
+            r"پوشش.*(?:الزامی|اجباری).*(?:درس|دروس|واحد)", question
+        )
+    )
+
+
 @server.tool(name="answer_operational_chat")
 async def answer_operational_chat(question: str, dataset_id: str = "") -> str:
-    """Answer operational market, national curriculum or student questions with source evidence."""
+    """Answer supported market, documented-curriculum and student questions with source evidence."""
     return await run_sync_tool("answer_operational_chat", answer_operational, question, dataset_id)
-
-
-def _completed_path(person_id, skill_id, degree_episode_id, scope="mandatory", include_components=False):
-    with get_elasticsearch_client() as client:
-        return completed_required_path(
-            client, person_id, skill_id, degree_episode_id,
-            scope=scope, include_components=include_components,
-        )
-
-
-@server.tool(name="completed_required_path")
-async def completed_path(
-    person_id: str,
-    skill_id: str,
-    degree_episode_id: str | None = None,
-    scope: str = "mandatory",
-    include_components: bool = False,
-) -> str:
-    """Measure course or whole-degree skill coverage for one synthetic episode."""
-    return await run_sync_tool(
-        "completed_required_path", _completed_path, person_id, skill_id,
-        degree_episode_id, scope, include_components,
-    )
 
 
 if __name__ == "__main__":

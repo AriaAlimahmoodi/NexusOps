@@ -4,7 +4,7 @@ from fractions import Fraction
 
 from elasticsearch.helpers import scan
 
-from tools.computational_engine.curriculum import MetricDefinition
+from tools.computational_engine.metric_definition import MetricDefinition
 from tools.computational_engine.skill_ids import canonical
 from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID
 
