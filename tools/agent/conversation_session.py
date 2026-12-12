@@ -37,11 +37,16 @@ class ConversationSession:
         self._verified_at: float | None = None
         self._recent_results: deque[tuple[float, SessionReply]] = deque(maxlen=8)
         self._turn_history: deque[tuple[str, str, str]] = deque(maxlen=32)
+        self._transcript: deque[dict] = deque(maxlen=32)
 
     @property
     def turn_history(self) -> tuple[tuple[str, str, str], ...]:
         """Local request ID, intent and status, without storing user text."""
         return tuple(self._turn_history)
+
+    def transcript_snapshot(self) -> tuple[dict, ...]:
+        """Local, bounded dialogue text only; never copied into a model prompt."""
+        return tuple(deepcopy(self._transcript))
 
     def recent_verified(self, request_id: str) -> SessionReply | None:
         """Retrieve an unexpired result in this session by its original request ID."""
@@ -106,6 +111,15 @@ class ConversationSession:
     def respond(self, text: str) -> SessionReply:
         reply = self._respond(text)
         self._turn_history.append((reply.turn.request_id, reply.turn.intent, reply.turn.status))
+        turn = reply.turn
+        if turn.intent == "memory" and self.conversation.memory is not None and not self.conversation.memory.enabled():
+            self._transcript.clear()
+        # Never retain rejected private lookups, provider failures or memory
+        # management commands in an explicitly archivable transcript.
+        if turn.intent != "memory" and turn.status not in {"unauthorized", "infrastructure_failure", "rejected"}:
+            self._transcript.append(dict(request_id=turn.request_id, intent=turn.intent,
+                                         status=turn.status, user=turn.message.original,
+                                         assistant=turn.response, source_request_id=reply.source_request_id))
         return reply
 
     def _respond(self, text: str) -> SessionReply:

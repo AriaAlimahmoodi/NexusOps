@@ -58,3 +58,20 @@ The frozen bilingual fixture was evaluated before the response policy change: 2/
 ```powershell
 python -m scripts.phase4_an_identity --output docs/architecture/nexusops-v1-phase4-an-identity-v1.json
 ```
+
+## Hybrid-system acceptance policy (owner-approved, post-137c040)
+
+Groq qwen/qwen3.8-27b is the primary understanding provider; local Ollama qwen3:8b is the fallback while the primary is unavailable. The owner approved scoring the actual routed chatbot as one system, while retaining provider, model, routing reason and per-provider observations. No provider substitution is permitted merely because a valid or invalid semantic answer was incorrect. Historical single-provider evidence remains unchanged. Original target metrics remain unchanged.
+
+The additional frozen fixture `tests/phase4_an_remaining_v1.json` defines all remaining 175 scenarios (A30, B20, C30, D25, F30, G15, L25). SHA-256: `83a51bae9301b7e2e8e61121dcfc326578344e3594ba7697a3ec500637bb5179`. A/B/D compare complete documented goal projections, C compares intent sets, F/G run ordered dialogue and validate context, clarification, actual read completion and no-new-inference recall as applicable. L records a specific quality rubric and is never automatically marked passed. The runner reports observed intent accuracy, intent macro-F1, out-of-scope recall, joint goal accuracy, complete projected semantic match, and slot/entity F1, with group denominators and missing coverage. It is not a substitute for the original richer acceptance measures beyond this projection, live end-to-end checks or independent review of L. Interrupted multi-turn cases reconstruct local state from captured successful proposals instead of repeating model inference; read-only execution may be replayed.
+
+All 300 scenario definitions now exist. 125 previously measured deterministic/controlled scenarios were independently rerun with their original fixtures: 125/125 passed. None of the 175 new live hybrid scenarios has been executed in the current development environment. Controlled harness tests do not add to the accepted scenario count.
+
+Run with an available Docker MCP container and local Ollama:
+
+```powershell
+python -m scripts.resume_phase4a --checkpoint-dir reports/phase4-hybrid
+python -m scripts.phase4_an_hybrid --checkpoint-dir reports/phase4-hybrid
+```
+
+Reuse an existing checkpoint directory if possible so prior compatible v4 responses and persisted primary cooldown are retained. Hybrid v4 outputs are distinct from historical single-provider v4 outputs. The same directory and lock are shared between runners. Use `--groups A B C D` or other listed groups to continue subsets without repeating completed observations. The 25 L cases remain pending human rubric review after automatic checks.

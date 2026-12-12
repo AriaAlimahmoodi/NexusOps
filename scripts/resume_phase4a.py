@@ -9,7 +9,9 @@ from scripts.phase4a_model_evaluation import RuntimeGateway
 from scripts.phase4a_stabilization_evaluation import ROOT, FROZEN, evaluate
 from scripts.verify_nexusops_v1_phase3 import _reader
 from tools.adapters.elasticsearch_adapter import ElasticsearchAdapter
-from tools.agent.llm_settings import LLMSettings
+from tools.agent.llm_settings import LLMSettings, load_v1_fallback_settings
+from tools.agent.model_failover import HybridModelGateway
+from tools.conversation_gateway import ModelGateway
 from tools.agent.model_quota import QuotaSchedule
 from tools.analytical_access import AnalyticalAccess
 import json
@@ -42,7 +44,7 @@ def exclusive_run(path):
         yield
 
 
-def resume(directory):
+def resume(directory, *, hybrid=True):
     quota_path = directory / "groq-phase4-quota.json"
     seed_quota = ROOT / "nexusops-v1-phase4a-v4-quota.json"
     if not seed_quota.exists():
@@ -50,27 +52,43 @@ def resume(directory):
     if not quota_path.exists() and seed_quota.exists():
         quota_path.write_bytes(seed_quota.read_bytes())
     budget = QuotaSchedule(quota_path)
-    if budget.delay > 0:
+    if budget.delay > 0 and not hybrid:
         print(f"PAUSED: {budget.state.get('dimension')} retry in {budget.delay:.0f} seconds", flush=True)
         return
-    model = RuntimeGateway(LLMSettings("groq","https://api.groq.com/openai/v1","qwen/qwen3.8-27b","",40))
+    primary = RuntimeGateway(LLMSettings("groq","https://api.groq.com/openai/v1","qwen/qwen3.8-27b","",40),
+                             quota=budget if hybrid else None)
+    model = HybridModelGateway(primary, ModelGateway(load_v1_fallback_settings())) if hybrid else primary
     with _reader("nexusops-local-mcp-1") as transport:
         access = AnalyticalAccess(ElasticsearchAdapter(transport))
         for suffix, fixture in (("live", FROZEN), ("controls", Path("tests/phase4a_stabilization_controls_cases.json"))):
-            output = directory / f"nexusops-v1-phase4a-v4-{suffix}.json"
-            seed = ROOT / output.name
+            output = directory / f"nexusops-v1-phase4a-v4-{'hybrid-' if hybrid else ''}{suffix}.json"
+            seed = ROOT / f"nexusops-v1-phase4a-v4-{suffix}.json"
+            previous = directory / seed.name
+            if hybrid and previous.exists():
+                seed = previous
             if not output.exists() and seed.exists():
-                output.write_bytes(seed.read_bytes())
+                if hybrid:
+                    rows = json.loads(seed.read_text(encoding="utf-8-sig"))
+                    for row in rows:
+                        row["imported_from"] = seed.name
+                        if row.get("proposal"):
+                            row["proposal"]["provider"] = "groq"
+                            row["proposal"]["routing_reason"] = "prior_v4_observation"
+                    output.write_text(json.dumps(rows,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+                else:
+                    output.write_bytes(seed.read_bytes())
             cases = frozen_cases(fixture, suffix)
-            evaluate(cases, access, model, output, quota=budget)
-            if model.last_rate_limit:
+            evaluate(cases, access, model, output, quota=None if hybrid else budget, hybrid=hybrid)
+            if model.last_rate_limit or (hybrid and model.last_attempts and
+                    model.last_attempts[-1]["outcome"] in {"transport_unavailable", "provider_error"}):
                 break
 
 
 if __name__ == "__main__":
     parser = ArgumentParser()
     parser.add_argument("--checkpoint-dir", type=Path, required=True)
+    parser.add_argument("--groq-only", action="store_true", help="Reproduce the historical single-provider mode.")
     args = parser.parse_args()
     args.checkpoint_dir.mkdir(parents=True, exist_ok=True)
     with exclusive_run(args.checkpoint_dir / "groq-phase4.lock"):
-        resume(args.checkpoint_dir)
+        resume(args.checkpoint_dir, hybrid=not args.groq_only)

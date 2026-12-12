@@ -27,7 +27,9 @@ def project(goal):
     return result
 
 
-def evaluate(cases, access, model, output, *, replay=False, quota=None):
+def evaluate(cases, access, model, output, *, replay=False, quota=None, hybrid=False):
+    if hybrid and quota is not None:
+        raise ValueError("Hybrid gateway owns its primary quota; do not pace twice.")
     rows = json.loads(output.read_text(encoding="utf-8-sig")) if output.exists() else []
     originals = {case["id"]: case for case in cases}
     for row in rows:
@@ -45,7 +47,7 @@ def evaluate(cases, access, model, output, *, replay=False, quota=None):
                 break
             sleep(quota.delay)
         first = turn = Conversation(model, access).respond(case["text"])
-        if quota is None and first.status == "infrastructure_failure" and not getattr(model, "last_rate_limit", False):
+        if quota is None and not hybrid and first.status == "infrastructure_failure" and not getattr(model, "last_rate_limit", False):
             sleep(62)
             turn = Conversation(model, access).respond(case["text"])
         goals = turn.semantic.resolved_goals
@@ -58,6 +60,11 @@ def evaluate(cases, access, model, output, *, replay=False, quota=None):
                      "issues":[goal.issue for goal in goals],
                      "first_status":first.status,"intents":list(turn.semantic.intents),
                      "proposal":asdict(turn.model_call) if turn.model_call else None})
+        if hybrid:
+            rows[-1]["first_status"] = previous.get("first_status", first.status) if previous else first.status
+            rows[-1]["routing"] = list(model.last_attempts)
+            rows[-1]["provider_quota"] = model.primary.quota.state if model.primary.quota else {}
+            rows[-1]["attempt_count"] = (previous.get("attempt_count", 1) if previous else 0) + 1
         if quota:
             call = turn.model_call
             usage = ((call.input_tokens or 0) + (call.output_tokens or 0)) if call else 0
@@ -73,12 +80,16 @@ def evaluate(cases, access, model, output, *, replay=False, quota=None):
         scratch.replace(output)
         print(case["id"],turn.status,rows[-1]["exact"],flush=True)
 
+        if hybrid and turn.status == "infrastructure_failure":
+            print("PAUSED: no usable provider response; checkpoint retained.", flush=True)
+            break
+
         if getattr(model, "last_rate_limit", False):
             print("PAUSED: provider rate limit.", flush=True)
             print("RETRY_AFTER_SECONDS:", getattr(model, "retry_after_seconds", None), flush=True)
             break
 
-        if quota is None:
+        if quota is None and not hybrid:
             sleep(18)
 
 

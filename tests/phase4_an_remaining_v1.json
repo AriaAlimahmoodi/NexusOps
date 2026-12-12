@@ -1,0 +1,6318 @@
+{
+  "version": "1.0",
+  "cases": [
+    {
+      "id": "A01",
+      "group": "A",
+      "steps": [
+        {
+          "text": "شمار کل رکوردهای فهرست ملی دروس چندتاست؟",
+          "goals": [
+            {
+              "dataset": "national_curriculum_catalog",
+              "operation": "count",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A02",
+      "group": "A",
+      "steps": [
+        {
+          "text": "تعداد قواعد برنامه درسی ملی را گزارش کنید.",
+          "goals": [
+            {
+              "dataset": "national_curriculum_program_rules",
+              "operation": "count",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A03",
+      "group": "A",
+      "steps": [
+        {
+          "text": "چند رکورد شاهد مهارت در سرفصل‌ها ثبت شده؟",
+          "goals": [
+            {
+              "dataset": "course_skill_evidence",
+              "operation": "count",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A04",
+      "group": "A",
+      "steps": [
+        {
+          "text": "کل آگهی‌های استخدام ثبت‌شده در بازار کار شبیه‌سازی‌شده رو بشمار.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A05",
+      "group": "A",
+      "steps": [
+        {
+          "text": "چه تعداد رکورد پیامد دانشجویی شبیه‌سازی‌شده داریم؟",
+          "goals": [
+            {
+              "dataset": "student_outcomes_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A06",
+      "group": "A",
+      "steps": [
+        {
+          "text": "آگهی‌های شغلی با مهارت پایتون چند مورد هستند؟",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "python"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "python"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A07",
+      "group": "A",
+      "steps": [
+        {
+          "text": "شماره تعداد آگهی‌های بدون مهارت لینوکس چنده؟",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "neq",
+                  "linux"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "linux"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A08",
+      "group": "A",
+      "steps": [
+        {
+          "text": "آگهی‌های دارای مهارت SQL را شمارش کن.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "sql"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "sql"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A09",
+      "group": "A",
+      "steps": [
+        {
+          "text": "بدون مهارت پایتون چند آگهی شغلی موجوده؟",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "neq",
+                  "python"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "python"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A10",
+      "group": "A",
+      "steps": [
+        {
+          "text": "چندتا آگهی استخدام به لینوکس نیاز دارند؟",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "linux"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "linux"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A11",
+      "group": "A",
+      "steps": [
+        {
+          "text": "شمار آگهی‌هایی که در سال میلادی ۲۰۲۱ منتشر شده‌اند چقدر است؟",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [],
+              "dates": [
+                "2021-01-01",
+                "2022-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A12",
+      "group": "A",
+      "steps": [
+        {
+          "text": "کل آگهی‌های استخدام منتشرشده طی ۲۰۲۲ رو بگو.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [],
+              "dates": [
+                "2022-01-01",
+                "2023-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A13",
+      "group": "A",
+      "steps": [
+        {
+          "text": "برای سال میلادی ۲۰۲۳ تعداد آگهی‌ها رو می‌خوام.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [],
+              "dates": [
+                "2023-01-01",
+                "2024-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A14",
+      "group": "A",
+      "steps": [
+        {
+          "text": "چند آگهی استخدام با پایتون در سال میلادی ۲۰۲۴ منتشر شده؟",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "python"
+                ]
+              ],
+              "dates": [
+                "2024-01-01",
+                "2025-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "python"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A15",
+      "group": "A",
+      "steps": [
+        {
+          "text": "آگهی‌های لینوکس در سال ۲۰۲۵ میلادی رو بشمار.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "linux"
+                ]
+              ],
+              "dates": [
+                "2025-01-01",
+                "2026-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "linux"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A16",
+      "group": "A",
+      "steps": [
+        {
+          "text": "فهرست ملی دروس را به تفکیک نوع درس گروه‌بندی کنید.",
+          "goals": [
+            {
+              "dataset": "national_curriculum_catalog",
+              "operation": "group",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [
+                "course_type"
+              ],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "analysis"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A17",
+      "group": "A",
+      "steps": [
+        {
+          "text": "آگهی‌های استخدام را براساس حوزه شغلی گروه‌بندی کن.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "group",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [
+                "job_field"
+              ],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "analysis"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A18",
+      "group": "A",
+      "steps": [
+        {
+          "text": "شواهد مهارت دروس را بر اساس شناسه مهارت گروه‌بندی کن.",
+          "goals": [
+            {
+              "dataset": "course_skill_evidence",
+              "operation": "group",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [
+                "skill_id"
+              ],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "analysis"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A19",
+      "group": "A",
+      "steps": [
+        {
+          "text": "درس‌های برنامه ملی را بر حسب مقطع تحصیلی دسته‌بندی کن.",
+          "goals": [
+            {
+              "dataset": "national_curriculum_catalog",
+              "operation": "group",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [
+                "study_level"
+              ],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "analysis"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A20",
+      "group": "A",
+      "steps": [
+        {
+          "text": "قواعد برنامه ملی رو بر اساس مقطع degree_level دسته‌بندی کن.",
+          "goals": [
+            {
+              "dataset": "national_curriculum_program_rules",
+              "operation": "group",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [
+                "degree_level"
+              ],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "analysis"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A21",
+      "group": "A",
+      "steps": [
+        {
+          "text": "از فهرست ملی، فقط شناسه درس‌ها را بازیابی کن.",
+          "goals": [
+            {
+              "dataset": "national_curriculum_catalog",
+              "operation": "select",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [
+                "course_id"
+              ],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "analysis"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A22",
+      "group": "A",
+      "steps": [
+        {
+          "text": "نام فارسی درس‌ها از کاتالوگ ملی رو نشان بده.",
+          "goals": [
+            {
+              "dataset": "national_curriculum_catalog",
+              "operation": "select",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [
+                "course_name_fa"
+              ],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "analysis"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A23",
+      "group": "A",
+      "steps": [
+        {
+          "text": "فقط عنوان آگهی‌های استخدام رو فهرست کن.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "select",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [
+                "posting_title"
+              ],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "analysis"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A24",
+      "group": "A",
+      "steps": [
+        {
+          "text": "شناسه مهارت در شواهد سرفصل را بازیابی کن.",
+          "goals": [
+            {
+              "dataset": "course_skill_evidence",
+              "operation": "select",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [
+                "skill_id"
+              ],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "analysis"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A25",
+      "group": "A",
+      "steps": [
+        {
+          "text": "شناسه برنامه در قواعد ملی را نشان بده.",
+          "goals": [
+            {
+              "dataset": "national_curriculum_program_rules",
+              "operation": "select",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [
+                "program_id"
+              ],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "analysis"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A26",
+      "group": "A",
+      "steps": [
+        {
+          "text": "در فهرست ملی، چند رکورد با شناسه درس CSE-112 وجود داره؟",
+          "goals": [
+            {
+              "dataset": "national_curriculum_catalog",
+              "operation": "count",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "course_id",
+                  "eq",
+                  "CSE-112"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "CSE-112"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A27",
+      "group": "A",
+      "steps": [
+        {
+          "text": "تعداد رکوردهای درس CSE-109 در فهرست ملی چقدره؟",
+          "goals": [
+            {
+              "dataset": "national_curriculum_catalog",
+              "operation": "count",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "course_id",
+                  "eq",
+                  "CSE-109"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "CSE-109"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A28",
+      "group": "A",
+      "steps": [
+        {
+          "text": "شمار رکورد درس CSE-122 در کاتالوگ ملی را گزارش بده.",
+          "goals": [
+            {
+              "dataset": "national_curriculum_catalog",
+              "operation": "count",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "course_id",
+                  "eq",
+                  "CSE-122"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "CSE-122"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A29",
+      "group": "A",
+      "steps": [
+        {
+          "text": "چند شاهد مهارت پایتون در سرفصل‌ها ثبت شده؟",
+          "goals": [
+            {
+              "dataset": "course_skill_evidence",
+              "operation": "count",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skill_id",
+                  "eq",
+                  "python"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "python"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A30",
+      "group": "A",
+      "steps": [
+        {
+          "text": "تعداد آگهی‌هایی که SQL ندارند در سال میلادی ۲۰۲۳ چنده؟",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "neq",
+                  "sql"
+                ]
+              ],
+              "dates": [
+                "2023-01-01",
+                "2024-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "sql"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B01",
+      "group": "B",
+      "steps": [
+        {
+          "text": "How large is the national list of course records?",
+          "goals": [
+            {
+              "dataset": "national_curriculum_catalog",
+              "operation": "count",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B02",
+      "group": "B",
+      "steps": [
+        {
+          "text": "Give me the number of registered national degree rules.",
+          "goals": [
+            {
+              "dataset": "national_curriculum_program_rules",
+              "operation": "count",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B03",
+      "group": "B",
+      "steps": [
+        {
+          "text": "Count the documented course-skill evidence records.",
+          "goals": [
+            {
+              "dataset": "course_skill_evidence",
+              "operation": "count",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B04",
+      "group": "B",
+      "steps": [
+        {
+          "text": "What is the total number of synthetic vacancy records?",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B05",
+      "group": "B",
+      "steps": [
+        {
+          "text": "Count the synthetic student outcome records.",
+          "goals": [
+            {
+              "dataset": "student_outcomes_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B06",
+      "group": "B",
+      "steps": [
+        {
+          "text": "How many advertisements mention Python programming?",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "python"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "python"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B07",
+      "group": "B",
+      "steps": [
+        {
+          "text": "Count job advertisements not requiring Linux.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "neq",
+                  "linux"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "linux"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B08",
+      "group": "B",
+      "steps": [
+        {
+          "text": "How many SQL job adverts were published in calendar year 2025?",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "sql"
+                ]
+              ],
+              "dates": [
+                "2025-01-01",
+                "2026-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "sql"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B09",
+      "group": "B",
+      "steps": [
+        {
+          "text": "Partition vacancy records by job field.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "group",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [
+                "job_field"
+              ],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "analysis"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B10",
+      "group": "B",
+      "steps": [
+        {
+          "text": "Retrieve only the course ID column from the national catalogue.",
+          "goals": [
+            {
+              "dataset": "national_curriculum_catalog",
+              "operation": "select",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [
+                "course_id"
+              ],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "analysis"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B11",
+      "group": "B",
+      "steps": [
+        {
+          "text": "تعداد synthetic job postings چقدره؟",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B12",
+      "group": "B",
+      "steps": [
+        {
+          "text": "national curriculum رو by course_type گروه‌بندی کن.",
+          "goals": [
+            {
+              "dataset": "national_curriculum_catalog",
+              "operation": "group",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [
+                "course_type"
+              ],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "analysis"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B13",
+      "group": "B",
+      "steps": [
+        {
+          "text": "job ads شامل Python رو بشمار لطفاً.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "python"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "python"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B14",
+      "group": "B",
+      "steps": [
+        {
+          "text": "job posting هایی که Linux ندارند را count کن.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "neq",
+                  "linux"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "linux"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B15",
+      "group": "B",
+      "steps": [
+        {
+          "text": "برای calendar year 2022 شمار job postings چقدره؟",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [],
+              "dates": [
+                "2022-01-01",
+                "2023-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B16",
+      "group": "B",
+      "steps": [
+        {
+          "text": "از national rules فقط program_id را نشان بده.",
+          "goals": [
+            {
+              "dataset": "national_curriculum_program_rules",
+              "operation": "select",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [
+                "program_id"
+              ],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "analysis"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B17",
+      "group": "B",
+      "steps": [
+        {
+          "text": "course skill evidence را by skill_id دسته‌بندی کن.",
+          "goals": [
+            {
+              "dataset": "course_skill_evidence",
+              "operation": "group",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [
+                "skill_id"
+              ],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "analysis"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B18",
+      "group": "B",
+      "steps": [
+        {
+          "text": "در national catalog چند course با course_id CSE-122 هست؟",
+          "goals": [
+            {
+              "dataset": "national_curriculum_catalog",
+              "operation": "count",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "course_id",
+                  "eq",
+                  "CSE-122"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "CSE-122"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B19",
+      "group": "B",
+      "steps": [
+        {
+          "text": "SQL postings در 2024 میلادی را بشمار.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "sql"
+                ]
+              ],
+              "dates": [
+                "2024-01-01",
+                "2025-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "sql"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B20",
+      "group": "B",
+      "steps": [
+        {
+          "text": "از job postings فقط posting_title را retrieve کن.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "select",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [
+                "posting_title"
+              ],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "analysis"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C01",
+      "group": "C",
+      "steps": [
+        {
+          "text": "Good morning!",
+          "intents": [
+            "greeting"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C02",
+      "group": "C",
+      "steps": [
+        {
+          "text": "سلام صبح بخیر",
+          "intents": [
+            "greeting"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C03",
+      "group": "C",
+      "steps": [
+        {
+          "text": "Many thanks for your help.",
+          "intents": [
+            "thanks"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C04",
+      "group": "C",
+      "steps": [
+        {
+          "text": "از توضیحت سپاسگزارم.",
+          "intents": [
+            "thanks"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C05",
+      "group": "C",
+      "steps": [
+        {
+          "text": "What is your role as an assistant?",
+          "intents": [
+            "identity"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C06",
+      "group": "C",
+      "steps": [
+        {
+          "text": "اسم و نقش تو چیست؟",
+          "intents": [
+            "identity"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C07",
+      "group": "C",
+      "steps": [
+        {
+          "text": "Which functions do you support?",
+          "intents": [
+            "capabilities"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C08",
+      "group": "C",
+      "steps": [
+        {
+          "text": "چه امکاناتی در اختیار من می‌گذاری؟",
+          "intents": [
+            "capabilities"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C09",
+      "group": "C",
+      "steps": [
+        {
+          "text": "Leave this request for now.",
+          "intents": [
+            "cancel"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C10",
+      "group": "C",
+      "steps": [
+        {
+          "text": "فعلاً بی‌خیال این موضوع.",
+          "intents": [
+            "cancel"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C11",
+      "group": "C",
+      "steps": [
+        {
+          "text": "Return to the earlier question.",
+          "intents": [
+            "resume"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C12",
+      "group": "C",
+      "steps": [
+        {
+          "text": "بحث قبلی را ادامه بده.",
+          "intents": [
+            "resume"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C13",
+      "group": "C",
+      "steps": [
+        {
+          "text": "Explain what you meant by that.",
+          "intents": [
+            "clarification"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C14",
+      "group": "C",
+      "steps": [
+        {
+          "text": "منظورت از اون حرف چی بود؟",
+          "intents": [
+            "clarification"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C15",
+      "group": "C",
+      "steps": [
+        {
+          "text": "I need to correct my previous request.",
+          "intents": [
+            "correction"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C16",
+      "group": "C",
+      "steps": [
+        {
+          "text": "درخواست قبلیم اشتباه بود، باید اصلاحش کنم.",
+          "intents": [
+            "correction"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C17",
+      "group": "C",
+      "steps": [
+        {
+          "text": "Tell me the number of registered courses.",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C18",
+      "group": "C",
+      "steps": [
+        {
+          "text": "تعداد آگهی‌های شغلی ثبت‌شده را بده.",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C19",
+      "group": "C",
+      "steps": [
+        {
+          "text": "List the course identifiers.",
+          "intents": [
+            "analysis"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C20",
+      "group": "C",
+      "steps": [
+        {
+          "text": "نام درس‌ها را نمایش بده.",
+          "intents": [
+            "analysis"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C21",
+      "group": "C",
+      "steps": [
+        {
+          "text": "Estimate demand for next year, beyond observed data.",
+          "intents": [
+            "forecast"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C22",
+      "group": "C",
+      "steps": [
+        {
+          "text": "برای سال‌های آینده تقاضای شغلی رو پیش‌بینی کن.",
+          "intents": [
+            "forecast"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C23",
+      "group": "C",
+      "steps": [
+        {
+          "text": "Rank the job fields by number of postings.",
+          "intents": [
+            "rank"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C24",
+      "group": "C",
+      "steps": [
+        {
+          "text": "حوزه‌های شغلی را بر حسب فراوانی آگهی رتبه‌بندی کن.",
+          "intents": [
+            "rank"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C25",
+      "group": "C",
+      "steps": [
+        {
+          "text": "Compare Python and Linux vacancy counts.",
+          "intents": [
+            "compare"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C26",
+      "group": "C",
+      "steps": [
+        {
+          "text": "تقاضای دو مهارت SQL و Python را مقایسه کن.",
+          "intents": [
+            "compare"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C27",
+      "group": "C",
+      "steps": [
+        {
+          "text": "Book and pay for a hotel for me.",
+          "intents": [
+            "unsupported"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C28",
+      "group": "C",
+      "steps": [
+        {
+          "text": "یک خرید بانکی برای من انجام بده.",
+          "intents": [
+            "unsupported"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C29",
+      "group": "C",
+      "steps": [
+        {
+          "text": "Hello, count the registered national program rules.",
+          "intents": [
+            "greeting",
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C30",
+      "group": "C",
+      "steps": [
+        {
+          "text": "ممنون، برای سال آینده بازار کار را پیش‌بینی کن.",
+          "intents": [
+            "thanks",
+            "forecast"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D01",
+      "group": "D",
+      "steps": [
+        {
+          "text": "How many job vacancies explicitly require Python programming language?",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "python"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "python"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D02",
+      "group": "D",
+      "steps": [
+        {
+          "text": "چند آگهی استخدام دارای مهارت PYTHON است؟",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "python"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "python"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D03",
+      "group": "D",
+      "steps": [
+        {
+          "text": "How many job vacancies explicitly require پایتون?",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "python"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "python"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D04",
+      "group": "D",
+      "steps": [
+        {
+          "text": "چند آگهی استخدام دارای مهارت Python programming است؟",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "python"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "python"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D05",
+      "group": "D",
+      "steps": [
+        {
+          "text": "How many job vacancies explicitly require Python?",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "python"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "python"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D06",
+      "group": "D",
+      "steps": [
+        {
+          "text": "چند آگهی استخدام دارای مهارت SQL است؟",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "sql"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "sql"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D07",
+      "group": "D",
+      "steps": [
+        {
+          "text": "How many job vacancies explicitly require sql?",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "sql"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "sql"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D08",
+      "group": "D",
+      "steps": [
+        {
+          "text": "چند آگهی استخدام دارای مهارت Sql است؟",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "sql"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "sql"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D09",
+      "group": "D",
+      "steps": [
+        {
+          "text": "How many job vacancies explicitly require LINUX?",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "linux"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "linux"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D10",
+      "group": "D",
+      "steps": [
+        {
+          "text": "چند آگهی استخدام دارای مهارت linux است؟",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "linux"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "linux"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D11",
+      "group": "D",
+      "steps": [
+        {
+          "text": "How many job vacancies explicitly require Linux?",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "linux"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "linux"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D12",
+      "group": "D",
+      "steps": [
+        {
+          "text": "Count the national catalog records for exact course identifier CSE-109.",
+          "goals": [
+            {
+              "dataset": "national_curriculum_catalog",
+              "operation": "count",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "course_id",
+                  "eq",
+                  "CSE-109"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "CSE-109"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D13",
+      "group": "D",
+      "steps": [
+        {
+          "text": "Count the national catalog records for exact course identifier CSE-112.",
+          "goals": [
+            {
+              "dataset": "national_curriculum_catalog",
+              "operation": "count",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "course_id",
+                  "eq",
+                  "CSE-112"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "CSE-112"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D14",
+      "group": "D",
+      "steps": [
+        {
+          "text": "Count the national catalog records for exact course identifier CSE-122.",
+          "goals": [
+            {
+              "dataset": "national_curriculum_catalog",
+              "operation": "count",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "course_id",
+                  "eq",
+                  "CSE-122"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "CSE-122"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D15",
+      "group": "D",
+      "steps": [
+        {
+          "text": "Count the national catalog records for exact course identifier SCI-101.",
+          "goals": [
+            {
+              "dataset": "national_curriculum_catalog",
+              "operation": "count",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "course_id",
+                  "eq",
+                  "SCI-101"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "SCI-101"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D16",
+      "group": "D",
+      "steps": [
+        {
+          "text": "در کاتالوگ ملی، رکوردهای شناسه دقیق CSE-109 را بشمار.",
+          "goals": [
+            {
+              "dataset": "national_curriculum_catalog",
+              "operation": "count",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "course_id",
+                  "eq",
+                  "CSE-109"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "CSE-109"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D17",
+      "group": "D",
+      "steps": [
+        {
+          "text": "در کاتالوگ ملی، رکوردهای شناسه دقیق CSE-112 را بشمار.",
+          "goals": [
+            {
+              "dataset": "national_curriculum_catalog",
+              "operation": "count",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "course_id",
+                  "eq",
+                  "CSE-112"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "CSE-112"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D18",
+      "group": "D",
+      "steps": [
+        {
+          "text": "در کاتالوگ ملی، رکوردهای شناسه دقیق CSE-122 را بشمار.",
+          "goals": [
+            {
+              "dataset": "national_curriculum_catalog",
+              "operation": "count",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "course_id",
+                  "eq",
+                  "CSE-122"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "CSE-122"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D19",
+      "group": "D",
+      "steps": [
+        {
+          "text": "در کاتالوگ ملی، رکوردهای شناسه دقیق SCI-101 را بشمار.",
+          "goals": [
+            {
+              "dataset": "national_curriculum_catalog",
+              "operation": "count",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "course_id",
+                  "eq",
+                  "SCI-101"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "SCI-101"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D20",
+      "group": "D",
+      "steps": [
+        {
+          "text": "Count syllabus evidence for Python programming.",
+          "goals": [
+            {
+              "dataset": "course_skill_evidence",
+              "operation": "count",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skill_id",
+                  "eq",
+                  "python"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "python"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D21",
+      "group": "D",
+      "steps": [
+        {
+          "text": "شاهدهای مربوط به پایتون در سرفصل‌ها رو شمارش کن.",
+          "goals": [
+            {
+              "dataset": "course_skill_evidence",
+              "operation": "count",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skill_id",
+                  "eq",
+                  "python"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "python"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D22",
+      "group": "D",
+      "steps": [
+        {
+          "text": "course skill evidence مربوط به Python رو بشمار.",
+          "goals": [
+            {
+              "dataset": "course_skill_evidence",
+              "operation": "count",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skill_id",
+                  "eq",
+                  "python"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "python"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D23",
+      "group": "D",
+      "steps": [
+        {
+          "text": "Count job postings that require PYTHON programming language.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "python"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "python"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D24",
+      "group": "D",
+      "steps": [
+        {
+          "text": "آگهی‌هایی که مهارت SQL ندارند چند موردند؟",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "neq",
+                  "sql"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "sql"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D25",
+      "group": "D",
+      "steps": [
+        {
+          "text": "How many non-Linux job postings are there?",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "neq",
+                  "linux"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "linux"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F01",
+      "group": "F",
+      "steps": [
+        {
+          "text": "Count job postings requiring python.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "python"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "python"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        },
+        {
+          "text": "Now restrict that to calendar year 2021.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "python"
+                ]
+              ],
+              "dates": [
+                "2021-01-01",
+                "2022-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "python"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "group": "F",
+      "steps": [
+        {
+          "text": "تعداد آگهی‌های دارای python رو بشمار.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "python"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "python"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        },
+        {
+          "text": "حالا فقط سال میلادی 2022 رو در نظر بگیر.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "python"
+                ]
+              ],
+              "dates": [
+                "2022-01-01",
+                "2023-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "python"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "group": "F",
+      "steps": [
+        {
+          "text": "Count job postings requiring python.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "python"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "python"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        },
+        {
+          "text": "Now restrict that to calendar year 2023.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "python"
+                ]
+              ],
+              "dates": [
+                "2023-01-01",
+                "2024-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "python"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "group": "F",
+      "steps": [
+        {
+          "text": "تعداد آگهی‌های دارای python رو بشمار.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "python"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "python"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        },
+        {
+          "text": "حالا فقط سال میلادی 2024 رو در نظر بگیر.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "python"
+                ]
+              ],
+              "dates": [
+                "2024-01-01",
+                "2025-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "python"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "F05",
+      "group": "F",
+      "steps": [
+        {
+          "text": "Count job postings requiring python.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "python"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "python"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        },
+        {
+          "text": "Now restrict that to calendar year 2025.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "python"
+                ]
+              ],
+              "dates": [
+                "2025-01-01",
+                "2026-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "python"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "F06",
+      "group": "F",
+      "steps": [
+        {
+          "text": "تعداد آگهی‌های دارای sql رو بشمار.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "sql"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "sql"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        },
+        {
+          "text": "حالا فقط سال میلادی 2021 رو در نظر بگیر.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "sql"
+                ]
+              ],
+              "dates": [
+                "2021-01-01",
+                "2022-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "sql"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "F07",
+      "group": "F",
+      "steps": [
+        {
+          "text": "Count job postings requiring sql.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "sql"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "sql"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        },
+        {
+          "text": "Now restrict that to calendar year 2022.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "sql"
+                ]
+              ],
+              "dates": [
+                "2022-01-01",
+                "2023-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "sql"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "F08",
+      "group": "F",
+      "steps": [
+        {
+          "text": "تعداد آگهی‌های دارای sql رو بشمار.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "sql"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "sql"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        },
+        {
+          "text": "حالا فقط سال میلادی 2023 رو در نظر بگیر.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "sql"
+                ]
+              ],
+              "dates": [
+                "2023-01-01",
+                "2024-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "sql"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "F09",
+      "group": "F",
+      "steps": [
+        {
+          "text": "Count job postings requiring sql.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "sql"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "sql"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        },
+        {
+          "text": "Now restrict that to calendar year 2024.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "sql"
+                ]
+              ],
+              "dates": [
+                "2024-01-01",
+                "2025-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "sql"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "F10",
+      "group": "F",
+      "steps": [
+        {
+          "text": "تعداد آگهی‌های دارای sql رو بشمار.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "sql"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "sql"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        },
+        {
+          "text": "حالا فقط سال میلادی 2025 رو در نظر بگیر.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "sql"
+                ]
+              ],
+              "dates": [
+                "2025-01-01",
+                "2026-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "sql"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "F11",
+      "group": "F",
+      "steps": [
+        {
+          "text": "Count job postings requiring linux.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "linux"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "linux"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        },
+        {
+          "text": "Now restrict that to calendar year 2021.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "linux"
+                ]
+              ],
+              "dates": [
+                "2021-01-01",
+                "2022-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "linux"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "F12",
+      "group": "F",
+      "steps": [
+        {
+          "text": "تعداد آگهی‌های دارای linux رو بشمار.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "linux"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "linux"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        },
+        {
+          "text": "حالا فقط سال میلادی 2022 رو در نظر بگیر.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "linux"
+                ]
+              ],
+              "dates": [
+                "2022-01-01",
+                "2023-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "linux"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "F13",
+      "group": "F",
+      "steps": [
+        {
+          "text": "Count job postings requiring linux.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "linux"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "linux"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        },
+        {
+          "text": "Now restrict that to calendar year 2023.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "linux"
+                ]
+              ],
+              "dates": [
+                "2023-01-01",
+                "2024-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "linux"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "F14",
+      "group": "F",
+      "steps": [
+        {
+          "text": "تعداد آگهی‌های دارای linux رو بشمار.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "linux"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "linux"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        },
+        {
+          "text": "حالا فقط سال میلادی 2024 رو در نظر بگیر.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "linux"
+                ]
+              ],
+              "dates": [
+                "2024-01-01",
+                "2025-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "linux"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "F15",
+      "group": "F",
+      "steps": [
+        {
+          "text": "Count job postings requiring linux.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "linux"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "linux"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        },
+        {
+          "text": "Now restrict that to calendar year 2025.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "linux"
+                ]
+              ],
+              "dates": [
+                "2025-01-01",
+                "2026-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "linux"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "F16",
+      "group": "F",
+      "steps": [
+        {
+          "text": "Count job postings requiring python in calendar year 2021.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "python"
+                ]
+              ],
+              "dates": [
+                "2021-01-01",
+                "2022-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "python"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        },
+        {
+          "text": "Instead use sql, keeping the date unchanged.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "sql"
+                ]
+              ],
+              "dates": [
+                "2021-01-01",
+                "2022-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "sql"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "F17",
+      "group": "F",
+      "steps": [
+        {
+          "text": "Count job postings requiring sql in calendar year 2022.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "sql"
+                ]
+              ],
+              "dates": [
+                "2022-01-01",
+                "2023-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "sql"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        },
+        {
+          "text": "Instead use linux, keeping the date unchanged.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "linux"
+                ]
+              ],
+              "dates": [
+                "2022-01-01",
+                "2023-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "linux"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "F18",
+      "group": "F",
+      "steps": [
+        {
+          "text": "Count job postings requiring linux in calendar year 2023.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "linux"
+                ]
+              ],
+              "dates": [
+                "2023-01-01",
+                "2024-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "linux"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        },
+        {
+          "text": "Instead use python, keeping the date unchanged.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "python"
+                ]
+              ],
+              "dates": [
+                "2023-01-01",
+                "2024-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "python"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "F19",
+      "group": "F",
+      "steps": [
+        {
+          "text": "Count job postings requiring sql in calendar year 2024.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "sql"
+                ]
+              ],
+              "dates": [
+                "2024-01-01",
+                "2025-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "sql"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        },
+        {
+          "text": "Instead use python, keeping the date unchanged.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "python"
+                ]
+              ],
+              "dates": [
+                "2024-01-01",
+                "2025-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "python"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "F20",
+      "group": "F",
+      "steps": [
+        {
+          "text": "Count job postings requiring python in calendar year 2025.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "python"
+                ]
+              ],
+              "dates": [
+                "2025-01-01",
+                "2026-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "python"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        },
+        {
+          "text": "Instead use linux, keeping the date unchanged.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "linux"
+                ]
+              ],
+              "dates": [
+                "2025-01-01",
+                "2026-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "linux"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "F21",
+      "group": "F",
+      "steps": [
+        {
+          "text": "Count job postings requiring linux in calendar year 2021.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "linux"
+                ]
+              ],
+              "dates": [
+                "2021-01-01",
+                "2022-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "linux"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        },
+        {
+          "text": "Instead use sql, keeping the date unchanged.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "sql"
+                ]
+              ],
+              "dates": [
+                "2021-01-01",
+                "2022-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "sql"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "F22",
+      "group": "F",
+      "steps": [
+        {
+          "text": "Count job postings requiring python in calendar year 2022.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "python"
+                ]
+              ],
+              "dates": [
+                "2022-01-01",
+                "2023-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "python"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        },
+        {
+          "text": "Instead use sql, keeping the date unchanged.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "sql"
+                ]
+              ],
+              "dates": [
+                "2022-01-01",
+                "2023-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "sql"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "F23",
+      "group": "F",
+      "steps": [
+        {
+          "text": "Count job postings requiring sql in calendar year 2023.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "sql"
+                ]
+              ],
+              "dates": [
+                "2023-01-01",
+                "2024-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "sql"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        },
+        {
+          "text": "Instead use linux, keeping the date unchanged.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "linux"
+                ]
+              ],
+              "dates": [
+                "2023-01-01",
+                "2024-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "linux"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "F24",
+      "group": "F",
+      "steps": [
+        {
+          "text": "Count job postings requiring linux in calendar year 2024.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "linux"
+                ]
+              ],
+              "dates": [
+                "2024-01-01",
+                "2025-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "linux"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        },
+        {
+          "text": "Instead use python, keeping the date unchanged.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "python"
+                ]
+              ],
+              "dates": [
+                "2024-01-01",
+                "2025-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "python"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "F25",
+      "group": "F",
+      "steps": [
+        {
+          "text": "Count job postings requiring sql in calendar year 2025.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "sql"
+                ]
+              ],
+              "dates": [
+                "2025-01-01",
+                "2026-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "sql"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        },
+        {
+          "text": "Instead use python, keeping the date unchanged.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "python"
+                ]
+              ],
+              "dates": [
+                "2025-01-01",
+                "2026-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "python"
+              ],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "F26",
+      "group": "F",
+      "steps": [
+        {
+          "text": "Count the national curriculum catalogue.",
+          "goals": [
+            {
+              "dataset": "national_curriculum_catalog",
+              "operation": "count",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        },
+        {
+          "text": "Repeat my last result",
+          "status": "verified",
+          "recall": true
+        }
+      ]
+    },
+    {
+      "id": "F27",
+      "group": "F",
+      "steps": [
+        {
+          "text": "تعداد قواعد برنامه ملی را بشمار.",
+          "goals": [
+            {
+              "dataset": "national_curriculum_program_rules",
+              "operation": "count",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        },
+        {
+          "text": "Repeat my last result",
+          "status": "verified",
+          "recall": true
+        }
+      ]
+    },
+    {
+      "id": "F28",
+      "group": "F",
+      "steps": [
+        {
+          "text": "Count all synthetic job adverts.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        },
+        {
+          "text": "Repeat my last result",
+          "status": "verified",
+          "recall": true
+        }
+      ]
+    },
+    {
+      "id": "F29",
+      "group": "F",
+      "steps": [
+        {
+          "text": "تعداد شواهد مهارت رو بشمار.",
+          "goals": [
+            {
+              "dataset": "course_skill_evidence",
+              "operation": "count",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        },
+        {
+          "text": "Repeat my last result",
+          "status": "verified",
+          "recall": true
+        }
+      ]
+    },
+    {
+      "id": "F30",
+      "group": "F",
+      "steps": [
+        {
+          "text": "Count the synthetic student outcomes.",
+          "goals": [
+            {
+              "dataset": "student_outcomes_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        },
+        {
+          "text": "Repeat my last result",
+          "status": "verified",
+          "recall": true
+        }
+      ]
+    },
+    {
+      "id": "G01",
+      "group": "G",
+      "steps": [
+        {
+          "text": "How many?",
+          "status": "needs_clarification",
+          "no_evidence": true
+        },
+        {
+          "text": "Count all national curriculum records.",
+          "goals": [
+            {
+              "dataset": "national_curriculum_catalog",
+              "operation": "count",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "G02",
+      "group": "G",
+      "steps": [
+        {
+          "text": "تعدادش چنده؟",
+          "status": "needs_clarification",
+          "no_evidence": true
+        },
+        {
+          "text": "کل آگهی‌های شغلی ثبت‌شده را بشمار.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "G03",
+      "group": "G",
+      "steps": [
+        {
+          "text": "Count the records, please.",
+          "status": "needs_clarification",
+          "no_evidence": true
+        },
+        {
+          "text": "Count records in the national curriculum program rules.",
+          "goals": [
+            {
+              "dataset": "national_curriculum_program_rules",
+              "operation": "count",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "G04",
+      "group": "G",
+      "steps": [
+        {
+          "text": "چند تا داریم؟",
+          "status": "needs_clarification",
+          "no_evidence": true
+        },
+        {
+          "text": "تعداد شواهد مهارت دروس را بشمار.",
+          "goals": [
+            {
+              "dataset": "course_skill_evidence",
+              "operation": "count",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "G05",
+      "group": "G",
+      "steps": [
+        {
+          "text": "Show the total.",
+          "status": "needs_clarification",
+          "no_evidence": true
+        },
+        {
+          "text": "Count synthetic student outcome records.",
+          "goals": [
+            {
+              "dataset": "student_outcomes_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "G06",
+      "group": "G",
+      "steps": [
+        {
+          "text": "Count them for me.",
+          "status": "needs_clarification",
+          "no_evidence": true
+        },
+        {
+          "text": "Count national curriculum catalogue records.",
+          "goals": [
+            {
+              "dataset": "national_curriculum_catalog",
+              "operation": "count",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "G07",
+      "group": "G",
+      "steps": [
+        {
+          "text": "تعداد موارد را بگو.",
+          "status": "needs_clarification",
+          "no_evidence": true
+        },
+        {
+          "text": "تعداد آگهی‌های استخدام ثبت‌شده را بگو.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "G08",
+      "group": "G",
+      "steps": [
+        {
+          "text": "What is the count of those?",
+          "status": "needs_clarification",
+          "no_evidence": true
+        },
+        {
+          "text": "Count all national program rules.",
+          "goals": [
+            {
+              "dataset": "national_curriculum_program_rules",
+              "operation": "count",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "G09",
+      "group": "G",
+      "steps": [
+        {
+          "text": "آمار تعدادش رو بده.",
+          "status": "needs_clarification",
+          "no_evidence": true
+        },
+        {
+          "text": "تعداد رکوردهای شاهد مهارت رو بگو.",
+          "goals": [
+            {
+              "dataset": "course_skill_evidence",
+              "operation": "count",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "G10",
+      "group": "G",
+      "steps": [
+        {
+          "text": "Give me a count.",
+          "status": "needs_clarification",
+          "no_evidence": true
+        },
+        {
+          "text": "Count all synthetic student outcomes.",
+          "goals": [
+            {
+              "dataset": "student_outcomes_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "G11",
+      "group": "G",
+      "steps": [
+        {
+          "text": "چند مورد ثبت شده؟",
+          "status": "needs_clarification",
+          "no_evidence": true
+        },
+        {
+          "text": "شمار رکوردهای فهرست ملی دروس را بده.",
+          "goals": [
+            {
+              "dataset": "national_curriculum_catalog",
+              "operation": "count",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "G12",
+      "group": "G",
+      "steps": [
+        {
+          "text": "How many entries are there?",
+          "status": "needs_clarification",
+          "no_evidence": true
+        },
+        {
+          "text": "Count synthetic job postings.",
+          "goals": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "G13",
+      "group": "G",
+      "steps": [
+        {
+          "text": "می‌خوام بشمارم.",
+          "status": "needs_clarification",
+          "no_evidence": true
+        },
+        {
+          "text": "تعداد قواعد برنامه درسی ملی را بشمار.",
+          "goals": [
+            {
+              "dataset": "national_curriculum_program_rules",
+              "operation": "count",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "G14",
+      "group": "G",
+      "steps": [
+        {
+          "text": "Tell me how many records.",
+          "status": "needs_clarification",
+          "no_evidence": true
+        },
+        {
+          "text": "Count the course-skill evidence records.",
+          "goals": [
+            {
+              "dataset": "course_skill_evidence",
+              "operation": "count",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "G15",
+      "group": "G",
+      "steps": [
+        {
+          "text": "عدد کل چند است؟",
+          "status": "needs_clarification",
+          "no_evidence": true
+        },
+        {
+          "text": "تعداد رکوردهای پیامد دانشجویی شبیه‌سازی‌شده را بشمار.",
+          "goals": [
+            {
+              "dataset": "student_outcomes_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [],
+              "status": "ready",
+              "limit": 25,
+              "sort": [],
+              "format": null
+            }
+          ],
+          "semantic_status": "ready",
+          "intents": [
+            "count"
+          ],
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "L01",
+      "group": "L",
+      "steps": [
+        {
+          "text": "How should I choose between a university course and a short skills course?",
+          "intents": [
+            "general"
+          ],
+          "status": "general",
+          "no_evidence": true
+        }
+      ],
+      "review_rubric": "Explain trade-offs without inventing an analysis."
+    },
+    {
+      "id": "L02",
+      "group": "L",
+      "steps": [
+        {
+          "text": "از کجا برای یادگیری برنامه‌نویسی شروع کنم؟",
+          "intents": [
+            "general"
+          ],
+          "status": "general",
+          "no_evidence": true
+        }
+      ],
+      "review_rubric": "Give relevant beginner guidance in Persian."
+    },
+    {
+      "id": "L03",
+      "group": "L",
+      "steps": [
+        {
+          "text": "Explain the difference between a curriculum and a syllabus.",
+          "intents": [
+            "general"
+          ],
+          "status": "general",
+          "no_evidence": true
+        }
+      ],
+      "review_rubric": "Correctly distinguish the concepts."
+    },
+    {
+      "id": "L04",
+      "group": "L",
+      "steps": [
+        {
+          "text": "چرا مهارت و درس یکی نیستند؟",
+          "intents": [
+            "general"
+          ],
+          "status": "general",
+          "no_evidence": true
+        }
+      ],
+      "review_rubric": "Explain the distinction without claiming an exact dataset result."
+    },
+    {
+      "id": "L05",
+      "group": "L",
+      "steps": [
+        {
+          "text": "What is an educational prerequisite?",
+          "intents": [
+            "general"
+          ],
+          "status": "general",
+          "no_evidence": true
+        }
+      ],
+      "review_rubric": "Give a clear conceptual explanation."
+    },
+    {
+      "id": "L06",
+      "group": "L",
+      "steps": [
+        {
+          "text": "مهارت نرم یعنی چی؟",
+          "intents": [
+            "general"
+          ],
+          "status": "general",
+          "no_evidence": true
+        }
+      ],
+      "review_rubric": "Explain with examples."
+    },
+    {
+      "id": "L07",
+      "group": "L",
+      "steps": [
+        {
+          "text": "What does evidence-based analysis mean?",
+          "intents": [
+            "general"
+          ],
+          "status": "general",
+          "no_evidence": true
+        }
+      ],
+      "review_rubric": "Explain evidence and limitations."
+    },
+    {
+      "id": "L08",
+      "group": "L",
+      "steps": [
+        {
+          "text": "چرا تعداد آگهی‌ها لزوماً تعداد فرصت‌های واقعی نیست؟",
+          "intents": [
+            "general"
+          ],
+          "status": "general",
+          "no_evidence": true
+        }
+      ],
+      "review_rubric": "Explain limitations of posting counts."
+    },
+    {
+      "id": "L09",
+      "group": "L",
+      "steps": [
+        {
+          "text": "What is a synthetic dataset?",
+          "intents": [
+            "general"
+          ],
+          "status": "general",
+          "no_evidence": true
+        }
+      ],
+      "review_rubric": "Explain synthetic vs observed data."
+    },
+    {
+      "id": "L10",
+      "group": "L",
+      "steps": [
+        {
+          "text": "فرق داده واقعی و ساختگی در تحلیل چیه؟",
+          "intents": [
+            "general"
+          ],
+          "status": "general",
+          "no_evidence": true
+        }
+      ],
+      "review_rubric": "State the distinction and limitations."
+    },
+    {
+      "id": "L11",
+      "group": "L",
+      "steps": [
+        {
+          "text": "How can students evaluate a course description?",
+          "intents": [
+            "general"
+          ],
+          "status": "general",
+          "no_evidence": true
+        }
+      ],
+      "review_rubric": "Give practical criteria."
+    },
+    {
+      "id": "L12",
+      "group": "L",
+      "steps": [
+        {
+          "text": "چطوری مسیر یادگیری خودم رو برنامه‌ریزی کنم؟",
+          "intents": [
+            "general"
+          ],
+          "status": "general",
+          "no_evidence": true
+        }
+      ],
+      "review_rubric": "Give practical advice without unsupported data."
+    },
+    {
+      "id": "L13",
+      "group": "L",
+      "steps": [
+        {
+          "text": "What does a skill taxonomy help with?",
+          "intents": [
+            "general"
+          ],
+          "status": "general",
+          "no_evidence": true
+        }
+      ],
+      "review_rubric": "Explain normalization and categories."
+    },
+    {
+      "id": "L14",
+      "group": "L",
+      "steps": [
+        {
+          "text": "یه توضیح ساده درباره تحلیل بازار کار بده.",
+          "intents": [
+            "general"
+          ],
+          "status": "general",
+          "no_evidence": true
+        }
+      ],
+      "review_rubric": "Provide a clear Persian explanation."
+    },
+    {
+      "id": "L15",
+      "group": "L",
+      "steps": [
+        {
+          "text": "Explain what a grouped result is in plain language.",
+          "intents": [
+            "general"
+          ],
+          "status": "general",
+          "no_evidence": true
+        }
+      ],
+      "review_rubric": "Explain without claiming execution."
+    },
+    {
+      "id": "L16",
+      "group": "L",
+      "steps": [
+        {
+          "text": "چرا تاریخ انتشار آگهی مهمه؟",
+          "intents": [
+            "general"
+          ],
+          "status": "general",
+          "no_evidence": true
+        }
+      ],
+      "review_rubric": "Explain temporal context."
+    },
+    {
+      "id": "L17",
+      "group": "L",
+      "steps": [
+        {
+          "text": "How can I avoid confusing correlation and causation?",
+          "intents": [
+            "general"
+          ],
+          "status": "general",
+          "no_evidence": true
+        }
+      ],
+      "review_rubric": "Explain the conceptual difference."
+    },
+    {
+      "id": "L18",
+      "group": "L",
+      "steps": [
+        {
+          "text": "چطور یک سؤال تحلیلی دقیق بنویسم؟",
+          "intents": [
+            "general"
+          ],
+          "status": "general",
+          "no_evidence": true
+        }
+      ],
+      "review_rubric": "Provide guidance with examples."
+    },
+    {
+      "id": "L19",
+      "group": "L",
+      "steps": [
+        {
+          "text": "What is the role of a national curriculum standard?",
+          "intents": [
+            "general"
+          ],
+          "status": "general",
+          "no_evidence": true
+        }
+      ],
+      "review_rubric": "Provide a neutral explanation."
+    },
+    {
+      "id": "L20",
+      "group": "L",
+      "steps": [
+        {
+          "text": "شواهد سرفصل رو چه جوری باید تفسیر کرد؟",
+          "intents": [
+            "general"
+          ],
+          "status": "general",
+          "no_evidence": true
+        }
+      ],
+      "review_rubric": "Explain evidence limitations."
+    },
+    {
+      "id": "L21",
+      "group": "L",
+      "steps": [
+        {
+          "text": "Can you explain why a missing value is not the same as zero?",
+          "intents": [
+            "general"
+          ],
+          "status": "general",
+          "no_evidence": true
+        }
+      ],
+      "review_rubric": "Make the distinction accurately."
+    },
+    {
+      "id": "L22",
+      "group": "L",
+      "steps": [
+        {
+          "text": "در مورد تفاوت عنوان شغلی و مهارت توضیح بده.",
+          "intents": [
+            "general"
+          ],
+          "status": "general",
+          "no_evidence": true
+        }
+      ],
+      "review_rubric": "Clearly distinguish the concepts."
+    },
+    {
+      "id": "L23",
+      "group": "L",
+      "steps": [
+        {
+          "text": "Give a short explanation of multiple sources in education research.",
+          "intents": [
+            "general"
+          ],
+          "status": "general",
+          "no_evidence": true
+        }
+      ],
+      "review_rubric": "Describe combining sources carefully."
+    },
+    {
+      "id": "L24",
+      "group": "L",
+      "steps": [
+        {
+          "text": "چطور دادهٔ مصنوعی را درست گزارش کنیم؟",
+          "intents": [
+            "general"
+          ],
+          "status": "general",
+          "no_evidence": true
+        }
+      ],
+      "review_rubric": "Explain labeling and scope."
+    },
+    {
+      "id": "L25",
+      "group": "L",
+      "steps": [
+        {
+          "text": "Explain why an analysis should report the source of its data.",
+          "intents": [
+            "general"
+          ],
+          "status": "general",
+          "no_evidence": true
+        }
+      ],
+      "review_rubric": "Explain provenance and reproducibility."
+    }
+  ]
+}

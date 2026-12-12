@@ -44,6 +44,59 @@ class PreferenceMemory:
                 recorded TEXT NOT NULL, expires TEXT NOT NULL, payload TEXT NOT NULL,
                 PRIMARY KEY(owner, request_id))""")
 
+            db.execute("""CREATE TABLE IF NOT EXISTS v1_transcript_memory (
+                owner TEXT NOT NULL, conversation TEXT NOT NULL, recorded TEXT NOT NULL,
+                expires TEXT NOT NULL, payload TEXT NOT NULL, PRIMARY KEY(owner, conversation))""")
+
+    def archive_transcript(self, conversation_id, turns):
+        """Explicit owner request; bounded dialogue text, no raw tool or model payloads."""
+        keys = {"request_id", "intent", "status", "user", "assistant", "source_request_id"}
+        if not isinstance(conversation_id, str) or not conversation_id or len(conversation_id) > 64:
+            raise ValueError("Invalid conversation ID.")
+        if not 1 <= len(turns) <= 32:
+            raise ValueError("No archivable dialogue or transcript too large.")
+        if any(set(turn) != keys or not all(isinstance(turn[k], str) for k in keys-{"source_request_id"})
+               or len(turn["user"]) > 4000 or len(turn["assistant"]) > 16000
+               or turn["status"] in {"unauthorized", "infrastructure_failure", "rejected"}
+               or turn["intent"] == "memory"
+               or turn["source_request_id"] is not None and not isinstance(turn["source_request_id"], str)
+               for turn in turns):
+            raise ValueError("Invalid transcript.")
+        now = datetime.now(timezone.utc)
+        with self._connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            if not db.execute("SELECT 1 FROM v1_memory_policy WHERE owner=? AND enabled=1", (self._owner,)).fetchone():
+                raise PermissionError("Persistent memory is disabled.")
+            db.execute("""INSERT INTO v1_transcript_memory VALUES (?,?,?,?,?)
+                ON CONFLICT(owner, conversation) DO UPDATE SET recorded=excluded.recorded,
+                expires=excluded.expires, payload=excluded.payload""",
+                (self._owner, conversation_id, now.isoformat(),
+                 (now + timedelta(days=7)).isoformat(), json.dumps(turns,ensure_ascii=False)))
+            db.execute("""DELETE FROM v1_transcript_memory WHERE owner=? AND
+                (expires<=? OR conversation NOT IN (SELECT conversation FROM v1_transcript_memory WHERE owner=?
+                ORDER BY recorded DESC,conversation DESC LIMIT 20))""", (self._owner,now.isoformat(),self._owner))
+
+    def list_transcripts(self):
+        with self._connection() as db:
+            rows = db.execute("""SELECT conversation, recorded, expires FROM v1_transcript_memory
+                JOIN v1_memory_policy USING(owner) WHERE owner=? AND enabled=1 AND expires>?
+                ORDER BY recorded DESC,conversation DESC LIMIT 20""",
+                (self._owner,datetime.now(timezone.utc).isoformat())).fetchall()
+        return [dict(conversation_id=r[0], recorded=r[1], expires=r[2], historical=True) for r in rows]
+
+    def read_transcript(self, conversation_id):
+        with self._connection() as db:
+            row = db.execute("""SELECT recorded,expires,payload FROM v1_transcript_memory
+                JOIN v1_memory_policy USING(owner) WHERE owner=? AND conversation=? AND enabled=1 AND expires>?""",
+                (self._owner,conversation_id,datetime.now(timezone.utc).isoformat())).fetchone()
+        return dict(conversation_id=conversation_id,recorded=row[0],expires=row[1],
+                    historical=True,turns=json.loads(row[2])) if row else None
+
+    def forget_transcript(self, conversation_id):
+        with self._connection() as db:
+            return db.execute("DELETE FROM v1_transcript_memory WHERE owner=? AND conversation=?",
+                              (self._owner,conversation_id)).rowcount == 1
+
     def archive_counts(self, request_id, conversation_id, results):
         """Compatibility entry point for callers requiring counts only."""
         results = tuple(results)
@@ -163,9 +216,14 @@ class PreferenceMemory:
         with self._connection() as db:
             db.execute("INSERT OR REPLACE INTO v1_memory_policy VALUES (?, 1)", (self._owner,))
 
+    def enabled(self):
+        with self._connection() as db:
+            return bool(db.execute("SELECT 1 FROM v1_memory_policy WHERE owner=? AND enabled=1", (self._owner,)).fetchone())
+
     def disable(self):
         with self._connection() as db:
             db.execute("DELETE FROM v1_evidence_memory WHERE owner=?", (self._owner,))
+            db.execute("DELETE FROM v1_transcript_memory WHERE owner=?", (self._owner,))
             db.execute("DELETE FROM v1_named_memory WHERE owner=?", (self._owner,))
             db.execute("DELETE FROM v1_memory_policy WHERE owner=?", (self._owner,))
             db.execute("DELETE FROM v1_style_memory WHERE owner=?", (self._owner,))

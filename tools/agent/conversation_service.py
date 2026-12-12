@@ -50,6 +50,20 @@ class ConversationService:
         self._active: dict[str, ActiveConversation] = {}
         self._lock = Lock()
 
+    def archive_transcript(self, credential, session_id):
+        memory = self.owners.authenticate(credential)
+        with self._lock:
+            active = self._active.get(session_id)
+            if active is None or active.owner != memory.authenticated_owner or active.expires <= self.clock():
+                raise LookupError("Conversation unavailable.")
+            if not active.lock.acquire(blocking=False):
+                raise BlockingIOError("Conversation is busy.")
+        try:
+            memory.archive_transcript(session_id, active.session.transcript_snapshot())
+            return memory.read_transcript(session_id)
+        finally:
+            active.lock.release()
+
     def respond(self, credential, question, session_id=""):
         # Authenticate every call. A conversation ID carries no authorization.
         memory = self.owners.authenticate(credential)

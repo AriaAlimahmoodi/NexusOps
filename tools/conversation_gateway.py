@@ -21,6 +21,10 @@ class ModelRateLimitError(RuntimeError):
         )
 
 
+class ModelTransportUnavailable(RuntimeError):
+    """A transient provider failure; semantic and configuration failures are excluded."""
+
+
 def parse_retry_after(value):
     from email.utils import parsedate_to_datetime
     from datetime import datetime, timezone
@@ -68,6 +72,8 @@ class Classification:
     relationships: tuple[str, ...] = ()
     goals: tuple[dict, ...] = ()
     reply: str | None = None
+    provider: str | None = None
+    routing_reason: str | None = None
 
 
 INTENTS = ("greeting", "thanks", "identity", "forecast", "analysis", "general", "capabilities",
@@ -290,7 +296,7 @@ class ModelGateway:
                                   result.get("prompt_eval_count", usage.get("prompt_tokens")),
                                   result.get("eval_count", usage.get("completion_tokens")), intents,
                                   *(tuple(obj[k]) for k in ("entities", "constraints", "periods", "metrics", "relationships")),
-                                  tuple(goals), reply)
+                                  tuple(goals), reply, self.settings.provider)
         except (ValueError, TypeError, KeyError, IndexError, AttributeError):
             raise ValueError("Model semantic output failed validation.") from None
 
@@ -321,8 +327,10 @@ class ModelGateway:
                 raise ModelRateLimitError(
                     parse_retry_after(exc.headers.get("Retry-After"))
                 ) from None
+            if exc.code in {500, 502, 503, 504}:
+                raise ModelTransportUnavailable(f"Model provider HTTP {exc.code}.") from None
             raise RuntimeError(
                 f"Model provider HTTP {exc.code}."
             ) from None
         except (URLError, OSError):
-            raise RuntimeError("Model transport unavailable.") from None
+            raise ModelTransportUnavailable("Model transport unavailable.") from None

@@ -73,3 +73,14 @@ def load_v1_settings(task="understanding", env=None) -> LLMSettings:
     values["NEXUSOPS_LLM_PROVIDER"] = provider
     values["OLLAMA_MODEL" if provider == "ollama" else "NEXUSOPS_LLM_MODEL"] = model
     return load_llm_settings(values)
+
+
+def load_v1_fallback_settings(task="understanding", env=None) -> LLMSettings:
+    """An explicitly local fallback; never inherit a cloud credential or retired model."""
+    if task not in V1_TASKS:
+        raise ValueError("Unknown V1 model task.")
+    values = dict(os.environ if env is None else env)
+    prefix = "NEXUSOPS_V1_" + task.upper()
+    values[prefix + "_PROVIDER"] = "ollama"
+    values[prefix + "_MODEL"] = values.get(prefix + "_FALLBACK_MODEL", "qwen3:8b")
+    return load_v1_settings(task, values)

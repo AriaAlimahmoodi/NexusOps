@@ -7,7 +7,7 @@ import subprocess
 from time import monotonic
 
 from tools.agent.llm_settings import LLMSettings, load_v1_settings
-from tools.conversation_gateway import ModelGateway, ModelRateLimitError, parse_retry_after
+from tools.conversation_gateway import ModelGateway, ModelRateLimitError, ModelTransportUnavailable, parse_retry_after
 
 GROQ_TRANSPORT = """
 import os,sys,httpx
@@ -44,7 +44,7 @@ class RuntimeGateway(ModelGateway):
         try:
             result = subprocess.run(command, input=json.dumps(payload).encode(), capture_output=True, timeout=45)
         except subprocess.TimeoutExpired:
-            raise RuntimeError("Runtime timeout") from None
+            raise ModelTransportUnavailable("Runtime timeout") from None
         if result.returncode:
             raise RuntimeError("Runtime transport failed")
         try:
@@ -55,6 +55,8 @@ class RuntimeGateway(ModelGateway):
             self.last_http_status = status
             if status == 429:
                 raise ModelRateLimitError(parse_retry_after(self.quota_headers.get("retry-after")))
+            if status in {500, 502, 503, 504}:
+                raise ModelTransportUnavailable(f"Model provider HTTP {status}.")
             if status != 200:
                 raise RuntimeError(f"Model provider HTTP {status}.")
             return envelope["body"].encode()

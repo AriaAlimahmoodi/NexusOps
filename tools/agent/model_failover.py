@@ -1,0 +1,75 @@
+"""Primary-first routing of one interpretation, never selection by answer quality."""
+from dataclasses import replace
+from time import monotonic
+
+from tools.conversation_gateway import ModelRateLimitError, ModelTransportUnavailable
+
+
+class HybridModelGateway:
+    """Use the same validated gateway contract on Groq and the local fallback.
+
+    A semantic rejection (including ValueError) is final for that attempt.
+    Only temporary provider unavailability can cause a second inference.
+    ConversationService serializes this state within an application process.
+    """
+
+    def __init__(self, primary, fallback, *, clock=monotonic, transport_cooldown=30):
+        if primary.settings.provider != "groq" or fallback.settings.provider != "ollama":
+            raise ValueError("Hybrid routing requires Groq primary and Ollama fallback.")
+        self.primary = primary
+        self.fallback = fallback
+        self.clock = clock
+        self.transport_cooldown = transport_cooldown
+        self._transport_until = 0.0
+        self.last_attempts = ()
+        self.last_rate_limit = False
+        self.retry_after_seconds = 0.0
+
+    def classify_with_context(self, text, context):
+        return self.classify(text, context=context)
+
+    def classify(self, text, *, context=None):
+        self.last_attempts = ()
+        self.last_rate_limit = False
+        self.retry_after_seconds = 0.0
+
+        def invoke(gateway, reason):
+            provider = gateway.settings.provider
+            model = gateway.settings.model
+            attempt = {"provider": provider, "model": model, "reason": reason}
+            try:
+                call = (gateway.classify_with_context(text, context)
+                        if context is not None else gateway.classify(text))
+            except ModelRateLimitError:
+                self.last_attempts += ({**attempt, "outcome": "rate_limited"},)
+                raise
+            except ModelTransportUnavailable:
+                self.last_attempts += ({**attempt, "outcome": "transport_unavailable"},)
+                raise
+            except ValueError:
+                self.last_attempts += ({**attempt, "outcome": "semantic_rejected"},)
+                raise
+            except RuntimeError:
+                self.last_attempts += ({**attempt, "outcome": "provider_error"},)
+                raise
+            self.last_attempts += ({**attempt, "outcome": "model_response"},)
+            return replace(call, provider=provider, routing_reason=reason)
+
+        if self.primary.retry_after_seconds > 0:
+            reason = "primary_cooldown"
+        elif self.clock() < self._transport_until:
+            reason = "primary_transport_cooldown"
+        else:
+            try:
+                return invoke(self.primary, "primary")
+            except ModelRateLimitError:
+                reason = "primary_rate_limited"
+            except ModelTransportUnavailable:
+                self._transport_until = self.clock() + self.transport_cooldown
+                reason = "primary_transport_unavailable"
+        try:
+            return invoke(self.fallback, reason)
+        except ModelRateLimitError as exc:
+            self.last_rate_limit = True
+            self.retry_after_seconds = max(0, exc.retry_after or 0)
+            raise

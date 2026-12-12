@@ -683,6 +683,53 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
         return {"dataset_id": dataset_id, "row_count": document["row_count"]}
 
     if v1_conversation_service is not None:
+        def history_owner(http_request: Request):
+            scheme, _, credential = http_request.headers.get("Authorization", "").partition(" ")
+            if scheme.casefold() != "bearer" or not credential:
+                raise HTTPException(401, "Authentication required.")
+            try:
+                return credential, v1_conversation_service.owners.authenticate(credential)
+            except PermissionError:
+                raise HTTPException(401, "Authentication required.") from None
+
+        @app.get("/api/v1/chat/history")
+        def list_v1_history(http_request: Request, response: Response):
+            response.headers["Cache-Control"] = "no-store"
+            _, memory = history_owner(http_request)
+            return {"conversations": memory.list_transcripts()}
+
+        @app.post("/api/v1/chat/history/{session_id}")
+        def archive_v1_history(session_id: str, http_request: Request, response: Response):
+            response.headers["Cache-Control"] = "no-store"
+            credential, _ = history_owner(http_request)
+            try:
+                return v1_conversation_service.archive_transcript(credential, session_id)
+            except PermissionError:
+                raise HTTPException(403, "Persistent memory is disabled or unavailable.") from None
+            except LookupError:
+                raise HTTPException(404, "Conversation unavailable.") from None
+            except BlockingIOError:
+                raise HTTPException(409, "Conversation is busy.") from None
+            except ValueError:
+                raise HTTPException(422, "No eligible transcript or transcript too large.") from None
+
+        @app.get("/api/v1/chat/history/{session_id}")
+        def read_v1_history(session_id: str, http_request: Request, response: Response):
+            response.headers["Cache-Control"] = "no-store"
+            _, memory = history_owner(http_request)
+            result = memory.read_transcript(session_id)
+            if result is None:
+                raise HTTPException(404, "Conversation unavailable.")
+            return result
+
+        @app.delete("/api/v1/chat/history/{session_id}")
+        def delete_v1_history(session_id: str, http_request: Request, response: Response):
+            response.headers["Cache-Control"] = "no-store"
+            _, memory = history_owner(http_request)
+            if not memory.forget_transcript(session_id):
+                raise HTTPException(404, "Conversation unavailable.")
+            return {"deleted": True}
+
         @app.get("/api/v1/chat/capabilities")
         def chat_v1_capabilities(response: Response):
             response.headers["Cache-Control"] = "no-store"
@@ -739,7 +786,10 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                                      trace_id=result.trace_id, count_unit=result.count_unit, status=result.status,
                                      complete=result.complete, source=result.source, limitations=result.limitations, data=result.data if result.status == "success" else {}))
             return {"session_id":turn.conversation_id, "request_id":turn.request_id, "status":turn.status,
-                    "answer":turn.response, "source_request_id":reply.source_request_id, "evidence":evidence}
+                    "answer":turn.response, "source_request_id":reply.source_request_id, "evidence":evidence,
+                    "model": ({"provider": turn.model_call.provider, "model": turn.model_call.model,
+                               "routing_reason": turn.model_call.routing_reason}
+                              if turn.model_call and reply.source_request_id is None else None)}
 
     @app.post("/api/chat")
     def chat(request: ChatQuestion, http_request: Request):
@@ -756,7 +806,7 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
 def create_v1_app():
     """Compose the authenticated V1 route using existing application state."""
     from tools.agent.conversation_service import ConversationService
-    from tools.agent.llm_settings import load_v1_settings
+    from tools.agent.llm_settings import load_v1_settings, load_v1_fallback_settings
     from tools.agent.model_quota import QuotaSchedule
     from tools.analytical_access import AnalyticalAccess
     from tools.conversation_gateway import ModelGateway
@@ -776,7 +826,11 @@ def create_v1_app():
     else:
         access = AnalyticalAccess()
     try:
-        service = ConversationService(owners, access=access, gateway=ModelGateway(settings, quota=quota))
+        gateway = ModelGateway(settings, quota=quota)
+        if settings.provider == "groq":
+            from tools.agent.model_failover import HybridModelGateway
+            gateway = HybridModelGateway(gateway, ModelGateway(load_v1_fallback_settings()))
+        service = ConversationService(owners, access=access, gateway=gateway)
         relay = None
         if relay_url := os.getenv("NEXUSOPS_V1_N8N_RENDEZVOUS_URL"):
             from tools.persian_ui.v1_n8n_relay import V1N8NRelay
