@@ -482,3 +482,56 @@ def test_v1_invalid_reference_source_is_not_recovered():
 
     assert goal.status == "needs_clarification"
     assert goal.read is None
+
+
+# Phase 4A source resolution safeguards
+
+@pytest.mark.parametrize("text,expected", [
+    (
+        "Count synthetic reference career-website job postings.",
+        ("reference", "job_postings", "synthetic"),
+    ),
+    (
+        "Count reference career-website job postings.",
+        ("reference", None, None),
+    ),
+    (
+        "Count real and synthetic reference career-website job postings.",
+        ("reference", None, None),
+    ),
+    (
+        "Count synthetic reference career-website job postings "
+        "in national_curriculum_catalog.",
+        ("reference", None, None),
+    ),
+])
+def test_v1_reference_alias_scope_safeguards(text, expected):
+    from tools.conversation_semantics import explicit_reference
+    from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID
+
+    assert explicit_reference(
+        text, IRAN_CE_POSTINGS_ID
+    ) == expected
+
+
+def test_v1_schema_mentions_do_not_hide_unresolved_entities():
+    from types import SimpleNamespace
+    from tools.conversation_semantics import resolved_schema_mentions
+
+    goal = SimpleNamespace(
+        planner_ready=True,
+        dataset="national_curriculum_catalog",
+        read=SimpleNamespace(fields=("course_id",), keys=()),
+    )
+
+    proposal = {
+        "source": "national course catalog course ID Python"
+    }
+
+    result = resolved_schema_mentions(
+        ["national course catalog", "course ID", "Python"],
+        proposal,
+        goal,
+    )
+
+    assert result == {"national course catalog", "course ID"}

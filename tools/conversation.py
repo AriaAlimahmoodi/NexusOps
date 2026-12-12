@@ -205,8 +205,18 @@ class Conversation:
                 for proposal, goal in zip(turn.model_call.goals, goals)
                 if goal.planner_ready and isinstance(proposal.get("source"), str)
             }
+            from tools.conversation_semantics import resolved_schema_mentions
+            covered_schema_mentions = set()
+            for proposal, goal in zip(turn.model_call.goals, goals):
+                covered_schema_mentions.update(
+                    resolved_schema_mentions(
+                        turn.model_call.entities, proposal, goal
+                    )
+                )
+
             consistent = ({goal.intent for goal in goals} == analytical.intersection(semantic.intents)
-                          and set(turn.model_call.entities) <= (covered_values | covered_sources)
+                          and set(turn.model_call.entities) <=
+                              (covered_values | covered_sources | covered_schema_mentions)
                           and set(turn.model_call.periods) <= covered_periods)
             semantic = replace(semantic, resolved_goals=goals)
             if consistent and len(goals) == 1:

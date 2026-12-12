@@ -1,0 +1,40 @@
+[
+  {
+    "id": "fa-06",
+    "text": "رکوردهای آگهی سایت کاریابی را از مجموعه مرجع مصنوعی بشمار.",
+    "language": "fa",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "job_postings",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "reference",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    },
+    "observed": {
+      "status": "infrastructure_failure",
+      "goals": []
+    },
+    "exact": false,
+    "issues": [],
+    "first_status": "infrastructure_failure",
+    "intents": [
+      "provider_failure"
+    ],
+    "proposal": null
+  }
+]

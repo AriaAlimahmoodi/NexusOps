@@ -78,6 +78,72 @@ def interpret_period(text: str, now: datetime) -> Period | None:
                 return Period(date(year, i, 1), date(year + (i == 12), i % 12 + 1, 1))
     return None
 
+
+
+DATASET_LANGUAGE_ALIASES = {
+    "national_curriculum_program_rules": (
+        "national program rules",
+        "national program",
+        "\u0628\u0631\u0646\u0627\u0645\u0647 \u0645\u0644\u06cc",
+        "\u0636\u0648\u0627\u0628\u0637 \u0628\u0631\u0646\u0627\u0645\u0647 \u0645\u0644\u06cc",
+    ),
+    "national_curriculum_catalog": (
+        "national course catalog",
+        "national curriculum catalog",
+        "\u0641\u0647\u0631\u0633\u062a \u0645\u0644\u06cc",
+        "\u0641\u0647\u0631\u0633\u062a \u0645\u0644\u06cc \u062f\u0631\u0648\u0633",
+    ),
+    "job_postings": (
+        "career-website job postings",
+        "career website job postings",
+        "\u0622\u06af\u0647\u06cc\u200c\u0647\u0627\u06cc \u0648\u0628\u200c\u0633\u0627\u06cc\u062a \u06a9\u0627\u0631\u06cc\u0627\u0628\u06cc",
+    ),
+}
+
+
+def resolved_schema_mentions(entities, proposal, goal):
+    """Only accept source and field labels covered by a validated goal."""
+    from tools.conversation_gateway import source_span
+
+    if not goal.planner_ready:
+        return set()
+
+    source = proposal.get("source")
+    if not isinstance(source, str):
+        return set()
+
+    def normalized(value):
+        return re.sub(
+            r"[\\s_-]+", " ", value.strip().casefold()
+        )
+
+    allowed = {
+        normalized(alias)
+        for alias in DATASET_LANGUAGE_ALIASES.get(goal.dataset, ())
+    }
+
+    allowed.add(normalized(goal.dataset))
+
+    if goal.read:
+        allowed.update(
+            normalized(field)
+            for field in (*goal.read.fields, *goal.read.keys)
+        )
+
+    covered = set()
+
+    for entity in entities:
+        if normalized(entity) not in allowed:
+            continue
+        try:
+            source_span(source, entity)
+        except ValueError:
+            continue
+        covered.add(entity)
+
+    return covered
+
+
 def explicit_reference(text, proposed_dataset=None):
     """Recognize explicit reference requests; authorization remains in the Phase 2 scope resolver."""
     from tools.dataset_registry import DATASET_PROFILES, resolve_scope
@@ -85,6 +151,19 @@ def explicit_reference(text, proposed_dataset=None):
     if not tokens & {"reference", "training", "مرجع", "آموزشی"}:
         return None
     ids = set(DATASET_PROFILES) & tokens
+    named_ids = {
+        dataset
+        for dataset, aliases in DATASET_LANGUAGE_ALIASES.items()
+        if dataset in DATASET_PROFILES
+        and any(
+            re.search(r"(?<!\\w)" + re.escape(alias.casefold()) + r"(?!\\w)",
+                      text.casefold())
+            for alias in aliases
+        )
+    }
+    if ids and named_ids and not named_ids <= ids:
+        return ("reference", None, None)
+    ids = ids or named_ids
     if not ids and isinstance(proposed_dataset, str) and proposed_dataset in DATASET_PROFILES:
         ids = {proposed_dataset}
     classes = {cl for cl, words in (("real", {"real", "واقعی"}), ("synthetic", {"synthetic", "مصنوعی"}))
@@ -277,8 +356,10 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False):
                 raise
             source_span(message, literal_goal)
             get_operational_contract(dataset)
-        if reference and reference[1] != dataset:
-            raise ValueError("incomplete_reference_scope")
+        if reference:
+            if not reference[1]:
+                raise ValueError("incomplete_reference_scope")
+            dataset = reference[1]
         scope = "reference" if reference else "operational"
         contract = get_operational_contract(dataset) if not reference else None
         classification = reference[2] if reference else contract["classification"]

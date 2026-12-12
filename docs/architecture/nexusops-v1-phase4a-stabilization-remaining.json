@@ -1,0 +1,396 @@
+[
+  {
+    "id": "fa-05",
+    "text": "ضوابط برنامه ملی را بشمار و جداگانه کد درس‌های فهرست ملی را بده.",
+    "language": "fa",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "national_curriculum_program_rules",
+          "operation": "count",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        },
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "select",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [
+            "course_id"
+          ],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    },
+    "observed": {
+      "status": "needs_clarification",
+      "goals": [
+        {
+          "dataset": "national_curriculum_program_rules",
+          "operation": "count",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "status": "ready",
+          "limit": 25,
+          "sort": [],
+          "format": null
+        },
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "select",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [
+            "course_id"
+          ],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "status": "ready",
+          "limit": 25,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": false,
+    "issues": [
+      null,
+      null
+    ],
+    "first_status": "needs_clarification",
+    "intents": [
+      "count",
+      "analysis"
+    ],
+    "proposal": {
+      "intent": "count",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1953.3,
+      "input_tokens": 2276,
+      "output_tokens": 236,
+      "intents": [
+        "count",
+        "analysis"
+      ],
+      "entities": [
+        "برنامه ملی",
+        "فهرست ملی"
+      ],
+      "constraints": [],
+      "periods": [],
+      "metrics": [],
+      "relationships": [],
+      "goals": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": "national_curriculum_program_rules",
+          "source": "ضوابط برنامه ملی را بشمار",
+          "goal_span": "ضوابط برنامه ملی را بشمار"
+        },
+        {
+          "intent": "analysis",
+          "operation": "select",
+          "dataset": "national_curriculum_catalog",
+          "source": "کد درس‌های فهرست ملی را بده",
+          "goal_span": "کد درس‌های فهرست ملی را بده",
+          "output_fields": [
+            "course_id"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "mixed-05",
+    "text": "تعداد national program rules و جداگانه فهرست course ID درس‌های فهرست ملی را بده.",
+    "language": "mixed",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "national_curriculum_program_rules",
+          "operation": "count",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        },
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "select",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [
+            "course_id"
+          ],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    },
+    "observed": {
+      "status": "needs_clarification",
+      "goals": [
+        {
+          "dataset": "national_curriculum_program_rules",
+          "operation": "count",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "status": "ready",
+          "limit": 25,
+          "sort": [],
+          "format": null
+        },
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "select",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [
+            "course_id"
+          ],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "status": "ready",
+          "limit": 25,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": false,
+    "issues": [
+      null,
+      null
+    ],
+    "first_status": "needs_clarification",
+    "intents": [
+      "count",
+      "analysis"
+    ],
+    "proposal": {
+      "intent": "count",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 2588.04,
+      "input_tokens": 2276,
+      "output_tokens": 248,
+      "intents": [
+        "count",
+        "analysis"
+      ],
+      "entities": [
+        "national program rules",
+        "course ID"
+      ],
+      "constraints": [],
+      "periods": [],
+      "metrics": [
+        "record_count"
+      ],
+      "relationships": [],
+      "goals": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": "national_curriculum_program_rules",
+          "source": "تعداد national program rules",
+          "goal_span": "تعداد national program rules",
+          "metric": "record_count"
+        },
+        {
+          "intent": "analysis",
+          "operation": "select",
+          "dataset": "national_curriculum_catalog",
+          "source": "فهرست course ID درس‌های فهرست ملی",
+          "goal_span": "فهرست course ID درس‌های فهرست ملی",
+          "output_fields": [
+            "course_id"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "en-06",
+    "text": "Count records from the synthetic reference dataset of career-website job postings.",
+    "language": "en",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "job_postings",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "reference",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    },
+    "observed": {
+      "status": "needs_clarification",
+      "goals": [
+        {
+          "dataset": null,
+          "operation": "count",
+          "classification": null,
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "status": "needs_clarification",
+          "limit": null,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": false,
+    "issues": [
+      "incomplete_reference_scope"
+    ],
+    "first_status": "needs_clarification",
+    "intents": [
+      "count"
+    ],
+    "proposal": {
+      "intent": "count",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1783.82,
+      "input_tokens": 2491,
+      "output_tokens": 151,
+      "intents": [
+        "count"
+      ],
+      "entities": [],
+      "constraints": [],
+      "periods": [],
+      "metrics": [
+        "record_count"
+      ],
+      "relationships": [],
+      "goals": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "source": "Count records from the synthetic reference dataset of career-website job postings.",
+          "goal_span": "Count records from the synthetic reference dataset of career-website job postings."
+        }
+      ]
+    }
+  },
+  {
+    "id": "fa-06",
+    "text": "رکوردهای آگهی سایت کاریابی را از مجموعه مرجع مصنوعی بشمار.",
+    "language": "fa",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "job_postings",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "reference",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    },
+    "observed": {
+      "status": "infrastructure_failure",
+      "goals": []
+    },
+    "exact": false,
+    "issues": [],
+    "first_status": "infrastructure_failure",
+    "intents": [
+      "provider_failure"
+    ],
+    "proposal": null
+  }
+]
