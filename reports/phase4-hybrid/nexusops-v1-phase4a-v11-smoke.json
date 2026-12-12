@@ -1,0 +1,269 @@
+{
+  "contract_version": "v11",
+  "dataset": "synthetic_live_semantic_smoke",
+  "routing": "configured Ollama fallback; Groq primary unavailable in existing runtime",
+  "rows": [
+    {
+      "id": "mixed-select",
+      "request": "از national course catalog فقط course_name و specialization رو فهرست کن؛ حداکثر ۵ مورد.",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "structural_valid": true,
+      "derived_intents": [
+        "analysis",
+        "general"
+      ],
+      "proposals": [
+        {
+          "dataset": "national_curriculum_catalog",
+          "goal_span": "از national course catalog فقط course_name و specialization رو فهرست کن؛ حداکثر ۵ مورد.",
+          "scope": "operational",
+          "operation": "select",
+          "fields": [
+            "course_name",
+            "specialization"
+          ],
+          "limit": 5,
+          "intent": "analysis"
+        }
+      ],
+      "validation": [
+        {
+          "status": "needs_clarification",
+          "issue": "invalid_limit",
+          "planner_ready": false,
+          "runtime_capability": "unavailable",
+          "operation": "select",
+          "dataset": "national_curriculum_catalog",
+          "scope": "operational",
+          "classification": "real",
+          "fields": [],
+          "keys": [],
+          "filters_count": 0,
+          "metrics": [],
+          "relationship": null,
+          "period_count": 0
+        }
+      ],
+      "expected_operation": "select",
+      "operation_match": true,
+      "planner_ready_count": 0,
+      "input_tokens": 3374,
+      "output_tokens": 129
+    },
+    {
+      "id": "fa-negation-time",
+      "request": "شمار آگهی‌های استخدام مصنوعی بدون SQL را در سال ۱۴۰۲ بگو.",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "structural_valid": true,
+      "derived_intents": [
+        "count",
+        "general"
+      ],
+      "proposals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "شمار آگهی‌های استخدام مصنوعی بدون SQL را در سال ۱۴۰۲ بگو",
+          "scope": "operational",
+          "operation": "count",
+          "filters": [
+            {
+              "field": "activation_month",
+              "operator": "eq",
+              "value": "1402",
+              "evidence": "سال ۱۴۰۲"
+            },
+            {
+              "field": "skills",
+              "operator": "neq",
+              "value": "SQL",
+              "evidence": "بدون SQL"
+            }
+          ],
+          "intent": "count"
+        }
+      ],
+      "validation": [
+        {
+          "status": "ready",
+          "issue": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "scope": "operational",
+          "classification": "synthetic",
+          "fields": [],
+          "keys": [],
+          "filters_count": 1,
+          "metrics": [],
+          "relationship": null,
+          "period_count": 0
+        }
+      ],
+      "expected_operation": "count",
+      "operation_match": true,
+      "planner_ready_count": 1,
+      "input_tokens": 3382,
+      "output_tokens": 237
+    },
+    {
+      "id": "fa-multigoal",
+      "request": "تعداد آگهی‌های استخدامی synthetic را بگو و دوره‌های catalog ملی را بر حسب specialization گروه‌بندی کن.",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "structural_valid": true,
+      "derived_intents": [
+        "count",
+        "analysis",
+        "general"
+      ],
+      "proposals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "تعداد آگهی‌های استخدامی synthetic را بگو",
+          "scope": "operational",
+          "operation": "count",
+          "filters": [],
+          "intent": "count"
+        },
+        {
+          "dataset": "national_curriculum_catalog",
+          "goal_span": "دوره‌های catalog ملی را بر حسب specialization گروه‌بندی کن",
+          "scope": "operational",
+          "operation": "group",
+          "filters": [],
+          "keys": [
+            "specialization"
+          ],
+          "intent": "analysis"
+        }
+      ],
+      "validation": [
+        {
+          "status": "ready",
+          "issue": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "scope": "operational",
+          "classification": "synthetic",
+          "fields": [],
+          "keys": [],
+          "filters_count": 0,
+          "metrics": [],
+          "relationship": null,
+          "period_count": 0
+        },
+        {
+          "status": "ready",
+          "issue": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read",
+          "operation": "group",
+          "dataset": "national_curriculum_catalog",
+          "scope": "operational",
+          "classification": "real",
+          "fields": [],
+          "keys": [
+            "specialization"
+          ],
+          "filters_count": 0,
+          "metrics": [],
+          "relationship": null,
+          "period_count": 0
+        }
+      ],
+      "expected_operation": "count",
+      "operation_match": true,
+      "planner_ready_count": 2,
+      "input_tokens": 3392,
+      "output_tokens": 196
+    },
+    {
+      "id": "fa-metric",
+      "request": "سهم آگهی‌های استخدام مصنوعی که Python دارند چقدر است؟",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "structural_valid": false,
+      "proposals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "سهم آگهی‌های استخدام مصنوعی که Python دارند چقدر است؟",
+          "scope": "operational",
+          "operation": "metric",
+          "metric": "recorded_share",
+          "relationship": "witness_market_skill"
+        }
+      ],
+      "semantic_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "relationship"
+        ]
+      },
+      "expected_operation": "metric",
+      "error": "model output rejected"
+    },
+    {
+      "id": "mixed-history",
+      "request": "Peak publication year آگهی‌های synthetic چه سالی بوده؟",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "structural_valid": true,
+      "derived_intents": [
+        "analysis",
+        "general"
+      ],
+      "proposals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Peak publication year آگهی‌های synthetic چه سالی بوده؟",
+          "scope": "operational",
+          "operation": "metric",
+          "metric": "peak_year",
+          "intent": "analysis"
+        }
+      ],
+      "validation": [
+        {
+          "status": "deferred",
+          "issue": null,
+          "planner_ready": true,
+          "runtime_capability": "deferred",
+          "operation": "metric",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "scope": "operational",
+          "classification": "synthetic",
+          "fields": [],
+          "keys": [],
+          "filters_count": 0,
+          "metrics": [
+            [
+              "peak_year",
+              "1.0.0"
+            ]
+          ],
+          "relationship": null,
+          "period_count": 0
+        }
+      ],
+      "expected_operation": "metric",
+      "operation_match": true,
+      "planner_ready_count": 1,
+      "input_tokens": 3369,
+      "output_tokens": 121
+    }
+  ],
+  "summary": {
+    "requests": 5,
+    "structural_valid": 4,
+    "operation_match": 4,
+    "planner_ready_goals": 4,
+    "goals": 5
+  }
+}

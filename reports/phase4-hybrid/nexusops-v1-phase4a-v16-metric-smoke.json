@@ -1,0 +1,27 @@
+{
+  "contract_version": "v16",
+  "dataset": "synthetic_live_hybrid_chat_smoke",
+  "request": "سهم آگهی‌های استخدام مصنوعی که Python دارند چقدر است؟",
+  "routing": [
+    {
+      "provider": "groq",
+      "model": "qwen/qwen3.8-27b",
+      "reason": "primary",
+      "outcome": "rate_limited"
+    },
+    {
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "reason": "primary_rate_limited",
+      "outcome": "semantic_rejected",
+      "validation_stage": "goal_shape"
+    }
+  ],
+  "provider": null,
+  "model": null,
+  "turn_status": "needs_clarification",
+  "proposals": null,
+  "semantic_diagnostics": null,
+  "goals": [],
+  "execution_status": null
+}

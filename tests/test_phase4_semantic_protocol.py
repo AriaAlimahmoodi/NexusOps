@@ -5,6 +5,7 @@ from tools.agent.llm_settings import LLMSettings
 from tools.conversation_gateway import ModelGateway
 from tools.conversation_semantics import interpret_period, resolve_goal
 from tools.semantic_relationships import CATALOG
+from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID as MARKET
 
 NOW = datetime(2026,12,12,tzinfo=timezone.utc)
 
@@ -29,20 +30,43 @@ def test_common_catalog_json_protocol_and_multigoal_budget():
     assert model.payload["options"]["num_predict"]>=2048
     prompt=model.payload["messages"][0]["content"]
     assert all(token in prompt for token in ("fields_by_role","Relationship catalog","Metric catalog","course_witness","peak_year"))
+    goal_schema=model.payload["format"]["properties"]["goals"]["items"]
+    properties=goal_schema["properties"]
+    assert "intent" not in properties
+    assert set(properties["operation"]["enum"])=={"count","select","group","rank","metric","relationship","compare","forecast"}
+    assert {"fields","keys","metric","relationship"} <= set(properties)
+    assert "person_id" not in properties["fields"]["items"]["enum"]
+    assert goal_schema["dependentRequired"]=={"limit":["limit_span"],"limit_span":["limit"]}
 
 def test_canonical_plan_derives_redundant_intent_and_metric_slots():
-    goal={"intent":"analysis","operation":"metric","dataset":"job_postings_synthetic_iran_ce",
-          "source":None,"goal_span":"Peak publication year of job postings","scope":"operational",
-          "classification":None,"scope_span":None,"classification_span":None,"metric":"peak_year",
-          "relationship":None,"fields":[],"output_fields":[],"keys":[],"sort":None,"order":None,
-          "logic":None,"rank_by":None,"limit":None,"limit_span":None,"format":None,"filters":[],
-          "date_field":None,"date_span":None}
+    goal={"operation":"metric","dataset":"job_postings_synthetic_iran_ce",
+          "goal_span":"Peak publication year of job postings","scope":"operational","metric":"peak_year"}
     inbound={"dialogue_acts":[],"goals":[goal],"reply":None}
     model=Local(envelope(json.dumps(inbound)))
     result=model.classify("Peak publication year of job postings")
     assert result.intents==("analysis",)
     assert result.metrics==("peak_year",)
     assert result.goals[0]["metric"]=="peak_year"
+    assert result.goals[0]["intent"]=="analysis"
+
+
+def test_operation_derives_legacy_intent_and_rejects_redundant_model_intent():
+    text="Group national catalog by specialization"
+    clean={"operation":"group","dataset":CATALOG,"scope":"operational",
+           "goal_span":text,"keys":["specialization"]}
+    model=Local(envelope(json.dumps({"dialogue_acts":[],"goals":[clean],"reply":None})))
+    result=model.classify(text)
+    assert result.intents==("analysis",)
+    assert result.goals[0]["intent"]=="analysis"
+
+    contradictory=clean|{"intent":"count","fields":["specialization"]}
+    rejected=Local(envelope(json.dumps({"dialogue_acts":[],"goals":[contradictory],"reply":None})))
+    with pytest.raises(ValueError):
+        rejected.classify(text)
+    assert rejected.last_semantic_error=="goal_shape"
+    assert rejected.last_structured_proposal==[contradictory]
+    assert rejected.last_semantic_diagnostics=={"stage":"goal_shape","code":"operation_incompatible_fields",
+                                                "goal_index":0,"fields":["fields","intent"]}
 
 def test_groq_uses_same_json_schema_contract():
     class Groq(ModelGateway):
@@ -79,6 +103,47 @@ def test_projection_conflict_and_protected_field_never_discarded():
     assert resolve_goal(base|{"fields":["course_name"],"output_fields":[]},question,NOW,None).planner_ready
     assert not resolve_goal(base|{"fields":["course_name"],"output_fields":["course_id"]},question,NOW,None).planner_ready
     assert resolve_goal(base|{"fields":["person_id"],"output_fields":["course_name"]},question,NOW,None).status=="unauthorized"
+
+
+def test_temporal_evidence_cannot_be_accepted_as_an_equality_filter():
+    text="Count job postings published in year 1402."
+    proposal={"intent":"count","operation":"count","dataset":MARKET,"scope":"operational",
+              "goal_span":text,"filters":[{"field":"activation_month","operator":"eq",
+              "value":"1402","evidence":"year 1402"}]}
+    result=resolve_goal(proposal,text,NOW,None,require_goal_span=True)
+    assert not result.planner_ready
+    assert result.issue=="misplaced_temporal_filter"
+
+
+@pytest.mark.parametrize("text,proposal",[
+    ("Show course names from the national catalog, at most 5 items.", {"limit":5}),
+    ("Show course names from the national catalog, at most 5 items.", {"limit":5,"limit_span":"at most 5 items"}),
+    ("نام دوره‌های catalog ملی را حداکثر ۵ مورد نشان بده.", {"limit":5}),
+])
+def test_limit_is_verified_against_one_literal_number_without_requiring_duplicate_extraction(text,proposal):
+    base={"intent":"analysis","operation":"select","dataset":CATALOG,"scope":"operational",
+          "goal_span":text,"fields":["course_name"]}
+    result=resolve_goal(base|proposal,text,NOW,None,require_goal_span=True)
+    assert result.planner_ready
+    assert result.read.limit==5
+
+
+def test_ambiguous_or_mismatched_limit_evidence_is_rejected():
+    text="Show at most 5 course names and compare it to 5 other courses."
+    proposal={"intent":"analysis","operation":"select","dataset":CATALOG,"scope":"operational",
+              "goal_span":text,"fields":["course_name"],"limit":5}
+    assert resolve_goal(proposal,text,NOW,None,require_goal_span=True).issue=="unverified_limit"
+    proposal["limit_span"]="3 other courses"
+    assert resolve_goal(proposal,text,NOW,None,require_goal_span=True).issue=="unverified_limit"
+
+
+def test_unstated_limit_is_still_rejected():
+    text="Show course names from the national catalog."
+    proposal={"intent":"analysis","operation":"select","dataset":CATALOG,"scope":"operational",
+              "goal_span":text,"fields":["course_name"],"limit":1000}
+    result=resolve_goal(proposal,text,NOW,None,require_goal_span=True)
+    assert not result.planner_ready
+    assert result.issue=="unverified_limit"
 
 @pytest.mark.parametrize("intent,operation",[("count","select"),("forecast","count"),("rank","select")])
 def test_incompatible_intent_and_operation_cannot_become_ready(intent,operation):

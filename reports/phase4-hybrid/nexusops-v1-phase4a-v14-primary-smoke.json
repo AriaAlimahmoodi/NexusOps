@@ -1,0 +1,30 @@
+{
+  "contract_version": "v14",
+  "dataset": "synthetic_live_semantic_smoke",
+  "request": "Count synthetic job postings that mention Python.",
+  "routing_attempts": [
+    {
+      "provider": "groq",
+      "model": "qwen/qwen3.8-27b",
+      "reason": "primary",
+      "outcome": "model_response"
+    }
+  ],
+  "turn_status": "ready",
+  "provider": "groq",
+  "model": "qwen/qwen3.8-27b",
+  "goals": [
+    {
+      "operation": "count",
+      "dataset": "job_postings_synthetic_iran_ce",
+      "scope": "operational",
+      "classification": "synthetic",
+      "planner_ready": true,
+      "status": "ready",
+      "issue": null,
+      "filters_count": 1
+    }
+  ],
+  "evidence_present": false,
+  "quota_checkpoint": "existing reports/phase4-hybrid/groq-phase4-quota.json"
+}

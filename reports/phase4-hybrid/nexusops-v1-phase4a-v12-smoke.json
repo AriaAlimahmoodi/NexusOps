@@ -1,0 +1,219 @@
+{
+  "contract_version": "v12",
+  "dataset": "synthetic_live_semantic_smoke",
+  "routing": "configured Ollama fallback; Groq primary unavailable in existing runtime",
+  "rows": [
+    {
+      "id": "mixed-select",
+      "request": "از national course catalog فقط course_name و specialization رو فهرست کن؛ حداکثر ۵ مورد.",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "structural_valid": true,
+      "derived_intents": [
+        "analysis",
+        "general"
+      ],
+      "proposals": [
+        {
+          "dataset": "national_curriculum_catalog",
+          "goal_span": "course_name, specialization",
+          "scope": "reference",
+          "operation": "select",
+          "filters": [
+            {
+              "field": "record_type",
+              "operator": "eq",
+              "value": "course",
+              "evidence": "national_curriculum_catalog"
+            }
+          ],
+          "limit": 5,
+          "intent": "analysis"
+        }
+      ],
+      "validation": [
+        {
+          "status": "needs_clarification",
+          "issue": "invalid_source_scope",
+          "planner_ready": false,
+          "runtime_capability": "unavailable",
+          "operation": "select",
+          "dataset": null,
+          "scope": "operational",
+          "classification": null,
+          "fields": [],
+          "keys": [],
+          "filters_count": 0,
+          "metrics": [],
+          "relationship": null,
+          "period_count": 0
+        }
+      ],
+      "expected_operation": "select",
+      "operation_match": true,
+      "planner_ready_count": 0,
+      "input_tokens": 2050,
+      "output_tokens": 158
+    },
+    {
+      "id": "fa-negation-time",
+      "request": "شمار آگهی‌های استخدام مصنوعی بدون SQL را در سال ۱۴۰۲ بگو.",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "structural_valid": true,
+      "derived_intents": [
+        "count",
+        "general"
+      ],
+      "proposals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "row_count",
+          "scope": "operational",
+          "operation": "count",
+          "filters": [
+            {
+              "field": "data_classification",
+              "operator": "eq",
+              "value": "artificial",
+              "evidence": "data_classification"
+            },
+            {
+              "field": "published_at",
+              "operator": "eq",
+              "value": "1402",
+              "evidence": "published_at"
+            }
+          ],
+          "intent": "count"
+        }
+      ],
+      "validation": [
+        {
+          "status": "needs_clarification",
+          "issue": "invalid_source_scope",
+          "planner_ready": false,
+          "runtime_capability": "unavailable",
+          "operation": "count",
+          "dataset": null,
+          "scope": "operational",
+          "classification": null,
+          "fields": [],
+          "keys": [],
+          "filters_count": 0,
+          "metrics": [],
+          "relationship": null,
+          "period_count": 0
+        }
+      ],
+      "expected_operation": "count",
+      "operation_match": true,
+      "planner_ready_count": 0,
+      "input_tokens": 2050,
+      "output_tokens": 236
+    },
+    {
+      "id": "fa-metric",
+      "request": "سهم آگهی‌های استخدام مصنوعی که Python دارند چقدر است؟",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "structural_valid": true,
+      "derived_intents": [
+        "analysis",
+        "general"
+      ],
+      "proposals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "current",
+          "scope": "operational",
+          "operation": "metric",
+          "filters": [
+            {
+              "field": "skills",
+              "operator": "eq",
+              "value": "Python",
+              "evidence": "skills"
+            }
+          ],
+          "metric": "demand_score",
+          "intent": "analysis"
+        }
+      ],
+      "validation": [
+        {
+          "status": "needs_clarification",
+          "issue": "invalid_source_scope",
+          "planner_ready": false,
+          "runtime_capability": "unavailable",
+          "operation": "metric",
+          "dataset": null,
+          "scope": "operational",
+          "classification": null,
+          "fields": [],
+          "keys": [],
+          "filters_count": 0,
+          "metrics": [],
+          "relationship": null,
+          "period_count": 0
+        }
+      ],
+      "expected_operation": "metric",
+      "operation_match": true,
+      "planner_ready_count": 0,
+      "input_tokens": 2050,
+      "output_tokens": 169
+    },
+    {
+      "id": "mixed-history",
+      "request": "Peak publication year آگهی‌های synthetic چه سالی بوده؟",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "structural_valid": true,
+      "derived_intents": [
+        "analysis",
+        "general"
+      ],
+      "proposals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "peak_year",
+          "scope": "operational",
+          "operation": "select",
+          "filters": [],
+          "intent": "analysis"
+        }
+      ],
+      "validation": [
+        {
+          "status": "needs_clarification",
+          "issue": "invalid_source_scope",
+          "planner_ready": false,
+          "runtime_capability": "unavailable",
+          "operation": "select",
+          "dataset": null,
+          "scope": "operational",
+          "classification": null,
+          "fields": [],
+          "keys": [],
+          "filters_count": 0,
+          "metrics": [],
+          "relationship": null,
+          "period_count": 0
+        }
+      ],
+      "expected_operation": "metric",
+      "operation_match": false,
+      "planner_ready_count": 0,
+      "input_tokens": 2050,
+      "output_tokens": 114
+    }
+  ],
+  "summary": {
+    "requests": 4,
+    "structural_valid": 4,
+    "operation_match": 3,
+    "planner_ready_goals": 0,
+    "goals": 4
+  }
+}

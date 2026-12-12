@@ -1,0 +1,474 @@
+{
+  "contract_version": "v9",
+  "dataset": "synthetic_live_semantic_smoke",
+  "routing": "configured Ollama fallback; Groq primary unavailable in existing runtime",
+  "rows": [
+    {
+      "id": "en-count",
+      "request": "Please count Python-tagged synthetic vacancies in the operational jobs alias.",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "structural_valid": true,
+      "derived_intents": [
+        "count",
+        "general"
+      ],
+      "proposals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Python-tagged synthetic vacancies",
+          "scope": "operational",
+          "operation": "count",
+          "filters": [
+            {
+              "field": "skills",
+              "operator": "eq",
+              "value": "Python",
+              "evidence": "Python"
+            }
+          ],
+          "intent": "count"
+        }
+      ],
+      "validation": [
+        {
+          "status": "ready",
+          "issue": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "scope": "operational",
+          "classification": "synthetic",
+          "fields": [],
+          "keys": [],
+          "filters_count": 1,
+          "metrics": [],
+          "relationship": null,
+          "period_count": 0
+        }
+      ],
+      "expected_operation": "count",
+      "operation_match": true,
+      "planner_ready_count": 1,
+      "input_tokens": 3316,
+      "output_tokens": 131
+    },
+    {
+      "id": "fa-group",
+      "request": "دوره‌های catalog ملی را به تفکیک سطح تحصیل دسته‌بندی کن.",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "structural_valid": true,
+      "derived_intents": [
+        "count",
+        "general"
+      ],
+      "proposals": [
+        {
+          "dataset": "national_curriculum_catalog",
+          "goal_span": "دوره‌های catalog ملی را به تفکیک سطح تحصیل دسته‌بندی کن",
+          "scope": "operational",
+          "operation": "count",
+          "filters": [
+            {
+              "field": "study_level",
+              "operator": "eq",
+              "value": "BSc",
+              "evidence": "BSc"
+            },
+            {
+              "field": "study_level",
+              "operator": "eq",
+              "value": "MSc",
+              "evidence": "MSc"
+            },
+            {
+              "field": "study_level",
+              "operator": "eq",
+              "value": "PhD",
+              "evidence": "PhD"
+            }
+          ],
+          "format": "table",
+          "intent": "count"
+        }
+      ],
+      "validation": [
+        {
+          "status": "needs_clarification",
+          "issue": "invalid_filter",
+          "planner_ready": false,
+          "runtime_capability": "unavailable",
+          "operation": "count",
+          "dataset": "national_curriculum_catalog",
+          "scope": "operational",
+          "classification": "real",
+          "fields": [],
+          "keys": [],
+          "filters_count": 0,
+          "metrics": [],
+          "relationship": null,
+          "period_count": 0
+        }
+      ],
+      "expected_operation": "group",
+      "operation_match": false,
+      "planner_ready_count": 0,
+      "input_tokens": 3337,
+      "output_tokens": 288
+    },
+    {
+      "id": "mixed-select",
+      "request": "فقط course_name انگلیسی را از national curriculum catalog نشان بده، حداکثر ۳ مورد.",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "structural_valid": true,
+      "derived_intents": [
+        "count",
+        "general"
+      ],
+      "proposals": [
+        {
+          "dataset": "national_curriculum_catalog",
+          "goal_span": "فقط course_name انگلیسی را از national curriculum catalog نشان بده، حداکثر ۳ مورد",
+          "scope": "operational",
+          "operation": "count",
+          "filters": [
+            {
+              "field": "course_name_en",
+              "operator": "eq",
+              "value": "course_name_en",
+              "evidence": "course_name_en"
+            }
+          ],
+          "format": "list",
+          "intent": "count"
+        }
+      ],
+      "validation": [
+        {
+          "status": "needs_clarification",
+          "issue": "invalid_filter",
+          "planner_ready": false,
+          "runtime_capability": "unavailable",
+          "operation": "count",
+          "dataset": "national_curriculum_catalog",
+          "scope": "operational",
+          "classification": "real",
+          "fields": [],
+          "keys": [],
+          "filters_count": 0,
+          "metrics": [],
+          "relationship": null,
+          "period_count": 0
+        }
+      ],
+      "expected_operation": "select",
+      "operation_match": false,
+      "planner_ready_count": 0,
+      "input_tokens": 3336,
+      "output_tokens": 194
+    },
+    {
+      "id": "fa-negative-year",
+      "request": "تعداد فرصت‌های شغلی synthetic که C# ندارند و در سال ۱۴۰۱ منتشر شده‌اند را حساب کن.",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "structural_valid": true,
+      "derived_intents": [
+        "count",
+        "general"
+      ],
+      "proposals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "تعداد فرصت‌های شغلی synthetic که C# ندارند و در سال ۱۴۰۱ منتشر شده‌اند را حساب کن",
+          "scope": "operational",
+          "operation": "count",
+          "filters": [
+            {
+              "field": "activation_month",
+              "operator": "eq",
+              "value": "1401",
+              "evidence": "سال ۱۴۰۱"
+            },
+            {
+              "field": "skills",
+              "operator": "neq",
+              "value": "C#",
+              "evidence": "C#"
+            }
+          ],
+          "intent": "count"
+        }
+      ],
+      "validation": [
+        {
+          "status": "ready",
+          "issue": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "scope": "operational",
+          "classification": "synthetic",
+          "fields": [],
+          "keys": [],
+          "filters_count": 1,
+          "metrics": [],
+          "relationship": null,
+          "period_count": 0
+        }
+      ],
+      "expected_operation": "count",
+      "operation_match": true,
+      "planner_ready_count": 1,
+      "input_tokens": 3348,
+      "output_tokens": 255
+    },
+    {
+      "id": "fa-multigoal",
+      "request": "شمار آگهی‌های استخدام مصنوعی را بگو و دوره‌های catalog ملی را بر پایه study_level دسته‌بندی کن.",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "structural_valid": true,
+      "derived_intents": [
+        "count",
+        "general"
+      ],
+      "proposals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "شمار آگهی‌های استخدام مصنوعی را بگو",
+          "scope": "operational",
+          "operation": "count",
+          "filters": [
+            {
+              "field": "source",
+              "operator": "eq",
+              "value": "synthetic",
+              "evidence": "job_postings_synthetic_iran_ce"
+            }
+          ],
+          "intent": "count"
+        },
+        {
+          "dataset": "national_curriculum_catalog",
+          "goal_span": "دوره‌های catalog ملی را بر پایه study_level دسته‌بندی کن",
+          "scope": "operational",
+          "operation": "count",
+          "filters": [
+            {
+              "field": "study_level",
+              "operator": "neq",
+              "value": "undefined",
+              "evidence": "national_curriculum_catalog"
+            }
+          ],
+          "format": "list",
+          "intent": "count"
+        }
+      ],
+      "validation": [
+        {
+          "status": "needs_clarification",
+          "issue": "invalid_filter",
+          "planner_ready": false,
+          "runtime_capability": "unavailable",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "scope": "operational",
+          "classification": "synthetic",
+          "fields": [],
+          "keys": [],
+          "filters_count": 0,
+          "metrics": [],
+          "relationship": null,
+          "period_count": 0
+        },
+        {
+          "status": "needs_clarification",
+          "issue": "invalid_filter",
+          "planner_ready": false,
+          "runtime_capability": "unavailable",
+          "operation": "count",
+          "dataset": "national_curriculum_catalog",
+          "scope": "operational",
+          "classification": "real",
+          "fields": [],
+          "keys": [],
+          "filters_count": 0,
+          "metrics": [],
+          "relationship": null,
+          "period_count": 0
+        }
+      ],
+      "expected_operation": "count",
+      "operation_match": true,
+      "planner_ready_count": 0,
+      "input_tokens": 3350,
+      "output_tokens": 306
+    },
+    {
+      "id": "en-metric",
+      "request": "What is the market demand share for Python across synthetic postings?",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "structural_valid": true,
+      "derived_intents": [
+        "count",
+        "general"
+      ],
+      "proposals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "market demand share for Python across synthetic postings",
+          "scope": "operational",
+          "operation": "count",
+          "filters": [
+            {
+              "field": "skills",
+              "operator": "eq",
+              "value": "Python",
+              "evidence": "Python"
+            }
+          ],
+          "logic": "and",
+          "intent": "count"
+        }
+      ],
+      "validation": [
+        {
+          "status": "ready",
+          "issue": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "scope": "operational",
+          "classification": "synthetic",
+          "fields": [],
+          "keys": [],
+          "filters_count": 1,
+          "metrics": [],
+          "relationship": null,
+          "period_count": 0
+        }
+      ],
+      "expected_operation": "metric",
+      "operation_match": false,
+      "planner_ready_count": 1,
+      "input_tokens": 3315,
+      "output_tokens": 137
+    },
+    {
+      "id": "en-relationship",
+      "request": "Show the registered connection between course skill evidence and national curriculum course records.",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "structural_valid": true,
+      "derived_intents": [
+        "count",
+        "general"
+      ],
+      "proposals": [
+        {
+          "dataset": "course_skill_evidence",
+          "goal_span": "registered connection between course skill evidence and national curriculum course records",
+          "scope": "reference",
+          "operation": "count",
+          "filters": [
+            {
+              "field": "program_id",
+              "operator": "eq",
+              "value": "national_curriculum_catalog",
+              "evidence": "national_curriculum_catalog"
+            },
+            {
+              "field": "course_id",
+              "operator": "eq",
+              "value": "national_curriculum_catalog",
+              "evidence": "national_curriculum_catalog"
+            }
+          ],
+          "intent": "count"
+        }
+      ],
+      "validation": [
+        {
+          "status": "needs_clarification",
+          "issue": "invalid_source_scope",
+          "planner_ready": false,
+          "runtime_capability": "unavailable",
+          "operation": "count",
+          "dataset": null,
+          "scope": "operational",
+          "classification": null,
+          "fields": [],
+          "keys": [],
+          "filters_count": 0,
+          "metrics": [],
+          "relationship": null,
+          "period_count": 0
+        }
+      ],
+      "expected_operation": "relationship",
+      "operation_match": false,
+      "planner_ready_count": 0,
+      "input_tokens": 3317,
+      "output_tokens": 178
+    },
+    {
+      "id": "fa-peak",
+      "request": "در peak publication year آگهی‌های مصنوعی، کدام سال بیشترین انتشار را داشت؟",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "structural_valid": true,
+      "derived_intents": [
+        "forecast",
+        "general"
+      ],
+      "proposals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "peak_year",
+          "scope": "operational",
+          "operation": "forecast",
+          "classification": "synthetic",
+          "intent": "forecast"
+        }
+      ],
+      "validation": [
+        {
+          "status": "deferred",
+          "issue": null,
+          "planner_ready": false,
+          "runtime_capability": "deferred",
+          "operation": "forecast",
+          "dataset": null,
+          "scope": "operational",
+          "classification": null,
+          "fields": [],
+          "keys": [],
+          "filters_count": 0,
+          "metrics": [],
+          "relationship": null,
+          "period_count": 0
+        }
+      ],
+      "expected_operation": "metric",
+      "operation_match": false,
+      "planner_ready_count": 0,
+      "input_tokens": 3337,
+      "output_tokens": 116
+    }
+  ],
+  "summary": {
+    "requests": 8,
+    "structural_valid": 8,
+    "operation_match": 3,
+    "planner_ready_goals": 3,
+    "goals": 9
+  }
+}

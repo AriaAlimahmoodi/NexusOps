@@ -359,6 +359,10 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False, pre
             value = source_span(message, entry["value"])
             evidence = source_span(message, entry["evidence"])
             source_span(evidence, value)
+            temporal_evidence = evidence.translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789"))
+            if re.search(r"\b(?:year|month|week|day|سال|ماه|هفته|روز)\b|\b(?:12[0-9]{2}|13[0-9]{2}|14[0-9]{2}|1[89][0-9]{2}|20[0-9]{2})\b",
+                         temporal_evidence.casefold()):
+                raise ValueError("misplaced_temporal_filter")
             # The model interprets polarity and selects the registry field.
             # Validate the literal evidence and entity against the data contract,
             # without reinterpreting the user's language in Python.
@@ -406,9 +410,30 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False, pre
         stage = "limit"
         limit = proposal.get("limit", 25)
         if "limit" in proposal:
-            literal = source_span(message, proposal.get("limit_span", ""))
-            if type(limit) is not int or int(literal) != limit:
+            if type(limit) is not int:
                 raise ValueError("unverified_limit")
+            literal_span = proposal.get("limit_span")
+            digits = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+            number_pattern = r"(?<!\d)[0-9۰-۹٠-٩]+(?!\d)"
+            if literal_span:
+                try:
+                    literal = source_span(message, literal_span)
+                except ValueError:
+                    raise ValueError("unverified_limit") from None
+                literal_numbers = re.findall(number_pattern, literal)
+                if len(literal_numbers) != 1 or int(literal_numbers[0].translate(digits)) != limit:
+                    raise ValueError("unverified_limit")
+            else:
+                # The integer is the actionable value; its repeated evidence
+                # slot is redundant when one exact numeral in this goal clause
+                # proves the same value. Never infer a number absent from text.
+                goal_clause = source_span(message, proposal.get("goal_span", ""))
+                literals = re.findall(number_pattern, goal_clause)
+                matching = [candidate for candidate in literals
+                            if int(candidate.translate(digits)) == limit]
+                if len(matching) != 1:
+                    raise ValueError("unverified_limit")
+                literal = matching[0]
         stage = "registry"
         metric = proposal.get("metric")
         from tools.metric_registry import METRIC_ALIASES
@@ -502,7 +527,7 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False, pre
                       "relationship_not_applicable", "missing_projection", "missing_metric", "missing_relationship",
                       "missing_metric_skill", "missing_metric_period", "unsupported_filter_operator",
                       "unsupported_output_format", "invalid_filters", "missing_ranking_parameters", "missing_goal_span", "unresolved_continuation",
-                      "incompatible_intent_operation"}
+                      "incompatible_intent_operation", "misplaced_temporal_filter"}
         if stage == "phase3_read" and isinstance(exc, ValueError):
             for prefix, diagnostic in (
                 ("Parameters are incompatible", "incompatible_read_parameters"),
