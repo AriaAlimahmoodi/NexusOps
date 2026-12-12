@@ -1,0 +1,82 @@
+{
+  "status": "PARTIAL",
+  "scope": "live sample only",
+  "cases": [
+    {
+      "text": "Can you forecast future job demand?",
+      "expected": "forecast",
+      "observed": "forecast",
+      "passed": true,
+      "model": {
+        "intent": "forecast",
+        "model": "qwen3:4b",
+        "duration_ms": 396.07,
+        "input_tokens": 68,
+        "output_tokens": 12
+      }
+    },
+    {
+      "text": "بازار کار سال آینده رو پیش‌بینی می‌کنی؟",
+      "expected": "forecast",
+      "observed": "clarify",
+      "passed": false,
+      "model": {
+        "intent": "unknown",
+        "model": "qwen3:4b",
+        "duration_ms": 247.53,
+        "input_tokens": 86,
+        "output_tokens": 12
+      }
+    },
+    {
+      "text": "Could you tell me a bit about yourself?",
+      "expected": "identity",
+      "observed": "identity",
+      "passed": true,
+      "model": {
+        "intent": "identity",
+        "model": "qwen3:4b",
+        "duration_ms": 242.08,
+        "input_tokens": 70,
+        "output_tokens": 12
+      }
+    },
+    {
+      "text": "Can you forecast future job demand?",
+      "expected": "forecast",
+      "observed": "forecast",
+      "passed": true,
+      "model": {
+        "intent": "forecast",
+        "model": "qwen3:4b",
+        "duration_ms": 225.29,
+        "input_tokens": 68,
+        "output_tokens": 12
+      }
+    },
+    {
+      "dataset": "national_curriculum_catalog",
+      "expected": 336,
+      "observed": 336,
+      "passed": true,
+      "status": "verified",
+      "response": "national_curriculum_catalog (real): 336 documents."
+    },
+    {
+      "dataset": "course_skill_evidence",
+      "expected": 854,
+      "observed": 854,
+      "passed": true,
+      "status": "verified",
+      "response": "course_skill_evidence (real): 854 documents."
+    },
+    {
+      "dataset": "job_postings_synthetic_iran_ce",
+      "expected": 100000,
+      "observed": 100000,
+      "passed": true,
+      "status": "verified",
+      "response": "job_postings_synthetic_iran_ce (synthetic): 100000 documents."
+    }
+  ]
+}
