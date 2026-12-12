@@ -94,6 +94,7 @@ class RelationshipAccess:
             }
             limitations = (relationship.qualification, relationship.unmatched)
             if name == "witness_market_skill":
+                provenance["catalog"] = self._describe(get_relationship("course_witness").left)
                 data, diagnostics = self._skills(request, relationship, budget, trace)
             else:
                 data, diagnostics = self._join(request, relationship, budget, trace)
@@ -271,6 +272,19 @@ class RelationshipAccess:
         ), budget, trace)
         if witnesses.get("next") is not None:
             raise RelationshipFailure("expansion_limit", "Skill comparison exceeded the witness bucket limit.")
+        catalog = get_relationship("course_witness").left
+        candidates = set()
+        missing = 0
+        for bucket in witnesses["buckets"]:
+            program, course, _ = bucket["key"]
+            if not all(isinstance(value, str) and value.strip() for value in (program, course)):
+                missing += bucket["documents"]
+            else:
+                candidates.add((program, course))
+        memberships = self._lookup(catalog, sorted(candidates), _projection(catalog, ()), (), budget, trace)
+        by_course = self._index("course_witness", "left", memberships)
+        _require_unique("course_witness", "left", by_course)
+        orphans = candidates - by_course.keys()
         counts = self._read(ReadRequest(
             market.dataset, "counts", record_type=market.record_type,
             facets=tuple((key, _condition("skills", sorted(variants), FilterOperator.IN))
@@ -278,7 +292,8 @@ class RelationshipAccess:
         ), budget, trace)
         rows = []
         for skill, (labels, _) in mappings.items():
-            supported = {bucket["key"][:2] for bucket in witnesses["buckets"] if bucket["key"][2] in labels}
+            supported = {bucket["key"][:2] for bucket in witnesses["buckets"]
+                         if bucket["key"][2] in labels and bucket["key"][:2] in by_course}
             matching = counts["counts"][skill]
             rows.append({"skill_id": skill, "documented_course_keys": sorted(supported),
                          "documented_courses": len(supported), "matching_postings": matching,
@@ -286,6 +301,10 @@ class RelationshipAccess:
         return {"rows": rows, "market_documents": counts["total_documents"]}, {
             "matched": sum(row["status"] == "matched" for row in rows),
             "unmatched": sum(row["status"] == "unmatched" for row in rows),
+            "orphan_course_keys": len(orphans),
+            "orphan_witnesses": sum(bucket["documents"] for bucket in witnesses["buckets"]
+                                    if bucket["key"][:2] in orphans),
+            "missing_witness_keys": missing,
         }
 
 

@@ -157,3 +157,93 @@ path, so end-to-end chat is not applicable here. MCP and n8n integration,
 deployment, and wider migration of compatibility consumers are deferred.
 Analytical pagination reads the current alias views, which can change
 between requests. A stable cross-request snapshot is outside this contract.
+
+## Final correction requirements
+
+- Classification isolation must constrain every data query, including
+  explicit reference requests and nested caller filters. Schema-only
+  discovery stays a metadata operation. Prove missing and mixed classes
+  cannot contribute, and reject unsafe reference mappings.
+- Documented skill coverage must validate every candidate composite course
+  key through the registered catalog endpoint. Prove orphan, missing and
+  ambiguous cases, repeated witnesses and budget failures.
+- Integrated acceptance covers groups A–G with independent read-only
+  expectations, individual evidence, reviewed fixture replays, and
+  before/after infrastructure comparison.
+
+### Corrections and reconciliation
+
+The reference path resolved an authorized alias but only operational reads
+received the mandatory classification predicate. All data operations now
+add the authorized classification as an outer conjunction, even when the
+request supplies a nested Boolean group. Reference reads first check that
+the live mapping supports exact classification without defaulting missing
+values. Unsuitable mappings fail before data search. Schema discovery
+continues to inspect metadata without a document-class constraint.
+Controlled fixtures verified count, projected search, named count,
+grouping and aggregation across real, synthetic and unclassified rows.
+
+The witness-to-market comparison previously counted approved evidence keys
+before checking catalog membership. It now resolves every candidate
+program/course pair in bounded batches through the existing catalog
+relationship endpoint. It deduplicates memberships, reports missing and
+orphan witness counts, and fails closed on ambiguous catalog identities,
+unfinished lookup, or expansion limits. The market side remains an
+independent posting count. All 19 metric contracts are unchanged.
+
+Run the integrated evidence generator in the existing checkout:
+
+```powershell
+python -m scripts.verify_nexusops_v1_phase3 --docker-reader nexusops-local-mcp-1 --acceptance-output docs/architecture/nexusops-v1-phase3-acceptance.json
+```
+
+| Group | Requirement | Passed |
+|---|---|---:|
+| A | Dataset and schema integrity | 10 |
+| B | Retrieval and filtering | 16 |
+| C | Aggregation primitives | 16 |
+| D | Seven relationship contracts | 38 |
+| E | Operational/reference isolation | 8 |
+| F | Boundary and rejection behavior | 10 |
+| G | Reliability, repeatability and performance | 7 |
+| Total | Integrated acceptance | 105 |
+
+The evidence file separates 90 successful live-data scenarios, 13
+pre-transport rejections, and two application-side budget controls using
+bounded live reads. No server failure was induced. Repeated reads within
+one repeatability scenario are verification steps for that scenario.
+Independent Elasticsearch reads and deterministic calculations supplied the
+expected values. Individual inputs, results, diagnostics, durations, request
+counts, classification and trace IDs are recorded. The measured scenarios used 176 execution requests plus 95 independent comparison and sampling requests. Transport-backed scenario latency had a median of 14.805 ms and a maximum of 795.230 ms. Record-level identifiers
+and record collections are represented by digests in committed evidence.
+
+Representative expected and observed results agree. The operational
+scenario contains 100,000 postings and 22,029 exact Python matches.
+The independently filtered reference aliases contain 29,900 real and 600
+synthetic postings. Python has 13 documented national course memberships.
+The complete prior-episode test reconciled all 427 links against exact
+same-person target keys in 19 requests. Discovery compared all 175 mapped
+properties, and independent grouping reconciled actual physical record
+types for the catalog, rules and outcomes. Annual and monthly buckets,
+numeric statistics and independent projected pages also reconciled.
+
+The final regression selection uses the command above in the Verification
+section, with the original reviewed main-outcomes JSONL checked against its
+pinned SHA-256. It passed 274 tests, with zero failures and zero skips.
+This includes 60 focused Phase 3 cases, including controlled transport
+failure, authorization, partial responses, retry and budget behavior,
+and all five publication fixture replays. The replays used the fake cluster
+and made no live publication.
+
+The before and after readbacks matched for all five alias targets,
+write-index flags, document counts and mapping hashes, as well as the
+serving container IDs, image revisions and start times. Both n8n workflow
+IDs and revision states matched. The v1 workflow still has no active
+revision. No data, credentials, permissions, infrastructure, production
+route or workflow was changed. No deployment took place.
+
+Final Phase 3 integrated acceptance passes. Reference targets with unsafe
+classification mappings require an explicit contract correction before
+their data can be read. Live acceptance uses stable views, and pagination
+does not provide a cross-request snapshot. End-to-end v1 chat remains
+deferred to its integration phase. Phase 4 has not begun.

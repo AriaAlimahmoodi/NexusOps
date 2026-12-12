@@ -13,7 +13,7 @@ from uuid import uuid4
 from tools.adapters.elasticsearch_adapter import ElasticsearchAdapter, ElasticsearchAdapterError
 from tools.analytics_engine.models import FilterCondition, FilterGroup, FilterOperator, MetricSpec, SortSpec
 from tools.dataset_registry import (
-    get_dataset_profile, get_dataset_query_fields,
+    canonical_mapping, get_dataset_profile, get_dataset_query_fields,
     get_operational_contract, resolve_scope,
 )
 
@@ -100,6 +100,11 @@ def _contract(request: ReadRequest) -> dict:
         return get_operational_contract(request.dataset)
     profile = get_dataset_profile(request.dataset)
     fields = get_dataset_query_fields(profile, request.classification)
+    if request.operation != "discover":
+        classification_field = canonical_mapping(request.dataset)["properties"].get("data_classification", {})
+        if classification_field.get("type") != "keyword":
+            raise ValueError("Reference contract lacks an exact classification field.")
+        fields["data_classification"] = {**classification_field, "roles": ["filter"]}
     return {
         "alias": alias, "classification": request.classification, "fields": fields,
         "record_types": {}, "physical_record_type_field": None,
@@ -230,7 +235,7 @@ def _plan(request, contract):
         raise ValueError("Record type is outside the dataset contract.")
     if physical_type and request.record_type is not None:
         conditions.append(_condition(_eq(physical_type, request.record_type), contract))
-    if request.scope == "operational":
+    if op != "discover":
         conditions.append(_condition(_eq("data_classification", contract["classification"]), contract))
 
     calendar = request.calendar
@@ -337,6 +342,13 @@ class AnalyticalAccess:
             contract = _contract(request)
             plan = _plan(request, contract)
             filters = tuple(plan["filters"]["children"]) if plan["filters"] else ()
+            if request.scope == "reference" and request.operation != "discover":
+                mapped = self.adapter.execute_read({**plan, "operation": "discover"}, budget)["properties"]
+                spec = mapped.get("data_classification", {})
+                if (spec.get("type") != "keyword" or spec.get("index") is False
+                        or "null_value" in spec or "normalizer" in spec or spec.get("ignore_above", 1024) < 9):
+                    raise ElasticsearchAdapterError("Reference mapping cannot isolate classification.",
+                                                    details={"code": "schema"})
             data = self.adapter.execute_read(plan, budget)
             budget.check()
             if request.operation == "discover":

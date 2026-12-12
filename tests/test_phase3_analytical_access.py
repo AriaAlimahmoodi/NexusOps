@@ -101,15 +101,22 @@ class Client:
             keys = [next(iter(source)) for source in comp["sources"]]
             groups = {}
             for row in rows:
-                key = tuple(row[name] for name in keys)
+                key = tuple(row.get(name) for name in keys)
                 groups[key] = groups.get(key, 0) + 1
             buckets = [{"key": dict(zip(keys, key)), "doc_count": count}
-                       for key, count in sorted(groups.items())
+                       for key, count in sorted(groups.items(), key=lambda item: tuple(value or "" for value in item[0]))
                        if "after" not in comp or key > tuple(comp["after"][name] for name in keys)]
             page = buckets[:comp["size"]]
             result["aggregations"] = {"groups": {"buckets": page}}
             if page:
                 result["aggregations"]["groups"]["after_key"] = page[-1]["key"]
+        if params.get("aggs") and not result.get("aggregations"):
+            result["aggregations"] = {}
+            for name, spec in params["aggs"].items():
+                operation, expression = next(iter(spec.items()))
+                values = [row[expression["field"]] for row in rows if expression["field"] in row]
+                value = len(values) if operation == "value_count" else sum(values)
+                result["aggregations"][name] = {"value": value}
         return result
 
 
@@ -251,11 +258,12 @@ def test_course_witness_approval_and_distinct_documented_skills(relationship_cli
 def test_skill_comparison_independently_aggregates_each_side(relationship_client):
     engine = RelationshipAccess(read(relationship_client))
     result = engine.execute(RelationshipRequest("witness_market_skill", skills=("Python", "linux", "unknown")))
-    assert result.complete and result.requests == 2
+    assert result.complete and result.requests == 3
     assert [(row["documented_courses"], row["matching_postings"]) for row in result.data["rows"]] == [
         (1, 1), (1, 2), (0, 0),
     ]
-    assert result.diagnostics == {"matched": 2, "unmatched": 1}
+    assert result.diagnostics == {"matched": 2, "unmatched": 1, "orphan_course_keys": 0,
+                                  "orphan_witnesses": 0, "missing_witness_keys": 0}
     invalid = engine.execute(RelationshipRequest("witness_market_skill", skills=("python", "Python Programming")))
     assert invalid.status == "invalid" and invalid.requests == 0
 
@@ -322,11 +330,12 @@ def test_named_market_consumer_preserves_posting_share_denominators_and_shape(re
 
 def test_explicit_reference_target_is_resolved_without_pooling():
     client = Client()
-    client.datasets["job_postings_real"] = [{"posting_id": "j1"}]
+    client.datasets["job_postings_real"] = [{"posting_id": "j1", "data_classification": "real"}]
+    client.pending.append(_reference_mapping())
     result = read(client).execute(ReadRequest("job_postings", "count", scope="reference", classification="real"))
     assert result.complete and result.data["total_documents"] == 1
     assert (result.source, result.scope, result.classification) == ("job_postings_real", "reference", "real")
-    assert [call["index"] for call in client.calls] == ["job_postings_real"]
+    assert [call["index"] for call in client.calls] == ["job_postings_real"] * 2
 
 
 def test_reject_malformed_and_self_referential_keys(relationship_client):
@@ -351,3 +360,98 @@ def test_components_can_resolve_paths_and_preserve_orphans(relationship_client):
     orphan = next(row for row in result.data["rows"] if row["record"]["record_id"] == "orphan")
     assert orphan["status"] == "unmatched" and orphan["matches"] == []
     assert engine.execute(RelationshipRequest("course_witness", anchor="right")).requests == 0
+
+def _reference_mapping(**attributes):
+    return {"backing": {"mappings": {"properties": {"data_classification": {"type": "keyword", **attributes}}}}}
+
+
+@pytest.mark.parametrize("classification", ["real", "synthetic"])
+@pytest.mark.parametrize("operation", ["count", "select", "counts", "group", "aggregate"])
+def test_reference_mixed_and_missing_classes_are_excluded(classification, operation):
+    from tools.analytics_engine.models import FilterGroup, FilterLogic
+    client = Client()
+    client.datasets[f"job_postings_{classification}"] = [
+        {"data_classification": "real", "posting_id": "a", "job_field": "x", "skill_count": 2},
+        {"data_classification": "synthetic", "posting_id": "b", "job_field": "x", "skill_count": 3},
+        {"posting_id": "c", "job_field": "x", "skill_count": 99},
+    ]
+    client.pending.append(_reference_mapping())
+    nested = FilterGroup(FilterLogic.OR, (
+        term("job_field", "x"), FilterCondition("data_classification", FilterOperator.NOT_EXISTS),
+    ))
+    options = {
+        "select": {"fields": ("posting_id",)}, "counts": {"facets": (("x", term("job_field", "x")),)},
+        "group": {"keys": ("job_field",)}, "aggregate": {"metrics": (MetricSpec(MetricFunction.SUM, "skill_count"),)},
+    }.get(operation, {})
+    result = read(client).execute(ReadRequest("job_postings", operation, scope="reference",
+                                             classification=classification, filters=(nested,), **options))
+    assert result.complete and result.data["total_documents"] == 1
+    if operation == "select":
+        assert result.data["records"] == [{"posting_id": {"real": "a", "synthetic": "b"}[classification]}]
+    if operation == "counts":
+        assert result.data["counts"] == {"x": 1}
+    if operation == "group":
+        assert result.data["buckets"][0]["documents"] == 1
+    if operation == "aggregate":
+        assert result.data["metrics"] == {"sum_skill_count": {"real": 2, "synthetic": 3}[classification]}
+
+
+@pytest.mark.parametrize("mapping", [_reference_mapping(null_value="real"), _reference_mapping(index=False),
+                                    {"backing": {"mappings": {"properties": {}}}}])
+def test_unsafe_reference_mapping_rejected_before_data_search(mapping):
+    client = Client()
+    client.pending.append(mapping)
+    result = read(client).execute(ReadRequest("job_postings", "count", scope="reference", classification="real"))
+    assert result.error["code"] == "schema" and result.requests == 1 and not result.complete
+    assert client.calls == [{"index": "job_postings_real"}]
+
+
+def test_catalog_skill_validation_excludes_orphans_and_missing_keys(relationship_client):
+    more = relationship_client.datasets[get_operational_alias(EVIDENCE)]
+    more.extend([witness("B", "X", "python"), witness("A", "Z", "python"), witness(None, "X", "python")])
+    result = RelationshipAccess(read(relationship_client)).execute(
+        RelationshipRequest("witness_market_skill", skills=("python",)),
+    )
+    row, = result.data["rows"]
+    assert row["documented_course_keys"] == [("A", "X"), ("B", "X")]
+    assert row["matching_postings"] == 1
+    assert result.diagnostics["orphan_course_keys"] == result.diagnostics["orphan_witnesses"] == 1
+    assert result.diagnostics["missing_witness_keys"] == 1
+
+
+def test_catalog_skill_validation_fails_closed_on_ambiguity_and_budget(monkeypatch, relationship_client):
+    engine = RelationshipAccess(read(relationship_client))
+    request = RelationshipRequest("witness_market_skill", skills=("python",))
+    catalog_rows = relationship_client.datasets[get_operational_alias(CATALOG)]
+    catalog_rows.append(catalog("A", "X"))
+    assert engine.execute(request).error["code"] == "ambiguous_key"
+    catalog_rows.pop()
+    monkeypatch.setattr("tools.analytical_access.MAX_REQUESTS", 1)
+    blocked = engine.execute(request)
+    assert blocked.error["code"] == "budget" and blocked.requests == 1 and blocked.data == {}
+
+def test_operational_classification_cannot_be_bypassed_by_nested_missing_match():
+    from tools.analytics_engine.models import FilterGroup, FilterLogic
+    client = Client({MARKET: [
+        {"data_classification": "synthetic", "skills": ["python"]},
+        {"data_classification": "real", "skills": ["python"]},
+        {"skills": ["python"]},
+    ]})
+    nested = FilterGroup(FilterLogic.OR, (
+        term("skills", "python"), FilterCondition("data_classification", FilterOperator.NOT_EXISTS),
+    ))
+    result = read(client).execute(ReadRequest(MARKET, "count", filters=(nested,)))
+    assert result.complete and result.data["total_documents"] == 1
+
+
+def test_reference_discovery_inspects_fields_even_without_classification_mapping():
+    from tools.dataset_registry import get_dataset_profile, get_dataset_query_fields
+    fields = get_dataset_query_fields(get_dataset_profile("job_postings"), "real")
+    client = Client()
+    client.pending.append({"backing": {"mappings": {"properties": {
+        name: {"type": definition["type"]} for name, definition in fields.items()
+    }}}})
+    result = read(client).execute(ReadRequest("job_postings", "discover", scope="reference", classification="real"))
+    assert result.complete and result.requests == 1
+    assert "data_classification" not in result.data["properties"]
+    assert client.calls == [{"index": "job_postings_real"}]

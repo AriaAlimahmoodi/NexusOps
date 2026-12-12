@@ -291,6 +291,11 @@ def verify(client):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--docker-reader", help="Existing NexusOps MCP container whose reader can reach Elasticsearch")
+    parser.add_argument("--acceptance-output", help="Run integrated acceptance and write sanitized JSON here")
     options = parser.parse_args()
     with _reader(options.docker_reader) as reader:
-        verify(reader)
+        if options.acceptance_output:
+            from scripts.phase3_integrated_acceptance import run
+            run(reader, options.acceptance_output)
+        else:
+            verify(reader)
