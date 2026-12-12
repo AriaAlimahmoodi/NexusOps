@@ -98,17 +98,23 @@ def source_span(text, candidate):
 
 
 class ModelGateway:
-    def __init__(self, settings: LLMSettings):
+    def __init__(self, settings: LLMSettings, *, quota=None):
         validate_v1_model(settings.model)
         self.settings = settings
+        self.quota = quota
+        self.quota_headers = {}
+        self.quota_dimension = None
         self._retry_not_before = 0.0
         self.last_rate_limit = False
 
     @property
     def retry_after_seconds(self):
-        return max(0.0, self._retry_not_before - monotonic())
+        return max(0.0, self._retry_not_before - monotonic(), self.quota.delay if self.quota else 0)
 
-    def classify(self, text: str) -> Classification:
+    def classify_with_context(self, text: str, context: dict) -> Classification:
+        return self.classify(text, context=context)
+
+    def classify(self, text: str, *, context=None) -> Classification:
         from tools.metric_registry import METRIC_REGISTRY
         from tools.dataset_registry import operational_dataset_ids, get_operational_contract
         from tools.semantic_relationships import list_relationships
@@ -173,6 +179,13 @@ class ModelGateway:
                 "required": ["field", "operator", "value", "evidence"], "additionalProperties": False}},
             "date_field": string, "date_span": string,
         }
+        if context:
+            goal_fields["continuation"] = {"type":"string", "enum":["refine"]}
+            prompt += (" The current turn may refine the last verified count. "
+                       "Use continuation=refine only for an explicit follow-up, and propose only the changed filters "
+                       "with literal evidence from this message. The unchanged operation and dataset come from this "
+                       "trusted context. For a new topic, leave continuation absent. Prior query shape: " +
+                       json.dumps(context, ensure_ascii=False))
         goal_schema = {"type":"array", "maxItems": 4, "items": {"type":"object", "properties":goal_fields,
                        "required":["intent","operation","dataset","scope","goal_span"], "additionalProperties":False}}
         prompt += (" Supply a goals array with one item per analytical request, including repeated intent types. "
@@ -228,11 +241,19 @@ class ModelGateway:
             self.last_rate_limit = True
             if exc.retry_after is not None:
                 self._retry_not_before = monotonic() + exc.retry_after
+            if self.quota is not None:
+                self.quota.observe(self.quota_headers, limited=True, retry_after=exc.retry_after,
+                                   dimension=self.quota_dimension)
             raise
         try:
             if len(raw) > 65536:
                 raise ValueError()
             result = json.loads(raw)
+            if self.quota is not None:
+                usage = result.get("usage") or {}
+                tokens = (usage.get("prompt_tokens") or result.get("prompt_eval_count") or 0
+                          ) + (usage.get("completion_tokens") or result.get("eval_count") or 0)
+                self.quota.observe(self.quota_headers, used_tokens=tokens)
             message = result["message"] if native else result["choices"][0]["message"]
             obj = json.loads(message["content"])
             reply = obj.pop("reply", None)
@@ -273,15 +294,26 @@ class ModelGateway:
 
 
     def _send(self, url, payload):
+        from tools.agent.model_quota import quota_headers, _DIMENSIONS
+        self.quota_headers = {}
+        self.quota_dimension = None
         request = Request(url,
                           data=json.dumps(payload).encode(),
                           headers={"Authorization": "Bearer " + self.settings.api_key,
                                    "Content-Type": "application/json", "User-Agent": "NexusOps-V1/1"})
         try:
             with build_opener(NoRedirect()).open(request, timeout=min(45, self.settings.timeout_seconds)) as response:
+                self.quota_headers = quota_headers(response.headers)
                 return response.read(65537)
         except HTTPError as exc:
+            self.quota_headers = quota_headers(exc.headers)
             if exc.code == 429:
+                try:
+                    error = json.loads(exc.read(4096)).get("error") or {}
+                    message = error.get("message", "").casefold()
+                    self.quota_dimension = next((name for phrase,name in _DIMENSIONS.items() if phrase in message), None)
+                except (ValueError, AttributeError):
+                    pass
                 raise ModelRateLimitError(
                     parse_retry_after(exc.headers.get("Retry-After"))
                 ) from None

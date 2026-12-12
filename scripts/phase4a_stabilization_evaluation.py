@@ -27,14 +27,25 @@ def project(goal):
     return result
 
 
-def evaluate(cases, access, model, output, *, replay=False):
-    rows = json.loads(output.read_text(encoding="utf-8")) if output.exists() else []
-    done = {row["id"] for row in rows if row.get("proposal") is not None}
+def evaluate(cases, access, model, output, *, replay=False, quota=None):
+    rows = json.loads(output.read_text(encoding="utf-8-sig")) if output.exists() else []
+    originals = {case["id"]: case for case in cases}
+    for row in rows:
+        case = originals[row["id"]]
+        if row["text"] != case["text"] or row["expected"] != case["expected"]:
+            raise ValueError("Checkpoint does not match the frozen fixture.")
+    done = {row["id"] for row in rows if row.get("observed", {}).get("status") not in {None, "infrastructure_failure"}}
     for case in cases:
         if case["id"] in done:
             continue
+        previous = next((row for row in rows if row["id"] == case["id"]), None)
+        if quota:
+            if quota.delay > 60:
+                print(f"PAUSED: quota retry in {quota.delay:.0f} seconds", flush=True)
+                break
+            sleep(quota.delay)
         first = turn = Conversation(model, access).respond(case["text"])
-        if first.status == "infrastructure_failure" and not getattr(model, "last_rate_limit", False):
+        if quota is None and first.status == "infrastructure_failure" and not getattr(model, "last_rate_limit", False):
             sleep(62)
             turn = Conversation(model, access).respond(case["text"])
         goals = turn.semantic.resolved_goals
@@ -47,6 +58,16 @@ def evaluate(cases, access, model, output, *, replay=False):
                      "issues":[goal.issue for goal in goals],
                      "first_status":first.status,"intents":list(turn.semantic.intents),
                      "proposal":asdict(turn.model_call) if turn.model_call else None})
+        if quota:
+            call = turn.model_call
+            usage = ((call.input_tokens or 0) + (call.output_tokens or 0)) if call else 0
+            quota.observe(getattr(model, "quota_headers", {}), used_tokens=usage,
+                          limited=model.last_rate_limit, retry_after=model.retry_after_seconds,
+                          dimension=getattr(model, "quota_dimension", None))
+            rows[-1]["first_status"] = previous.get("first_status", first.status) if previous else first.status
+            rows[-1]["provider_quota"] = quota.state
+            rows[-1]["provider_http_status"] = getattr(model, "last_http_status", None)
+            rows[-1]["attempt_count"] = (previous.get("attempt_count", 1) if previous else 0) + 1
         scratch = output.with_suffix(".tmp")
         scratch.write_text(json.dumps(rows,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
         scratch.replace(output)
@@ -57,7 +78,8 @@ def evaluate(cases, access, model, output, *, replay=False):
             print("RETRY_AFTER_SECONDS:", getattr(model, "retry_after_seconds", None), flush=True)
             break
 
-        sleep(18)
+        if quota is None:
+            sleep(18)
 
 
 def replay_resolver(access):

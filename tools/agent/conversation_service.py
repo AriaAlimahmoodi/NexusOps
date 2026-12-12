@@ -1,0 +1,79 @@
+"""Opt-in HTTP boundary for authenticated V1 conversations."""
+from dataclasses import dataclass, field
+from threading import Lock
+from time import monotonic
+
+from tools.agent.conversation_session import ConversationSession
+from tools.conversation import Conversation
+from tools.conversation_memory import ConversationOwners
+
+
+@dataclass
+class ActiveConversation:
+    owner: str
+    session: ConversationSession
+    expires: float
+    lock: Lock = field(default_factory=Lock)
+
+
+class SerializedGateway:
+    """Bound gateway contention across distinct conversations in this process."""
+
+    def __init__(self, delegate):
+        self.delegate = delegate
+        self.lock = Lock()
+
+    def classify(self, text):
+        return self._invoke(self.delegate.classify, text)
+
+    def classify_with_context(self, text, context):
+        method = getattr(self.delegate, "classify_with_context", None)
+        return self._invoke(method, text, context) if method else self.classify(text)
+
+    def _invoke(self, method, *args):
+        if not self.lock.acquire(timeout=1):
+            raise RuntimeError("The language service is busy.")
+        try:
+            return method(*args)
+        finally:
+            self.lock.release()
+
+
+class ConversationService:
+    def __init__(self, owners: ConversationOwners, *, access, gateway=None, ttl=1800, capacity=128, clock=monotonic):
+        self.owners = owners
+        self.access = access
+        self.gateway = SerializedGateway(gateway) if gateway is not None else None
+        self.ttl = ttl
+        self.capacity = capacity
+        self.clock = clock
+        self._active: dict[str, ActiveConversation] = {}
+        self._lock = Lock()
+
+    def respond(self, credential, question, session_id=""):
+        # Authenticate every call. A conversation ID carries no authorization.
+        memory = self.owners.authenticate(credential)
+        owner = memory.authenticated_owner
+        with self._lock:
+            now = self.clock()
+            self._active = {key: session for key, session in self._active.items()
+                            if session.expires > now or session.lock.locked()}
+            if session_id:
+                active = self._active.get(session_id)
+                if active is None or active.owner != owner or active.expires <= now:
+                    raise LookupError("Conversation unavailable.")
+            else:
+                if len(self._active) >= self.capacity:
+                    raise OverflowError("Conversation capacity reached.")
+                conversation = Conversation(self.gateway, self.access)
+                conversation.memory = memory
+                active = ActiveConversation(owner, ConversationSession(conversation, clock=self.clock), now + self.ttl)
+                self._active[conversation.conversation_id] = active
+            if not active.lock.acquire(blocking=False):
+                raise BlockingIOError("Conversation is busy.")
+        try:
+            return active.session.respond(question)
+        finally:
+            with self._lock:
+                active.expires = self.clock() + self.ttl
+                active.lock.release()

@@ -704,5 +704,61 @@
       }
     },
     "macro_f1": 0.5002164502164502
+  },
+  "completion_2026_12_13": {
+    "status": "PARTIAL",
+    "base_commit": "7f548319ac2be81069d51faddad949909d13439f",
+    "pytest": {
+      "passed": 395,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 41.46
+    },
+    "phase3": {
+      "integrated_passed": 105,
+      "operational_alias_contracts_match": 5
+    },
+    "live_execution": {
+      "counts": [
+        336,
+        85148
+      ],
+      "exact_cases": 2
+    },
+    "live_relationships": {
+      "exact_cases": 2,
+      "contracts": [
+        "course_witness",
+        "witness_market_skill"
+      ]
+    },
+    "opt_in_http": {
+      "controlled_model": true,
+      "live_elasticsearch": true,
+      "counts": [
+        336,
+        100000
+      ],
+      "same_session_recall": true
+    },
+    "provider_v3": {
+      "model": "qwen/qwen3.8-27b",
+      "main": {
+        "responded": 5,
+        "exact": 3,
+        "planned": 21
+      },
+      "controls": {
+        "responded": 0,
+        "exact": 0,
+        "planned": 9
+      },
+      "latest_http_status": 429,
+      "dimension": "TPD",
+      "retry_after_seconds": 1285
+    },
+    "independent_A_N_complete": false,
+    "production_deployed": false,
+    "report": "nexusops-v1-phase4-completion.md"
   }
 }

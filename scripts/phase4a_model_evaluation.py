@@ -15,30 +15,52 @@ payload=json.load(sys.stdin)
 url=os.environ.get('NEXUSOPS_LLM_BASE_URL','https://api.groq.com/openai/v1').rstrip('/')+'/chat/completions'
 with httpx.Client(timeout=40,follow_redirects=False) as client:
     r=client.post(url,json=payload,headers={'Authorization':'Bearer '+os.environ['GROQ_API_KEY']})
-    if not r.is_success:
-        retry = r.headers.get('retry-after', '')
-        if r.status_code == 429:
-            sys.exit('HTTP 429 retry-after=' + retry)
-        sys.exit('HTTP '+str(r.status_code))
+    names = {"retry-after", "x-ratelimit-limit-requests", "x-ratelimit-limit-tokens",
+             "x-ratelimit-remaining-requests", "x-ratelimit-remaining-tokens",
+             "x-ratelimit-reset-requests", "x-ratelimit-reset-tokens"}
+    headers = {k:v[:80] for k,v in r.headers.items() if k in names}
+    _DIMENSIONS={"tokens per day":"TPD","tokens per minute":"TPM",
+                 "requests per day":"RPD","requests per minute":"RPM"}
+    dimension = None
+    if r.status_code == 429:
+        try:
+            message = r.json().get("error", {}).get("message", "").casefold()
+            dimension = next((value for key, value in _DIMENSIONS.items() if key in message), None)
+        except (ValueError, AttributeError):
+            pass
     if len(r.content)>65536: sys.exit('Oversized response')
-    sys.stdout.buffer.write(r.content)
+    print(json.dumps({"status":r.status_code,"headers":headers,
+                      "dimension":dimension,"body":r.text if r.is_success else None}))
+
 """
 
 
 class RuntimeGateway(ModelGateway):
     def _send(self, url, payload):
+        self.quota_headers = {}
+        self.quota_dimension = None
+        self.last_http_status = None
         command = ["docker", "exec", "-i", "nexusops-local-mcp-1", "python", "-c", "import json\n"+GROQ_TRANSPORT]
         try:
             result = subprocess.run(command, input=json.dumps(payload).encode(), capture_output=True, timeout=45)
         except subprocess.TimeoutExpired:
             raise RuntimeError("Runtime timeout") from None
         if result.returncode:
-            error = result.stderr.decode(errors="replace").strip()
-            if error.startswith("HTTP 429 retry-after="):
-                retry = error.partition("retry-after=")[2]
-                raise ModelRateLimitError(parse_retry_after(retry))
-            raise RuntimeError(error if error.startswith("HTTP ") else "Runtime transport failed")
-        return result.stdout
+            raise RuntimeError("Runtime transport failed")
+        try:
+            envelope = json.loads(result.stdout)
+            self.quota_headers = envelope["headers"]
+            self.quota_dimension = envelope["dimension"]
+            status = envelope["status"]
+            self.last_http_status = status
+            if status == 429:
+                raise ModelRateLimitError(parse_retry_after(self.quota_headers.get("retry-after")))
+            if status != 200:
+                raise RuntimeError(f"Model provider HTTP {status}.")
+            return envelope["body"].encode()
+        except (ValueError, KeyError, TypeError, AttributeError):
+            raise RuntimeError("Invalid runtime transport response.") from None
+
 
 
 def evaluate(model, split):

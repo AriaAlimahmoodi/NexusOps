@@ -10,7 +10,7 @@ from tools.analytical_access import AnalyticalAccess, ReadRequest, ReadResult
 from tools.dataset_registry import get_operational_alias
 from tools.conversation_identity import StudentIdentityAccess, StudentIdentityResult
 from tools.conversation_memory import ConversationOwners, PreferenceMemory, STYLES
-from tools.conversation_gateway import Classification, ModelGateway
+from tools.conversation_gateway import Classification, ModelGateway, ModelRateLimitError
 
 VERSION = "nexusops.conversation.v1"
 _TRANSLATION = str.maketrans("يك۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "یک01234567890123456789")
@@ -52,6 +52,8 @@ class Turn:
     request_id: str = field(default_factory=lambda: uuid4().hex)
     version: str = VERSION
     semantic: SemanticRequest | None = None
+    rate_limited: bool = False
+    retry_after_seconds: float | None = None
 
 
 # Deterministic whole-turn dialogue acts. No substring can initiate a data read.
@@ -169,8 +171,13 @@ class Conversation:
                         "درخواست ذخیره پذیرفته نشد." if fa else "Memory change rejected.")
         return Turn(self.conversation_id, message, "memory", "success", answer, request_id=request_id)
 
-    def respond(self, raw: str) -> Turn:
-        turn = self._respond(raw)
+    def respond(self, raw: str, *, previous_goal=None) -> Turn:
+        context = None
+        if previous_goal is not None and previous_goal.read is not None:
+            read = previous_goal.read
+            context = {"dataset":read.dataset, "operation":read.operation,
+                       "filter_fields":sorted({condition.field for condition in read.filters})}
+        turn = self._respond(raw, context=context)
         now = self.clock()
         semantic = SemanticRequest.from_turn(turn, now)
         if turn.handoff:
@@ -180,7 +187,8 @@ class Conversation:
         if turn.model_call and turn.model_call.goals:
             scoped_multi_goal = len(turn.model_call.goals) > 1
             goals = tuple(resolve_goal(proposal, turn.message.original, now, self.access,
-                                       require_goal_span=scoped_multi_goal)
+                                       require_goal_span=scoped_multi_goal,
+                                       previous_goal=previous_goal if len(turn.model_call.goals) == 1 else None)
                           for proposal in turn.model_call.goals)
             analytical = {"analysis", "count", "rank", "compare", "forecast"}
             covered_values = {item.get("value") for proposal in turn.model_call.goals
@@ -236,7 +244,7 @@ class Conversation:
                 semantic = replace(semantic, status=status)
         return replace(turn, semantic=semantic)
 
-    def _respond(self, raw: str) -> Turn:
+    def _respond(self, raw: str, *, context=None) -> Turn:
         message = Message.parse(raw)
         key = message.normalized.casefold().rstrip("؟?!.,، ").strip()
         memory_turn = self._memory_control(key, message)
@@ -277,8 +285,14 @@ class Conversation:
         model_call = None
         if act is None and self.gateway is not None:
             try:
-                model_call = self.gateway.classify(message.original)
+                contextual = getattr(self.gateway, "classify_with_context", None)
+                model_call = contextual(message.original, context) if context and contextual else self.gateway.classify(message.original)
                 act = model_call.intent if model_call.intent != "unknown" else None
+            except ModelRateLimitError as exc:
+                return Turn(self.conversation_id, message, "provider_failure", "infrastructure_failure",
+                            "سهمیهٔ سرویس زبان موقتاً محدود است." if message.language == "fa" else
+                            "The language service is rate limited.",
+                            rate_limited=True, retry_after_seconds=exc.retry_after)
             except ValueError:
                 act = "clarify"
             except RuntimeError:

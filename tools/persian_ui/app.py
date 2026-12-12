@@ -22,7 +22,7 @@ from uuid import uuid4
 import httpx
 from elasticsearch import ApiError, ConflictError, NotFoundError
 from elastic_transport import TransportError
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -221,7 +221,7 @@ def ask_n8n(url, question, dataset_id="", session_id=""):
     }}
 
 
-def create_app(client_factory=elasticsearch_client):
+def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=None):
     n8n_url = os.getenv("NEXUSOPS_N8N_CHAT_URL", "").strip()
     if n8n_url:
         endpoint = urlsplit(n8n_url)
@@ -678,6 +678,47 @@ def create_app(client_factory=elasticsearch_client):
             raise HTTPException(502, "انتشار در Elasticsearch تأیید نشد. وضعیت اتصال و دسترسی را بررسی کنید.") from None
         return {"dataset_id": dataset_id, "row_count": document["row_count"]}
 
+    if v1_conversation_service is not None:
+        @app.post("/api/v1/chat")
+        def chat_v1(request: ChatQuestion, http_request: Request, response: Response):
+            response.headers["Cache-Control"] = "no-store"
+            authorization = http_request.headers.get("Authorization", "")
+            scheme, _, credential = authorization.partition(" ")
+            if scheme.casefold() != "bearer" or not credential:
+                raise HTTPException(401, "Authentication required.")
+            if request.dataset_id:
+                raise HTTPException(422, "Select the dataset in the question.")
+            try:
+                reply = v1_conversation_service.respond(credential, request.question, request.session_id)
+            except PermissionError:
+                raise HTTPException(401, "Authentication required.") from None
+            except LookupError:
+                raise HTTPException(404, "Conversation unavailable.") from None
+            except BlockingIOError:
+                raise HTTPException(409, "Conversation is busy.") from None
+            except OverflowError:
+                raise HTTPException(503, "Conversation capacity reached.") from None
+            except ValueError:
+                raise HTTPException(422, "Invalid conversation request.") from None
+            turn = reply.turn
+            if turn.rate_limited:
+                from math import ceil
+                response.status_code = 429
+                if turn.retry_after_seconds is not None:
+                    response.headers["Retry-After"] = str(ceil(turn.retry_after_seconds))
+            evidence = [dict(dataset=step.read.dataset, scope=step.read.scope,
+                             classification=step.read.classification, trace_id=step.read.trace_id,
+                             count_unit=step.read.count_unit, status=step.read.status,
+                             complete=step.read.complete, data=step.read.data if step.read.status == "success" else {})
+                        for step in reply.execution.steps] if reply.execution else []
+            if turn.evidence:
+                result = turn.evidence
+                evidence.append(dict(dataset=result.dataset, scope=result.scope, classification=result.classification,
+                                     trace_id=result.trace_id, count_unit=result.count_unit, status=result.status,
+                                     complete=result.complete, data=result.data if result.status == "success" else {}))
+            return {"session_id":turn.conversation_id, "request_id":turn.request_id, "status":turn.status,
+                    "answer":turn.response, "source_request_id":reply.source_request_id, "evidence":evidence}
+
     @app.post("/api/chat")
     def chat(request: ChatQuestion, http_request: Request):
         question = request.question.strip()
@@ -687,4 +728,31 @@ def create_app(client_factory=elasticsearch_client):
             raise HTTPException(503, "مسیر گفت‌وگوی n8n تنظیم نشده است.")
         return ask_n8n(n8n_url, question, request.dataset_id.strip(), request.session_id.strip())
 
+    return app
+
+
+def create_v1_app():
+    """Compose the authenticated V1 route using existing application state."""
+    from tools.agent.conversation_service import ConversationService
+    from tools.agent.llm_settings import load_v1_settings
+    from tools.agent.model_quota import QuotaSchedule
+    from tools.analytical_access import AnalyticalAccess
+    from tools.conversation_gateway import ModelGateway
+    from tools.conversation_memory import ConversationOwners
+
+    state_setting = os.getenv("NEXUSOPS_UI_STATE_FILE")
+    quota_setting = os.getenv("NEXUSOPS_V1_QUOTA_CHECKPOINT")
+    if not state_setting or not Path(state_setting).is_file() or not quota_setting:
+        raise ValueError("Configure existing UI state and the scoped V1 quota checkpoint before enabling V1.")
+    settings = load_v1_settings()
+    quota = QuotaSchedule(Path(quota_setting))
+    owners = ConversationOwners(Path(state_setting))
+    access = AnalyticalAccess()
+    try:
+        service = ConversationService(owners, access=access, gateway=ModelGateway(settings, quota=quota))
+        app = create_app(v1_conversation_service=service)
+    except Exception:
+        access.close()
+        raise
+    app.add_event_handler("shutdown", access.close)
     return app

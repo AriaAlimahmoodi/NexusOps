@@ -1,0 +1,600 @@
+[
+  {
+    "id": "en-01",
+    "text": "Give the posting count after excluding SQL.",
+    "language": "en",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [
+            [
+              "skills",
+              "neq",
+              "sql"
+            ]
+          ],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [
+            "sql"
+          ],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    },
+    "observed": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [
+            [
+              "skills",
+              "neq",
+              "sql"
+            ]
+          ],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [
+            "sql"
+          ],
+          "status": "ready",
+          "limit": 25,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": true,
+    "issues": [
+      null
+    ],
+    "first_status": "ready",
+    "intents": [
+      "count"
+    ],
+    "proposal": {
+      "intent": "count",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 3241.52,
+      "input_tokens": 2905,
+      "output_tokens": 226,
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "SQL"
+      ],
+      "constraints": [
+        "excluding SQL"
+      ],
+      "periods": [],
+      "metrics": [],
+      "relationships": [],
+      "goals": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "scope": "operational",
+          "goal_span": "Give the posting count after excluding SQL.",
+          "filters": [
+            {
+              "field": "skills",
+              "operator": "neq",
+              "value": "SQL",
+              "evidence": "excluding SQL"
+            }
+          ]
+        }
+      ],
+      "reply": "I can count the job postings that do not include SQL. Please confirm if you want the count from the synthetic Iran CE job postings dataset."
+    }
+  },
+  {
+    "id": "fa-01",
+    "text": "شمار آگهی‌های استخدام بدون SQL رو بگو.",
+    "language": "fa",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [
+            [
+              "skills",
+              "neq",
+              "sql"
+            ]
+          ],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [
+            "sql"
+          ],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    },
+    "observed": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [
+            [
+              "skills",
+              "neq",
+              "sql"
+            ]
+          ],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [
+            "sql"
+          ],
+          "status": "ready",
+          "limit": 25,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": true,
+    "issues": [
+      null
+    ],
+    "first_status": "ready",
+    "intents": [
+      "count"
+    ],
+    "proposal": {
+      "intent": "count",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 2227.26,
+      "input_tokens": 2911,
+      "output_tokens": 225,
+      "intents": [
+        "count"
+      ],
+      "entities": [],
+      "constraints": [
+        "بدون SQL"
+      ],
+      "periods": [],
+      "metrics": [
+        "row_count"
+      ],
+      "relationships": [],
+      "goals": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "scope": "operational",
+          "goal_span": "شمار آگهی‌های استخدام بدون SQL رو بگو",
+          "filters": [
+            {
+              "field": "skills",
+              "operator": "neq",
+              "value": "SQL",
+              "evidence": "بدون SQL"
+            }
+          ]
+        }
+      ],
+      "reply": "در حال شمارش آگهی‌های استخدامی که مهارت SQL را ندارند..."
+    }
+  },
+  {
+    "id": "mixed-01",
+    "text": "تعداد job ads بدون SQL رو حساب کن.",
+    "language": "mixed",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [
+            [
+              "skills",
+              "neq",
+              "sql"
+            ]
+          ],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [
+            "sql"
+          ],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    },
+    "observed": {
+      "status": "needs_clarification",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "status": "ready",
+          "limit": 25,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": false,
+    "issues": [
+      null
+    ],
+    "first_status": "infrastructure_failure",
+    "intents": [
+      "count"
+    ],
+    "proposal": {
+      "intent": "count",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1826.79,
+      "input_tokens": 2907,
+      "output_tokens": 206,
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "job ads"
+      ],
+      "constraints": [
+        "بدون SQL"
+      ],
+      "periods": [],
+      "metrics": [
+        "row_count"
+      ],
+      "relationships": [],
+      "goals": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "scope": "operational",
+          "goal_span": "تعداد job ads بدون SQL رو حساب کن",
+          "filters": []
+        }
+      ],
+      "reply": "در حال شمارش آگهی‌های شغلی (job ads) در مجموعه داده‌های عملیاتی هستم. نتیجه را به‌زودی ارائه می‌دهم."
+    },
+    "provider_quota": {
+      "not_before": 1797107596.3614573,
+      "headers": {
+        "x-ratelimit-limit-requests": "1000",
+        "x-ratelimit-limit-tokens": "8000",
+        "x-ratelimit-remaining-requests": "931",
+        "x-ratelimit-remaining-tokens": "4989",
+        "x-ratelimit-reset-requests": "1h39m21.6s",
+        "x-ratelimit-reset-tokens": "22.582s"
+      },
+      "consecutive_limits": 0,
+      "dimension": null,
+      "last_usage_tokens": 3113
+    }
+  },
+  {
+    "id": "en-02",
+    "text": "Break down the national curriculum catalog by specialization.",
+    "language": "en",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "group",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [
+            "specialization"
+          ],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    },
+    "observed": {
+      "status": "needs_clarification",
+      "goals": [
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "group",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [
+            "specialization"
+          ],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "status": "ready",
+          "limit": 25,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": false,
+    "issues": [
+      null
+    ],
+    "first_status": "needs_clarification",
+    "intents": [
+      "analysis"
+    ],
+    "proposal": {
+      "intent": "analysis",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 2202.66,
+      "input_tokens": 2906,
+      "output_tokens": 187,
+      "intents": [
+        "analysis"
+      ],
+      "entities": [
+        "national curriculum catalog"
+      ],
+      "constraints": [],
+      "periods": [],
+      "metrics": [],
+      "relationships": [],
+      "goals": [
+        {
+          "intent": "analysis",
+          "operation": "group",
+          "dataset": "national_curriculum_catalog",
+          "scope": "operational",
+          "goal_span": "Break down the national curriculum catalog by specialization",
+          "keys": [
+            "specialization"
+          ]
+        }
+      ],
+      "reply": "I can help you break down the national curriculum catalog by specialization. Would you like to see the number of courses, total credits, or specific course names for each specialization?"
+    },
+    "provider_quota": {
+      "not_before": 1797107621.7764144,
+      "headers": {
+        "x-ratelimit-limit-requests": "1000",
+        "x-ratelimit-limit-tokens": "8000",
+        "x-ratelimit-remaining-requests": "930",
+        "x-ratelimit-remaining-tokens": "4888",
+        "x-ratelimit-reset-requests": "1h40m48s",
+        "x-ratelimit-reset-tokens": "23.34s"
+      },
+      "consecutive_limits": 0,
+      "dimension": null,
+      "last_usage_tokens": 3093
+    }
+  },
+  {
+    "id": "fa-02",
+    "text": "فهرست ملی دروس را بر حسب گرایش تفکیک کن.",
+    "language": "fa",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "group",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [
+            "specialization"
+          ],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    },
+    "observed": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "group",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [
+            "specialization"
+          ],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "status": "ready",
+          "limit": 25,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": true,
+    "issues": [
+      null
+    ],
+    "first_status": "infrastructure_failure",
+    "intents": [
+      "analysis"
+    ],
+    "proposal": {
+      "intent": "analysis",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 2855.05,
+      "input_tokens": 2913,
+      "output_tokens": 169,
+      "intents": [
+        "analysis"
+      ],
+      "entities": [],
+      "constraints": [],
+      "periods": [],
+      "metrics": [],
+      "relationships": [],
+      "goals": [
+        {
+          "intent": "analysis",
+          "operation": "group",
+          "dataset": "national_curriculum_catalog",
+          "scope": "operational",
+          "goal_span": "فهرست ملی دروس را بر حسب گرایش تفکیک کن",
+          "keys": [
+            "specialization"
+          ]
+        }
+      ],
+      "reply": "در حال تفکیک فهرست ملی دروس بر اساس گرایش‌ها هستم."
+    },
+    "provider_quota": {
+      "not_before": 1797108266.271944,
+      "headers": {
+        "x-ratelimit-limit-requests": "1000",
+        "x-ratelimit-limit-tokens": "8000",
+        "x-ratelimit-remaining-requests": "936",
+        "x-ratelimit-remaining-tokens": "4980",
+        "x-ratelimit-reset-requests": "1h32m9.6s",
+        "x-ratelimit-reset-tokens": "22.65s"
+      },
+      "consecutive_limits": 0,
+      "dimension": null,
+      "last_usage_tokens": 3082
+    },
+    "provider_http_status": 200,
+    "attempt_count": 2
+  },
+  {
+    "id": "mixed-02",
+    "text": "national course catalog رو بر حسب specialization گروه‌بندی کن.",
+    "language": "mixed",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "group",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [
+            "specialization"
+          ],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    },
+    "observed": {
+      "status": "infrastructure_failure",
+      "goals": []
+    },
+    "exact": false,
+    "issues": [],
+    "first_status": "infrastructure_failure",
+    "intents": [
+      "provider_failure"
+    ],
+    "proposal": null,
+    "provider_quota": {
+      "not_before": 1797109553.983079,
+      "headers": {
+        "retry-after": "1285",
+        "x-ratelimit-limit-requests": "1000",
+        "x-ratelimit-limit-tokens": "8000",
+        "x-ratelimit-remaining-requests": "936",
+        "x-ratelimit-remaining-tokens": "8000",
+        "x-ratelimit-reset-requests": "1h32m9.6s",
+        "x-ratelimit-reset-tokens": "1ms"
+      },
+      "consecutive_limits": 1,
+      "dimension": "TPD",
+      "last_usage_tokens": 0
+    },
+    "provider_http_status": 429,
+    "attempt_count": 1
+  }
+]

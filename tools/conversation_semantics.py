@@ -244,7 +244,7 @@ class ValidatedGoal:
         return "unavailable"
 
 
-def resolve_goal(proposal, message, now, access, *, require_goal_span=False):
+def resolve_goal(proposal, message, now, access, *, require_goal_span=False, previous_goal=None):
     from dataclasses import replace
     from tools.analytical_access import ReadRequest, validate_read_request
     from tools.analytics_engine.models import FilterCondition, FilterGroup, FilterLogic, FilterOperator as Op
@@ -420,6 +420,20 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False):
         output = proposal.get("format")
         if output not in {None, "table", "list", "summary"}:
             raise ValueError("unsupported_output_format")
+        if proposal.get("continuation"):
+            stage = "continuation"
+            prior = previous_goal.read if previous_goal else None
+            if (proposal["continuation"] != "refine" or prior is None or
+                    (prior.scope, prior.operation, prior.dataset) != ("operational", "count", dataset) or
+                    scope != prior.scope or operation != prior.operation or metric or relationship or
+                    not filters or not all(isinstance(item, FilterCondition) for item in (*prior.filters, *filters))):
+                raise ValueError("unresolved_continuation")
+            updated = {item.field for item in filters}
+            filters = [item for item in prior.filters if item.field not in updated] + filters
+            prior_period_fields = {item.field for item in prior.filters if item.operator in {Op.GTE, Op.LT}}
+            if not periods and not updated.intersection(prior_period_fields):
+                periods = previous_goal.periods
+            grounded = [item for item in previous_goal.entities if item.field not in updated] + grounded
         stage = "phase3_read"
         if operation == "group" and fields and set(fields) <= set(keys) and "output_fields" not in proposal:
             fields = ()
@@ -462,7 +476,7 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False):
                       "unverified_filter_polarity", "unverified_limit", "metric_not_applicable",
                       "relationship_not_applicable", "missing_projection", "missing_metric", "missing_relationship",
                       "missing_metric_skill", "missing_metric_period", "unsupported_filter_operator",
-                      "unsupported_output_format", "invalid_filters", "missing_ranking_parameters", "missing_goal_span"}
+                      "unsupported_output_format", "invalid_filters", "missing_ranking_parameters", "missing_goal_span", "unresolved_continuation"}
         if stage == "phase3_read" and isinstance(exc, ValueError):
             for prefix, diagnostic in (
                 ("Parameters are incompatible", "incompatible_read_parameters"),

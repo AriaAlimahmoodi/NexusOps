@@ -2,6 +2,7 @@
 from copy import deepcopy
 from dataclasses import dataclass, replace
 import sqlite3
+from time import monotonic
 from uuid import uuid4
 
 from tools.agent.semantic_execution import ExecutionOutcome, SemanticExecution
@@ -27,20 +28,26 @@ class SessionReply:
 class ConversationSession:
     """One trusted caller owns one session. Evidence stays local and transient."""
 
-    def __init__(self, conversation: Conversation):
+    def __init__(self, conversation: Conversation, *, evidence_ttl=300, clock=monotonic):
         self.conversation = conversation
         self._last_verified: SessionReply | None = None
+        self._clock = clock
+        self._evidence_ttl = evidence_ttl
+        self._verified_at: float | None = None
 
     def recall_last_verified(self) -> SessionReply | None:
         """Explicit local recall, not a fresh read or an external model prompt."""
+        if self._verified_at is not None and self._clock() - self._verified_at >= self._evidence_ttl:
+            self.clear()
         return deepcopy(self._last_verified)
 
     def clear(self) -> None:
         self._last_verified = None
+        self._verified_at = None
         self.conversation.state.result_trace = None
 
     def _recall_turn(self, message: Message) -> SessionReply:
-        previous = self._last_verified
+        previous = self.recall_last_verified()
         if previous is None:
             answer = ("هنوز نتیجهٔ تأییدشده‌ای در این گفتگو ندارم." if message.language == "fa"
                       else "There is no verified result to recall in this conversation yet.")
@@ -66,7 +73,16 @@ class ConversationSession:
         key = message.normalized.casefold().rstrip("؟?!.,، ").strip()
         if key in _RECALL_PHRASES:
             return self._recall_turn(message)
-        turn = self.conversation.respond(text)
+        previous = self.recall_last_verified()
+        goal = None
+        if previous and previous.turn.semantic:
+            from tools.analytics_engine.models import FilterCondition
+            goals = previous.turn.semantic.resolved_goals
+            if (len(goals) == 1 and goals[0].read and goals[0].read.scope == "operational"
+                    and goals[0].read.operation == "count"
+                    and all(isinstance(item, FilterCondition) for item in goals[0].read.filters)):
+                goal = goals[0]
+        turn = self.conversation.respond(text, previous_goal=goal) if goal else self.conversation.respond(text)
         if turn.intent == "cancel" or turn.semantic and "cancel" in turn.semantic.intents:
             self.clear()
             return SessionReply(turn)
@@ -94,6 +110,7 @@ class ConversationSession:
                 turn = replace(turn, response=response)
             reply = SessionReply(turn)
             self._last_verified = deepcopy(reply)
+            self._verified_at = self._clock()
             return reply
         if turn.status not in {"ready", "deferred"} or turn.semantic is None:
             if turn.semantic and turn.semantic.analytical_goals:
@@ -141,6 +158,16 @@ class ConversationSession:
                 "conversational": ("Verified result:" if verified else "No complete verified result:"),
             }
         heading = headings.get(style, headings["conversational"])
+        if style == "academic":
+            sources = tuple(dict.fromkeys(step.read.source for step in outcome.steps if step.read.source))
+            if sources:
+                lines.append(("منابع: " if fa else "Sources: ") + ", ".join(sources) + ".")
+            if any(step.read.classification == "synthetic" for step in outcome.steps):
+                lines.append("دامنهٔ یافته‌های مصنوعی، سناریوی ثبت‌شده است." if fa else
+                             "Synthetic findings apply to the stored scenario.")
+        if style == "detailed":
+            lines.append((f"درخواست‌های خواندن: {outcome.requests}." if fa else
+                          f"Backend reads: {outcome.requests}."))
         if style in {"educational", "detailed"}:
             for step in outcome.steps:
                 evidence = step.read
@@ -160,5 +187,6 @@ class ConversationSession:
                                     response="\n".join([heading, *lines])), outcome)
         if verified:
             self._last_verified = deepcopy(reply)
+            self._verified_at = self._clock()
             self.conversation.state.result_trace = outcome.trace_id
         return reply
