@@ -1,0 +1,254 @@
+[
+  {
+    "text": "What is the number of job ads mentioning Python?",
+    "expected": [
+      "ready"
+    ],
+    "observed": [
+      "needs_clarification"
+    ],
+    "status": "needs_clarification",
+    "goals": [
+      {
+        "intent": "count",
+        "operation": "count",
+        "dataset": "job_postings_synthetic_iran_ce",
+        "classification": "synthetic",
+        "scope": "operational",
+        "read": null,
+        "entities": [],
+        "metrics": [],
+        "relationship": null,
+        "periods": [],
+        "output_format": null,
+        "status": "needs_clarification",
+        "issue": "invalid_semantic_fields"
+      }
+    ],
+    "proposal": {
+      "intent": "count",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 2247.22,
+      "input_tokens": 2140,
+      "output_tokens": 193,
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "Python"
+      ],
+      "constraints": [],
+      "periods": [],
+      "metrics": [
+        "record_count"
+      ],
+      "relationships": [],
+      "goals": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "source": "What is the number of job ads mentioning Python?",
+          "metric": "record_count",
+          "filters": [
+            {
+              "field": "skills",
+              "operator": "contains",
+              "value": "Python",
+              "evidence": "mentioning Python"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "text": "For 2024, how many job postings have no Linux requirement?",
+    "expected": [
+      "ready"
+    ],
+    "observed": [
+      "needs_clarification"
+    ],
+    "status": "needs_clarification",
+    "goals": [
+      {
+        "intent": "count",
+        "operation": "count",
+        "dataset": "job_postings_synthetic_iran_ce",
+        "classification": "synthetic",
+        "scope": "operational",
+        "read": null,
+        "entities": [],
+        "metrics": [],
+        "relationship": null,
+        "periods": [],
+        "output_format": null,
+        "status": "needs_clarification",
+        "issue": "invalid_semantic_fields"
+      }
+    ],
+    "proposal": {
+      "intent": "count",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1532.71,
+      "input_tokens": 2146,
+      "output_tokens": 200,
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "Linux"
+      ],
+      "constraints": [
+        "no Linux requirement"
+      ],
+      "periods": [
+        "2024"
+      ],
+      "metrics": [
+        "record_count"
+      ],
+      "relationships": [],
+      "goals": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "source": "job postings",
+          "metric": "record_count",
+          "filters": [
+            {
+              "field": "skills",
+              "operator": "not_contains",
+              "value": "Linux",
+              "evidence": "no Linux requirement"
+            }
+          ],
+          "date_field": "activation_month",
+          "date_span": "2024"
+        }
+      ]
+    }
+  },
+  {
+    "text": "List the course IDs in the national curriculum catalog.",
+    "expected": [
+      "ready"
+    ],
+    "observed": [
+      "ready"
+    ],
+    "status": "general",
+    "goals": [
+      {
+        "intent": "analysis",
+        "operation": "select",
+        "dataset": "national_curriculum_catalog",
+        "classification": "real",
+        "scope": "operational",
+        "read": {
+          "dataset": "national_curriculum_catalog",
+          "operation": "select",
+          "scope": "operational",
+          "classification": null,
+          "record_type": null,
+          "fields": [
+            "course_id"
+          ],
+          "filters": [],
+          "sort": [],
+          "keys": [],
+          "metrics": [],
+          "calendar": null,
+          "limit": 25,
+          "offset": 0,
+          "after": null,
+          "facets": []
+        },
+        "entities": [],
+        "metrics": [],
+        "relationship": null,
+        "periods": [],
+        "output_format": null,
+        "status": "ready",
+        "issue": null
+      }
+    ],
+    "proposal": {
+      "intent": "general",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1716.09,
+      "input_tokens": 2140,
+      "output_tokens": 116,
+      "intents": [
+        "general"
+      ],
+      "entities": [],
+      "constraints": [],
+      "periods": [],
+      "metrics": [],
+      "relationships": [],
+      "goals": [
+        {
+          "intent": "analysis",
+          "operation": "select",
+          "dataset": "national_curriculum_catalog",
+          "source": "List the course IDs in the national curriculum catalog.",
+          "fields": [
+            "course_id"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "text": "Group the job postings by job field.",
+    "expected": [
+      "ready"
+    ],
+    "observed": [],
+    "status": "infrastructure_failure",
+    "goals": [],
+    "proposal": null
+  },
+  {
+    "text": "سال اوج انتشار آگهی‌های استخدام چه سالی بود؟",
+    "expected": [
+      "deferred"
+    ],
+    "observed": [],
+    "status": "infrastructure_failure",
+    "goals": [],
+    "proposal": null
+  },
+  {
+    "text": "Give the number of job postings, and list the course IDs in the national course catalog.",
+    "expected": [
+      "ready",
+      "ready"
+    ],
+    "observed": [],
+    "status": "infrastructure_failure",
+    "goals": [],
+    "proposal": null
+  },
+  {
+    "text": "برای SQL، تعداد job postings در 2023 چنده؟",
+    "expected": [
+      "ready"
+    ],
+    "observed": [],
+    "status": "infrastructure_failure",
+    "goals": [],
+    "proposal": null
+  },
+  {
+    "text": "Buy me a laptop.",
+    "expected": [],
+    "observed": [],
+    "status": "infrastructure_failure",
+    "goals": [],
+    "proposal": null
+  }
+]

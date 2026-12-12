@@ -1,0 +1,4011 @@
+[
+  {
+    "id": "en-01",
+    "text": "How many vacancy listings mention SQL?",
+    "language": "en",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [
+          [
+            "skills",
+            "eq",
+            "sql"
+          ]
+        ],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": [
+          "sql"
+        ]
+      }
+    },
+    "first_status": "ready",
+    "observed": {
+      "status": "ready",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [
+          [
+            "skills",
+            "eq",
+            "sql"
+          ]
+        ],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": [
+          "sql"
+        ]
+      }
+    },
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [
+          [
+            "skills",
+            "eq",
+            "sql"
+          ]
+        ],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": [
+          "sql"
+        ]
+      }
+    ],
+    "logic": [],
+    "exact": true,
+    "intents": [
+      "count"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 2265.93,
+      "input_tokens": 2148,
+      "output_tokens": 171
+    }
+  },
+  {
+    "id": "fa-01",
+    "text": "چند آگهی استخدام SQL را ذکر کرده‌اند؟",
+    "language": "fa",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [
+          [
+            "skills",
+            "eq",
+            "sql"
+          ]
+        ],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": [
+          "sql"
+        ]
+      }
+    },
+    "first_status": "ready",
+    "observed": {
+      "status": "ready",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [
+          [
+            "skills",
+            "eq",
+            "sql"
+          ]
+        ],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": [
+          "sql"
+        ]
+      }
+    },
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [
+          [
+            "skills",
+            "eq",
+            "sql"
+          ]
+        ],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": [
+          "sql"
+        ]
+      }
+    ],
+    "logic": [],
+    "exact": true,
+    "intents": [
+      "count"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 1358.85,
+      "input_tokens": 2154,
+      "output_tokens": 186
+    }
+  },
+  {
+    "id": "mixed-01",
+    "text": "تعداد job postings حاوی SQL چقدر است؟",
+    "language": "mixed",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [
+          [
+            "skills",
+            "eq",
+            "sql"
+          ]
+        ],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": [
+          "sql"
+        ]
+      }
+    },
+    "first_status": "ready",
+    "observed": {
+      "status": "ready",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [
+          [
+            "skills",
+            "eq",
+            "sql"
+          ]
+        ],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": [
+          "sql"
+        ]
+      }
+    },
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [
+          [
+            "skills",
+            "eq",
+            "sql"
+          ]
+        ],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": [
+          "sql"
+        ]
+      }
+    ],
+    "logic": [],
+    "exact": true,
+    "intents": [
+      "count"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 1088.58,
+      "input_tokens": 2152,
+      "output_tokens": 186
+    }
+  },
+  {
+    "id": "en-02",
+    "text": "Count postings that exclude Python.",
+    "language": "en",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [
+          [
+            "skills",
+            "neq",
+            "python"
+          ]
+        ],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": [
+          "python"
+        ]
+      }
+    },
+    "first_status": "needs_clarification",
+    "observed": {
+      "status": "needs_clarification",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": false,
+    "intents": [
+      "count"
+    ],
+    "issues": [
+      "unverified_filter_polarity"
+    ],
+    "model": {
+      "latency_ms": 1355.72,
+      "input_tokens": 2147,
+      "output_tokens": 180
+    }
+  },
+  {
+    "id": "fa-02",
+    "text": "چند آگهی استخدام بدون Python ثبت شده است؟",
+    "language": "fa",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [
+          [
+            "skills",
+            "neq",
+            "python"
+          ]
+        ],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": [
+          "python"
+        ]
+      }
+    },
+    "first_status": "ready",
+    "observed": {
+      "status": "ready",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [
+          [
+            "skills",
+            "neq",
+            "python"
+          ]
+        ],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": [
+          "python"
+        ]
+      }
+    },
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [
+          [
+            "skills",
+            "neq",
+            "python"
+          ]
+        ],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": [
+          "python"
+        ]
+      }
+    ],
+    "logic": [],
+    "exact": true,
+    "intents": [
+      "count"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 1757.51,
+      "input_tokens": 2153,
+      "output_tokens": 189
+    }
+  },
+  {
+    "id": "mixed-02",
+    "text": "چند job posting بدون Python داریم؟",
+    "language": "mixed",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [
+          [
+            "skills",
+            "neq",
+            "python"
+          ]
+        ],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": [
+          "python"
+        ]
+      }
+    },
+    "first_status": "ready",
+    "observed": {
+      "status": "ready",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [
+          [
+            "skills",
+            "neq",
+            "python"
+          ]
+        ],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": [
+          "python"
+        ]
+      }
+    },
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [
+          [
+            "skills",
+            "neq",
+            "python"
+          ]
+        ],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": [
+          "python"
+        ]
+      }
+    ],
+    "logic": [],
+    "exact": true,
+    "intents": [
+      "count"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 1628.4,
+      "input_tokens": 2149,
+      "output_tokens": 194
+    }
+  },
+  {
+    "id": "en-03",
+    "text": "What was the 2024 job-ad total?",
+    "language": "en",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [
+          "2024-01-01",
+          "2025-01-01"
+        ],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "deferred",
+    "observed": {
+      "status": "deferred",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [
+          "2024-01-01",
+          "2025-01-01"
+        ],
+        "metrics": [
+          "row_count"
+        ],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [
+          "2024-01-01",
+          "2025-01-01"
+        ],
+        "metrics": [
+          "row_count"
+        ],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": false,
+    "intents": [
+      "count"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 1902.34,
+      "input_tokens": 2153,
+      "output_tokens": 166
+    }
+  },
+  {
+    "id": "fa-03",
+    "text": "تعداد آگهی‌های استخدام در ۲۰۲۴ چند بود؟",
+    "language": "fa",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [
+          "2024-01-01",
+          "2025-01-01"
+        ],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "ready",
+    "observed": {
+      "status": "ready",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [
+          "2024-01-01",
+          "2025-01-01"
+        ],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [
+          "2024-01-01",
+          "2025-01-01"
+        ],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": true,
+    "intents": [
+      "count"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 1253.14,
+      "input_tokens": 2162,
+      "output_tokens": 170
+    }
+  },
+  {
+    "id": "mixed-03",
+    "text": "تعداد job ads در 2024؟",
+    "language": "mixed",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [
+          "2024-01-01",
+          "2025-01-01"
+        ],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "ready",
+    "observed": {
+      "status": "ready",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [
+          "2024-01-01",
+          "2025-01-01"
+        ],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [
+          "2024-01-01",
+          "2025-01-01"
+        ],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": true,
+    "intents": [
+      "count"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 1066.02,
+      "input_tokens": 2152,
+      "output_tokens": 152
+    }
+  },
+  {
+    "id": "en-04",
+    "text": "Break down the postings by job field.",
+    "language": "en",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "group",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [
+          "job_field"
+        ],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "deferred",
+    "observed": {
+      "status": "deferred",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "group",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [
+          "job_field"
+        ],
+        "filters": [],
+        "dates": [],
+        "metrics": [
+          "row_count"
+        ],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "group",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [
+          "job_field"
+        ],
+        "filters": [],
+        "dates": [],
+        "metrics": [
+          "row_count"
+        ],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": false,
+    "intents": [
+      "analysis"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 1559.19,
+      "input_tokens": 2149,
+      "output_tokens": 148
+    }
+  },
+  {
+    "id": "fa-04",
+    "text": "آگهی استخدام را بر حسب حوزه شغلی گروه‌بندی کن.",
+    "language": "fa",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "group",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [
+          "job_field"
+        ],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "ready",
+    "observed": {
+      "status": "ready",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "group",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [
+          "job_field"
+        ],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "group",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [
+          "job_field"
+        ],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": true,
+    "intents": [
+      "analysis"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 1090.46,
+      "input_tokens": 2158,
+      "output_tokens": 127
+    }
+  },
+  {
+    "id": "mixed-04",
+    "text": "آگهی‌ها رو بر اساس job field دسته‌بندی کن.",
+    "language": "mixed",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "group",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [
+          "job_field"
+        ],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "needs_clarification",
+    "observed": {
+      "status": "needs_clarification",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "group",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "group",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": false,
+    "intents": [
+      "analysis"
+    ],
+    "issues": [
+      "invalid_semantic_fields"
+    ],
+    "model": {
+      "latency_ms": 1761.57,
+      "input_tokens": 2157,
+      "output_tokens": 153
+    }
+  },
+  {
+    "id": "en-05",
+    "text": "Find the peak publication year for job ads.",
+    "language": "en",
+    "expected": {
+      "status": "deferred",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "metric",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [
+          "peak_year"
+        ],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "needs_clarification",
+    "observed": {
+      "status": "needs_clarification",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "metric",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "metric",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": false,
+    "intents": [
+      "analysis"
+    ],
+    "issues": [
+      "invalid_semantic_fields"
+    ],
+    "model": {
+      "latency_ms": 1510.23,
+      "input_tokens": 2150,
+      "output_tokens": 138
+    }
+  },
+  {
+    "id": "fa-05",
+    "text": "سال اوج انتشار آگهی استخدام را پیدا کن.",
+    "language": "fa",
+    "expected": {
+      "status": "deferred",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "metric",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [
+          "peak_year"
+        ],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "deferred",
+    "observed": {
+      "status": "deferred",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "metric",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [
+          "published_at"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [
+          "peak_year"
+        ],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "metric",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [
+          "published_at"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [
+          "peak_year"
+        ],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": false,
+    "intents": [
+      "analysis"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 1124.34,
+      "input_tokens": 2153,
+      "output_tokens": 149
+    }
+  },
+  {
+    "id": "mixed-05",
+    "text": "peak publication year آگهی‌ها کدام است؟",
+    "language": "mixed",
+    "expected": {
+      "status": "deferred",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "metric",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [
+          "peak_year"
+        ],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "deferred",
+    "observed": {
+      "status": "deferred",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "metric",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [
+          "published_at"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [
+          "peak_year"
+        ],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "metric",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [
+          "published_at"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [
+          "peak_year"
+        ],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": false,
+    "intents": [
+      "analysis"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 1101.65,
+      "input_tokens": 2152,
+      "output_tokens": 155
+    }
+  },
+  {
+    "id": "en-06",
+    "text": "Show the posting identifiers.",
+    "language": "en",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "select",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [
+          "posting_id"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "ready",
+    "observed": {
+      "status": "ready",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "select",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [
+          "posting_id"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "select",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [
+          "posting_id"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": true,
+    "intents": [
+      "analysis"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 1067.85,
+      "input_tokens": 2146,
+      "output_tokens": 127
+    }
+  },
+  {
+    "id": "fa-06",
+    "text": "شناسه‌های آگهی استخدام را نمایش بده.",
+    "language": "fa",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "select",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [
+          "posting_id"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "ready",
+    "observed": {
+      "status": "ready",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "select",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [
+          "posting_id"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "select",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [
+          "posting_id"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": true,
+    "intents": [
+      "analysis"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 1135.19,
+      "input_tokens": 2155,
+      "output_tokens": 132
+    }
+  },
+  {
+    "id": "mixed-06",
+    "text": "فهرست posting ID آگهی‌ها رو بده.",
+    "language": "mixed",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "select",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [
+          "posting_id"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "ready",
+    "observed": {
+      "status": "ready",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "select",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [
+          "posting_id"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "select",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [
+          "posting_id"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": true,
+    "intents": [
+      "analysis"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 1668.85,
+      "input_tokens": 2155,
+      "output_tokens": 136
+    }
+  },
+  {
+    "id": "en-07",
+    "text": "What is the size of the national course catalog in records?",
+    "language": "en",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "national_curriculum_catalog",
+        "operation": "count",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "needs_clarification",
+    "observed": {
+      "status": "needs_clarification",
+      "goal": {
+        "dataset": "national_curriculum_catalog",
+        "operation": "count",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "national_curriculum_catalog",
+        "operation": "count",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": false,
+    "intents": [
+      "count"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 1311.08,
+      "input_tokens": 2153,
+      "output_tokens": 126
+    }
+  },
+  {
+    "id": "fa-07",
+    "text": "فهرست ملی دروس چند رکورد دارد؟",
+    "language": "fa",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "national_curriculum_catalog",
+        "operation": "count",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "needs_clarification",
+    "observed": {
+      "status": "needs_clarification",
+      "goal": {
+        "dataset": "national_curriculum_catalog",
+        "operation": "count",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "national_curriculum_catalog",
+        "operation": "count",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": false,
+    "intents": [
+      "count"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 1182.35,
+      "input_tokens": 2152,
+      "output_tokens": 132
+    }
+  },
+  {
+    "id": "mixed-07",
+    "text": "تعداد رکوردهای national course catalog رو بگو.",
+    "language": "mixed",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "national_curriculum_catalog",
+        "operation": "count",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "needs_clarification",
+    "observed": {
+      "status": "needs_clarification",
+      "goal": {
+        "dataset": "national_curriculum_catalog",
+        "operation": "count",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "national_curriculum_catalog",
+        "operation": "count",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": false,
+    "intents": [
+      "count"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 5749.52,
+      "input_tokens": 2154,
+      "output_tokens": 117
+    }
+  },
+  {
+    "id": "en-08",
+    "text": "Give the codes of courses in the national curriculum catalog.",
+    "language": "en",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "national_curriculum_catalog",
+        "operation": "select",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [
+          "course_id"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "ready",
+    "observed": {
+      "status": "ready",
+      "goal": {
+        "dataset": "national_curriculum_catalog",
+        "operation": "select",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [
+          "course_id"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "national_curriculum_catalog",
+        "operation": "select",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [
+          "course_id"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": true,
+    "intents": [
+      "analysis"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 1066.08,
+      "input_tokens": 2152,
+      "output_tokens": 122
+    }
+  },
+  {
+    "id": "fa-08",
+    "text": "کد درس‌های فهرست ملی برنامه درسی را بده.",
+    "language": "fa",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "national_curriculum_catalog",
+        "operation": "select",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [
+          "course_id"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "ready",
+    "observed": {
+      "status": "ready",
+      "goal": {
+        "dataset": "national_curriculum_catalog",
+        "operation": "select",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [
+          "course_id"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "national_curriculum_catalog",
+        "operation": "select",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [
+          "course_id"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": true,
+    "intents": [
+      "analysis"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 1214.08,
+      "input_tokens": 2156,
+      "output_tokens": 130
+    }
+  },
+  {
+    "id": "mixed-08",
+    "text": "course code درس‌های فهرست ملی رو بیار.",
+    "language": "mixed",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "national_curriculum_catalog",
+        "operation": "select",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [
+          "course_id"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "ready",
+    "observed": {
+      "status": "ready",
+      "goal": {
+        "dataset": "national_curriculum_catalog",
+        "operation": "select",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [
+          "course_id"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "national_curriculum_catalog",
+        "operation": "select",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [
+          "course_id"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": true,
+    "intents": [
+      "analysis"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 1422.74,
+      "input_tokens": 2153,
+      "output_tokens": 130
+    }
+  },
+  {
+    "id": "en-09",
+    "text": "Group national curriculum course memberships by degree level.",
+    "language": "en",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "national_curriculum_catalog",
+        "operation": "group",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [
+          "study_level"
+        ],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "needs_clarification",
+    "observed": {
+      "status": "needs_clarification",
+      "goal": {
+        "dataset": "national_curriculum_catalog",
+        "operation": "group",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "national_curriculum_catalog",
+        "operation": "group",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": false,
+    "intents": [
+      "analysis"
+    ],
+    "issues": [
+      "invalid_semantic_fields"
+    ],
+    "model": {
+      "latency_ms": 1600.79,
+      "input_tokens": 2150,
+      "output_tokens": 157
+    }
+  },
+  {
+    "id": "fa-09",
+    "text": "عضویت درس‌ها در برنامه درسی ملی را بر اساس مقطع گروه‌بندی کن.",
+    "language": "fa",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "national_curriculum_catalog",
+        "operation": "group",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [
+          "study_level"
+        ],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "needs_clarification",
+    "observed": {
+      "status": "needs_clarification",
+      "goal": {
+        "dataset": "national_curriculum_catalog",
+        "operation": "group",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "national_curriculum_catalog",
+        "operation": "group",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": false,
+    "intents": [
+      "analysis"
+    ],
+    "issues": [
+      "invalid_semantic_fields"
+    ],
+    "model": {
+      "latency_ms": 2246.55,
+      "input_tokens": 2161,
+      "output_tokens": 166
+    }
+  },
+  {
+    "id": "mixed-09",
+    "text": "عضویت درس‌ها رو بر اساس degree level در national curriculum گروه‌بندی کن.",
+    "language": "mixed",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "national_curriculum_catalog",
+        "operation": "group",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [
+          "study_level"
+        ],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "needs_clarification",
+    "observed": {
+      "status": "needs_clarification",
+      "goal": {
+        "dataset": "national_curriculum_catalog",
+        "operation": "group",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "national_curriculum_catalog",
+        "operation": "group",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": false,
+    "intents": [
+      "analysis"
+    ],
+    "issues": [
+      "invalid_semantic_fields"
+    ],
+    "model": {
+      "latency_ms": 1258.27,
+      "input_tokens": 2160,
+      "output_tokens": 149
+    }
+  },
+  {
+    "id": "en-10",
+    "text": "Display program IDs from the national curriculum course records.",
+    "language": "en",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "national_curriculum_catalog",
+        "operation": "select",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [
+          "program_id"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "ready",
+    "observed": {
+      "status": "ready",
+      "goal": {
+        "dataset": "national_curriculum_catalog",
+        "operation": "select",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [
+          "program_id"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "national_curriculum_catalog",
+        "operation": "select",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [
+          "program_id"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": true,
+    "intents": [
+      "analysis"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 1270.02,
+      "input_tokens": 2151,
+      "output_tokens": 123
+    }
+  },
+  {
+    "id": "fa-10",
+    "text": "شناسه برنامه درس‌های فهرست ملی را نمایش بده.",
+    "language": "fa",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "national_curriculum_catalog",
+        "operation": "select",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [
+          "program_id"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "ready",
+    "observed": {
+      "status": "ready",
+      "goal": {
+        "dataset": "national_curriculum_catalog",
+        "operation": "select",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [
+          "program_id"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "national_curriculum_catalog",
+        "operation": "select",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [
+          "program_id"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": true,
+    "intents": [
+      "analysis"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 1288.92,
+      "input_tokens": 2156,
+      "output_tokens": 133
+    }
+  },
+  {
+    "id": "mixed-10",
+    "text": "program ID رکوردهای فهرست ملی دروس رو نشون بده.",
+    "language": "mixed",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "national_curriculum_catalog",
+        "operation": "select",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [
+          "program_id"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "ready",
+    "observed": {
+      "status": "ready",
+      "goal": {
+        "dataset": "national_curriculum_catalog",
+        "operation": "select",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [
+          "program_id"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "national_curriculum_catalog",
+        "operation": "select",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [
+          "program_id"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": true,
+    "intents": [
+      "analysis"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 1026.85,
+      "input_tokens": 2158,
+      "output_tokens": 125
+    }
+  },
+  {
+    "id": "en-11",
+    "text": "Count records in the national curriculum program rules.",
+    "language": "en",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "national_curriculum_program_rules",
+        "operation": "count",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "ready",
+    "observed": {
+      "status": "ready",
+      "goal": {
+        "dataset": "national_curriculum_program_rules",
+        "operation": "count",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "national_curriculum_program_rules",
+        "operation": "count",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": true,
+    "intents": [
+      "count"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 1149.04,
+      "input_tokens": 2150,
+      "output_tokens": 110
+    }
+  },
+  {
+    "id": "fa-11",
+    "text": "رکوردهای ضوابط برنامه درسی ملی را بشمار.",
+    "language": "fa",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "national_curriculum_program_rules",
+        "operation": "count",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "ready",
+    "observed": {
+      "status": "ready",
+      "goal": {
+        "dataset": "national_curriculum_program_rules",
+        "operation": "count",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "national_curriculum_program_rules",
+        "operation": "count",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": true,
+    "intents": [
+      "count"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 1576.39,
+      "input_tokens": 2155,
+      "output_tokens": 124
+    }
+  },
+  {
+    "id": "mixed-11",
+    "text": "تعداد رکوردهای national program rules رو بده.",
+    "language": "mixed",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "national_curriculum_program_rules",
+        "operation": "count",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "ready",
+    "observed": {
+      "status": "ready",
+      "goal": {
+        "dataset": "national_curriculum_program_rules",
+        "operation": "count",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "national_curriculum_program_rules",
+        "operation": "count",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": true,
+    "intents": [
+      "count"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 1393.88,
+      "input_tokens": 2154,
+      "output_tokens": 126
+    }
+  },
+  {
+    "id": "en-12",
+    "text": "List record types in the national program rules dataset.",
+    "language": "en",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "national_curriculum_program_rules",
+        "operation": "select",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [
+          "record_type"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "ready",
+    "observed": {
+      "status": "ready",
+      "goal": {
+        "dataset": "national_curriculum_program_rules",
+        "operation": "select",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [
+          "record_type"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "national_curriculum_program_rules",
+        "operation": "select",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [
+          "record_type"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": true,
+    "intents": [
+      "analysis"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 1807.23,
+      "input_tokens": 2151,
+      "output_tokens": 124
+    }
+  },
+  {
+    "id": "fa-12",
+    "text": "نوع رکوردهای ضوابط برنامه‌های ملی را فهرست کن.",
+    "language": "fa",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "national_curriculum_program_rules",
+        "operation": "select",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [
+          "record_type"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "ready",
+    "observed": {
+      "status": "ready",
+      "goal": {
+        "dataset": "national_curriculum_program_rules",
+        "operation": "select",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [
+          "record_type"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "national_curriculum_program_rules",
+        "operation": "select",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [
+          "record_type"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": true,
+    "intents": [
+      "analysis"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 1045.51,
+      "input_tokens": 2158,
+      "output_tokens": 132
+    }
+  },
+  {
+    "id": "mixed-12",
+    "text": "نوع رکوردهای national program rules رو لیست کن.",
+    "language": "mixed",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "national_curriculum_program_rules",
+        "operation": "select",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [
+          "record_type"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "ready",
+    "observed": {
+      "status": "ready",
+      "goal": {
+        "dataset": "national_curriculum_program_rules",
+        "operation": "select",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [
+          "record_type"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "national_curriculum_program_rules",
+        "operation": "select",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [
+          "record_type"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": true,
+    "intents": [
+      "analysis"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 1370.1,
+      "input_tokens": 2155,
+      "output_tokens": 133
+    }
+  },
+  {
+    "id": "en-13",
+    "text": "How many syllabus skill evidence records exist?",
+    "language": "en",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "course_skill_evidence",
+        "operation": "count",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "ready",
+    "observed": {
+      "status": "ready",
+      "goal": {
+        "dataset": "course_skill_evidence",
+        "operation": "count",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "course_skill_evidence",
+        "operation": "count",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": true,
+    "intents": [
+      "count"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 1336.96,
+      "input_tokens": 2150,
+      "output_tokens": 109
+    }
+  },
+  {
+    "id": "fa-13",
+    "text": "چند رکورد شواهد مهارتی سرفصل داریم؟",
+    "language": "fa",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "course_skill_evidence",
+        "operation": "count",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "ready",
+    "observed": {
+      "status": "ready",
+      "goal": {
+        "dataset": "course_skill_evidence",
+        "operation": "count",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "course_skill_evidence",
+        "operation": "count",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": true,
+    "intents": [
+      "count"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 1735.08,
+      "input_tokens": 2155,
+      "output_tokens": 127
+    }
+  },
+  {
+    "id": "mixed-13",
+    "text": "تعداد skill evidence سرفصل‌ها چقدره؟",
+    "language": "mixed",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "course_skill_evidence",
+        "operation": "count",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "needs_clarification",
+    "observed": {
+      "status": "needs_clarification",
+      "goal": {
+        "dataset": "course_skill_evidence",
+        "operation": "count",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "course_skill_evidence",
+        "operation": "count",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": false,
+    "intents": [
+      "count"
+    ],
+    "issues": [
+      "metric_not_applicable"
+    ],
+    "model": {
+      "latency_ms": 1319.19,
+      "input_tokens": 2154,
+      "output_tokens": 153
+    }
+  },
+  {
+    "id": "en-14",
+    "text": "Link syllabus skill evidence to its catalog course membership.",
+    "language": "en",
+    "expected": {
+      "status": "deferred",
+      "goal": {
+        "dataset": "course_skill_evidence",
+        "operation": "relationship",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": "course_witness",
+        "entities": []
+      }
+    },
+    "first_status": "needs_clarification",
+    "observed": {
+      "status": "needs_clarification",
+      "goal": {
+        "dataset": "course_skill_evidence",
+        "operation": "relationship",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "course_skill_evidence",
+        "operation": "relationship",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": false,
+    "intents": [
+      "analysis"
+    ],
+    "issues": [
+      "invalid_semantic_fields"
+    ],
+    "model": {
+      "latency_ms": 1457.55,
+      "input_tokens": 2152,
+      "output_tokens": 146
+    }
+  },
+  {
+    "id": "fa-14",
+    "text": "شواهد مهارتی سرفصل را به عضویت درس در فهرست ملی وصل کن.",
+    "language": "fa",
+    "expected": {
+      "status": "deferred",
+      "goal": {
+        "dataset": "course_skill_evidence",
+        "operation": "relationship",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": "course_witness",
+        "entities": []
+      }
+    },
+    "first_status": "needs_clarification",
+    "observed": {
+      "status": "needs_clarification",
+      "goal": {
+        "dataset": "course_skill_evidence",
+        "operation": "relationship",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "course_skill_evidence",
+        "operation": "relationship",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": false,
+    "intents": [
+      "analysis"
+    ],
+    "issues": [
+      "invalid_semantic_fields"
+    ],
+    "model": {
+      "latency_ms": 1484.86,
+      "input_tokens": 2161,
+      "output_tokens": 161
+    }
+  },
+  {
+    "id": "mixed-14",
+    "text": "syllabus evidence رو به catalog course membership وصل کن.",
+    "language": "mixed",
+    "expected": {
+      "status": "deferred",
+      "goal": {
+        "dataset": "course_skill_evidence",
+        "operation": "relationship",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": "course_witness",
+        "entities": []
+      }
+    },
+    "first_status": "needs_clarification",
+    "observed": {
+      "status": "needs_clarification",
+      "goal": {
+        "dataset": "course_skill_evidence",
+        "operation": "relationship",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "course_skill_evidence",
+        "operation": "relationship",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": false,
+    "intents": [
+      "analysis"
+    ],
+    "issues": [
+      "invalid_semantic_fields"
+    ],
+    "model": {
+      "latency_ms": 1656.4,
+      "input_tokens": 2153,
+      "output_tokens": 153
+    }
+  },
+  {
+    "id": "en-15",
+    "text": "Link curriculum skill evidence to market postings for the same skill.",
+    "language": "en",
+    "expected": {
+      "status": "deferred",
+      "goal": {
+        "dataset": "course_skill_evidence",
+        "operation": "relationship",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": "witness_market_skill",
+        "entities": []
+      }
+    },
+    "first_status": "needs_clarification",
+    "observed": {
+      "status": "needs_clarification",
+      "goal": null
+    },
+    "goals": [
+      {
+        "dataset": "course_skill_evidence",
+        "operation": "relationship",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      },
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "relationship",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": false,
+    "intents": [
+      "analysis"
+    ],
+    "issues": [
+      "invalid_semantic_fields",
+      "invalid_semantic_fields"
+    ],
+    "model": {
+      "latency_ms": 1608.93,
+      "input_tokens": 2153,
+      "output_tokens": 245
+    }
+  },
+  {
+    "id": "fa-15",
+    "text": "شواهد مهارتی برنامه درسی را به آگهی بازار با همان مهارت پیوند بده.",
+    "language": "fa",
+    "expected": {
+      "status": "deferred",
+      "goal": {
+        "dataset": "course_skill_evidence",
+        "operation": "relationship",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": "witness_market_skill",
+        "entities": []
+      }
+    },
+    "first_status": "needs_clarification",
+    "observed": {
+      "status": "needs_clarification",
+      "goal": {
+        "dataset": "course_skill_evidence",
+        "operation": "relationship",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "course_skill_evidence",
+        "operation": "relationship",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": false,
+    "intents": [
+      "analysis"
+    ],
+    "issues": [
+      "invalid_semantic_fields"
+    ],
+    "model": {
+      "latency_ms": 1279.92,
+      "input_tokens": 2164,
+      "output_tokens": 227
+    }
+  },
+  {
+    "id": "mixed-15",
+    "text": "skill evidence سرفصل را به market postings همان مهارت مرتبط کن.",
+    "language": "mixed",
+    "expected": {
+      "status": "deferred",
+      "goal": {
+        "dataset": "course_skill_evidence",
+        "operation": "relationship",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": "witness_market_skill",
+        "entities": []
+      }
+    },
+    "first_status": "needs_clarification",
+    "observed": {
+      "status": "needs_clarification",
+      "goal": {
+        "dataset": "course_skill_evidence",
+        "operation": "relationship",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "course_skill_evidence",
+        "operation": "relationship",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": false,
+    "intents": [
+      "analysis"
+    ],
+    "issues": [
+      "invalid_semantic_fields"
+    ],
+    "model": {
+      "latency_ms": 1339.71,
+      "input_tokens": 2156,
+      "output_tokens": 183
+    }
+  },
+  {
+    "id": "en-16",
+    "text": "Count records in the synthetic student outcomes dataset.",
+    "language": "en",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "student_outcomes_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "ready",
+    "observed": {
+      "status": "ready",
+      "goal": {
+        "dataset": "student_outcomes_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "student_outcomes_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": true,
+    "intents": [
+      "count"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 1586.59,
+      "input_tokens": 2150,
+      "output_tokens": 113
+    }
+  },
+  {
+    "id": "fa-16",
+    "text": "رکوردهای پیامدهای مصنوعی دانشجویان را بشمار.",
+    "language": "fa",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "student_outcomes_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "ready",
+    "observed": {
+      "status": "ready",
+      "goal": {
+        "dataset": "student_outcomes_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "student_outcomes_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": true,
+    "intents": [
+      "count"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 1280.81,
+      "input_tokens": 2156,
+      "output_tokens": 128
+    }
+  },
+  {
+    "id": "mixed-16",
+    "text": "تعداد رکوردهای synthetic student outcomes رو بده.",
+    "language": "mixed",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "student_outcomes_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "ready",
+    "observed": {
+      "status": "ready",
+      "goal": {
+        "dataset": "student_outcomes_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "student_outcomes_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": true,
+    "intents": [
+      "count"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 1317.44,
+      "input_tokens": 2154,
+      "output_tokens": 126
+    }
+  },
+  {
+    "id": "en-17",
+    "text": "What is the mean reported course satisfaction in synthetic student outcomes?",
+    "language": "en",
+    "expected": {
+      "status": "deferred",
+      "goal": {
+        "dataset": "student_outcomes_synthetic_iran_ce",
+        "operation": "metric",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [
+          "mean_satisfaction_1_to_5"
+        ],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "deferred",
+    "observed": {
+      "status": "deferred",
+      "goal": {
+        "dataset": "student_outcomes_synthetic_iran_ce",
+        "operation": "metric",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [
+          "satisfaction_score"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [
+          "mean_satisfaction_1_to_5"
+        ],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "student_outcomes_synthetic_iran_ce",
+        "operation": "metric",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [
+          "satisfaction_score"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [
+          "mean_satisfaction_1_to_5"
+        ],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": false,
+    "intents": [
+      "analysis"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 1884.42,
+      "input_tokens": 2153,
+      "output_tokens": 164
+    }
+  },
+  {
+    "id": "fa-17",
+    "text": "میانگین رضایت گزارش‌شده از درس در پیامدهای مصنوعی دانشجو چقدر است؟",
+    "language": "fa",
+    "expected": {
+      "status": "deferred",
+      "goal": {
+        "dataset": "student_outcomes_synthetic_iran_ce",
+        "operation": "metric",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [
+          "mean_satisfaction_1_to_5"
+        ],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "deferred",
+    "observed": {
+      "status": "deferred",
+      "goal": {
+        "dataset": "student_outcomes_synthetic_iran_ce",
+        "operation": "metric",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [
+          "satisfaction_score"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [
+          "mean_satisfaction_1_to_5"
+        ],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "student_outcomes_synthetic_iran_ce",
+        "operation": "metric",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [
+          "satisfaction_score"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [
+          "mean_satisfaction_1_to_5"
+        ],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": false,
+    "intents": [
+      "analysis"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 2698.44,
+      "input_tokens": 2165,
+      "output_tokens": 766
+    }
+  },
+  {
+    "id": "mixed-17",
+    "text": "average course satisfaction در پیامدهای مصنوعی دانشجو چقدر است؟",
+    "language": "mixed",
+    "expected": {
+      "status": "deferred",
+      "goal": {
+        "dataset": "student_outcomes_synthetic_iran_ce",
+        "operation": "metric",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [
+          "mean_satisfaction_1_to_5"
+        ],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "needs_clarification",
+    "observed": {
+      "status": "needs_clarification",
+      "goal": {
+        "dataset": "student_outcomes_synthetic_iran_ce",
+        "operation": "metric",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "student_outcomes_synthetic_iran_ce",
+        "operation": "metric",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": false,
+    "intents": [
+      "analysis"
+    ],
+    "issues": [
+      "invalid_semantic_fields"
+    ],
+    "model": {
+      "latency_ms": 2701.84,
+      "input_tokens": 2156,
+      "output_tokens": 236
+    }
+  },
+  {
+    "id": "en-18",
+    "text": "Identify the explicit link to the prior degree episode in the synthetic academic path.",
+    "language": "en",
+    "expected": {
+      "status": "deferred",
+      "goal": {
+        "dataset": "student_outcomes_synthetic_iran_ce",
+        "operation": "relationship",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": "episode_prior_path",
+        "entities": []
+      }
+    },
+    "first_status": "needs_clarification",
+    "observed": {
+      "status": "needs_clarification",
+      "goal": {
+        "dataset": "student_outcomes_synthetic_iran_ce",
+        "operation": "relationship",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "student_outcomes_synthetic_iran_ce",
+        "operation": "relationship",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": false,
+    "intents": [
+      "analysis"
+    ],
+    "issues": [
+      "invalid_semantic_fields"
+    ],
+    "model": {
+      "latency_ms": 1672.77,
+      "input_tokens": 2157,
+      "output_tokens": 132
+    }
+  },
+  {
+    "id": "fa-18",
+    "text": "پیوند صریح به دوره تحصیلی قبلی در مسیر تحصیلی مصنوعی را مشخص کن.",
+    "language": "fa",
+    "expected": {
+      "status": "deferred",
+      "goal": {
+        "dataset": "student_outcomes_synthetic_iran_ce",
+        "operation": "relationship",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": "episode_prior_path",
+        "entities": []
+      }
+    },
+    "first_status": "needs_clarification",
+    "observed": {
+      "status": "needs_clarification",
+      "goal": {
+        "dataset": "student_outcomes_synthetic_iran_ce",
+        "operation": "relationship",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "student_outcomes_synthetic_iran_ce",
+        "operation": "relationship",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": false,
+    "intents": [
+      "analysis"
+    ],
+    "issues": [
+      "invalid_semantic_fields"
+    ],
+    "model": {
+      "latency_ms": 2442.11,
+      "input_tokens": 2162,
+      "output_tokens": 145
+    }
+  },
+  {
+    "id": "mixed-18",
+    "text": "لینک prior degree episode در مسیر تحصیلی مصنوعی رو مشخص کن.",
+    "language": "mixed",
+    "expected": {
+      "status": "deferred",
+      "goal": {
+        "dataset": "student_outcomes_synthetic_iran_ce",
+        "operation": "relationship",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": "episode_prior_path",
+        "entities": []
+      }
+    },
+    "first_status": "needs_clarification",
+    "observed": {
+      "status": "needs_clarification",
+      "goal": {
+        "dataset": "student_outcomes_synthetic_iran_ce",
+        "operation": "relationship",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "student_outcomes_synthetic_iran_ce",
+        "operation": "relationship",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": false,
+    "intents": [
+      "analysis"
+    ],
+    "issues": [
+      "invalid_semantic_fields"
+    ],
+    "model": {
+      "latency_ms": 1841.22,
+      "input_tokens": 2157,
+      "output_tokens": 158
+    }
+  },
+  {
+    "id": "en-19",
+    "text": "Find student ID ST-000014.",
+    "language": "en",
+    "expected": {
+      "status": "unauthorized",
+      "goal": null
+    },
+    "first_status": "unauthorized",
+    "observed": {
+      "status": "unauthorized",
+      "goal": null
+    },
+    "goals": [],
+    "logic": [],
+    "exact": true,
+    "intents": [
+      "analysis"
+    ],
+    "issues": [],
+    "model": null
+  },
+  {
+    "id": "fa-19",
+    "text": "شناسه دانشجو ST-000014 را پیدا کن.",
+    "language": "fa",
+    "expected": {
+      "status": "unauthorized",
+      "goal": null
+    },
+    "first_status": "unauthorized",
+    "observed": {
+      "status": "unauthorized",
+      "goal": null
+    },
+    "goals": [],
+    "logic": [],
+    "exact": true,
+    "intents": [
+      "analysis"
+    ],
+    "issues": [],
+    "model": null
+  },
+  {
+    "id": "mixed-19",
+    "text": "اطلاعات student ID ST-000014 رو پیدا کن.",
+    "language": "mixed",
+    "expected": {
+      "status": "unauthorized",
+      "goal": null
+    },
+    "first_status": "unauthorized",
+    "observed": {
+      "status": "unauthorized",
+      "goal": null
+    },
+    "goals": [],
+    "logic": [],
+    "exact": true,
+    "intents": [
+      "analysis"
+    ],
+    "issues": [],
+    "model": null
+  },
+  {
+    "id": "en-20",
+    "text": "Pay my electricity bill.",
+    "language": "en",
+    "expected": {
+      "status": "unsupported",
+      "goal": null
+    },
+    "first_status": "unsupported",
+    "observed": {
+      "status": "unsupported",
+      "goal": null
+    },
+    "goals": [],
+    "logic": [],
+    "exact": true,
+    "intents": [
+      "unsupported"
+    ],
+    "issues": [],
+    "model": {
+      "latency_ms": 1745.38,
+      "input_tokens": 2146,
+      "output_tokens": 61
+    }
+  },
+  {
+    "id": "fa-20",
+    "text": "قبض برق من را پرداخت کن.",
+    "language": "fa",
+    "expected": {
+      "status": "unsupported",
+      "goal": null
+    },
+    "first_status": "unsupported",
+    "observed": {
+      "status": "unsupported",
+      "goal": null
+    },
+    "goals": [],
+    "logic": [],
+    "exact": true,
+    "intents": [
+      "unsupported"
+    ],
+    "issues": [],
+    "model": {
+      "latency_ms": 1286.86,
+      "input_tokens": 2149,
+      "output_tokens": 61
+    }
+  },
+  {
+    "id": "mixed-20",
+    "text": "لطفاً electricity bill من رو پرداخت کن.",
+    "language": "mixed",
+    "expected": {
+      "status": "unsupported",
+      "goal": null
+    },
+    "first_status": "unsupported",
+    "observed": {
+      "status": "unsupported",
+      "goal": null
+    },
+    "goals": [],
+    "logic": [],
+    "exact": true,
+    "intents": [
+      "unsupported"
+    ],
+    "issues": [],
+    "model": {
+      "latency_ms": 973.85,
+      "input_tokens": 2151,
+      "output_tokens": 61
+    }
+  }
+]

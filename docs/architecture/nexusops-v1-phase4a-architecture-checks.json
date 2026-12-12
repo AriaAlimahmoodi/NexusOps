@@ -1,0 +1,34 @@
+{
+  "phase": "4A",
+  "selected_model": "groq/qwen/qwen3.8-27b",
+  "local_identity": {
+    "storage": "temporary application SQLite",
+    "data": "existing synthetic academic_path record via the authorized Phase 3 reader",
+    "provider_calls": 0,
+    "cases": [
+      {"test": "entitled owner with exact composite episode identity", "expected": "resolved", "observed": "resolved"},
+      {"test": "different owner with same composite episode identity", "expected": "unauthorized", "observed": "unauthorized"}
+    ]
+  },
+  "catalog": {
+    "resolved_program": "iran_national_computer_engineering_bsc",
+    "resolved_course": "CSE-112",
+    "wrong_program_matched": false
+  },
+  "phase3": {
+    "integrated_cases_passed": 105,
+    "independent_requests": 95,
+    "same_alias_targets_mapping_hashes_and_counts": 5
+  },
+  "workflows": [
+    {"id": "4LrG7V023b4xNeHH", "version": "78c0838e-5c6b-4e7e-9423-434e134adfbe", "active_version": null},
+    {"id": "tful5Cg4acuqsUTJ", "version": "22ad585d-4d99-423e-bf53-20912ac67ad7", "active_version": "22ad585d-4d99-423e-bf53-20912ac67ad7"}
+  ],
+  "runtime": {
+    "ui_container": "09c4dbc9ef27",
+    "mcp_container": "c7e024af8a8c",
+    "n8n_container": "e716995917fd",
+    "ui_configured_path_matches_active_production_post_webhook": true
+  },
+  "regression": {"passed": 329, "failed": 0, "skipped": 0}
+}

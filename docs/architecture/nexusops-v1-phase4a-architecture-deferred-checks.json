@@ -1,0 +1,138 @@
+[
+  {
+    "id": "dev-metric",
+    "text": "Analyze documented content alignment using curriculum skill evidence.",
+    "expected": {
+      "status": "deferred",
+      "goal": {
+        "dataset": "course_skill_evidence",
+        "operation": "metric",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [
+          "documented_content_alignment"
+        ],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "first_status": "deferred",
+    "observed": {
+      "status": "deferred",
+      "goal": {
+        "dataset": "course_skill_evidence",
+        "operation": "metric",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [
+          "documented_content_alignment"
+        ],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "course_skill_evidence",
+        "operation": "metric",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [
+          "documented_content_alignment"
+        ],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": true,
+    "intents": [
+      "analysis"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 4998.81,
+      "input_tokens": 2151,
+      "output_tokens": 130
+    }
+  },
+  {
+    "id": "dev-relationship",
+    "text": "Relate national syllabus skill witnesses to their catalog memberships.",
+    "expected": {
+      "status": "deferred",
+      "goal": {
+        "dataset": "course_skill_evidence",
+        "operation": "relationship",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": "course_witness",
+        "entities": []
+      }
+    },
+    "first_status": "deferred",
+    "observed": {
+      "status": "deferred",
+      "goal": {
+        "dataset": "course_skill_evidence",
+        "operation": "relationship",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": "course_witness",
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "course_skill_evidence",
+        "operation": "relationship",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": "course_witness",
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "exact": true,
+    "intents": [
+      "analysis"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 1132.25,
+      "input_tokens": 2153,
+      "output_tokens": 153
+    }
+  }
+]

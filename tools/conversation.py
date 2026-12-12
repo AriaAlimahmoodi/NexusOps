@@ -1,13 +1,14 @@
 """Source-level conversational interface. Instances belong to a trusted caller's session."""
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
-from tools.conversation_semantics import SemanticRequest, ground_entities, explicit_reference, operational_entity_source, posting_count_plan
+from tools.conversation_semantics import SemanticRequest, explicit_reference, resolve_goal
 import re
 import unicodedata
 from uuid import uuid4
 
 from tools.analytical_access import AnalyticalAccess, ReadRequest, ReadResult
 from tools.dataset_registry import get_operational_alias
+from tools.conversation_identity import StudentIdentityAccess, StudentIdentityResult
 from tools.conversation_memory import ConversationOwners, PreferenceMemory, STYLES
 from tools.conversation_gateway import Classification, ModelGateway
 
@@ -92,8 +93,9 @@ class DialogueState:
 
 class Conversation:
     def __init__(self, authorized_gateway: ModelGateway | None = None, access: AnalyticalAccess | None = None,
-                 clock=lambda: datetime.now(timezone.utc)):
+                 clock=lambda: datetime.now(timezone.utc), *, identity_access: StudentIdentityAccess | None = None):
         self.clock = clock
+        self.identity_access = identity_access
         self.memory: PreferenceMemory | None = None
         self.access = access
         self.gateway = authorized_gateway
@@ -106,6 +108,12 @@ class Conversation:
         instance = cls(**services)
         instance.memory = memory
         return instance
+
+    def resolve_student_identity(self, person_id: str, episode_id: str | None = None) -> StudentIdentityResult:
+        """Handle protected opaque identifiers locally for an authenticated session."""
+        if self.memory is None or self.identity_access is None:
+            return StudentIdentityResult("unauthorized")
+        return self.identity_access.resolve(self.memory.authenticated_owner, person_id, episode_id)
 
     def _memory_control(self, key: str, message: Message):
         operations = {"enable memory": "enable", "فعال کردن حافظه": "enable",
@@ -179,25 +187,46 @@ class Conversation:
             from tools.dataset_registry import get_operational_contract
             classification = get_operational_contract(turn.handoff.dataset)["classification"]
             semantic = replace(semantic, classification=classification)
-        elif turn.model_call and set(semantic.intents) & {"analysis", "count", "rank", "compare"}:
-            from tools.dataset_registry import get_operational_contract
-            from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID
-            from tools.semantic_relationships import CATALOG
-            # Only resolve against an explicitly named logical operational source.
-            names = [name for name in (IRAN_CE_POSTINGS_ID, CATALOG) if name in raw.split()]
-            inferred = operational_entity_source(turn.message.normalized) if not names and self.access is not None else None
-            if len(names) == 1 or inferred:
-                dataset, field = inferred or (names[0], None)
-                grounded = ground_entities(semantic.proposed_entities, dataset, self.access, field=field)
-                semantic = replace(semantic, dataset=dataset, grounded_entities=grounded,
-                                   classification=get_operational_contract(dataset)["classification"])
-        if semantic.scope == "operational" and not turn.handoff:
-            plan = posting_count_plan(turn.message.normalized, turn.model_call, semantic.grounded_entities, now)
-            if plan is not None:
-                turn = replace(turn, status="ready", handoff=plan, response=(
-                    "درخواست شمارش آماده است." if turn.message.language == "fa" else "Count request prepared."))
-                metric = () if any(f.operator.value == "neq" for f in plan.filters) else (("demand_count", "1.0.0"),)
-                semantic = replace(semantic, status=turn.status, filters=plan.filters, metric_versions=metric)
+        if turn.model_call and turn.model_call.goals:
+            goals = tuple(resolve_goal(proposal, turn.message.original, now, self.access)
+                          for proposal in turn.model_call.goals)
+            analytical = {"analysis", "count", "rank", "compare", "forecast"}
+            covered_values = {item.get("value") for proposal in turn.model_call.goals
+                              for item in proposal.get("filters", ()) if isinstance(item, dict)
+                              and isinstance(item.get("value"), str)} if all(
+                                  isinstance(proposal.get("filters", []), list) for proposal in turn.model_call.goals
+                              ) else set()
+            covered_periods = {proposal.get("date_span") for proposal in turn.model_call.goals
+                               if isinstance(proposal.get("date_span"), str)}
+            consistent = ({goal.intent for goal in goals} == analytical.intersection(semantic.intents)
+                          and set(turn.model_call.entities) <= covered_values
+                          and set(turn.model_call.periods) <= covered_periods)
+            semantic = replace(semantic, resolved_goals=goals)
+            if consistent and len(goals) == 1:
+                goal, = goals
+                if goal.status == "ready":
+                    answer = ("درخواست آماده است." if turn.message.language == "fa" else "Request prepared.")
+                    turn = replace(turn, status="ready", handoff=goal.read, response=answer)
+                elif goal.status == "deferred":
+                    turn = replace(turn, status="deferred", response=(
+                        "درخواست شناسایی شد؛ اجرای آن به مرحله بعد موکول شده است." if turn.message.language == "fa"
+                        else "Request understood. Execution is deferred."))
+                elif goal.status == "unauthorized":
+                    turn = replace(turn, status="unauthorized", response=(
+                        "دسترسی مجاز نیست." if turn.message.language == "fa" else "This request requires authorization."))
+                semantic = replace(semantic, status=turn.status, dataset=goal.dataset,
+                                   classification=goal.classification, scope=goal.scope, filters=goal.read.filters if goal.read else (),
+                                   grounded_entities=goal.entities, metric_versions=goal.metrics, periods=goal.periods)
+            elif not consistent:
+                turn = replace(turn, status="needs_clarification", response=(
+                    "لطفاً هدف و محدودیت هر درخواست را مشخص کنید." if turn.message.language == "fa" else
+                    "Which operation and constraints belong to each request?"))
+                semantic = replace(semantic, status=turn.status)
+            elif all(goal.status in {"ready", "deferred"} for goal in goals):
+                status = "ready" if all(goal.status == "ready" for goal in goals) else "deferred"
+                turn = replace(turn, status=status, response=(
+                    "درخواست‌ها تفسیر شدند." if turn.message.language == "fa" else "The analytical requests are prepared."))
+                semantic = replace(semantic, status=status)
         return replace(turn, semantic=semantic)
 
     def _respond(self, raw: str) -> Turn:
@@ -233,7 +262,8 @@ class Conversation:
         # Identity-specific data access requires a separate authorized local boundary.
         # Explicitly labeled identifiers must never be included in an external prompt.
         if re.search(r"(?<!\w)(?:person[_ -]id|student[_ -]id|degree[_ -]episode[_ -]id|"
-                     r"episode[_ -]id|شناسه دانشجو|شماره دانشجویی|شناسه دوره تحصیلی)(?!\w)", key):
+                     r"episode[_ -]id|شناسه دانشجو|شماره دانشجویی|شناسه دوره تحصیلی)(?!\w)|"
+                     r"(?<!\w)(?:st|stu|person|episode)[_-][a-z0-9_-]*[0-9][a-z0-9_-]*(?!\w)", key):
             return Turn(self.conversation_id, message, "analysis", "unauthorized",
                         "دسترسی به شناسه‌های شخصی فعال نیست." if message.language == "fa" else
                         "Lookup by personal identifier requires authorized access.")

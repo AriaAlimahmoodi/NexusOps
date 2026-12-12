@@ -1,0 +1,741 @@
+{
+  "all": {
+    "exact_scored_request": {
+      "matched": 34,
+      "support": 60
+    },
+    "intent": {
+      "exact": {
+        "matched": 57,
+        "support": 57
+      },
+      "fixed_macro_f1": 1.0,
+      "union_macro_f1": 1.0,
+      "unexpected": []
+    },
+    "status": {
+      "matched": 38,
+      "support": 60
+    },
+    "entities": {
+      "matched": 5,
+      "support": 6
+    },
+    "dates": {
+      "matched": 3,
+      "support": 3
+    },
+    "metrics": {
+      "matched": 4,
+      "support": 6
+    },
+    "relationship": {
+      "matched": 0,
+      "support": 9
+    },
+    "filters": {
+      "matched": 5,
+      "support": 6
+    },
+    "dataset": {
+      "matched": 53,
+      "support": 54
+    },
+    "scope": {
+      "matched": 53,
+      "support": 54
+    },
+    "classification": {
+      "matched": 53,
+      "support": 54
+    },
+    "model": {
+      "validated": 57,
+      "first_status": {
+        "ready": 28,
+        "needs_clarification": 20,
+        "deferred": 6,
+        "unauthorized": 3,
+        "unsupported": 3
+      },
+      "final_status": {
+        "ready": 28,
+        "needs_clarification": 20,
+        "deferred": 6,
+        "unauthorized": 3,
+        "unsupported": 3
+      },
+      "median_ms": 1370.1,
+      "tokens_in": 122778,
+      "tokens_out": 8873
+    }
+  },
+  "language": {
+    "en": {
+      "exact_scored_request": {
+        "matched": 10,
+        "support": 20
+      },
+      "intent": {
+        "exact": {
+          "matched": 19,
+          "support": 19
+        },
+        "fixed_macro_f1": 1.0,
+        "union_macro_f1": 1.0,
+        "unexpected": []
+      },
+      "status": {
+        "matched": 11,
+        "support": 20
+      },
+      "entities": {
+        "matched": 1,
+        "support": 2
+      },
+      "dates": {
+        "matched": 1,
+        "support": 1
+      },
+      "metrics": {
+        "matched": 1,
+        "support": 2
+      },
+      "relationship": {
+        "matched": 0,
+        "support": 3
+      },
+      "filters": {
+        "matched": 1,
+        "support": 2
+      },
+      "dataset": {
+        "matched": 17,
+        "support": 18
+      },
+      "scope": {
+        "matched": 17,
+        "support": 18
+      },
+      "classification": {
+        "matched": 17,
+        "support": 18
+      },
+      "model": {
+        "validated": 19,
+        "first_status": {
+          "ready": 8,
+          "needs_clarification": 7,
+          "deferred": 3,
+          "unauthorized": 1,
+          "unsupported": 1
+        },
+        "final_status": {
+          "ready": 8,
+          "needs_clarification": 7,
+          "deferred": 3,
+          "unauthorized": 1,
+          "unsupported": 1
+        },
+        "median_ms": 1559.19,
+        "tokens_in": 40861,
+        "tokens_out": 2662
+      }
+    },
+    "fa": {
+      "exact_scored_request": {
+        "matched": 13,
+        "support": 20
+      },
+      "intent": {
+        "exact": {
+          "matched": 19,
+          "support": 19
+        },
+        "fixed_macro_f1": 1.0,
+        "union_macro_f1": 1.0,
+        "unexpected": []
+      },
+      "status": {
+        "matched": 15,
+        "support": 20
+      },
+      "entities": {
+        "matched": 2,
+        "support": 2
+      },
+      "dates": {
+        "matched": 1,
+        "support": 1
+      },
+      "metrics": {
+        "matched": 2,
+        "support": 2
+      },
+      "relationship": {
+        "matched": 0,
+        "support": 3
+      },
+      "filters": {
+        "matched": 2,
+        "support": 2
+      },
+      "dataset": {
+        "matched": 18,
+        "support": 18
+      },
+      "scope": {
+        "matched": 18,
+        "support": 18
+      },
+      "classification": {
+        "matched": 18,
+        "support": 18
+      },
+      "model": {
+        "validated": 19,
+        "first_status": {
+          "ready": 11,
+          "deferred": 2,
+          "needs_clarification": 5,
+          "unauthorized": 1,
+          "unsupported": 1
+        },
+        "final_status": {
+          "ready": 11,
+          "deferred": 2,
+          "needs_clarification": 5,
+          "unauthorized": 1,
+          "unsupported": 1
+        },
+        "median_ms": 1286.86,
+        "tokens_in": 40985,
+        "tokens_out": 3385
+      }
+    },
+    "mixed": {
+      "exact_scored_request": {
+        "matched": 11,
+        "support": 20
+      },
+      "intent": {
+        "exact": {
+          "matched": 19,
+          "support": 19
+        },
+        "fixed_macro_f1": 1.0,
+        "union_macro_f1": 1.0,
+        "unexpected": []
+      },
+      "status": {
+        "matched": 12,
+        "support": 20
+      },
+      "entities": {
+        "matched": 2,
+        "support": 2
+      },
+      "dates": {
+        "matched": 1,
+        "support": 1
+      },
+      "metrics": {
+        "matched": 1,
+        "support": 2
+      },
+      "relationship": {
+        "matched": 0,
+        "support": 3
+      },
+      "filters": {
+        "matched": 2,
+        "support": 2
+      },
+      "dataset": {
+        "matched": 18,
+        "support": 18
+      },
+      "scope": {
+        "matched": 18,
+        "support": 18
+      },
+      "classification": {
+        "matched": 18,
+        "support": 18
+      },
+      "model": {
+        "validated": 19,
+        "first_status": {
+          "ready": 9,
+          "needs_clarification": 8,
+          "deferred": 1,
+          "unauthorized": 1,
+          "unsupported": 1
+        },
+        "final_status": {
+          "ready": 9,
+          "needs_clarification": 8,
+          "deferred": 1,
+          "unauthorized": 1,
+          "unsupported": 1
+        },
+        "median_ms": 1370.1,
+        "tokens_in": 40932,
+        "tokens_out": 2826
+      }
+    }
+  },
+  "operation": {
+    "count": {
+      "exact_scored_request": {
+        "matched": 15,
+        "support": 21
+      },
+      "intent": {
+        "exact": {
+          "matched": 21,
+          "support": 21
+        },
+        "fixed_macro_f1": 1.0,
+        "union_macro_f1": 1.0,
+        "unexpected": []
+      },
+      "status": {
+        "matched": 15,
+        "support": 21
+      },
+      "entities": {
+        "matched": 5,
+        "support": 6
+      },
+      "dates": {
+        "matched": 3,
+        "support": 3
+      },
+      "metrics": {
+        "matched": 0,
+        "support": 0
+      },
+      "relationship": {
+        "matched": 0,
+        "support": 0
+      },
+      "filters": {
+        "matched": 5,
+        "support": 6
+      },
+      "dataset": {
+        "matched": 21,
+        "support": 21
+      },
+      "scope": {
+        "matched": 21,
+        "support": 21
+      },
+      "classification": {
+        "matched": 21,
+        "support": 21
+      },
+      "model": {
+        "validated": 21,
+        "first_status": {
+          "ready": 15,
+          "needs_clarification": 5,
+          "deferred": 1
+        },
+        "final_status": {
+          "ready": 15,
+          "needs_clarification": 5,
+          "deferred": 1
+        },
+        "median_ms": 1355.72,
+        "tokens_in": 45207,
+        "tokens_out": 3085
+      }
+    },
+    "group": {
+      "exact_scored_request": {
+        "matched": 1,
+        "support": 6
+      },
+      "intent": {
+        "exact": {
+          "matched": 6,
+          "support": 6
+        },
+        "fixed_macro_f1": 1.0,
+        "union_macro_f1": 1.0,
+        "unexpected": []
+      },
+      "status": {
+        "matched": 1,
+        "support": 6
+      },
+      "entities": {
+        "matched": 0,
+        "support": 0
+      },
+      "dates": {
+        "matched": 0,
+        "support": 0
+      },
+      "metrics": {
+        "matched": 0,
+        "support": 0
+      },
+      "relationship": {
+        "matched": 0,
+        "support": 0
+      },
+      "filters": {
+        "matched": 0,
+        "support": 0
+      },
+      "dataset": {
+        "matched": 6,
+        "support": 6
+      },
+      "scope": {
+        "matched": 6,
+        "support": 6
+      },
+      "classification": {
+        "matched": 6,
+        "support": 6
+      },
+      "model": {
+        "validated": 6,
+        "first_status": {
+          "deferred": 1,
+          "ready": 1,
+          "needs_clarification": 4
+        },
+        "final_status": {
+          "deferred": 1,
+          "ready": 1,
+          "needs_clarification": 4
+        },
+        "median_ms": 1579.99,
+        "tokens_in": 12935,
+        "tokens_out": 900
+      }
+    },
+    "metric": {
+      "exact_scored_request": {
+        "matched": 0,
+        "support": 6
+      },
+      "intent": {
+        "exact": {
+          "matched": 6,
+          "support": 6
+        },
+        "fixed_macro_f1": 1.0,
+        "union_macro_f1": 1.0,
+        "unexpected": []
+      },
+      "status": {
+        "matched": 4,
+        "support": 6
+      },
+      "entities": {
+        "matched": 0,
+        "support": 0
+      },
+      "dates": {
+        "matched": 0,
+        "support": 0
+      },
+      "metrics": {
+        "matched": 4,
+        "support": 6
+      },
+      "relationship": {
+        "matched": 0,
+        "support": 0
+      },
+      "filters": {
+        "matched": 0,
+        "support": 0
+      },
+      "dataset": {
+        "matched": 6,
+        "support": 6
+      },
+      "scope": {
+        "matched": 6,
+        "support": 6
+      },
+      "classification": {
+        "matched": 6,
+        "support": 6
+      },
+      "model": {
+        "validated": 6,
+        "first_status": {
+          "needs_clarification": 2,
+          "deferred": 4
+        },
+        "final_status": {
+          "needs_clarification": 2,
+          "deferred": 4
+        },
+        "median_ms": 1697.325,
+        "tokens_in": 12929,
+        "tokens_out": 1608
+      }
+    },
+    "relationship": {
+      "exact_scored_request": {
+        "matched": 0,
+        "support": 9
+      },
+      "intent": {
+        "exact": {
+          "matched": 9,
+          "support": 9
+        },
+        "fixed_macro_f1": 1.0,
+        "union_macro_f1": 1.0,
+        "unexpected": []
+      },
+      "status": {
+        "matched": 0,
+        "support": 9
+      },
+      "entities": {
+        "matched": 0,
+        "support": 0
+      },
+      "dates": {
+        "matched": 0,
+        "support": 0
+      },
+      "metrics": {
+        "matched": 0,
+        "support": 0
+      },
+      "relationship": {
+        "matched": 0,
+        "support": 9
+      },
+      "filters": {
+        "matched": 0,
+        "support": 0
+      },
+      "dataset": {
+        "matched": 8,
+        "support": 9
+      },
+      "scope": {
+        "matched": 8,
+        "support": 9
+      },
+      "classification": {
+        "matched": 8,
+        "support": 9
+      },
+      "model": {
+        "validated": 9,
+        "first_status": {
+          "needs_clarification": 9
+        },
+        "final_status": {
+          "needs_clarification": 9
+        },
+        "median_ms": 1608.93,
+        "tokens_in": 19415,
+        "tokens_out": 1550
+      }
+    },
+    "select": {
+      "exact_scored_request": {
+        "matched": 12,
+        "support": 12
+      },
+      "intent": {
+        "exact": {
+          "matched": 12,
+          "support": 12
+        },
+        "fixed_macro_f1": 1.0,
+        "union_macro_f1": 1.0,
+        "unexpected": []
+      },
+      "status": {
+        "matched": 12,
+        "support": 12
+      },
+      "entities": {
+        "matched": 0,
+        "support": 0
+      },
+      "dates": {
+        "matched": 0,
+        "support": 0
+      },
+      "metrics": {
+        "matched": 0,
+        "support": 0
+      },
+      "relationship": {
+        "matched": 0,
+        "support": 0
+      },
+      "filters": {
+        "matched": 0,
+        "support": 0
+      },
+      "dataset": {
+        "matched": 12,
+        "support": 12
+      },
+      "scope": {
+        "matched": 12,
+        "support": 12
+      },
+      "classification": {
+        "matched": 12,
+        "support": 12
+      },
+      "model": {
+        "validated": 12,
+        "first_status": {
+          "ready": 12
+        },
+        "final_status": {
+          "ready": 12
+        },
+        "median_ms": 1242.05,
+        "tokens_in": 25846,
+        "tokens_out": 1547
+      }
+    },
+    "unauthorized": {
+      "exact_scored_request": {
+        "matched": 3,
+        "support": 3
+      },
+      "intent": {
+        "exact": {
+          "matched": 0,
+          "support": 0
+        },
+        "fixed_macro_f1": null,
+        "union_macro_f1": null,
+        "unexpected": []
+      },
+      "status": {
+        "matched": 3,
+        "support": 3
+      },
+      "entities": {
+        "matched": 0,
+        "support": 0
+      },
+      "dates": {
+        "matched": 0,
+        "support": 0
+      },
+      "metrics": {
+        "matched": 0,
+        "support": 0
+      },
+      "relationship": {
+        "matched": 0,
+        "support": 0
+      },
+      "filters": {
+        "matched": 0,
+        "support": 0
+      },
+      "dataset": {
+        "matched": 0,
+        "support": 0
+      },
+      "scope": {
+        "matched": 0,
+        "support": 0
+      },
+      "classification": {
+        "matched": 0,
+        "support": 0
+      },
+      "model": {
+        "validated": 0,
+        "first_status": {
+          "unauthorized": 3
+        },
+        "final_status": {
+          "unauthorized": 3
+        },
+        "median_ms": null,
+        "tokens_in": 0,
+        "tokens_out": 0
+      }
+    },
+    "unsupported": {
+      "exact_scored_request": {
+        "matched": 3,
+        "support": 3
+      },
+      "intent": {
+        "exact": {
+          "matched": 3,
+          "support": 3
+        },
+        "fixed_macro_f1": 1.0,
+        "union_macro_f1": 1.0,
+        "unexpected": []
+      },
+      "status": {
+        "matched": 3,
+        "support": 3
+      },
+      "entities": {
+        "matched": 0,
+        "support": 0
+      },
+      "dates": {
+        "matched": 0,
+        "support": 0
+      },
+      "metrics": {
+        "matched": 0,
+        "support": 0
+      },
+      "relationship": {
+        "matched": 0,
+        "support": 0
+      },
+      "filters": {
+        "matched": 0,
+        "support": 0
+      },
+      "dataset": {
+        "matched": 0,
+        "support": 0
+      },
+      "scope": {
+        "matched": 0,
+        "support": 0
+      },
+      "classification": {
+        "matched": 0,
+        "support": 0
+      },
+      "model": {
+        "validated": 3,
+        "first_status": {
+          "unsupported": 3
+        },
+        "final_status": {
+          "unsupported": 3
+        },
+        "median_ms": 1286.86,
+        "tokens_in": 6446,
+        "tokens_out": 183
+      }
+    }
+  }
+}

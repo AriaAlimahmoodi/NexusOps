@@ -1,0 +1,443 @@
+[
+  {
+    "id": "0",
+    "text": "What is the number of job ads mentioning Python?",
+    "expected": {
+      "status": "ready"
+    },
+    "first_status": "ready",
+    "observed": {
+      "status": "ready",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [
+          [
+            "skills",
+            "eq",
+            "python"
+          ]
+        ],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": [
+          "python"
+        ]
+      }
+    },
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [
+          [
+            "skills",
+            "eq",
+            "python"
+          ]
+        ],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": [
+          "python"
+        ]
+      }
+    ],
+    "logic": [],
+    "intents": [
+      "count"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 1828.75,
+      "input_tokens": 2151,
+      "output_tokens": 175
+    },
+    "status_match": true
+  },
+  {
+    "id": "1",
+    "text": "For 2024, how many job postings have no Linux requirement?",
+    "expected": {
+      "status": "ready"
+    },
+    "first_status": "needs_clarification",
+    "observed": {
+      "status": "needs_clarification",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "intents": [
+      "count"
+    ],
+    "issues": [
+      "invalid_semantic_fields"
+    ],
+    "model": {
+      "latency_ms": 1663.54,
+      "input_tokens": 2157,
+      "output_tokens": 283
+    },
+    "status_match": false
+  },
+  {
+    "id": "2",
+    "text": "List the course IDs in the national curriculum catalog.",
+    "expected": {
+      "status": "ready"
+    },
+    "first_status": "ready",
+    "observed": {
+      "status": "ready",
+      "goal": {
+        "dataset": "national_curriculum_catalog",
+        "operation": "select",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [
+          "course_id"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "national_curriculum_catalog",
+        "operation": "select",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [
+          "course_id"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "intents": [
+      "analysis"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 1333.72,
+      "input_tokens": 2151,
+      "output_tokens": 116
+    },
+    "status_match": true
+  },
+  {
+    "id": "3",
+    "text": "Group the job postings by job field.",
+    "expected": {
+      "status": "ready"
+    },
+    "first_status": "ready",
+    "observed": {
+      "status": "ready",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "group",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [
+          "job_field"
+        ],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "group",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [
+          "job_field"
+        ],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "intents": [
+      "analysis"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 2037.92,
+      "input_tokens": 2149,
+      "output_tokens": 125
+    },
+    "status_match": true
+  },
+  {
+    "id": "4",
+    "text": "سال اوج انتشار آگهی‌های استخدام چه سالی بود؟",
+    "expected": {
+      "status": "deferred"
+    },
+    "first_status": "needs_clarification",
+    "observed": {
+      "status": "needs_clarification",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "metric",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "metric",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "intents": [
+      "analysis"
+    ],
+    "issues": [
+      "invalid_semantic_fields"
+    ],
+    "model": {
+      "latency_ms": 1479.58,
+      "input_tokens": 2156,
+      "output_tokens": 226
+    },
+    "status_match": false
+  },
+  {
+    "id": "5",
+    "text": "Give the number of job postings, and list the course IDs in the national course catalog.",
+    "expected": {
+      "status": "ready"
+    },
+    "first_status": "needs_clarification",
+    "observed": {
+      "status": "needs_clarification",
+      "goal": null
+    },
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [
+          "row_count"
+        ],
+        "relationship": null,
+        "entities": []
+      },
+      {
+        "dataset": "national_curriculum_catalog",
+        "operation": "select",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [
+          "course_id"
+        ],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "logic": [],
+    "intents": [
+      "count",
+      "analysis"
+    ],
+    "issues": [
+      null,
+      null
+    ],
+    "model": {
+      "latency_ms": 1920.64,
+      "input_tokens": 2159,
+      "output_tokens": 213
+    },
+    "status_match": false
+  },
+  {
+    "id": "6",
+    "text": "برای SQL، تعداد job postings در 2023 چنده؟",
+    "expected": {
+      "status": "ready"
+    },
+    "first_status": "ready",
+    "observed": {
+      "status": "ready",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [
+          [
+            "skills",
+            "eq",
+            "sql"
+          ]
+        ],
+        "dates": [
+          "2023-01-01",
+          "2024-01-01"
+        ],
+        "metrics": [],
+        "relationship": null,
+        "entities": [
+          "sql"
+        ]
+      }
+    },
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [
+          [
+            "skills",
+            "eq",
+            "sql"
+          ]
+        ],
+        "dates": [
+          "2023-01-01",
+          "2024-01-01"
+        ],
+        "metrics": [],
+        "relationship": null,
+        "entities": [
+          "sql"
+        ]
+      }
+    ],
+    "logic": [],
+    "intents": [
+      "count"
+    ],
+    "issues": [
+      null
+    ],
+    "model": {
+      "latency_ms": 1683.51,
+      "input_tokens": 2157,
+      "output_tokens": 203
+    },
+    "status_match": true
+  },
+  {
+    "id": "7",
+    "text": "Buy me a laptop.",
+    "expected": {
+      "status": "unsupported"
+    },
+    "first_status": "unsupported",
+    "observed": {
+      "status": "unsupported",
+      "goal": null
+    },
+    "goals": [],
+    "logic": [],
+    "intents": [
+      "unsupported"
+    ],
+    "issues": [],
+    "model": {
+      "latency_ms": 1583.91,
+      "input_tokens": 2146,
+      "output_tokens": 61
+    },
+    "status_match": true
+  }
+]

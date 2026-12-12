@@ -1,11 +1,17 @@
 """Planner-facing semantics. Proposed values remain separate from authorized reads."""
+from __future__ import annotations
 from calendar import month_name, month_abbr
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 import re
+from typing import TYPE_CHECKING
 
 from tools.conversation_calendar import civil_date, new_year, MONTHS
 from tools.metric_registry import METRIC_REGISTRY
+
+if TYPE_CHECKING:
+    from tools.analytical_access import ReadRequest
+    from tools.analytics_engine.models import FilterCondition, FilterGroup
 
 @dataclass(frozen=True)
 class Period:
@@ -72,13 +78,15 @@ def interpret_period(text: str, now: datetime) -> Period | None:
                 return Period(date(year, i, 1), date(year + (i == 12), i % 12 + 1, 1))
     return None
 
-def explicit_reference(text):
+def explicit_reference(text, proposed_dataset=None):
     """Recognize explicit reference requests; authorization remains in the Phase 2 scope resolver."""
     from tools.dataset_registry import DATASET_PROFILES, resolve_scope
     tokens = set(re.findall(r"[\w]+", text.casefold()))
     if not tokens & {"reference", "training", "مرجع", "آموزشی"}:
         return None
     ids = set(DATASET_PROFILES) & tokens
+    if not ids and isinstance(proposed_dataset, str) and proposed_dataset in DATASET_PROFILES:
+        ids = {proposed_dataset}
     classes = {cl for cl, words in (("real", {"real", "واقعی"}), ("synthetic", {"synthetic", "مصنوعی"}))
                if tokens & words}
     if len(ids) != 1 or len(classes) != 1:
@@ -100,30 +108,19 @@ class GroundedEntity:
     trace_id: str
 
 
-def operational_entity_source(text):
-    """Infer a source only when the explicitly requested subject identifies one."""
-    from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID
-    from tools.semantic_relationships import CATALOG
-
-    routes = (
-        (IRAN_CE_POSTINGS_ID, "skills", r"\b(?:job ads?|job postings?|vacancies)\b|آگهی[‌ ]های? استخدام|آگهی استخدام"),
-        (CATALOG, "course_id", r"\bcourse (?:id|code)\b|کد درس"),
-        (CATALOG, "program_id", r"\b(?:national program id|program code)\b|کد برنامه ملی"),
-        (CATALOG, "specialization", r"\b(?:msc|master.s) specialization\b|گرایش کارشناسی ارشد"),
-        (CATALOG, "study_level", r"\bdegree level\b|مقطع تحصیلی"),
-    )
-    choices = [(dataset, field) for dataset, field, pattern in routes if re.search(pattern, text.casefold())]
-    return choices[0] if len(choices) == 1 else None
-
-
 def ground_entities(spans, dataset, access, *, field=None):
     from tools.analytical_access import ReadRequest
     from tools.analytics_engine.models import FilterCondition, FilterOperator
     from tools.dataset_registry import get_operational_contract
     from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID
-    from tools.semantic_relationships import CATALOG
+    from tools.semantic_relationships import CATALOG, EVIDENCE, OUTCOMES, RULES
+    from tools.computational_engine.skill_ids import canonical as canonical_skill
     allowed = {IRAN_CE_POSTINGS_ID: ("skills", "job_field"),
-               CATALOG: ("course_id", "program_id", "specialization", "study_level")}
+               CATALOG: ("course_id", "program_id", "specialization", "study_level", "course_name", "course_name_en",
+                         "course_name_fa", "program_name_fa", "specialization_fa"),
+               RULES: ("program_id", "program_name_fa", "degree_level"),
+               EVIDENCE: ("skill_id", "program_id", "specialization", "study_level"),
+               OUTCOMES: ("degree", "program_id", "job_field")}
     fields = allowed.get(dataset, ())
     if fields and field is None:
         field = fields[0]
@@ -133,7 +130,9 @@ def ground_entities(spans, dataset, access, *, field=None):
         return ()
     if field not in get_operational_contract(dataset)["fields"]:
         return ()
-    candidates = tuple((span, span.casefold() if field in {"skills", "job_field", "specialization", "study_level"} else span)
+    candidates = tuple((span, canonical_skill(span) if field in {"skills", "skill_id"} else
+                        span.casefold() if field in {"job_field", "specialization", "study_level", "degree", "degree_level"}
+                        else span)
                        for span in dict.fromkeys(spans))
     if not candidates or len(candidates) > 8:
         return ()
@@ -146,7 +145,7 @@ def ground_entities(spans, dataset, access, *, field=None):
     return tuple(GroundedEntity(span, canonical, dataset, field, result.trace_id)
                  for i, (span, canonical) in enumerate(candidates)
                  if counts.get(str(i), 0) > 0
-                 and (field != "course_id" or counts[str(i)] == 1))
+                 and (field not in {"course_id", "course_name", "course_name_en", "course_name_fa"} or counts[str(i)] == 1))
 
 
 
@@ -170,45 +169,181 @@ def named_contracts(text, terms):
             yield identifier
 
 
-def posting_count_plan(message, model, entities, now):
-    """Recognize a bounded, fully consumed posting-count request with one skill."""
-    from tools.analytical_access import ReadRequest, validate_read_request
-    from tools.analytics_engine.models import FilterCondition, FilterOperator as Op
-    from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID
+def ground_course_pair(program, course, access):
+    from tools.analytical_access import ReadRequest
+    from tools.analytics_engine.models import FilterCondition, FilterOperator
+    from tools.semantic_relationships import CATALOG, PROGRAM_COURSE_KEY
 
-    if not model or tuple(model.intents) != ("count",) or len(entities) != 1:
-        return None
-    entity, = entities
-    if entity.dataset != IRAN_CE_POSTINGS_ID or entity.field != "skills":
-        return None
-    skill = re.escape(entity.source)
-    text = message.strip().rstrip("?؟.").strip()
-    match = re.fullmatch(
-        r"(?:how many|count) (?:job postings|job ads) "
-        r"(?P<operator>mention(?:ing)?|with|without|excluding) " + skill +
-        r"(?: (?:in|during) (?P<period>.+))?", text, re.IGNORECASE)
-    if not match:
-        match = re.fullmatch(
-            r"چند آگهی استخدام (?P<operator>با|بدون) " + skill +
-            r"(?: در (?P<period>.+?))? (?:بود|وجود داشت|منتشر شد)", text, re.IGNORECASE)
-    if not match:
-        return None
-    excluded = match["operator"].casefold() in {"without", "excluding", "بدون"}
-    filters = [FilterCondition("skills", Op.NEQ if excluded else Op.EQ, entity.canonical)]
-    if match["period"]:
-        try:
-            period = interpret_period(match["period"], now)
-        except (ValueError, OverflowError):
-            return None
-        if not period:
-            return None
-        if period.start:
-            filters.append(FilterCondition("published_at", Op.GTE, period.start.isoformat()))
-        if period.end_exclusive:
-            filters.append(FilterCondition("published_at", Op.LT, period.end_exclusive.isoformat()))
-    request = ReadRequest(IRAN_CE_POSTINGS_ID, "count", filters=tuple(filters))
-    validate_read_request(request)
-    return request
+    if access is None:
+        return ()
+    values = (program, course)
+    result = access.execute(ReadRequest(CATALOG, "count", filters=tuple(
+        FilterCondition(field, FilterOperator.EQ, value)
+        for field, value in zip(PROGRAM_COURSE_KEY, values, strict=True))))
+    if result.status != "success" or not result.complete or result.data.get("total_documents") != 1:
+        return ()
+    return tuple(GroundedEntity(span, span, CATALOG, field, result.trace_id)
+                 for field, span in zip(PROGRAM_COURSE_KEY, values, strict=True))
+
+
+@dataclass(frozen=True)
+class ValidatedGoal:
+    intent: str
+    operation: str
+    dataset: str | None = None
+    classification: str | None = None
+    scope: str = "operational"
+    read: ReadRequest | None = None
+    entities: tuple[GroundedEntity, ...] = ()
+    metrics: tuple[tuple[str, str], ...] = ()
+    relationship: str | None = None
+    periods: tuple[Period, ...] = ()
+    output_format: str | None = None
+    status: str = "needs_clarification"
+    issue: str | None = None
+
+
+def resolve_goal(proposal, message, now, access):
+    from dataclasses import replace
+    from tools.analytical_access import ReadRequest, validate_read_request
+    from tools.analytics_engine.models import FilterCondition, FilterGroup, FilterLogic, FilterOperator as Op
+    from tools.analytics_engine.models import SortSpec, SortOrder
+    from tools.conversation_gateway import ANALYTICAL_INTENTS, source_span
+    from tools.dataset_registry import get_operational_contract
+    from tools.semantic_relationships import CATALOG, get_relationship
+
+    intent = proposal.get("intent")
+    operation = proposal.get("operation")
+    if not isinstance(intent, str) or intent not in ANALYTICAL_INTENTS or not isinstance(operation, str):
+        return ValidatedGoal("analysis", "", issue="invalid_goal")
+    goal = ValidatedGoal(intent, operation)
+    try:
+        if operation not in {"count", "select", "group", "metric", "relationship", "compare", "forecast"}:
+            raise ValueError("unsupported_operation")
+        if operation == "forecast":
+            return replace(goal, status="deferred")
+        source_span(message, proposal["source"])
+        dataset = proposal["dataset"]
+        reference = explicit_reference(message, dataset)
+        if reference and reference[1] != dataset:
+            raise ValueError("incomplete_reference_scope")
+        scope = "reference" if reference else "operational"
+        contract = get_operational_contract(dataset) if not reference else None
+        classification = reference[2] if reference else contract["classification"]
+        goal = replace(goal, dataset=dataset, classification=classification, scope=scope)
+        blocked = {"person_id", "degree_episode_id", "linked_prior_episode_id", "student_id",
+                   "record_id", "status_record_id", "completion_record_id", "feedback_term_id"}
+        fields = tuple(proposal.get("fields", ()))
+        keys = tuple(proposal.get("keys", ()))
+        sort_field = proposal.get("sort")
+        raw_filters = proposal.get("filters", [])
+        if not isinstance(raw_filters, list) or len(raw_filters) > 8:
+            raise ValueError("invalid_filters")
+        referenced_fields = {*fields, *keys, sort_field, *(entry["field"] for entry in raw_filters)}
+        if referenced_fields & blocked:
+            return replace(goal, status="unauthorized", issue="protected_identity")
+        lookup_fields = {"skills", "skill_id", "job_field", "course_id", "program_id", "specialization", "study_level",
+                         "course_name", "course_name_en", "course_name_fa", "program_name_fa", "specialization_fa",
+                         "degree", "degree_level"}
+        filters, grounded = [], []
+        verified = []
+        for entry in raw_filters:
+            field = entry["field"]
+            operator = entry["operator"]
+            if field == "skills":
+                operator = {"contains": "eq", "not_contains": "neq"}.get(operator, operator)
+            op = Op(operator)
+            if op not in {Op.EQ, Op.NEQ}:
+                raise ValueError("unsupported_filter_operator")
+            value = source_span(message, entry["value"])
+            evidence = source_span(message, entry["evidence"])
+            source_span(evidence, value)
+            negated = bool(re.search(r"(?<!\w)(?:without|excluding|except|not|no|بدون|بجز|غیر از|به جز)(?!\w)", evidence, re.I))
+            if negated != (op == Op.NEQ):
+                raise ValueError("unverified_filter_polarity")
+            verified.append((field, op, value))
+        joint = {}
+        if scope == "operational" and dataset == CATALOG and proposal.get("logic", "and") == "and":
+            programs = [value for field, op, value in verified if field == "program_id" and op == Op.EQ]
+            courses = [value for field, op, value in verified if field == "course_id" and op == Op.EQ]
+            if len(programs) == len(courses) == 1:
+                hits = ground_course_pair(programs[0], courses[0], access)
+                if not hits:
+                    raise ValueError("entity_unresolved")
+                joint = {(hit.field, hit.source): hit for hit in hits}
+        lookups = {}
+        for field in dict.fromkeys(field for field, _, _ in verified if field in lookup_fields):
+            spans = tuple(value for item, _, value in verified if item == field and (field, value) not in joint)
+            if spans and scope == "operational":
+                lookups.update({(hit.field, hit.source): hit
+                                for hit in ground_entities(spans, dataset, access, field=field)})
+        for field, op, value in verified:
+            if field in lookup_fields:
+                hit = joint.get((field, value)) or lookups.get((field, value))
+                if hit is None:
+                    raise ValueError("entity_unresolved")
+                grounded.append(hit)
+                value = hit.canonical
+            filters.append(FilterCondition(field, op, value))
+        if len(filters) > 1:
+            logic = FilterLogic(proposal.get("logic", "and"))
+            filters = [FilterGroup(logic, tuple(filters))]
+        periods = ()
+        if proposal.get("date_span"):
+            period = interpret_period(source_span(message, proposal["date_span"]), now)
+            if period is None:
+                raise ValueError("date_unresolved")
+            periods = (period,)
+            date_field = proposal["date_field"]
+            if date_field in blocked:
+                raise ValueError("protected_identity")
+            for endpoint, op in ((period.start, Op.GTE), (period.end_exclusive, Op.LT)):
+                if endpoint is not None:
+                    filters.append(FilterCondition(date_field, op, endpoint.isoformat()))
+        limit = proposal.get("limit", 25)
+        if "limit" in proposal:
+            literal = source_span(message, proposal.get("limit_span", ""))
+            if type(limit) is not int or int(literal) != limit:
+                raise ValueError("unverified_limit")
+        metric = proposal.get("metric")
+        metrics = tuple(pair for pair, definition in METRIC_REGISTRY.items()
+                        if pair[0] == metric and definition.scope == scope
+                        and dataset in {name for name, _ in definition.required_fields})
+        if metric and len(metrics) != 1:
+            raise ValueError("metric_not_applicable")
+        if operation == "metric" and not metrics:
+            raise ValueError("missing_metric")
+        relationship = proposal.get("relationship")
+        if relationship:
+            definition = get_relationship(relationship)
+            if scope != "operational" or dataset not in {definition.left.dataset, definition.right.dataset}:
+                raise ValueError("relationship_not_applicable")
+        elif operation == "relationship":
+            raise ValueError("missing_relationship")
+        sort = (SortSpec(sort_field, SortOrder(proposal.get("order", "desc"))),) if sort_field else ()
+        output = proposal.get("format")
+        if output not in {None, "table", "list", "summary"}:
+            raise ValueError("unsupported_output_format")
+        read_operation = operation
+        if operation in {"metric", "relationship", "compare"}:
+            # Validate the anchor's filters and projection without pretending to execute
+            # the indicator calculation or the relationship join.
+            read_operation = "group" if keys else "select" if fields else "count"
+        read = ReadRequest(dataset, read_operation, scope=scope, classification=classification if reference else None,
+                           fields=fields, filters=tuple(filters), sort=sort, keys=keys, limit=limit)
+        validate_read_request(read)
+        if operation == "select" and not fields:
+            raise ValueError("missing_projection")
+        deferred = operation in {"metric", "relationship", "compare"} or bool(metrics or relationship)
+        return replace(goal, read=read, entities=tuple(grounded), metrics=metrics, relationship=relationship,
+                       periods=periods, output_format=output, status="deferred" if deferred else "ready")
+    except (ValueError, KeyError, TypeError, OverflowError) as exc:
+        # Keep user-supplied values and backend details out of diagnostics.
+        code = str(exc)
+        safe_codes = {"incomplete_reference_scope", "entity_unresolved", "date_unresolved",
+                      "unverified_filter_polarity", "unverified_limit", "metric_not_applicable",
+                      "relationship_not_applicable", "missing_projection", "missing_metric", "missing_relationship"}
+        return replace(goal, issue=code if code in safe_codes else "invalid_semantic_fields")
 
 
 @dataclass(frozen=True)
@@ -219,7 +354,7 @@ class GoalSlots:
     status: str = "needs_clarification"
     dataset: str | None = None
     classification: str | None = None
-    filters: tuple = ()
+    filters: tuple[FilterCondition | FilterGroup, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -241,7 +376,8 @@ class SemanticRequest:
 
     grounded_entities: tuple[GroundedEntity, ...] = ()
     classification: str | None = None
-    filters: tuple = ()
+    filters: tuple[FilterCondition | FilterGroup, ...] = ()
+    resolved_goals: tuple[ValidatedGoal, ...] = ()
 
     @property
     def unresolved_entities(self):

@@ -61,6 +61,11 @@ class PreferenceMemory:
             return db.execute("DELETE FROM v1_named_memory WHERE owner=? AND kind=? AND name=?",
                               (self._owner, kind, name)).rowcount == 1
 
+    @property
+    def authenticated_owner(self) -> str:
+        """Opaque owner binding obtained from the server credential store."""
+        return self._owner
+
     @contextmanager
     def _connection(self):
         with closing(sqlite3.connect(self._path)) as db, db:

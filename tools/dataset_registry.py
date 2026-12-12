@@ -70,6 +70,10 @@ _DATASET_SEMANTICS = {
 }
 
 
+def operational_dataset_ids() -> tuple[str, ...]:
+    return tuple(_DATASET_SEMANTICS)
+
+
 def get_operational_alias(dataset_id: str) -> str:
     """Resolve an operational dataset ID to its sole permitted default target."""
     if dataset_id not in _DATASET_SEMANTICS:

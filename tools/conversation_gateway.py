@@ -28,6 +28,7 @@ class Classification:
     periods: tuple[str, ...] = ()
     metrics: tuple[str, ...] = ()
     relationships: tuple[str, ...] = ()
+    goals: tuple[dict, ...] = ()
 
 
 INTENTS = ("greeting", "thanks", "identity", "forecast", "analysis", "general", "capabilities",
@@ -45,8 +46,8 @@ _FOLD = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩يك", "012345678
 
 def source_span(text, candidate):
     """Recover a unique original span under length-preserving script and digit folding."""
-    if not candidate:
-        raise ValueError("Empty span.")
+    if not isinstance(candidate, str) or not candidate.strip() or len(candidate) > 4000:
+        raise ValueError("Invalid source span.")
     normalized = text.translate(_FOLD)
     needle = candidate.translate(_FOLD)
     pattern = (r"(?<!\w)" if needle[0].isalnum() else "") + re.escape(needle)
@@ -64,6 +65,7 @@ class ModelGateway:
 
     def classify(self, text: str) -> Classification:
         from tools.metric_registry import METRIC_REGISTRY
+        from tools.dataset_registry import operational_dataset_ids, get_operational_contract
         from tools.semantic_relationships import list_relationships
         if len(text.encode("utf-8")) > 4096:
             raise ValueError("Model input budget exceeded.")
@@ -88,17 +90,59 @@ class ModelGateway:
             return {"type": "array", "items": item, "maxItems": 8}
         fields = {"intents": array(list(INTENTS)), "entities": array(), "constraints": array(),
                   "periods": array(), "metrics": array(metrics), "relationships": array(relations)}
-        schema = {"type": "object", "properties": fields, "required": list(fields), "additionalProperties": False}
+        string = {"type": "string"}
+        dataset_ids = list(operational_dataset_ids())
+        from tools.conversation_semantics import explicit_reference
+        if explicit_reference(text):
+            from tools.dataset_registry import list_registered_datasets
+            references = [profile for profile in list_registered_datasets()
+                          if explicit_reference(text, profile["dataset_id"]) == (
+                              "reference", profile["dataset_id"], "real") or
+                          explicit_reference(text, profile["dataset_id"]) == (
+                              "reference", profile["dataset_id"], "synthetic")]
+            dataset_ids.extend(profile["dataset_id"] for profile in references if profile["dataset_id"] not in dataset_ids)
+            prompt += " Explicit reference candidates: " + json.dumps(
+                {profile["dataset_id"]: profile["description"] for profile in references}, ensure_ascii=False)
+        goal_fields = {
+            "intent": {"type": "string", "enum": sorted(ANALYTICAL_INTENTS)},
+            "operation": {"type": "string", "enum": ["count", "select", "group", "metric", "relationship", "compare", "forecast"]},
+            "dataset": {"type": "string", "enum": ["", *dataset_ids]},
+            "source": string, "metric": string, "relationship": string,
+            "fields": array(), "keys": array(), "sort": string, "order": string,
+            "logic": {"type": "string", "enum": ["and", "or"]},
+            "limit": {"type": "integer"}, "limit_span": string, "format": string,
+            "filters": {"type": "array", "maxItems": 8, "items": {"type": "object",
+                "properties": {"field": string, "operator": {"type":"string","enum":["eq","neq"]}, "value": string, "evidence": string},
+                "required": ["field", "operator", "value", "evidence"], "additionalProperties": False}},
+            "date_field": string, "date_span": string,
+        }
+        goal_schema = {"type":"array", "maxItems": 4, "items": {"type":"object", "properties":goal_fields,
+                       "required":["intent","operation","dataset","source"], "additionalProperties":False}}
+        prompt += (" Supply a goals array with one item per analytical request, including repeated intent types. "
+                   "Source, date_span, limit_span, and filter values and evidence are exact user text spans. "
+                   "Leave unspecified fields absent. Never supply a default date or limit. "
+                   "Every goal intent must also appear in intents. Use analysis for factual retrieval and grouping. "
+                   "Use eq for exact inclusion and neq for exclusion of a skill or category. "
+                   "Filter evidence must include the value and the words expressing exclusion when negated. "
+                   "For postings publication dates use published_at, never activation_month. "
+                   "Omit metric for document counts unless an indicator was explicitly requested. "
+                   "record_count refers to pooled reference data and is never the operational posting count. "
+                   "Use logical datasets and their field names from these contracts: " +
+                   json.dumps({d: {k: c[k] for k in ("description","classification")} |
+                                  {"fields": [f for f, spec in c["fields"].items() if set(spec["roles"]) & {"filter", "dimension", "group_by"} and f not in {"person_id", "degree_episode_id", "linked_prior_episode_id"}]}
+                               for d in operational_dataset_ids() for c in [get_operational_contract(d)]},
+                              ensure_ascii=False))
+        schema = {"type": "object", "properties": {**fields, "goals": goal_schema}, "required": list(fields), "additionalProperties": False}
         messages = [{"role": "system", "content": prompt + json.dumps(schema, ensure_ascii=False)},
                     {"role": "user", "content": text}]
         native = self.settings.provider == "ollama" and self.settings.base_url.endswith("/v1")
         if native:
             url = self.settings.base_url[:-3] + "/api/chat"
             payload = {"model": self.settings.model, "messages": messages, "stream": False,
-                       "think": False, "format": schema, "options": {"num_predict": 384, "temperature": 0}}
+                       "think": False, "format": schema, "options": {"num_predict": 768, "temperature": 0}}
         else:
             url = self.settings.base_url + "/chat/completions"
-            payload = {"model": self.settings.model, "messages": messages, "max_tokens": 384,
+            payload = {"model": self.settings.model, "messages": messages, "max_tokens": 768,
                        "temperature": 0, "response_format": {"type": "json_object"}}
         start = monotonic()
         raw = self._send(url, payload)
@@ -108,6 +152,11 @@ class ModelGateway:
             result = json.loads(raw)
             message = result["message"] if native else result["choices"][0]["message"]
             obj = json.loads(message["content"])
+            goals = obj.pop("goals", [])
+            if not isinstance(goals, list) or len(goals) > 4 or any(
+                not isinstance(g, dict) or set(g)-set(goal_fields) for g in goals
+            ):
+                raise ValueError()
             if set(obj) != set(fields):
                 raise ValueError()
             proposed_intents = obj["intents"]
@@ -129,7 +178,8 @@ class ModelGateway:
             return Classification(intents[0], result["model"], round((monotonic()-start)*1000, 2),
                                   result.get("prompt_eval_count", usage.get("prompt_tokens")),
                                   result.get("eval_count", usage.get("completion_tokens")), intents,
-                                  *(tuple(obj[k]) for k in ("entities", "constraints", "periods", "metrics", "relationships")))
+                                  *(tuple(obj[k]) for k in ("entities", "constraints", "periods", "metrics", "relationships")),
+                                  tuple(goals))
         except (ValueError, TypeError, KeyError, IndexError, AttributeError):
             raise ValueError("Model semantic output failed validation.") from None
 
