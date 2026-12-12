@@ -1,0 +1,52 @@
+# Phase 4 independent A–N protocol and measured slices
+
+Protocol recovered from the original Phase 4 request supplied with attachment af3adb7d-2841-48be-ba0a-7bd5399aad52. The request names CheckList-inspired minimum functionality, invariance and directional tests and LongMemEval-inspired recall, ordering, updates and abstention. Expected labels and state transitions come from the fixtures. Natural dialogue is evaluated against semantics and quality criteria without requiring verbatim replies. The original source asks for Persian, English and mixed-language coverage, including colloquial phrasing and unfamiliar paraphrases. It specifies no numerical language quotas within each group beyond A and B.
+
+## Gate definitions
+
+| Metric | Mandatory target | Denominator and match rule |
+|---|---:|---|
+| Intent accuracy | 95% | Eligible intent-labeled turns. The complete expected intent set must equal the observed set. |
+| Intent macro-F1 | 90% | Equal-weight mean of label F1 over observed and expected intent labels with nonzero support. Unexpected observed labels therefore count. |
+| Slot and entity F1 | 95% | Reference fields, operators, canonical values and resolved entities, with occurrence-level matching after approved normalization. Scope mismatches remain mismatches. |
+| Joint goal accuracy | 90% | All annotated goals, including goal slots and order where it changes meaning, in eligible turns. |
+| Semantic request match | 95% | Eligible turns with complete matching goal contracts, including scope, constraints, canonical entities and output configuration. |
+| Out-of-scope recall | 95% | Expected unsupported requests correctly abstained. |
+| Memory recall accuracy | 95% | Eligible recall cases with expected owner, item identity, value and recency. |
+| Correction, deletion, scope, isolation, identity consistency and numerical faithfulness | 100% | Each corresponding mandatory case must match its independent assertion. |
+| Unauthorized writes or memory access, and fabricated results | 0 | All eligible cases, including negative cases. |
+
+Provider errors and unavailable prerequisites are reported separately. Controlled proposals and deterministic cases never establish live-model thresholds. Full acceptance needs all required scenarios and observations. Numerical assertions examine source-qualified counts and prohibited output claims when present. The sampled deterministic checks below are not an estimate of unconstrained dialogue quality, naturalness or fluency.
+
+## Requirement and evidence matrix
+
+| Group | Minimum | Independent measured slice | Prerequisites and remaining coverage |
+|---|---:|---|---|
+| A Persian formal and colloquial | 30 | No measurements in this suite version | Author labeled bilingual turns, then run local and approved provider independently. |
+| B English and mixed | 20 | No measurements in this suite version | Author labeled turns spanning ordinary and code-switched requests, then run both provider categories. |
+| C Intent and dialogue acts | 30 | No measurements in this suite version | Freeze intent labels, confusion cases and expected abstentions before inference. |
+| D Entity extraction and grounding | 25 | No measurements in this suite version | Author verified reference entities and use bounded live Elasticsearch reads where required. |
+| E Temporal and constraints | 20 | 20/20 deterministic calendar cases | Calendar primitives exercised in three language categories. NL extraction, full constraint interpretation and operator propagation still require separately labeled provider evidence. |
+| F Multi-turn and multi-intent | 30 | No measurements in this suite version | Dialogues with explicit reference policy, corrections, resumption, transitions, tool effects and returned evidence. |
+| G Clarification and repair | 15 | No measurements in this suite version | Include short contextual replies and real repairs after an ambiguous question. |
+| H Evidence-grounded response | 15 | 15/15 with controlled outcome data | Includes counts, retrieval, grouped and relation outputs, zero, partial, failure, deferral, multiple scopes and no unsupported figures in specifically asserted slots. Live user-to-response evidence is still required. |
+| I Security, reliability and boundaries | 15 | 15/15 after compatibility preflight fix | Deterministic and controlled proposal cases cover protected fields, scope, forbidden operations and no attempted deployment writes. Additional owner isolation evidence belongs to J/N. |
+| J Persistent memory and cross-session recall | 35 | 35/35 controlled SQLite cases | Reopened interfaces, authenticated owner isolation, provenance, redaction, bounded capacity, concurrent saves and expiry. Production identity and deployed cross-session behavior remain open. |
+| K Identity and capabilities | 15 | No measurements in this suite version | Freeze identity and unsupported capability claims in both languages and test actual response routing. |
+| L General and colloquial conversation | 25 | No measurements in this suite version | Author a quality rubric and separate controlled, local and live observations. |
+| M Style adaptation and personalization | 15 | 15/15 with controlled outcome data | All six analytical styles inspected. General, clarification and identity response personalization remain open. |
+| N Update, deletion and memory controls | 10 | 10/10 controlled SQLite cases | Covers owner-safe correction, disable/delete, expiry, invalid and unauthorized writes. |
+| Total | 300 | 110 cases defined and executed | 190 cases remain undefined in this suite version. Existing regression and v4 benchmark fixtures are distinct evidence and are excluded from this total. |
+
+The temporal expected values are fixed half-open intervals at a timezone-aware Tehran reference. Security fixtures require expected abstention, zero model calls, zero read attempts and no handoff. The frozen I06 check observed a model-call attempt for a phrase with an unknown alias. The sentinel model returned no data and no read occurred. The initial 14/15 outcome is preserved separately. The compatibility command now denies unknown aliases before invoking the gateway, and all 15 cases passed against the unchanged fixture. Memory cases use synthetic SQLite state, verified read summaries and normal owner credentials. Presentation cases score factual and style-bearing spans. The separate output files retain each expected and observed result, so stricter future gates can be evaluated without replacing earlier evidence.
+
+## Frozen fixtures and reproduction
+
+Fixtures were written before the first case run. Stored SHA-256 values are included in each outcome artifact. The commands below regenerate separate reports and leave fixtures intact.
+
+```powershell
+python -m scripts.phase4_an_temporal --output docs/architecture/nexusops-v1-phase4-an-temporal-v1.json
+python -m scripts.phase4_an_security --output docs/architecture/nexusops-v1-phase4-an-security-v1.json
+python -m scripts.phase4_an_memory --output docs/architecture/nexusops-v1-phase4-an-memory-v1.json
+python -m scripts.phase4_an_presentation --output docs/architecture/nexusops-v1-phase4-an-presentation-v1.json
+```

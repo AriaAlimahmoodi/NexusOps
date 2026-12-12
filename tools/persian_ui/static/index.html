@@ -23,6 +23,12 @@
           <label for="dataset">شناسهٔ دیتاست <small>اختیاری · پیش‌فرض داده‌های فعلی</small></label>
           <input id="dataset" dir="ltr" placeholder="مثلاً skills-demo" maxlength="64">
         </form>
+        <fieldset id="v1-chat-options" hidden>
+          <legend>گفت‌وگوی آزمایشی V1</legend>
+          <label><input type="checkbox" id="v1-chat-mode"> استفاده از V1</label>
+          <label for="v1-chat-token">توکن مالک نشست</label>
+          <input type="password" id="v1-chat-token" autocomplete="off" maxlength="128" dir="ltr">
+        </fieldset>
         <div id="messages" role="log" aria-live="polite">
           <div class="empty" id="empty">
             <p>از داده‌های منتشرشده بپرسید.</p>

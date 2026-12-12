@@ -1,0 +1,61 @@
+[
+  {
+    "text": "How many job ads are there if we exclude those mentioning Linux?",
+    "expected": {
+      "operation": "count",
+      "exclusion": "linux"
+    },
+    "observed": {
+      "status": "ready",
+      "operation": "count",
+      "filters": [
+        [
+          "skills",
+          "neq",
+          "linux"
+        ]
+      ],
+      "keys": [],
+      "issues": [
+        null
+      ]
+    },
+    "exact": true
+  },
+  {
+    "text": "کاتالوگ ملی برنامهٔ درسی را بر اساس مقطع گروه‌بندی کن.",
+    "expected": {
+      "operation": "group",
+      "exclusion": null
+    },
+    "observed": {
+      "status": "ready",
+      "operation": "group",
+      "filters": [],
+      "keys": [
+        "study_level"
+      ],
+      "issues": [
+        null
+      ]
+    },
+    "exact": true
+  },
+  {
+    "text": "تعداد job postings رو بدون SQL حساب کن.",
+    "expected": {
+      "operation": "count",
+      "exclusion": "sql"
+    },
+    "observed": {
+      "status": "needs_clarification",
+      "operation": null,
+      "filters": [],
+      "keys": [],
+      "issues": [
+        "invalid_source_scope"
+      ]
+    },
+    "exact": false
+  }
+]

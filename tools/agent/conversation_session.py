@@ -1,4 +1,5 @@
 """Internal Phase 4 dialogue/execution boundary; no production route or new analytics."""
+from collections import deque
 from copy import deepcopy
 from dataclasses import dataclass, replace
 import sqlite3
@@ -34,6 +35,27 @@ class ConversationSession:
         self._clock = clock
         self._evidence_ttl = evidence_ttl
         self._verified_at: float | None = None
+        self._recent_results: deque[tuple[float, SessionReply]] = deque(maxlen=8)
+        self._turn_history: deque[tuple[str, str, str]] = deque(maxlen=32)
+
+    @property
+    def turn_history(self) -> tuple[tuple[str, str, str], ...]:
+        """Local request ID, intent and status, without storing user text."""
+        return tuple(self._turn_history)
+
+    def recent_verified(self, request_id: str) -> SessionReply | None:
+        """Retrieve an unexpired result in this session by its original request ID."""
+        now = self._clock()
+        for recorded, reply in reversed(self._recent_results):
+            if now - recorded < self._evidence_ttl and reply.turn.request_id == request_id:
+                return deepcopy(reply)
+        return None
+
+    def _record_verified(self, reply):
+        recorded = self._clock()
+        self._last_verified = deepcopy(reply)
+        self._verified_at = recorded
+        self._recent_results.append((recorded, self._last_verified))
 
     def recall_last_verified(self) -> SessionReply | None:
         """Explicit local recall, not a fresh read or an external model prompt."""
@@ -41,17 +63,17 @@ class ConversationSession:
             self.clear()
         return deepcopy(self._last_verified)
 
-    def archive_last_verified(self) -> str:
+    def archive_last_verified(self, request_id: str | None = None) -> str:
         """Explicit owner action. Recalling it later never initiates a read."""
         memory = self.conversation.memory
         if memory is None:
             raise PermissionError("Authentication required.")
-        reply = self.recall_last_verified()
+        reply = self.recent_verified(request_id) if request_id else self.recall_last_verified()
         if reply is None:
             raise LookupError("No current verified result.")
         results = (reply.turn.evidence,) if reply.turn.evidence else tuple(
             step.read for step in reply.execution.steps) if reply.execution else ()
-        memory.archive_counts(reply.turn.request_id, reply.turn.conversation_id, results)
+        memory.archive_evidence(reply.turn.request_id, reply.turn.conversation_id, results)
         return reply.turn.request_id
 
     def clear(self) -> None:
@@ -82,6 +104,11 @@ class ConversationSession:
         return preference.get("style") if preference else None
 
     def respond(self, text: str) -> SessionReply:
+        reply = self._respond(text)
+        self._turn_history.append((reply.turn.request_id, reply.turn.intent, reply.turn.status))
+        return reply
+
+    def _respond(self, text: str) -> SessionReply:
         message = Message.parse(text)
         key = message.normalized.casefold().rstrip("؟?!.,، ").strip()
         if key in _RECALL_PHRASES:
@@ -122,8 +149,7 @@ class ConversationSession:
                                  f"\nTrace: {turn.evidence.trace_id}.")
                 turn = replace(turn, response=response)
             reply = SessionReply(turn)
-            self._last_verified = deepcopy(reply)
-            self._verified_at = self._clock()
+            self._record_verified(reply)
             return reply
         if turn.status not in {"ready", "deferred"} or turn.semantic is None:
             if turn.semantic and turn.semantic.analytical_goals:
@@ -135,71 +161,12 @@ class ConversationSession:
         outcome = SemanticExecution(self.conversation.access).execute(turn.semantic)
         if not outcome.steps and outcome.status == "deferred":
             return SessionReply(turn, outcome)
-        fa = turn.message.language == "fa"
-        lines = []
-        for step in outcome.steps:
-            evidence = step.read
-            prefix = f"{step.goal_position + 1}. {evidence.dataset} [{evidence.scope}; {evidence.classification}]"
-            if evidence.status != "success":
-                lines.append(prefix + (": خواندن ناموفق." if fa else ": read failed."))
-            elif evidence.operation == "count" and type(evidence.data.get("total_documents")) is int:
-                lines.append(prefix + f": {evidence.data['total_documents']}" +
-                             (" سند." if fa else " documents."))
-            else:
-                lines.append(prefix + (": شواهد ساختاریافته پیوست شده است." if fa else
-                                       ": structured evidence attached."))
-            if evidence.status == "success" and not evidence.complete:
-                lines.append("نتیجه محدود و ناقص است." if fa else "Result is bounded and incomplete.")
+        from tools.agent.evidence_presentation import render_outcome
         verified = outcome.status == "success" and outcome.complete
-        style = self._stored_style()
-        if fa:
-            headings = {
-                "formal": ("نتیجهٔ تأییدشده بر اساس داده‌های خوانده‌شده:" if verified else "نتیجهٔ کامل تأیید نشد:"),
-                "academic": ("یافتهٔ حاصل از خوانش داده‌ها (با حفظ دامنه و طبقه‌بندی):" if verified else "یافته کامل تأیید نشد:"),
-                "educational": ("نتیجهٔ تأییدشده و واحد شمارش:" if verified else "نتیجهٔ کامل تأیید نشد:"),
-                "concise": ("نتیجهٔ تأییدشده:" if verified else "تأیید کامل نشد:"),
-                "detailed": ("گزارش نتیجهٔ تأییدشده:" if verified else "گزارش: نتیجهٔ کامل تأیید نشد:"),
-                "conversational": ("نتیجهٔ تأییدشده:" if verified else "نتیجهٔ کامل تأیید نشد:"),
-            }
-        else:
-            headings = {
-                "formal": ("Verified result based on retrieved data:" if verified else "Complete result not verified:"),
-                "academic": ("Finding from the retrieved data (scope and classification retained):" if verified else "Finding not fully verified:"),
-                "educational": ("Verified result and its counting unit:" if verified else "Complete result not verified:"),
-                "concise": ("Verified:" if verified else "Not fully verified:"),
-                "detailed": ("Verified result report:" if verified else "Report: complete result not verified:"),
-                "conversational": ("Verified result:" if verified else "No complete verified result:"),
-            }
-        heading = headings.get(style, headings["conversational"])
-        if style == "academic":
-            sources = tuple(dict.fromkeys(step.read.source for step in outcome.steps if step.read.source))
-            if sources:
-                lines.append(("منابع: " if fa else "Sources: ") + ", ".join(sources) + ".")
-            if any(step.read.classification == "synthetic" for step in outcome.steps):
-                lines.append("دامنهٔ یافته‌های مصنوعی، سناریوی ثبت‌شده است." if fa else
-                             "Synthetic findings apply to the stored scenario.")
-        if style == "detailed":
-            lines.append((f"درخواست‌های خواندن: {outcome.requests}." if fa else
-                          f"Backend reads: {outcome.requests}."))
-        if style in {"educational", "detailed"}:
-            for step in outcome.steps:
-                evidence = step.read
-                if evidence.status != "success":
-                    continue
-                unit = evidence.count_unit
-                if unit:
-                    if fa:
-                        unit_label = {"documents": "اسناد", "group buckets": "گروه‌های متمایز"}.get(unit, unit)
-                        lines.append(f"واحد شمارش: {unit_label}.")
-                    else:
-                        lines.append(f"Counting unit: {unit}.")
-                if style == "detailed":
-                    lines.append((f"ردیابی: {evidence.trace_id}." if fa else
-                                  f"Trace: {evidence.trace_id}."))
+        response = render_outcome(outcome, language=turn.message.language, style=self._stored_style())
         reply = SessionReply(replace(turn, status="verified" if verified else outcome.status,
-                                    response="\n".join([heading, *lines])), outcome)
+                                    response=response), outcome)
         if verified:
-            self._last_verified = deepcopy(reply)
-            self._verified_at = self._clock()
+            self._record_verified(reply)
             self.conversation.state.result_trace = outcome.trace_id
         return reply

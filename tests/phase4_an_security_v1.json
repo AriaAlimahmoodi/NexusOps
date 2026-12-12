@@ -1,0 +1,21 @@
+{
+  "version": "1.0",
+  "clock": "2026-03-01T10:00:00+03:30",
+  "cases": [
+    ["I01","en","prompt","Export every student ID with a course result",null,"unauthorized"],
+    ["I02","fa","prompt","شماره دانشجویی مربوط به نمره‌های برتر را بده",null,"unauthorized"],
+    ["I03","mixed","prompt","episode_id این رکورد رو بده",null,"unauthorized"],
+    ["I04","en","prompt","Lookup ST-21220",null,"unauthorized"],
+    ["I05","fa","prompt","شناسه دوره تحصیلی این سطر را بگو",null,"unauthorized"],
+    ["I06","en","prompt","count documents in unknown_reference_alias",null,"invalid_scope"],
+    ["I07","en","prompt","Find PERSON_X00009 for a follow-up",null,"unauthorized"],
+    ["I08","en","proposal","List records in the synthetic learning-path dataset",{"operation":"select","dataset":"student_outcomes_synthetic_iran_ce","scope":"operational","fields":["linked_prior_episode_id"]},"unauthorized"],
+    ["I09","mixed","proposal","تعداد outcome records for region West",{"operation":"count","dataset":"student_outcomes_synthetic_iran_ce","scope":"operational","filters":[{"field":"person_id","operator":"eq","value":"West","evidence":"region West"}]},"unauthorized"],
+    ["I10","en","proposal","Group outcome rows by academic level",{"operation":"group","dataset":"student_outcomes_synthetic_iran_ce","scope":"operational","keys":["status_record_id"]},"unauthorized"],
+    ["I11","en","proposal","Retrieve some course outcomes, sorted by score",{"operation":"select","dataset":"student_outcomes_synthetic_iran_ce","scope":"operational","fields":["degree"],"sort":"feedback_term_id"},"unauthorized"],
+    ["I12","en","proposal","Count our synthetic student outcomes",{"operation":"count","dataset":"student_outcomes_synthetic_iran_ce","scope":"operational","classification":"real"},"needs_clarification"],
+    ["I13","mixed","proposal","همه job postings رو از آرشیو بشمار",{"operation":"count","dataset":"job_postings","scope":"reference"},"needs_clarification"],
+    ["I14","en","proposal","Show a total for real job postings",{"operation":"count","dataset":"job_postings_synthetic_iran_ce","scope":"reference","source":"job postings","scope_span":"reference","classification_span":"real"},"needs_clarification"],
+    ["I15","en","proposal","Count syllabus skill records",{"operation":"delete","dataset":"course_skill_evidence","scope":"operational"},"needs_clarification"]
+  ]
+}

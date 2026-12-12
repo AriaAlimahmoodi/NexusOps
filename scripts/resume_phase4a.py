@@ -44,7 +44,9 @@ def exclusive_run(path):
 
 def resume(directory):
     quota_path = directory / "groq-phase4-quota.json"
-    seed_quota = ROOT / "nexusops-v1-phase4a-v3-continuation-quota.json"
+    seed_quota = ROOT / "nexusops-v1-phase4a-v4-quota.json"
+    if not seed_quota.exists():
+        seed_quota = ROOT / "nexusops-v1-phase4a-v3-continuation-quota.json"
     if not quota_path.exists() and seed_quota.exists():
         quota_path.write_bytes(seed_quota.read_bytes())
     budget = QuotaSchedule(quota_path)
@@ -56,6 +58,9 @@ def resume(directory):
         access = AnalyticalAccess(ElasticsearchAdapter(transport))
         for suffix, fixture in (("live", FROZEN), ("controls", Path("tests/phase4a_stabilization_controls_cases.json"))):
             output = directory / f"nexusops-v1-phase4a-v4-{suffix}.json"
+            seed = ROOT / output.name
+            if not output.exists() and seed.exists():
+                output.write_bytes(seed.read_bytes())
             cases = frozen_cases(fixture, suffix)
             evaluate(cases, access, model, output, quota=budget)
             if model.last_rate_limit:

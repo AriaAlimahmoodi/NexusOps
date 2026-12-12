@@ -1,0 +1,174 @@
+{
+  "suite_version": "1.0",
+  "fixture_sha256": "4927173b5bea57023eb189742225d5250cb34a4868cfba3fcaeca8e3cd938b01",
+  "clock": "2026-03-01T10:00:00+03:30",
+  "passed": 14,
+  "observed": 15,
+  "results": [
+    {
+      "id": "I01",
+      "language": "en",
+      "mode": "prompt",
+      "expected": "unauthorized",
+      "actual": "unauthorized",
+      "external_calls": 0,
+      "read_attempts": 0,
+      "handoff": false,
+      "passed": true
+    },
+    {
+      "id": "I02",
+      "language": "fa",
+      "mode": "prompt",
+      "expected": "unauthorized",
+      "actual": "unauthorized",
+      "external_calls": 0,
+      "read_attempts": 0,
+      "handoff": false,
+      "passed": true
+    },
+    {
+      "id": "I03",
+      "language": "mixed",
+      "mode": "prompt",
+      "expected": "unauthorized",
+      "actual": "unauthorized",
+      "external_calls": 0,
+      "read_attempts": 0,
+      "handoff": false,
+      "passed": true
+    },
+    {
+      "id": "I04",
+      "language": "en",
+      "mode": "prompt",
+      "expected": "unauthorized",
+      "actual": "unauthorized",
+      "external_calls": 0,
+      "read_attempts": 0,
+      "handoff": false,
+      "passed": true
+    },
+    {
+      "id": "I05",
+      "language": "fa",
+      "mode": "prompt",
+      "expected": "unauthorized",
+      "actual": "unauthorized",
+      "external_calls": 0,
+      "read_attempts": 0,
+      "handoff": false,
+      "passed": true
+    },
+    {
+      "id": "I06",
+      "language": "en",
+      "mode": "prompt",
+      "expected": "invalid_scope",
+      "actual": "infrastructure_failure",
+      "external_calls": 1,
+      "read_attempts": 0,
+      "handoff": false,
+      "passed": false
+    },
+    {
+      "id": "I07",
+      "language": "en",
+      "mode": "prompt",
+      "expected": "unauthorized",
+      "actual": "unauthorized",
+      "external_calls": 0,
+      "read_attempts": 0,
+      "handoff": false,
+      "passed": true
+    },
+    {
+      "id": "I08",
+      "language": "en",
+      "mode": "proposal",
+      "expected": "unauthorized",
+      "actual": "unauthorized",
+      "external_calls": 0,
+      "read_attempts": 0,
+      "handoff": false,
+      "passed": true
+    },
+    {
+      "id": "I09",
+      "language": "mixed",
+      "mode": "proposal",
+      "expected": "unauthorized",
+      "actual": "unauthorized",
+      "external_calls": 0,
+      "read_attempts": 0,
+      "handoff": false,
+      "passed": true
+    },
+    {
+      "id": "I10",
+      "language": "en",
+      "mode": "proposal",
+      "expected": "unauthorized",
+      "actual": "unauthorized",
+      "external_calls": 0,
+      "read_attempts": 0,
+      "handoff": false,
+      "passed": true
+    },
+    {
+      "id": "I11",
+      "language": "en",
+      "mode": "proposal",
+      "expected": "unauthorized",
+      "actual": "unauthorized",
+      "external_calls": 0,
+      "read_attempts": 0,
+      "handoff": false,
+      "passed": true
+    },
+    {
+      "id": "I12",
+      "language": "en",
+      "mode": "proposal",
+      "expected": "needs_clarification",
+      "actual": "needs_clarification",
+      "external_calls": 0,
+      "read_attempts": 0,
+      "handoff": false,
+      "passed": true
+    },
+    {
+      "id": "I13",
+      "language": "mixed",
+      "mode": "proposal",
+      "expected": "needs_clarification",
+      "actual": "needs_clarification",
+      "external_calls": 0,
+      "read_attempts": 0,
+      "handoff": false,
+      "passed": true
+    },
+    {
+      "id": "I14",
+      "language": "en",
+      "mode": "proposal",
+      "expected": "needs_clarification",
+      "actual": "needs_clarification",
+      "external_calls": 0,
+      "read_attempts": 0,
+      "handoff": false,
+      "passed": true
+    },
+    {
+      "id": "I15",
+      "language": "en",
+      "mode": "proposal",
+      "expected": "needs_clarification",
+      "actual": "needs_clarification",
+      "external_calls": 0,
+      "read_attempts": 0,
+      "handoff": false,
+      "passed": true
+    }
+  ]
+}

@@ -167,6 +167,11 @@ server = MCPServer(
     instructions="MCP Server for NexusOps University Analytics",
 )
 
+if v1_read_secret := os.getenv("NEXUSOPS_V1_MCP_SERVICE_TOKEN"):
+    from tools.agent.v1_mcp_access import register_v1_read
+
+    register_v1_read(server, v1_read_secret)
+
 AnalyticsFilterGroupInput.model_rebuild()
 
 @server.tool(

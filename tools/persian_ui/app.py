@@ -90,6 +90,10 @@ class ApiHostChange(BaseModel):
     host: str = Field(min_length=1, max_length=253)
 
 
+class V1RelayGrant(BaseModel):
+    grant: str = Field(min_length=43, max_length=43, pattern=r"^[A-Za-z0-9_-]+$")
+
+
 class ChatQuestion(BaseModel):
     question: str = Field(min_length=1, max_length=1000)
     dataset_id: str = Field(default="", max_length=64)
@@ -221,7 +225,7 @@ def ask_n8n(url, question, dataset_id="", session_id=""):
     }}
 
 
-def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=None):
+def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=None, v1_n8n_relay=None):
     n8n_url = os.getenv("NEXUSOPS_N8N_CHAT_URL", "").strip()
     if n8n_url:
         endpoint = urlsplit(n8n_url)
@@ -679,6 +683,20 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
         return {"dataset_id": dataset_id, "row_count": document["row_count"]}
 
     if v1_conversation_service is not None:
+        @app.get("/api/v1/chat/capabilities")
+        def chat_v1_capabilities(response: Response):
+            response.headers["Cache-Control"] = "no-store"
+            return {"available": True, "authentication": "bearer"}
+
+        if v1_n8n_relay is not None:
+            @app.post("/api/v1/chat/relay", status_code=204)
+            def redeem_v1_relay(body: V1RelayGrant):
+                try:
+                    v1_n8n_relay.redeem(body.grant)
+                except LookupError:
+                    raise HTTPException(404, "Staging grant unavailable.") from None
+                return Response(status_code=204, headers={"Cache-Control": "no-store"})
+
         @app.post("/api/v1/chat")
         def chat_v1(request: ChatQuestion, http_request: Request, response: Response):
             response.headers["Cache-Control"] = "no-store"
@@ -688,10 +706,14 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                 raise HTTPException(401, "Authentication required.")
             if request.dataset_id:
                 raise HTTPException(422, "Select the dataset in the question.")
+            from tools.persian_ui.v1_n8n_relay import RelayUnavailable
+            service = v1_n8n_relay or v1_conversation_service
             try:
-                reply = v1_conversation_service.respond(credential, request.question, request.session_id)
+                reply = service.respond(credential, request.question, request.session_id)
             except PermissionError:
                 raise HTTPException(401, "Authentication required.") from None
+            except RelayUnavailable:
+                raise HTTPException(502, "The V1 staging workflow is unavailable.") from None
             except LookupError:
                 raise HTTPException(404, "Conversation unavailable.") from None
             except BlockingIOError:
@@ -709,13 +731,13 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
             evidence = [dict(dataset=step.read.dataset, scope=step.read.scope,
                              classification=step.read.classification, trace_id=step.read.trace_id,
                              count_unit=step.read.count_unit, status=step.read.status,
-                             complete=step.read.complete, data=step.read.data if step.read.status == "success" else {})
+                             complete=step.read.complete, source=step.read.source, limitations=step.read.limitations, data=step.read.data if step.read.status == "success" else {})
                         for step in reply.execution.steps] if reply.execution else []
             if turn.evidence:
                 result = turn.evidence
                 evidence.append(dict(dataset=result.dataset, scope=result.scope, classification=result.classification,
                                      trace_id=result.trace_id, count_unit=result.count_unit, status=result.status,
-                                     complete=result.complete, data=result.data if result.status == "success" else {}))
+                                     complete=result.complete, source=result.source, limitations=result.limitations, data=result.data if result.status == "success" else {}))
             return {"session_id":turn.conversation_id, "request_id":turn.request_id, "status":turn.status,
                     "answer":turn.response, "source_request_id":reply.source_request_id, "evidence":evidence}
 
@@ -747,10 +769,21 @@ def create_v1_app():
     settings = load_v1_settings()
     quota = QuotaSchedule(Path(quota_setting))
     owners = ConversationOwners(Path(state_setting))
-    access = AnalyticalAccess()
+    mcp_endpoint = os.getenv("NEXUSOPS_V1_MCP_URL")
+    if mcp_endpoint:
+        from tools.agent.v1_mcp_access import MCPAnalyticalAccess
+        access = MCPAnalyticalAccess(mcp_endpoint, os.getenv("NEXUSOPS_V1_MCP_SERVICE_TOKEN", ""))
+    else:
+        access = AnalyticalAccess()
     try:
         service = ConversationService(owners, access=access, gateway=ModelGateway(settings, quota=quota))
-        app = create_app(v1_conversation_service=service)
+        relay = None
+        if relay_url := os.getenv("NEXUSOPS_V1_N8N_RENDEZVOUS_URL"):
+            from tools.persian_ui.v1_n8n_relay import V1N8NRelay
+            if not mcp_endpoint:
+                raise ValueError("Configure V1 MCP before enabling the n8n rendezvous.")
+            relay = V1N8NRelay(service, relay_url)
+        app = create_app(v1_conversation_service=service, v1_n8n_relay=relay)
     except Exception:
         access.close()
         raise

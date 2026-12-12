@@ -1,0 +1,191 @@
+[
+  {
+    "id": "en-01",
+    "text": "Give the posting count after excluding SQL.",
+    "language": "en",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [
+            [
+              "skills",
+              "neq",
+              "sql"
+            ]
+          ],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [
+            "sql"
+          ],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    },
+    "observed": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [
+            [
+              "skills",
+              "neq",
+              "sql"
+            ]
+          ],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [
+            "sql"
+          ],
+          "status": "ready",
+          "limit": 25,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": true,
+    "issues": [
+      null
+    ],
+    "first_status": "ready",
+    "intents": [
+      "count"
+    ],
+    "proposal": {
+      "intent": "count",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1876.03,
+      "input_tokens": 2975,
+      "output_tokens": 223,
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "SQL"
+      ],
+      "constraints": [
+        "excluding SQL"
+      ],
+      "periods": [],
+      "metrics": [],
+      "relationships": [],
+      "goals": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "scope": "operational",
+          "goal_span": "Give the posting count after excluding SQL.",
+          "filters": [
+            {
+              "field": "skills",
+              "operator": "neq",
+              "value": "SQL",
+              "evidence": "excluding SQL"
+            }
+          ]
+        }
+      ],
+      "reply": "I can count the job postings that do not include SQL as a required skill. Would you like me to proceed with that?"
+    },
+    "provider_quota": {
+      "not_before": 1797109736.6830947,
+      "headers": {
+        "x-ratelimit-limit-requests": "1000",
+        "x-ratelimit-limit-tokens": "8000",
+        "x-ratelimit-remaining-requests": "952",
+        "x-ratelimit-remaining-tokens": "4910",
+        "x-ratelimit-reset-requests": "1h9m7.2s",
+        "x-ratelimit-reset-tokens": "23.174s"
+      },
+      "consecutive_limits": 0,
+      "dimension": null,
+      "last_usage_tokens": 3198
+    },
+    "provider_http_status": 200,
+    "attempt_count": 1
+  },
+  {
+    "id": "fa-01",
+    "text": "شمار آگهی‌های استخدام بدون SQL رو بگو.",
+    "language": "fa",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [
+            [
+              "skills",
+              "neq",
+              "sql"
+            ]
+          ],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [
+            "sql"
+          ],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    },
+    "observed": {
+      "status": "infrastructure_failure",
+      "goals": []
+    },
+    "exact": false,
+    "issues": [],
+    "first_status": "infrastructure_failure",
+    "intents": [
+      "provider_failure"
+    ],
+    "proposal": null,
+    "provider_quota": {
+      "not_before": 1797110940.5968502,
+      "headers": {
+        "retry-after": "1201",
+        "x-ratelimit-limit-requests": "1000",
+        "x-ratelimit-limit-tokens": "8000",
+        "x-ratelimit-remaining-requests": "952",
+        "x-ratelimit-remaining-tokens": "8000",
+        "x-ratelimit-reset-requests": "1h9m7.2s",
+        "x-ratelimit-reset-tokens": "1ms"
+      },
+      "consecutive_limits": 1,
+      "dimension": "TPD",
+      "last_usage_tokens": 0
+    },
+    "provider_http_status": 429,
+    "attempt_count": 1
+  }
+]

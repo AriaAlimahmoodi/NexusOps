@@ -8,6 +8,18 @@ import sqlite3
 STYLES = frozenset({"formal", "academic", "conversational", "educational", "concise", "detailed"})
 
 
+def _filter_shape(node):
+    """Describe the validated filter without copying values into persistent memory."""
+    field = node.get("field")
+    field_name = field.get("name") if isinstance(field, dict) else field
+    if isinstance(field_name, str) and isinstance(node.get("operator"), str):
+        return {"field": field_name, "operator": node["operator"]}
+    children = node.get("children", node.get("conditions"))
+    if isinstance(children, (list, tuple)) and node.get("logic") in {"and", "or"}:
+        return {"logic": node["logic"], "children": [_filter_shape(child) for child in children if isinstance(child, dict)]}
+    return {}
+
+
 class PreferenceMemory:
     """Bind on the server after authentication. No user/owner argument on individual operations."""
 
@@ -33,15 +45,36 @@ class PreferenceMemory:
                 PRIMARY KEY(owner, request_id))""")
 
     def archive_counts(self, request_id, conversation_id, results):
-        """Keep only complete document totals and their provenance, never raw texts or rows."""
+        """Compatibility entry point for callers requiring counts only."""
+        results = tuple(results)
+        if any(result.operation != "count" for result in results):
+            raise ValueError("Only verified document counts can be archived.")
+        self.archive_evidence(request_id, conversation_id, results)
+
+    def archive_evidence(self, request_id, conversation_id, results):
+        """Store verified summaries without raw texts, row values or filter values."""
         items = []
         for result in results:
+            if not result.complete or result.status != "success":
+                raise ValueError("Only complete verified evidence can be archived.")
+            item = {"operation": result.operation, "dataset": result.dataset,
+                    "scope": result.scope, "classification": result.classification,
+                    "source": result.source, "trace_id": result.trace_id, "complete": True,
+                    "constraints": [_filter_shape(node) for node in result.filters if isinstance(node, dict)]}
             total = result.data.get("total_documents")
-            if result.operation != "count" or not result.complete or result.status != "success" or type(total) is not int:
-                raise ValueError("Only verified document counts can be archived.")
-            items.append({"total": total, "dataset": result.dataset, "scope": result.scope,
-                          "classification": result.classification, "source": result.source,
-                          "trace_id": result.trace_id, "complete": True})
+            if result.operation == "count" and type(total) is int and total >= 0:
+                item["total"] = total
+            elif result.operation == "select" and type(total) is int and total >= 0:
+                item["total"] = total
+            elif result.operation == "group" and isinstance(result.data.get("buckets"), list):
+                item["bucket_count"] = len(result.data["buckets"])
+            elif (result.operation == "relationship" and
+                  result.relationship in {"course_witness", "witness_market_skill"} and
+                  isinstance(result.data.get("rows"), list)):
+                item.update(relationship=result.relationship, row_count=len(result.data["rows"]))
+            else:
+                raise ValueError("Unsupported evidence summary.")
+            items.append(item)
         if not items or len(items) > 4:
             raise ValueError("Invalid evidence archive size.")
         now = datetime.now(timezone.utc)
@@ -65,6 +98,16 @@ class PreferenceMemory:
             return dict(request_id=request_id, conversation_id=row[0], recorded=row[1],
                         expires=row[2], historical=True, evidence=json.loads(row[3]))
         return None
+
+    def list_archived_evidence(self):
+        """Return at most twenty unexpired summaries for this authenticated owner."""
+        with self._connection() as db:
+            rows = db.execute("""SELECT request_id, conversation_id, recorded, expires, payload FROM v1_evidence_memory
+                JOIN v1_memory_policy USING(owner) WHERE owner=? AND enabled=1 AND expires>?
+                ORDER BY recorded DESC, request_id DESC LIMIT 20""",
+                (self._owner, datetime.now(timezone.utc).isoformat())).fetchall()
+        return [dict(request_id=row[0], conversation_id=row[1], recorded=row[2], expires=row[3],
+                     historical=True, evidence=json.loads(row[4])) for row in rows]
 
     def forget_archived_count(self, request_id):
         with self._connection() as db:

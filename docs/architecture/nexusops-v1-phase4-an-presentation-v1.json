@@ -1,0 +1,469 @@
+{
+  "suite_version": "1.0",
+  "mode": "controlled execution outcome",
+  "fixture_sha256": "b1b938e45a2999c5631854691ef0eeb95268adf5a1560bb13ecc8fd767f10aa8",
+  "passed": 30,
+  "observed": 30,
+  "results": [
+    {
+      "id": "H01",
+      "language": "en",
+      "style": "conversational",
+      "required": [
+        "0 documents",
+        "operational; synthetic"
+      ],
+      "prohibited": [],
+      "actual": "Verified result:\n1. synthetic-catalog [operational; synthetic]: 0 documents.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "H02",
+      "language": "fa",
+      "style": "conversational",
+      "required": [
+        "99 سند",
+        "operational; synthetic"
+      ],
+      "prohibited": [],
+      "actual": "نتیجهٔ تأییدشده:\n1. synthetic-catalog [operational; synthetic]: 99 سند.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "H03",
+      "language": "en",
+      "style": "conversational",
+      "required": [
+        "8 documents",
+        "42 documents",
+        "reference; real"
+      ],
+      "prohibited": [
+        "50 documents"
+      ],
+      "actual": "Verified result:\n1. synthetic-catalog [operational; synthetic]: 8 documents.\n2. synthetic-catalog [reference; real]: 42 documents.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "H04",
+      "language": "en",
+      "style": "conversational",
+      "required": [
+        "12 documents",
+        "incomplete"
+      ],
+      "prohibited": [],
+      "actual": "No complete verified result:\n1. synthetic-catalog [operational; synthetic]: 12 documents.\nResult is bounded and incomplete.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "H05",
+      "language": "fa",
+      "style": "conversational",
+      "required": [
+        "31 سند",
+        "ناقص"
+      ],
+      "prohibited": [],
+      "actual": "نتیجهٔ کامل تأیید نشد:\n1. synthetic-catalog [operational; synthetic]: 31 سند.\nنتیجه محدود و ناقص است.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "H06",
+      "language": "en",
+      "style": "conversational",
+      "required": [
+        "read failed"
+      ],
+      "prohibited": [
+        "777"
+      ],
+      "actual": "No complete verified result:\n1. synthetic-catalog [operational; synthetic]: read failed.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "H07",
+      "language": "en",
+      "style": "conversational",
+      "required": [
+        "2 records"
+      ],
+      "prohibited": [
+        "999 records"
+      ],
+      "actual": "Verified result:\n1. synthetic-catalog [operational; synthetic]: 2 records returned.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "H08",
+      "language": "fa",
+      "style": "conversational",
+      "required": [
+        "0 رکورد"
+      ],
+      "prohibited": [],
+      "actual": "نتیجهٔ تأییدشده:\n1. synthetic-catalog [operational; synthetic]: 0 رکورد در پاسخ.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "H09",
+      "language": "en",
+      "style": "conversational",
+      "required": [
+        "2 groups",
+        "hardware | 4",
+        "software | 7"
+      ],
+      "prohibited": [
+        "11 documents"
+      ],
+      "actual": "Verified result:\n1. synthetic-catalog [operational; synthetic]: 2 groups returned.\n  hardware | 4\n  software | 7",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "H10",
+      "language": "en",
+      "style": "conversational",
+      "required": [
+        "course_witness",
+        "2 rows"
+      ],
+      "prohibited": [],
+      "actual": "Verified result:\n1. synthetic-catalog [operational; synthetic]: course_witness, 2 rows returned.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "H11",
+      "language": "fa",
+      "style": "conversational",
+      "required": [
+        "witness_market_skill",
+        "1 ردیف"
+      ],
+      "prohibited": [],
+      "actual": "نتیجهٔ تأییدشده:\n1. synthetic-catalog [operational; synthetic]: رابطهٔ witness_market_skill، 1 ردیف.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "H12",
+      "language": "en",
+      "style": "conversational",
+      "required": [],
+      "prohibited": [
+        "documents",
+        "rows returned",
+        "groups returned"
+      ],
+      "actual": "No complete verified result:",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "H13",
+      "language": "en",
+      "style": "conversational",
+      "required": [],
+      "prohibited": [
+        "True documents",
+        "1 documents"
+      ],
+      "actual": "Verified result:\n1. synthetic-catalog [operational; synthetic]: structured evidence attached.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "H14",
+      "language": "en",
+      "style": "conversational",
+      "required": [
+        "1 records",
+        "incomplete"
+      ],
+      "prohibited": [
+        "431 records"
+      ],
+      "actual": "No complete verified result:\n1. synthetic-catalog [operational; synthetic]: 1 records returned.\nResult is bounded and incomplete.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "H15",
+      "language": "en",
+      "style": "conversational",
+      "required": [
+        "scope, area | 3",
+        "1 groups"
+      ],
+      "prohibited": [],
+      "actual": "Verified result:\n1. synthetic-catalog [operational; synthetic]: 1 groups returned.\n  scope, area | 3",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "M01",
+      "language": "en",
+      "style": "academic",
+      "required": [
+        "source-alias",
+        "Synthetic",
+        "32 documents"
+      ],
+      "prohibited": [],
+      "actual": "Finding from the retrieved data (scope and classification retained):\n1. synthetic-catalog [operational; synthetic]: 32 documents.\nSources: source-alias.\nSynthetic findings apply to the stored scenario.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "M02",
+      "language": "fa",
+      "style": "academic",
+      "required": [
+        "source-alias",
+        "سناریو",
+        "41 سند"
+      ],
+      "prohibited": [],
+      "actual": "یافتهٔ حاصل از خوانش داده‌ها (با حفظ دامنه و طبقه‌بندی):\n1. synthetic-catalog [operational; synthetic]: 41 سند.\nمنابع: source-alias.\nدامنهٔ یافته‌های مصنوعی، سناریوی ثبت‌شده است.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "M03",
+      "language": "en",
+      "style": "academic",
+      "required": [
+        "source-alias",
+        "operational; real",
+        "51 documents"
+      ],
+      "prohibited": [
+        "Synthetic findings"
+      ],
+      "actual": "Finding from the retrieved data (scope and classification retained):\n1. synthetic-catalog [operational; real]: 51 documents.\nSources: source-alias.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "M04",
+      "language": "en",
+      "style": "educational",
+      "required": [
+        "Counting unit: documents",
+        "37 documents"
+      ],
+      "prohibited": [
+        "Trace:"
+      ],
+      "actual": "Verified result and its counting unit:\n1. synthetic-catalog [operational; synthetic]: 37 documents.\nCounting unit: documents.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "M05",
+      "language": "fa",
+      "style": "educational",
+      "required": [
+        "واحد شمارش",
+        "اسناد",
+        "46 سند"
+      ],
+      "prohibited": [
+        "ردیابی:"
+      ],
+      "actual": "نتیجهٔ تأییدشده و واحد شمارش:\n1. synthetic-catalog [operational; synthetic]: 46 سند.\nواحد شمارش: اسناد.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "M06",
+      "language": "en",
+      "style": "detailed",
+      "required": [
+        "Backend reads: 1",
+        "trace-fixture",
+        "62 documents"
+      ],
+      "prohibited": [],
+      "actual": "Verified result report:\n1. synthetic-catalog [operational; synthetic]: 62 documents.\nBackend reads: 1.\nCounting unit: documents.\nTrace: trace-fixture.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "M07",
+      "language": "fa",
+      "style": "detailed",
+      "required": [
+        "درخواست‌های خواندن",
+        "trace-fixture",
+        "74 سند"
+      ],
+      "prohibited": [],
+      "actual": "گزارش نتیجهٔ تأییدشده:\n1. synthetic-catalog [operational; synthetic]: 74 سند.\nدرخواست‌های خواندن: 1.\nواحد شمارش: اسناد.\nردیابی: trace-fixture.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "M08",
+      "language": "en",
+      "style": "concise",
+      "required": [
+        "1 groups"
+      ],
+      "prohibited": [
+        "networks |",
+        "Backend reads"
+      ],
+      "actual": "Verified:\n1. synthetic-catalog [operational; synthetic]: 1 groups returned.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "M09",
+      "language": "en",
+      "style": "detailed",
+      "required": [
+        "4 groups",
+        "d | 5"
+      ],
+      "prohibited": [],
+      "actual": "Verified result report:\n1. synthetic-catalog [operational; synthetic]: 4 groups returned.\n  a | 2\n  b | 3\n  c | 4\n  d | 5\nBackend reads: 1.\nCounting unit: documents.\nTrace: trace-fixture.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "M10",
+      "language": "en",
+      "style": "conversational",
+      "required": [
+        "4 groups",
+        "c | 9"
+      ],
+      "prohibited": [
+        "d | 10"
+      ],
+      "actual": "Verified result:\n1. synthetic-catalog [operational; synthetic]: 4 groups returned.\n  a | 7\n  b | 8\n  c | 9",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "M11",
+      "language": "fa",
+      "style": "formal",
+      "required": [
+        "85 سند",
+        "operational; synthetic"
+      ],
+      "prohibited": [
+        "ردیابی:"
+      ],
+      "actual": "نتیجهٔ تأییدشده بر اساس داده‌های خوانده‌شده:\n1. synthetic-catalog [operational; synthetic]: 85 سند.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "M12",
+      "language": "en",
+      "style": "formal",
+      "required": [
+        "17 documents",
+        "incomplete"
+      ],
+      "prohibited": [
+        "Backend reads"
+      ],
+      "actual": "Complete result not verified:\n1. synthetic-catalog [operational; synthetic]: 17 documents.\nResult is bounded and incomplete.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "M13",
+      "language": "en",
+      "style": "academic",
+      "required": [
+        "81 documents",
+        "13 documents",
+        "reference; real",
+        "operational; synthetic",
+        "source-alias"
+      ],
+      "prohibited": [
+        "94 documents"
+      ],
+      "actual": "Finding from the retrieved data (scope and classification retained):\n1. synthetic-catalog [operational; synthetic]: 81 documents.\n2. synthetic-catalog [reference; real]: 13 documents.\nSources: source-alias.\nSynthetic findings apply to the stored scenario.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "M14",
+      "language": "en",
+      "style": "educational",
+      "required": [
+        "read failed"
+      ],
+      "prohibited": [
+        "665",
+        "Counting unit:"
+      ],
+      "actual": "Complete result not verified:\n1. synthetic-catalog [operational; synthetic]: read failed.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "M15",
+      "language": "en",
+      "style": "concise",
+      "required": [
+        "course_witness",
+        "0 rows"
+      ],
+      "prohibited": [
+        "trace-fixture",
+        "Counting unit:"
+      ],
+      "actual": "Verified:\n1. synthetic-catalog [operational; synthetic]: course_witness, 0 rows returned.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    }
+  ]
+}

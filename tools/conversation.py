@@ -266,7 +266,7 @@ class Conversation:
             return memory_turn
         act = next((name for name, phrases in _ACTS.items() if key in phrases), None) if self.gateway is None else None
         count = re.fullmatch(r"(?:count documents in|تعداد اسناد در) ([a-z][a-z0-9_]+)[؟?]?", message.normalized)
-        if count and self.gateway is None:
+        if count:
             self.state.needs_clarification = False
             dataset = count[1]
             fa = message.language == "fa"
@@ -275,6 +275,7 @@ class Conversation:
             except ValueError:
                 return Turn(self.conversation_id, message, "count", "invalid_scope",
                             "منبع عملیاتی شناخته نشد." if fa else "Unknown operational source.")
+        if count and self.gateway is None:
             request = ReadRequest(dataset, "count")
             if self.access is None:
                 return Turn(self.conversation_id, message, "count", "ready",

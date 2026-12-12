@@ -1,0 +1,44 @@
+[
+  {
+    "task": "generation",
+    "model": "qwen3:8b",
+    "expected": {
+      "total": 17
+    },
+    "observed": {
+      "total": 17
+    },
+    "exact": true,
+    "elapsed_ms": 969.5714,
+    "input_tokens": 41,
+    "output_tokens": 11
+  },
+  {
+    "task": "memory",
+    "model": "qwen3:8b",
+    "expected": {
+      "style": "academic"
+    },
+    "observed": {
+      "style": "academic"
+    },
+    "exact": true,
+    "elapsed_ms": 590.675,
+    "input_tokens": 36,
+    "output_tokens": 10
+  },
+  {
+    "task": "reasoning",
+    "model": "qwen3:8b",
+    "expected": {
+      "operation": "deferred"
+    },
+    "observed": {
+      "operation": "deferred"
+    },
+    "exact": true,
+    "elapsed_ms": 660.3849,
+    "input_tokens": 35,
+    "output_tokens": 11
+  }
+]

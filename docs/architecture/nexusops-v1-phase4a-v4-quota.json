@@ -1,0 +1,15 @@
+{
+  "not_before": 1797110940.5968502,
+  "headers": {
+    "retry-after": "1201",
+    "x-ratelimit-limit-requests": "1000",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "952",
+    "x-ratelimit-remaining-tokens": "8000",
+    "x-ratelimit-reset-requests": "1h9m7.2s",
+    "x-ratelimit-reset-tokens": "1ms"
+  },
+  "consecutive_limits": 1,
+  "dimension": "TPD",
+  "last_usage_tokens": 0
+}

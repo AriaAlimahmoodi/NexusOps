@@ -65,3 +65,20 @@
 | N کنترل حافظه | ۱۰ | حذف آرشیو با غیرفعال‌سازی آزموده شد |
 
 وضعیت همچنان PARTIAL است. تاریخچهٔ کامل گفتگو، چند نتیجهٔ قابل ارجاع در زبان طبیعی، اصلاح و بازبرنامه‌ریزی آزاد، شخصیت در همهٔ انواع پاسخ، مسیر عملیاتی کامل UI/n8n/MCP و مجموعهٔ مستقل ۳۰۰ موردی هنوز پذیرفته نشده‌اند. برای فعال‌سازی، سیاست هویت و دسترسی Production همچنان باید تعیین و مسیر opt-in آزموده شود. استقراری انجام نشد.
+
+## Accelerated completion milestone
+
+Baseline 4b07c56d073d084f15a9dd9553ddbb8695fdf502. Status PARTIAL.
+
+| Workstream | Verified increment | Remaining gate |
+|---|---|---|
+| A Understanding | Captured validation, separate Ollama and approved Groq evidence | Mixed-language SQL exclusion remains a model-level miss. Full multilingual accuracy is open. |
+| B Dialogue | Bounded local turn metadata and up to eight verified results by request ID | Free-form references across results, correction, and dependent replanning remain open. |
+| C Memory | Owner-bound SQLite archives for complete counts, retrieval totals, group sizes and two public relationship summaries. List, expiry, delete, isolation and concurrent retention tested. | Persistent free-text history and broad episodic recall remain open. |
+| D Presentation | Shared deterministic presentation renders counts, retrieval, grouped and relationship outcomes. API publishes trace, source, limitations and completeness. | Generative claim checking and general-dialogue personalization remain open. |
+| E Integration | Opt-in browser, n8n one-use relay contract, authenticated V1 and MCP protocol, existing Elasticsearch reader | Configure the existing unpublished draft and dedicated trusted endpoints and credential, then verify the network path with synthetic owners. |
+| F Acceptance | Frozen E20, H15, I15, J35, M15 and N10 slices passed 110/110 | 190 cases remain undefined. Full model, live and per-group acceptance remain open. |
+
+Installed Ollama models were qwen3:8b, bge-m3:latest and retired qwen3:4b. The running host reported an NVIDIA RTX 3060 Laptop GPU with 6144 MiB. Ollama qwen3:8b passed two of three development examples. A mixed-language SQL exclusion selected an incompatible operational dataset and omitted the exclusion. Three isolated synthetic generation, memory and reasoning probes each matched their single expected response. This sample does not qualify any model for production promotion. Groq qwen/qwen3.8-27b remains the approved understanding provider. It returned one exact v4 primary outcome with 2975 input and 223 output tokens, then HTTP 429 TPD on the next case with Retry-After 1201 seconds. There are 20 primary and nine control cases without completed v4 model responses. The checked-in v4 seed retains the successful result and the quota deadline while preserving v3 evidence. Resume using python -m scripts.resume_phase4a --checkpoint-dir PATH.
+
+Final broad regression 405 passed, zero failed or skipped. The focused HTTP and JavaScript checks passed after adding source and limitation fields. All 105 Phase 3 cases, five alias contracts, two independent counts and two public relationships matched. See the [A–N protocol](nexusops-v1-phase4-an-protocol.md) for reproduction and status by group and the [integration notes](nexusops-v1-phase4-opt-in-integration.md) for staged verification. No workflow was activated or modified, and no deployment or Phase 5 work was performed.

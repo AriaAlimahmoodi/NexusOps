@@ -5,6 +5,31 @@ const get = (id) => document.getElementById(id);
 let draftId = null;
 let reviewId = null;
 let revision = 0;
+let v1SessionId = "";
+let chatGeneration = 0;
+const v1Mode = get("v1-chat-mode");
+const v1Token = get("v1-chat-token");
+function resetVisibleConversation() {
+  chatGeneration += 1;
+  v1SessionId = "";
+  get("messages").querySelectorAll(".message").forEach((message) => message.remove());
+  get("empty").hidden = false;
+}
+v1Mode.addEventListener("change", () => {
+  get("source-form").hidden = v1Mode.checked;
+  if (!v1Mode.checked) v1Token.value = "";
+  resetVisibleConversation();
+});
+v1Token.addEventListener("input", resetVisibleConversation);
+
+async function discoverV1Chat() {
+  const response = await fetch("/api/v1/chat/capabilities", { cache: "no-store" });
+  if (!response.ok) return;
+  const config = await response.json();
+  if (config.available && config.authentication === "bearer") get("v1-chat-options").hidden = false;
+}
+discoverV1Chat().catch(() => {});
+
 
 async function request(path, body, type = "application/json") {
   const response = await fetch(path, {
@@ -96,10 +121,35 @@ submit("chat-form", async () => {
   const question = get("question").value.trim();
   if (!question) return;
   const dataset_id = get("dataset").value.trim();
+  const generation = chatGeneration;
+  const useV1 = v1Mode.checked;
+  const credential = useV1 ? v1Token.value.trim() : "";
+  if (useV1 && !credential) throw new Error("توکن مالک نشست را وارد کنید.");
   addMessage(question, "user");
   get("question").value = "";
-  const result = await request("/api/chat", { question, dataset_id, session_id: chatSessionId });
+  if (!useV1) {
+    const result = await request("/api/chat", { question, dataset_id, session_id: chatSessionId });
+    if (generation === chatGeneration) addMessage(result.answer, "assistant", result.evidence);
+    return;
+  }
+  const response = await fetch("/api/v1/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + credential },
+    body: JSON.stringify({ question, session_id: v1SessionId }),
+    cache: "no-store",
+  });
+  const result = await response.json();
+  if (generation !== chatGeneration) return;
+  if (response.status === 404 && v1SessionId) v1SessionId = "";
+  if (response.status === 429 && typeof result.answer === "string") {
+    v1SessionId = result.session_id || v1SessionId;
+    addMessage(result.answer, "assistant");
+    return;
+  }
+  if (!response.ok) throw new Error(typeof result.detail === "string" ? result.detail : "گفت‌وگوی V1 در دسترس نیست.");
+  v1SessionId = result.session_id;
   addMessage(result.answer, "assistant", result.evidence);
+
 }, (text) => addMessage(text, "assistant"));
 
 get("kind").onchange = () => {

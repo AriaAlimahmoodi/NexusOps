@@ -1,0 +1,278 @@
+{
+  "suite_version": "1.0",
+  "fixture_sha256": "8abbe1b41a9574d9e7d8746ebd59b94a090c1000bb099ab785ff4f8f7574222d",
+  "mode": "deterministic",
+  "clock": "2026-03-01T10:00:00+03:30",
+  "passed": 20,
+  "observed": 20,
+  "results": [
+    {
+      "id": "E01",
+      "language": "en",
+      "expression": "February 2024",
+      "expected": [
+        "2024-02-01",
+        "2024-03-01"
+      ],
+      "actual": [
+        "2024-02-01",
+        "2024-03-01"
+      ],
+      "passed": true
+    },
+    {
+      "id": "E02",
+      "language": "en",
+      "expression": "2024-02-29",
+      "expected": [
+        "2024-02-29",
+        "2024-03-01"
+      ],
+      "actual": [
+        "2024-02-29",
+        "2024-03-01"
+      ],
+      "passed": true
+    },
+    {
+      "id": "E03",
+      "language": "en",
+      "expression": "December 2025",
+      "expected": [
+        "2025-12-01",
+        "2026-01-01"
+      ],
+      "actual": [
+        "2025-12-01",
+        "2026-01-01"
+      ],
+      "passed": true
+    },
+    {
+      "id": "E04",
+      "language": "en",
+      "expression": "Jan to March 2025",
+      "expected": [
+        "2025-01-01",
+        "2025-04-01"
+      ],
+      "actual": [
+        "2025-01-01",
+        "2025-04-01"
+      ],
+      "passed": true
+    },
+    {
+      "id": "E05",
+      "language": "en",
+      "expression": "2025-05-22 through 2025-05-24",
+      "expected": [
+        "2025-05-22",
+        "2025-05-25"
+      ],
+      "actual": [
+        "2025-05-22",
+        "2025-05-25"
+      ],
+      "passed": true
+    },
+    {
+      "id": "E06",
+      "language": "en",
+      "expression": "before February 2025",
+      "expected": [
+        null,
+        "2025-02-01"
+      ],
+      "actual": [
+        null,
+        "2025-02-01"
+      ],
+      "passed": true
+    },
+    {
+      "id": "E07",
+      "language": "en",
+      "expression": "after 2024-12-31",
+      "expected": [
+        "2025-01-01",
+        null
+      ],
+      "actual": [
+        "2025-01-01",
+        null
+      ],
+      "passed": true
+    },
+    {
+      "id": "E08",
+      "language": "en",
+      "expression": "last three months",
+      "expected": [
+        "2025-12-01",
+        "2026-03-01"
+      ],
+      "actual": [
+        "2025-12-01",
+        "2026-03-01"
+      ],
+      "passed": true
+    },
+    {
+      "id": "E09",
+      "language": "en",
+      "expression": "last year",
+      "expected": [
+        "2025-01-01",
+        "2026-01-01"
+      ],
+      "actual": [
+        "2025-01-01",
+        "2026-01-01"
+      ],
+      "passed": true
+    },
+    {
+      "id": "E10",
+      "language": "en",
+      "expression": "next year",
+      "expected": [
+        "2027-01-01",
+        "2028-01-01"
+      ],
+      "actual": [
+        "2027-01-01",
+        "2028-01-01"
+      ],
+      "passed": true
+    },
+    {
+      "id": "E11",
+      "language": "fa",
+      "expression": "فروردین ۱۴۰۴",
+      "expected": [
+        "2025-03-21",
+        "2025-04-21"
+      ],
+      "actual": [
+        "2025-03-21",
+        "2025-04-21"
+      ],
+      "passed": true
+    },
+    {
+      "id": "E12",
+      "language": "fa",
+      "expression": "پارسال",
+      "expected": [
+        "2024-03-20",
+        "2025-03-21"
+      ],
+      "actual": [
+        "2024-03-20",
+        "2025-03-21"
+      ],
+      "passed": true
+    },
+    {
+      "id": "E13",
+      "language": "fa",
+      "expression": "سال بعد",
+      "expected": [
+        "2026-03-21",
+        "2027-03-21"
+      ],
+      "actual": [
+        "2026-03-21",
+        "2027-03-21"
+      ],
+      "passed": true
+    },
+    {
+      "id": "E14",
+      "language": "fa",
+      "expression": "از فروردین تا خرداد ۱۴۰۴",
+      "expected": [
+        "2025-03-21",
+        "2025-06-22"
+      ],
+      "actual": [
+        "2025-03-21",
+        "2025-06-22"
+      ],
+      "passed": true
+    },
+    {
+      "id": "E15",
+      "language": "fa",
+      "expression": "ژانویه ۲۰۲۴",
+      "expected": [
+        "2024-01-01",
+        "2024-02-01"
+      ],
+      "actual": [
+        "2024-01-01",
+        "2024-02-01"
+      ],
+      "passed": true
+    },
+    {
+      "id": "E16",
+      "language": "fa",
+      "expression": "پس از ۱۴۰۳/۱۲/۳۰",
+      "expected": [
+        "2025-03-21",
+        null
+      ],
+      "actual": [
+        "2025-03-21",
+        null
+      ],
+      "passed": true
+    },
+    {
+      "id": "E17",
+      "language": "fa",
+      "expression": "پیش از ۱۴۰۴/۰۱/۰۱",
+      "expected": [
+        null,
+        "2025-03-21"
+      ],
+      "actual": [
+        null,
+        "2025-03-21"
+      ],
+      "passed": true
+    },
+    {
+      "id": "E18",
+      "language": "mixed",
+      "expression": "February ۲۰۲۵",
+      "expected": [
+        "2025-02-01",
+        "2025-03-01"
+      ],
+      "actual": [
+        "2025-02-01",
+        "2025-03-01"
+      ],
+      "passed": true
+    },
+    {
+      "id": "E19",
+      "language": "en",
+      "expression": "2025-02-29",
+      "expected": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "id": "E20",
+      "language": "fa",
+      "expression": "از ۱۴۰۴ تا ۱۴۰۳",
+      "expected": null,
+      "actual": null,
+      "passed": true
+    }
+  ]
+}

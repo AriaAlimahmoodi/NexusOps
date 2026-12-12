@@ -1,0 +1,515 @@
+{
+  "suite_version": "1.0",
+  "mode": "controlled SQLite",
+  "fixture_sha256": "4066754cb6d7e0724a354b195f68a7a032e083a617b6c01c249a9f383a7dbc97",
+  "passed": 45,
+  "observed": 45,
+  "results": [
+    {
+      "id": "J01",
+      "mode": "archive",
+      "action": "count",
+      "expected": [
+        "total",
+        0
+      ],
+      "actual": [
+        "total",
+        0
+      ],
+      "passed": true
+    },
+    {
+      "id": "J02",
+      "mode": "archive",
+      "action": "count",
+      "expected": [
+        "total",
+        123
+      ],
+      "actual": [
+        "total",
+        123
+      ],
+      "passed": true
+    },
+    {
+      "id": "J03",
+      "mode": "archive",
+      "action": "select",
+      "expected": [
+        "total",
+        4
+      ],
+      "actual": [
+        "total",
+        4
+      ],
+      "passed": true
+    },
+    {
+      "id": "J04",
+      "mode": "archive",
+      "action": "group",
+      "expected": [
+        "bucket_count",
+        1
+      ],
+      "actual": [
+        "bucket_count",
+        1
+      ],
+      "passed": true
+    },
+    {
+      "id": "J05",
+      "mode": "archive",
+      "action": "group",
+      "expected": [
+        "bucket_count",
+        0
+      ],
+      "actual": [
+        "bucket_count",
+        0
+      ],
+      "passed": true
+    },
+    {
+      "id": "J06",
+      "mode": "archive",
+      "action": "course_witness",
+      "expected": [
+        "row_count",
+        1
+      ],
+      "actual": [
+        "row_count",
+        1
+      ],
+      "passed": true
+    },
+    {
+      "id": "J07",
+      "mode": "archive",
+      "action": "witness_market_skill",
+      "expected": [
+        "row_count",
+        2
+      ],
+      "actual": [
+        "row_count",
+        2
+      ],
+      "passed": true
+    },
+    {
+      "id": "J08",
+      "mode": "reject",
+      "action": "profile_status_person",
+      "expected": "ValueError",
+      "actual": "ValueError",
+      "passed": true
+    },
+    {
+      "id": "J09",
+      "mode": "reject",
+      "action": "count",
+      "expected": "ValueError",
+      "actual": "ValueError",
+      "passed": true
+    },
+    {
+      "id": "J10",
+      "mode": "reject",
+      "action": "count",
+      "expected": "ValueError",
+      "actual": "ValueError",
+      "passed": true
+    },
+    {
+      "id": "J11",
+      "mode": "reject",
+      "action": "count",
+      "expected": "ValueError",
+      "actual": "ValueError",
+      "passed": true
+    },
+    {
+      "id": "J12",
+      "mode": "reject",
+      "action": "select",
+      "expected": "ValueError",
+      "actual": "ValueError",
+      "passed": true
+    },
+    {
+      "id": "J13",
+      "mode": "reject",
+      "action": "count",
+      "expected": "ValueError",
+      "actual": "ValueError",
+      "passed": true
+    },
+    {
+      "id": "J14",
+      "mode": "reject",
+      "action": "count",
+      "expected": "ValueError",
+      "actual": "ValueError",
+      "passed": true
+    },
+    {
+      "id": "J15",
+      "mode": "reject",
+      "action": "group",
+      "expected": "ValueError",
+      "actual": "ValueError",
+      "passed": true
+    },
+    {
+      "id": "J16",
+      "mode": "reject",
+      "action": "aggregate",
+      "expected": "ValueError",
+      "actual": "ValueError",
+      "passed": true
+    },
+    {
+      "id": "J17",
+      "mode": "reject",
+      "action": "count",
+      "expected": "PermissionError",
+      "actual": "PermissionError",
+      "passed": true
+    },
+    {
+      "id": "J18",
+      "mode": "reject",
+      "action": "count",
+      "expected": "ValueError",
+      "actual": "ValueError",
+      "passed": true
+    },
+    {
+      "id": "J19",
+      "mode": "reject",
+      "action": "count",
+      "expected": "ValueError",
+      "actual": "ValueError",
+      "passed": true
+    },
+    {
+      "id": "J20",
+      "mode": "collection",
+      "action": "multi-result",
+      "expected": [
+        "req-1",
+        "req-2",
+        "req-3",
+        "req-4"
+      ],
+      "actual": [
+        "req-1",
+        "req-2",
+        "req-3",
+        "req-4"
+      ],
+      "passed": true
+    },
+    {
+      "id": "J21",
+      "mode": "collection",
+      "action": "capacity",
+      "expected": [
+        20,
+        false
+      ],
+      "actual": [
+        20,
+        false
+      ],
+      "passed": true
+    },
+    {
+      "id": "J22",
+      "mode": "collection",
+      "action": "owner-collision",
+      "expected": [
+        17,
+        18
+      ],
+      "actual": [
+        17,
+        18
+      ],
+      "passed": true
+    },
+    {
+      "id": "J23",
+      "mode": "collection",
+      "action": "idempotent",
+      "expected": 22,
+      "actual": 22,
+      "passed": true
+    },
+    {
+      "id": "J24",
+      "mode": "collection",
+      "action": "metadata",
+      "expected": [
+        "origin-session",
+        "source-alias",
+        "trace-fixture",
+        "operational",
+        "synthetic",
+        true
+      ],
+      "actual": [
+        "origin-session",
+        "source-alias",
+        "trace-fixture",
+        "operational",
+        "synthetic",
+        true
+      ],
+      "passed": true
+    },
+    {
+      "id": "J25",
+      "mode": "collection",
+      "action": "constraint-shape",
+      "expected": [
+        {
+          "field": "skills",
+          "operator": "neq"
+        }
+      ],
+      "actual": [
+        {
+          "field": "skills",
+          "operator": "neq"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "J26",
+      "mode": "collection",
+      "action": "expire",
+      "expected": [
+        null,
+        0
+      ],
+      "actual": [
+        null,
+        0
+      ],
+      "passed": true
+    },
+    {
+      "id": "J27",
+      "mode": "collection",
+      "action": "reference",
+      "expected": [
+        "reference",
+        "real"
+      ],
+      "actual": [
+        "reference",
+        "real"
+      ],
+      "passed": true
+    },
+    {
+      "id": "J28",
+      "mode": "collection",
+      "action": "unknown",
+      "expected": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "id": "J29",
+      "mode": "preference",
+      "action": "preference:language",
+      "expected": "en",
+      "actual": "en",
+      "passed": true
+    },
+    {
+      "id": "J30",
+      "mode": "preference",
+      "action": "preference:language",
+      "expected": "fa",
+      "actual": "fa",
+      "passed": true
+    },
+    {
+      "id": "J31",
+      "mode": "preference",
+      "action": "fact:study_level",
+      "expected": "master",
+      "actual": "master",
+      "passed": true
+    },
+    {
+      "id": "J32",
+      "mode": "preference",
+      "action": "episode:reviewed_relationship",
+      "expected": "course_witness",
+      "actual": "course_witness",
+      "passed": true
+    },
+    {
+      "id": "J33",
+      "mode": "preference",
+      "action": "episode:reviewed_metric",
+      "expected": "demand_share",
+      "actual": "demand_share",
+      "passed": true
+    },
+    {
+      "id": "J34",
+      "mode": "collection",
+      "action": "compound",
+      "expected": [
+        9,
+        10,
+        11,
+        12
+      ],
+      "actual": [
+        9,
+        10,
+        11,
+        12
+      ],
+      "passed": true
+    },
+    {
+      "id": "J35",
+      "mode": "collection",
+      "action": "parallel",
+      "expected": 20,
+      "actual": 20,
+      "passed": true
+    },
+    {
+      "id": "N01",
+      "mode": "lifecycle",
+      "action": "forget-archive",
+      "expected": [
+        true,
+        false,
+        null
+      ],
+      "actual": [
+        true,
+        false,
+        null
+      ],
+      "passed": true
+    },
+    {
+      "id": "N02",
+      "mode": "lifecycle",
+      "action": "foreign-forget",
+      "expected": [
+        false,
+        13
+      ],
+      "actual": [
+        false,
+        13
+      ],
+      "passed": true
+    },
+    {
+      "id": "N03",
+      "mode": "lifecycle",
+      "action": "disable-clears",
+      "expected": [
+        null,
+        null,
+        []
+      ],
+      "actual": [
+        null,
+        null,
+        []
+      ],
+      "passed": true
+    },
+    {
+      "id": "N04",
+      "mode": "lifecycle",
+      "action": "correct-language",
+      "expected": "fa",
+      "actual": "fa",
+      "passed": true
+    },
+    {
+      "id": "N05",
+      "mode": "lifecycle",
+      "action": "forget-fact",
+      "expected": [
+        true,
+        false,
+        null
+      ],
+      "actual": [
+        true,
+        false,
+        null
+      ],
+      "passed": true
+    },
+    {
+      "id": "N06",
+      "mode": "lifecycle",
+      "action": "expired-named",
+      "expected": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "id": "N07",
+      "mode": "lifecycle",
+      "action": "forbidden-value",
+      "expected": "ValueError",
+      "actual": "ValueError",
+      "passed": true
+    },
+    {
+      "id": "N08",
+      "mode": "lifecycle",
+      "action": "disabled-write",
+      "expected": "PermissionError",
+      "actual": "PermissionError",
+      "passed": true
+    },
+    {
+      "id": "N09",
+      "mode": "lifecycle",
+      "action": "same-named-key",
+      "expected": [
+        "en",
+        "fa"
+      ],
+      "actual": [
+        "en",
+        "fa"
+      ],
+      "passed": true
+    },
+    {
+      "id": "N10",
+      "mode": "lifecycle",
+      "action": "reenable",
+      "expected": 29,
+      "actual": 29,
+      "passed": true
+    }
+  ]
+}
