@@ -1,11 +1,14 @@
 """Source-level conversational interface. Instances belong to a trusted caller's session."""
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from datetime import datetime, timezone
+from tools.conversation_semantics import SemanticRequest
 import re
 import unicodedata
 from uuid import uuid4
 
 from tools.analytical_access import AnalyticalAccess, ReadRequest, ReadResult
 from tools.dataset_registry import get_operational_alias
+from tools.conversation_memory import ConversationOwners, PreferenceMemory, STYLES
 from tools.conversation_gateway import Classification, ModelGateway
 
 VERSION = "nexusops.conversation.v1"
@@ -47,6 +50,7 @@ class Turn:
     evidence: ReadResult | None = None
     request_id: str = field(default_factory=lambda: uuid4().hex)
     version: str = VERSION
+    semantic: SemanticRequest | None = None
 
 
 # Deterministic whole-turn dialogue acts. No substring can initiate a data read.
@@ -64,6 +68,12 @@ _REPLIES = {
     "cancel": ("We can start a new topic.", "می‌تونیم موضوع تازه‌ای رو شروع کنیم."),
     "clarify": ("What question would you like to answer, and about which data?",
                 "درباره کدام داده چه پرسشی داری؟"),
+    "resume": ("Which earlier question should we resume?", "کدام پرسش قبلی را ادامه دهیم؟"),
+    "general": ("What would you like to discuss?", "دوست داری درباره چه چیزی صحبت کنیم؟"),
+    "clarification": ("Which part should I explain?", "کدام بخش را توضیح بدهم؟"),
+    "correction": ("Which detail should I correct?", "کدام جزئیات را اصلاح کنم؟"),
+    "capabilities": ("I can count documents in operational datasets. Forecasting is deferred.",
+                     "می‌توانم اسناد منابع عملیاتی را بشمارم. پیش‌بینی هنوز در دسترس نیست."),
     "forecast": ("Forecasting is deferred.", "پیش‌بینی هنوز در دسترس نیست."),
     "analysis": ("Which measure and dataset should I use?", "کدام شاخص و مجموعه داده مدنظرته؟"),
     "provider_failure": ("The language service is unavailable.", "سرویس پردازش زبان در دسترس نیست."),
@@ -72,20 +82,99 @@ _REPLIES = {
 }
 
 
+@dataclass
+class DialogueState:
+    pending: tuple[str, ...] = ()
+    last_goals: tuple[str, ...] = ()
+    result_trace: str | None = None
+    needs_clarification: bool = False
+
+
 class Conversation:
-    def __init__(self, authorized_gateway: ModelGateway | None = None, access: AnalyticalAccess | None = None):
+    def __init__(self, authorized_gateway: ModelGateway | None = None, access: AnalyticalAccess | None = None,
+                 clock=lambda: datetime.now(timezone.utc)):
+        self.clock = clock
+        self.memory: PreferenceMemory | None = None
         self.access = access
         self.gateway = authorized_gateway
         self.conversation_id = uuid4().hex
-        self.awaiting_clarification = False
+        self.state = DialogueState()
+
+    @classmethod
+    def authenticated(cls, owners: ConversationOwners, credential: str, **services):
+        memory = owners.authenticate(credential)
+        instance = cls(**services)
+        instance.memory = memory
+        return instance
+
+    def _memory_control(self, key: str, message: Message):
+        operations = {"enable memory": "enable", "فعال کردن حافظه": "enable",
+                      "disable memory": "disable", "غیرفعال کردن حافظه": "disable",
+                      "forget my style": "forget", "سبکم را فراموش کن": "forget",
+                      "what is my style": "inspect", "سبک من چیست": "inspect"}
+        style = re.fullmatch(r"(?:remember my style as|سبک من را ذخیره کن) (\w+)", key)
+        operation = "remember" if style else operations.get(key)
+        named = re.fullmatch(r"(remember|recall|forget) my (language|study level|reviewed metric|reviewed relationship)(?: as ([a-z0-9_]+))?", key)
+        if named:
+            operation = "named"
+        if not operation:
+            return None
+        fa = message.language == "fa"
+        if self.memory is None:
+            return Turn(self.conversation_id, message, "memory", "unauthorized",
+                        "احراز هویت لازم است." if fa else "Authentication required.")
+        request_id = uuid4().hex
+        try:
+            if operation == "named":
+                verb, label, value = named.groups()
+                name = label.replace(" ", "_")
+                kind = {"language": "preference", "study_level": "fact"}.get(name, "episode")
+                if verb == "remember":
+                    self.memory.remember(kind, name, value, self.conversation_id, request_id)
+                    answer = "Saved."
+                elif value:
+                    raise ValueError("Unexpected value.")
+                elif verb == "forget":
+                    answer = "Forgotten." if self.memory.forget_named(kind, name) else "No saved value."
+                else:
+                    answer = self.memory.recall(kind, name) or "No saved value."
+            elif operation == "remember":
+                if style[1] not in STYLES:
+                    raise ValueError()
+                self.memory.remember_style(style[1], self.conversation_id, request_id)
+                answer = "سبک ذخیره شد." if fa else "Style saved."
+            elif operation == "inspect":
+                row = self.memory.inspect()
+                answer = row["style"] if row else ("سبکی ذخیره نشده." if fa else "No saved style.")
+            elif operation == "forget":
+                removed = self.memory.forget()
+                answer = ("سبک حذف شد." if fa else "Style forgotten.") if removed else (
+                    "سبکی ذخیره نشده." if fa else "No saved style.")
+            else:
+                if operation == "enable":
+                    self.memory.enable()
+                else:
+                    self.memory.disable()
+                answer = ("تنظیم حافظه به‌روز شد." if fa else "Memory setting updated.")
+        except (ValueError, PermissionError):
+            return Turn(self.conversation_id, message, "memory", "rejected",
+                        "درخواست ذخیره پذیرفته نشد." if fa else "Memory change rejected.")
+        return Turn(self.conversation_id, message, "memory", "success", answer, request_id=request_id)
 
     def respond(self, raw: str) -> Turn:
+        turn = self._respond(raw)
+        return replace(turn, semantic=SemanticRequest.from_turn(turn, self.clock()))
+
+    def _respond(self, raw: str) -> Turn:
         message = Message.parse(raw)
         key = message.normalized.casefold().rstrip("؟?!.,، ").strip()
+        memory_turn = self._memory_control(key, message)
+        if memory_turn:
+            return memory_turn
         act = next((name for name, phrases in _ACTS.items() if key in phrases), None)
         count = re.fullmatch(r"(?:count documents in|تعداد اسناد در) ([a-z][a-z0-9_]+)[؟?]?", message.normalized)
         if count:
-            self.awaiting_clarification = False
+            self.state.needs_clarification = False
             dataset = count[1]
             fa = message.language == "fa"
             try:
@@ -100,6 +189,7 @@ class Conversation:
             result = self.access.execute(request)
             total = result.data.get("total_documents")
             if result.status == "success" and result.complete and type(total) is int:
+                self.state.result_trace = result.trace_id
                 answer = (f"{dataset} ({result.classification}): {total} سند." if fa else
                           f"{dataset} ({result.classification}): {total} documents.")
                 return Turn(self.conversation_id, message, "count", "verified", answer, handoff=request, evidence=result)
@@ -112,11 +202,31 @@ class Conversation:
                 act = model_call.intent if model_call.intent != "unknown" else None
             except (ValueError, RuntimeError):
                 act = "provider_failure"
-        if act == "analysis" and self.awaiting_clarification:
+        goals = model_call.intents if model_call else ((act,) if act else ())
+        if act in {"compare", "rank"}:
+            act = "analysis"
+        if act == "cancel":
+            self.state.pending = ()
+            self.state.result_trace = None
+        elif act == "resume" and self.state.last_goals:
+            self.state.pending = self.state.last_goals
+        elif goals and act not in {"clarification", "correction"}:
+            self.state.pending = tuple(g for g in goals if g in {"analysis", "rank", "compare"})
+            self.state.last_goals = goals
+        if act == "analysis" and self.state.needs_clarification:
             act = "abstain"
         if act is None:
-            act = "abstain" if self.awaiting_clarification else "clarify"
-        self.awaiting_clarification = act in {"analysis", "clarify"}
+            act = "abstain" if self.state.needs_clarification else "clarify"
+        self.state.needs_clarification = act in {"analysis", "clarify"}
         status = {"analysis": "needs_clarification", "forecast": "deferred",
                   "provider_failure": "infrastructure_failure", "clarify": "needs_clarification", "abstain": "unsupported"}.get(act, "general")
-        return Turn(self.conversation_id, message, act, status, _REPLIES[act][message.language == "fa"], model_call)
+        language = int(message.language == "fa")
+        replies = [act]
+        for goal in goals[1:]:
+            label = {"compare": "analysis", "rank": "analysis", "unknown": "clarify"}.get(goal, goal)
+            if label in _REPLIES and label not in replies:
+                replies.append(label)
+        if self.state.pending:
+            status = "needs_clarification"
+        return Turn(self.conversation_id, message, act, status,
+                    " ".join(_REPLIES[label][language] for label in replies), model_call)

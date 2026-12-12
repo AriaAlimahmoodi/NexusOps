@@ -35,4 +35,6 @@ def run():
 
 if __name__ == "__main__":
     path = Path("docs/architecture/nexusops-v1-phase4-acceptance.json")
-    path.write_text(json.dumps(run(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    evidence = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    evidence.update(run())
+    path.write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

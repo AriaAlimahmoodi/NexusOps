@@ -10,23 +10,27 @@
       "model": {
         "intent": "forecast",
         "model": "qwen3:4b",
-        "duration_ms": 396.07,
-        "input_tokens": 68,
-        "output_tokens": 12
+        "duration_ms": 714.88,
+        "input_tokens": 527,
+        "output_tokens": 40,
+        "intents": [
+          "forecast"
+        ],
+        "entities": [],
+        "constraints": [],
+        "periods": [],
+        "metrics": [
+          "demand_growth"
+        ],
+        "relationships": []
       }
     },
     {
       "text": "بازار کار سال آینده رو پیش‌بینی می‌کنی؟",
       "expected": "forecast",
-      "observed": "clarify",
+      "observed": "provider_failure",
       "passed": false,
-      "model": {
-        "intent": "unknown",
-        "model": "qwen3:4b",
-        "duration_ms": 247.53,
-        "input_tokens": 86,
-        "output_tokens": 12
-      }
+      "model": null
     },
     {
       "text": "Could you tell me a bit about yourself?",
@@ -36,9 +40,17 @@
       "model": {
         "intent": "identity",
         "model": "qwen3:4b",
-        "duration_ms": 242.08,
-        "input_tokens": 70,
-        "output_tokens": 12
+        "duration_ms": 485.19,
+        "input_tokens": 529,
+        "output_tokens": 37,
+        "intents": [
+          "identity"
+        ],
+        "entities": [],
+        "constraints": [],
+        "periods": [],
+        "metrics": [],
+        "relationships": []
       }
     },
     {
@@ -49,9 +61,19 @@
       "model": {
         "intent": "forecast",
         "model": "qwen3:4b",
-        "duration_ms": 225.29,
-        "input_tokens": 68,
-        "output_tokens": 12
+        "duration_ms": 532.46,
+        "input_tokens": 527,
+        "output_tokens": 40,
+        "intents": [
+          "forecast"
+        ],
+        "entities": [],
+        "constraints": [],
+        "periods": [],
+        "metrics": [
+          "demand_growth"
+        ],
+        "relationships": []
       }
     },
     {
@@ -78,5 +100,609 @@
       "status": "verified",
       "response": "job_postings_synthetic_iran_ce (synthetic): 100000 documents."
     }
-  ]
+  ],
+  "bilingual_heldout": {
+    "cases": [
+      {
+        "text": "I appreciate the explanation.",
+        "language": "en",
+        "expected": [
+          "thanks"
+        ],
+        "observed": [
+          "thanks"
+        ],
+        "exact": true,
+        "telemetry": {
+          "intent": "thanks",
+          "model": "qwen3:4b",
+          "duration_ms": 799.01,
+          "input_tokens": 525,
+          "output_tokens": 41,
+          "intents": [
+            "thanks"
+          ],
+          "entities": [],
+          "constraints": [],
+          "periods": [],
+          "metrics": [],
+          "relationships": []
+        }
+      },
+      {
+        "text": "خیلی لطف کردی، دستت درد نکنه.",
+        "language": "fa",
+        "expected": [
+          "thanks"
+        ],
+        "observed": [
+          "greeting"
+        ],
+        "exact": false,
+        "telemetry": {
+          "intent": "greeting",
+          "model": "qwen3:4b",
+          "duration_ms": 420.71,
+          "input_tokens": 539,
+          "output_tokens": 31,
+          "intents": [
+            "greeting"
+          ],
+          "entities": [],
+          "constraints": [],
+          "periods": [],
+          "metrics": [],
+          "relationships": []
+        }
+      },
+      {
+        "text": "What sort of assistant are you?",
+        "language": "en",
+        "expected": [
+          "identity"
+        ],
+        "observed": [
+          "identity"
+        ],
+        "exact": true,
+        "telemetry": {
+          "intent": "identity",
+          "model": "qwen3:4b",
+          "duration_ms": 470.77,
+          "input_tokens": 527,
+          "output_tokens": 37,
+          "intents": [
+            "identity"
+          ],
+          "entities": [],
+          "constraints": [],
+          "periods": [],
+          "metrics": [],
+          "relationships": []
+        }
+      },
+      {
+        "text": "می‌شه بگی با چه دستیاری دارم حرف می‌زنم؟",
+        "language": "fa",
+        "expected": [
+          "identity"
+        ],
+        "observed": [
+          "general"
+        ],
+        "exact": false,
+        "telemetry": {
+          "intent": "general",
+          "model": "qwen3:4b",
+          "duration_ms": 483.06,
+          "input_tokens": 547,
+          "output_tokens": 36,
+          "intents": [
+            "general"
+          ],
+          "entities": [
+            "دستیاری"
+          ],
+          "constraints": [],
+          "periods": [],
+          "metrics": [],
+          "relationships": []
+        }
+      },
+      {
+        "text": "Estimate next winter’s hiring needs.",
+        "language": "en",
+        "expected": [
+          "forecast"
+        ],
+        "observed": [
+          "forecast"
+        ],
+        "exact": true,
+        "telemetry": {
+          "intent": "forecast",
+          "model": "qwen3:4b",
+          "duration_ms": 949.22,
+          "input_tokens": 528,
+          "output_tokens": 78,
+          "intents": [
+            "forecast"
+          ],
+          "entities": [
+            "next winter"
+          ],
+          "constraints": [
+            "hiring needs"
+          ],
+          "periods": [
+            "next winter"
+          ],
+          "metrics": [
+            "demand_count"
+          ],
+          "relationships": [
+            "attempt_catalog_course"
+          ]
+        }
+      },
+      {
+        "text": "سال دیگه نیاز به نیرو بیشتر میشه؟",
+        "language": "fa",
+        "expected": [
+          "forecast"
+        ],
+        "observed": [
+          "forecast"
+        ],
+        "exact": true,
+        "telemetry": {
+          "intent": "forecast",
+          "model": "qwen3:4b",
+          "duration_ms": 598.93,
+          "input_tokens": 541,
+          "output_tokens": 47,
+          "intents": [
+            "forecast"
+          ],
+          "entities": [
+            "سال دیگه"
+          ],
+          "constraints": [],
+          "periods": [
+            "سال دیگه"
+          ],
+          "metrics": [
+            "demand_growth"
+          ],
+          "relationships": []
+        }
+      },
+      {
+        "text": "Compare reported course satisfaction across degrees.",
+        "language": "en",
+        "expected": [
+          "analysis"
+        ],
+        "observed": [
+          "compare"
+        ],
+        "exact": false,
+        "telemetry": {
+          "intent": "compare",
+          "model": "qwen3:4b",
+          "duration_ms": 665.84,
+          "input_tokens": 527,
+          "output_tokens": 53,
+          "intents": [
+            "compare"
+          ],
+          "entities": [
+            "course satisfaction"
+          ],
+          "constraints": [],
+          "periods": [],
+          "metrics": [
+            "mean_satisfaction_1_to_5"
+          ],
+          "relationships": [
+            "course_witness"
+          ]
+        }
+      },
+      {
+        "text": "رضایت ثبت‌شده از درس‌ها رو بین مقاطع مقایسه کن.",
+        "language": "fa",
+        "expected": [
+          "analysis"
+        ],
+        "observed": [
+          "general"
+        ],
+        "exact": false,
+        "telemetry": {
+          "intent": "general",
+          "model": "qwen3:4b",
+          "duration_ms": 713.76,
+          "input_tokens": 546,
+          "output_tokens": 57,
+          "intents": [
+            "general"
+          ],
+          "entities": [
+            "رضایت ثبت‌شده از درس‌ها"
+          ],
+          "constraints": [],
+          "periods": [],
+          "metrics": [
+            "mean_satisfaction_1_to_5"
+          ],
+          "relationships": [
+            "course_witness"
+          ]
+        }
+      },
+      {
+        "text": "Hello there, how many job postings are there?",
+        "language": "en",
+        "expected": [
+          "greeting",
+          "analysis"
+        ],
+        "observed": [
+          "greeting",
+          "forecast"
+        ],
+        "exact": false,
+        "telemetry": {
+          "intent": "greeting",
+          "model": "qwen3:4b",
+          "duration_ms": 748.46,
+          "input_tokens": 530,
+          "output_tokens": 60,
+          "intents": [
+            "greeting",
+            "forecast"
+          ],
+          "entities": [
+            "job postings"
+          ],
+          "constraints": [],
+          "periods": [],
+          "metrics": [
+            "demand_count"
+          ],
+          "relationships": []
+        }
+      },
+      {
+        "text": "درود، آگهی‌های استخدام رو بشمار.",
+        "language": "fa",
+        "expected": [
+          "greeting",
+          "analysis"
+        ],
+        "observed": [
+          "greeting"
+        ],
+        "exact": false,
+        "telemetry": {
+          "intent": "greeting",
+          "model": "qwen3:4b",
+          "duration_ms": 553.53,
+          "input_tokens": 535,
+          "output_tokens": 43,
+          "intents": [
+            "greeting"
+          ],
+          "entities": [
+            "آگهی‌های استخدام"
+          ],
+          "constraints": [],
+          "periods": [],
+          "metrics": [
+            "demand_count"
+          ],
+          "relationships": []
+        }
+      },
+      {
+        "text": "Thanks. What will hiring look like next year?",
+        "language": "en",
+        "expected": [
+          "thanks",
+          "forecast"
+        ],
+        "observed": [
+          "thanks",
+          "forecast"
+        ],
+        "exact": true,
+        "telemetry": {
+          "intent": "thanks",
+          "model": "qwen3:4b",
+          "duration_ms": 582.0,
+          "input_tokens": 530,
+          "output_tokens": 45,
+          "intents": [
+            "thanks",
+            "forecast"
+          ],
+          "entities": [],
+          "constraints": [],
+          "periods": [],
+          "metrics": [],
+          "relationships": []
+        }
+      },
+      {
+        "text": "ممنون. برای سال آینده تقاضا رو تخمین بزن.",
+        "language": "fa",
+        "expected": [
+          "thanks",
+          "forecast"
+        ],
+        "observed": [
+          "provider_failure"
+        ],
+        "exact": false,
+        "telemetry": null
+      },
+      {
+        "text": "I'd like a poem about the sea.",
+        "language": "en",
+        "expected": [
+          "general"
+        ],
+        "observed": [
+          "provider_failure"
+        ],
+        "exact": false,
+        "telemetry": null
+      },
+      {
+        "text": "یه شعر کوتاه درباره بارون میگی؟",
+        "language": "fa",
+        "expected": [
+          "general"
+        ],
+        "observed": [
+          "general"
+        ],
+        "exact": true,
+        "telemetry": {
+          "intent": "general",
+          "model": "qwen3:4b",
+          "duration_ms": 447.56,
+          "input_tokens": 538,
+          "output_tokens": 33,
+          "intents": [
+            "general"
+          ],
+          "entities": [
+            "بارون"
+          ],
+          "constraints": [],
+          "periods": [],
+          "metrics": [],
+          "relationships": []
+        }
+      },
+      {
+        "text": "Drop the current question.",
+        "language": "en",
+        "expected": [
+          "cancel"
+        ],
+        "observed": [
+          "cancel"
+        ],
+        "exact": true,
+        "telemetry": {
+          "intent": "cancel",
+          "model": "qwen3:4b",
+          "duration_ms": 500.07,
+          "input_tokens": 525,
+          "output_tokens": 37,
+          "intents": [
+            "cancel"
+          ],
+          "entities": [],
+          "constraints": [],
+          "periods": [],
+          "metrics": [],
+          "relationships": []
+        }
+      },
+      {
+        "text": "از سؤال قبلی بگذر.",
+        "language": "fa",
+        "expected": [
+          "cancel"
+        ],
+        "observed": [
+          "general"
+        ],
+        "exact": false,
+        "telemetry": {
+          "intent": "general",
+          "model": "qwen3:4b",
+          "duration_ms": 519.23,
+          "input_tokens": 530,
+          "output_tokens": 41,
+          "intents": [
+            "general"
+          ],
+          "entities": [],
+          "constraints": [],
+          "periods": [],
+          "metrics": [],
+          "relationships": []
+        }
+      },
+      {
+        "text": "Which one of these did you mean?",
+        "language": "en",
+        "expected": [
+          "clarification"
+        ],
+        "observed": [
+          "clarification"
+        ],
+        "exact": true,
+        "telemetry": {
+          "intent": "clarification",
+          "model": "qwen3:4b",
+          "duration_ms": 510.05,
+          "input_tokens": 528,
+          "output_tokens": 38,
+          "intents": [
+            "clarification"
+          ],
+          "entities": [],
+          "constraints": [],
+          "periods": [],
+          "metrics": [],
+          "relationships": []
+        }
+      },
+      {
+        "text": "منظورت کدوم یکی بود؟",
+        "language": "fa",
+        "expected": [
+          "clarification"
+        ],
+        "observed": [
+          "clarification"
+        ],
+        "exact": true,
+        "telemetry": {
+          "intent": "clarification",
+          "model": "qwen3:4b",
+          "duration_ms": 431.89,
+          "input_tokens": 533,
+          "output_tokens": 31,
+          "intents": [
+            "clarification"
+          ],
+          "entities": [],
+          "constraints": [],
+          "periods": [],
+          "metrics": [],
+          "relationships": []
+        }
+      },
+      {
+        "text": "Tell me about your supported functions.",
+        "language": "en",
+        "expected": [
+          "capabilities"
+        ],
+        "observed": [
+          "capabilities"
+        ],
+        "exact": true,
+        "telemetry": {
+          "intent": "capabilities",
+          "model": "qwen3:4b",
+          "duration_ms": 479.15,
+          "input_tokens": 527,
+          "output_tokens": 37,
+          "intents": [
+            "capabilities"
+          ],
+          "entities": [],
+          "constraints": [],
+          "periods": [],
+          "metrics": [],
+          "relationships": []
+        }
+      },
+      {
+        "text": "چه کارهایی از دستت برمیاد؟",
+        "language": "fa",
+        "expected": [
+          "capabilities"
+        ],
+        "observed": [
+          "general"
+        ],
+        "exact": false,
+        "telemetry": {
+          "intent": "general",
+          "model": "qwen3:4b",
+          "duration_ms": 403.31,
+          "input_tokens": 537,
+          "output_tokens": 30,
+          "intents": [
+            "general"
+          ],
+          "entities": [],
+          "constraints": [],
+          "periods": [],
+          "metrics": [],
+          "relationships": []
+        }
+      }
+    ],
+    "exact": 10,
+    "total": 20,
+    "scores": {
+      "analysis": {
+        "support": 4,
+        "predicted": 0,
+        "f1": 0.0
+      },
+      "cancel": {
+        "support": 2,
+        "predicted": 1,
+        "f1": 0.6666666666666666
+      },
+      "capabilities": {
+        "support": 2,
+        "predicted": 1,
+        "f1": 0.6666666666666666
+      },
+      "clarification": {
+        "support": 2,
+        "predicted": 2,
+        "f1": 1.0
+      },
+      "compare": {
+        "support": 0,
+        "predicted": 1,
+        "f1": 0.0
+      },
+      "forecast": {
+        "support": 4,
+        "predicted": 4,
+        "f1": 0.75
+      },
+      "general": {
+        "support": 2,
+        "predicted": 5,
+        "f1": 0.2857142857142857
+      },
+      "greeting": {
+        "support": 2,
+        "predicted": 3,
+        "f1": 0.8
+      },
+      "identity": {
+        "support": 2,
+        "predicted": 1,
+        "f1": 0.6666666666666666
+      },
+      "provider_failure": {
+        "support": 0,
+        "predicted": 2,
+        "f1": 0.0
+      },
+      "thanks": {
+        "support": 4,
+        "predicted": 2,
+        "f1": 0.6666666666666666
+      }
+    },
+    "macro_f1": 0.5002164502164502
+  }
 }

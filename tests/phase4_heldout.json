@@ -1,0 +1,22 @@
+[
+ ["I appreciate the explanation.",["thanks"]],
+ ["خیلی لطف کردی، دستت درد نکنه.",["thanks"]],
+ ["What sort of assistant are you?",["identity"]],
+ ["می‌شه بگی با چه دستیاری دارم حرف می‌زنم؟",["identity"]],
+ ["Estimate next winter’s hiring needs.",["forecast"]],
+ ["سال دیگه نیاز به نیرو بیشتر میشه؟",["forecast"]],
+ ["Compare reported course satisfaction across degrees.",["analysis"]],
+ ["رضایت ثبت‌شده از درس‌ها رو بین مقاطع مقایسه کن.",["analysis"]],
+ ["Hello there, how many job postings are there?",["greeting","analysis"]],
+ ["درود، آگهی‌های استخدام رو بشمار.",["greeting","analysis"]],
+ ["Thanks. What will hiring look like next year?",["thanks","forecast"]],
+ ["ممنون. برای سال آینده تقاضا رو تخمین بزن.",["thanks","forecast"]],
+ ["I'd like a poem about the sea.",["general"]],
+ ["یه شعر کوتاه درباره بارون میگی؟",["general"]],
+ ["Drop the current question.",["cancel"]],
+ ["از سؤال قبلی بگذر.",["cancel"]],
+ ["Which one of these did you mean?",["clarification"]],
+ ["منظورت کدوم یکی بود؟",["clarification"]],
+ ["Tell me about your supported functions.",["capabilities"]],
+ ["چه کارهایی از دستت برمیاد؟",["capabilities"]]
+]
