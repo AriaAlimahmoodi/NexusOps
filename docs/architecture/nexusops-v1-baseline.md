@@ -74,3 +74,26 @@ Start with historical series supported by existing fields and compare statistica
 - No implicit scope mixing, duplicate counts, or unsupported causal/real-world forecast claims.
 - File/API ingestion remains separate, with the existing authorization, review and readback requirements.
 - Record actual deployed revision, workflow ID, rollback pointer and any bounded limitation. Do not claim acceptance before it is observed.
+
+## Engineering quality gates (mandatory for every v1 phase)
+
+Methodological reference: Roger S. Pressman, *Software Engineering: A Practitioner's Approach*, fifth edition (2001), supplied project reference. Apply Chapter 8 (SQA and technical reviews, §8.5), Chapter 9 (configuration baselines and change control), Chapter 14 (architectural design), Chapter 17 (testing techniques), and Chapter 18 (testing strategies, especially §§18.1.1, 18.3–18.6). Adapt the principles to the existing NexusOps runtime and constraints; no certification or new test environment is implied.
+
+### Phase completion procedure
+1. Define the requirement, affected component and observable acceptance criteria before implementing it. Link each relevant check to the requirement and preserve the approved architecture.
+2. Review the design, contracts, dependencies, data grain, failure modes and expected results before coding.
+3. Implement the smallest coherent change; run focused unit and boundary/negative checks on the affected components, using the existing checkout and installed runtime. Small in-process input cases and existing test fixtures are acceptable for code-level verification. Never publish test records or construct a separate environment.
+4. Integrate incrementally and verify the real interface contracts between components. Run relevant regression checks for retained behavior after changes or fixes. Run targeted smoke checks when applicable.
+5. Validate against user requirements through the existing v1 workflow and authorized read-only operational data as soon as the affected path is available. Compare numerical claims against independently computed expectations; HTTP success alone is insufficient. For NLP, assess varied Persian/English phrasing, ambiguity, context and follow-up behavior. For analysis and forecasting, check evidence, scope, unsupported interpretations and applicable statistical methodology.
+6. Record actual commands, expected/observed results, pass/fail counts, defect cause and correction, source commit/revision and live trace when applicable. Re-run failed checks after fixing defects. Do not mark a phase complete with unresolved acceptance failures; explicitly record checks that are not yet applicable or blocked.
+7. Commit only relevant verified changes on nexusops-v1. Keep the Git baseline and runtime revisions traceable. Never treat a code commit as proof of deployment or live acceptance.
+
+### System-level quality coverage
+- Functional: valid, boundary, empty, missing, malformed, ambiguous, unsupported and retired requests.
+- Integration: registry, exact relationships, Elasticsearch access, metric contracts, MCP schema, n8n and UI round trips; distinguish read-only analysis from authorized ingestion.
+- Reliability: bounded retry, timeouts, partial/unavailable results, error handling, one response, session isolation and recovery without fabricated results.
+- Security: authorization boundaries, no write through chat, no leaked credentials, validated parameters and untrusted evidence handling.
+- Performance: measure latency, bounded resource usage and token consumption with small controlled workloads; do not run disruptive stress/fault injection against the serving instance. Record deferred destructive or high-load verification rather than claiming it passed.
+- Release: revalidate all 19 retained indicators and relevant end-to-end capabilities, with exact evidence and independent expected values, before v1.0.0 acceptance.
+
+All development and verification remain on the one v1 branch, existing checkout and existing infrastructure. No additional test branch, worktree, workflow, container, virtual environment or Elasticsearch index. The single v1 workflow is the integration target; the old workflow remains the serving/rollback path until cutover. Use only targeted tests during individual phases and an appropriate consolidated release suite at the final acceptance gate.
