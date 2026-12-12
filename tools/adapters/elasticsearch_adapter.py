@@ -68,6 +68,133 @@ class ElasticsearchAdapter:
         # Dependency injection allows tests to use a fake Elasticsearch client.
         self.client = client if client is not None else get_elasticsearch_client()
 
+    def execute_read(self, plan: dict[str, Any], budget: Any) -> dict[str, Any]:
+        """Execute the internal v1 plan produced by AnalyticalAccess."""
+        from tools.dataset_registry import resolve_scope
+
+        index, = resolve_scope(plan["scope"], dataset_id=plan["dataset"], classification=plan["classification"])
+        if index != plan["index"]:
+            raise ElasticsearchAdapterError("The plan target does not match the dataset contract.")
+        operation = plan["operation"]
+        if operation == "discover":
+            reply = self._v1_request(budget, lambda client, _: client.indices.get_mapping(index=index))
+            try:
+                if len(reply) != 1:
+                    raise ElasticsearchAdapterError("Alias has ambiguous mapping targets.", details={"code": "schema"})
+                target, schema = next(iter(reply.items()))
+                return {"properties": schema["mappings"]["properties"], "target": target}
+            except (KeyError, TypeError):
+                raise ElasticsearchAdapterError("Unexpected mapping response.", details={"code": "schema"}) from None
+
+        if operation not in {"select", "count", "counts", "aggregate", "group", "distinct", "calendar"}:
+            raise ElasticsearchAdapterError("Unsupported read plan.")
+        payload = {"query": self._build_query(plan["filters"]), "track_total_hits": True, "size": 0}
+        metrics = self._build_metric_aggregations(plan["metrics"])
+        for pos, metric in enumerate(plan["metrics"]):
+            if metric["function"] == "sum":
+                metrics[f"_presence_{pos}"] = {"value_count": {"field": metric["field"]["name"]}}
+        if operation == "select":
+            payload.update(size=plan["limit"], from_=plan["offset"], source=list(plan["fields"]),
+                           sort=[{name: order} for name, order in plan["sort"].items()] + ["_doc"])
+        keys = plan["keys"]
+        if operation in {"group", "distinct", "calendar"}:
+            sources = [{key: {"terms": {"field": key, "missing_bucket": operation == "group"}}} for key in keys]
+            if operation == "calendar":
+                name, interval, _, _ = plan["calendar"]
+                keys = (name,)
+                sources = [{name: {"date_histogram": {
+                    "field": name, "calendar_interval": interval, "format": "yyyy-MM-dd",
+                }}}]
+            composite = {"sources": sources, "size": plan["limit"]}
+            if plan["after"] is not None:
+                composite["after"] = dict(zip(keys, plan["after"]))
+            payload["aggs"] = {"groups": {"composite": composite, "aggs": metrics}}
+        elif operation == "counts":
+            payload["aggs"] = {"facets": {"filters": {"filters": {
+                key: self._build_filter_node(node) for key, node in plan["facets"].items()
+            }}}}
+        elif metrics:
+            payload["aggs"] = metrics
+
+        body = self._v1_request(budget, lambda client, timeout: client.search(
+            index=index, allow_partial_search_results=False,
+            timeout=f"{max(1, int(timeout * 900))}ms", **payload,
+        ))
+        try:
+            if body.get("timed_out") or body.get("terminated_early") or body["_shards"]["failed"]:
+                raise ElasticsearchAdapterError("Read returned incomplete results.", details={"code": "partial"})
+            hits = body["hits"]
+            if hits["total"]["relation"] != "eq":
+                raise ElasticsearchAdapterError("Read did not return an exact total.", details={"code": "partial"})
+            total = hits["total"]["value"]
+            result = {"total_documents": total}
+            if operation == "select":
+                result["records"] = [hit["_source"] for hit in hits["hits"]]
+                following = plan["offset"] + len(result["records"])
+                if following < total:
+                    if not result["records"]:
+                        raise ElasticsearchAdapterError("Page returned incomplete results.", details={"code": "partial"})
+                    result["next"] = following if following < plan["window"] else None
+                    if following >= plan["window"]:
+                        result["window_exhausted"] = True
+            elif operation == "counts":
+                facets = body["aggregations"]["facets"]["buckets"]
+                result["counts"] = {key: facets[key]["doc_count"] for key in plan["facets"]}
+            elif operation == "aggregate":
+                result["metrics"] = self._v1_metrics(body.get("aggregations", {}), plan["metrics"], total)
+            elif keys:
+                groups = body["aggregations"]["groups"]
+                result["buckets"] = [
+                    {"key": tuple(row["key"][key] for key in keys), "documents": row["doc_count"],
+                     "metrics": self._v1_metrics(row, plan["metrics"], row["doc_count"])}
+                    for row in groups["buckets"]
+                ]
+                if len(result["buckets"]) == plan["limit"] and "after_key" in groups:
+                    result["next"] = tuple(groups["after_key"][key] for key in keys)
+            return result
+        except (KeyError, TypeError, IndexError):
+            raise ElasticsearchAdapterError("Unexpected search response.", details={"code": "backend"}) from None
+
+    @staticmethod
+    def _v1_metrics(bucket, metrics, total):
+        values = {}
+        for pos, metric in enumerate(metrics):
+            alias, function = metric["alias"], metric["function"]
+            if function == "count_documents":
+                values[alias] = total
+            elif function == "sum" and not bucket[f"_presence_{pos}"]["value"]:
+                values[alias] = None
+            else:
+                values[alias] = bucket[alias]["value"]
+        return values
+
+    def _v1_request(self, budget, call):
+        from elastic_transport import ConnectionError, ConnectionTimeout
+
+        for attempt in range(2):
+            timeout = budget.next_timeout()
+            try:
+                # The shared execution budget owns the one transient retry.
+                client = self.client.options(request_timeout=timeout, max_retries=0, retry_on_timeout=False)
+                return self._response_body(call(client, timeout))
+            except ElasticsearchAdapterError:
+                raise
+            except Exception as exc:
+                status = getattr(exc, "status_code", None)
+                if status in (401, 403):
+                    code, retry = "authorization", False
+                elif status == 404:
+                    code, retry = "unavailable", False
+                elif isinstance(exc, (ConnectionTimeout, TimeoutError)):
+                    code, retry = "timeout", True
+                elif status in (429, 502, 503, 504) or isinstance(exc, ConnectionError):
+                    code, retry = "unavailable", True
+                else:
+                    code, retry = "backend", False
+                if attempt or not retry:
+                    raise ElasticsearchAdapterError(f"Elasticsearch read failed ({code}).",
+                                                    details={"code": code}) from None
+
     # ------------------------------------------------------------------
     # Public API
     # ------------------------------------------------------------------

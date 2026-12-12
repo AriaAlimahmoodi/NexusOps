@@ -7,6 +7,9 @@ from uuid import uuid4
 
 from elasticsearch.helpers import scan
 
+from tools.adapters.elasticsearch_adapter import ElasticsearchAdapter
+from tools.analytical_access import AnalyticalAccess, ReadRequest
+from tools.analytics_engine.models import FilterCondition, FilterOperator
 from tools.computational_engine.skill_ids import ALIASES, canonical
 from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID
 
@@ -88,24 +91,27 @@ def _named_skill_metric(question):
     return canonical(value.rstrip(".")), "demand_share" if share else "posting_frequency" if frequency else "demand_count"
 
 
-def _count_scenario(client, filters):
-    result = client.count(index=IRAN_CE_POSTINGS_ID, query={"bool": {"filter": filters}})
-    if result["_shards"]["failed"]:
-        raise RuntimeError("Scenario count returned failed shards.")
-    return result["count"]
-
-
-def _answer_named_skill(client, question, filters, skill, metric):
-    matched = _count_scenario(client, [*filters, {"term": {"skills": skill}}])
+def _answer_named_skill(client, question, job_field, skill, metric):
+    filters = (FilterCondition("job_field", FilterOperator.EQ, job_field),) if job_field else ()
+    facets = [("matching", FilterCondition("skills", FilterOperator.EQ, skill))]
+    recorded = metric == "demand_share" and re.search(
+        r"(?:دارای|با)\s+مهارت(?:[‌ ]های)?\s+ثبت|recorded skills", question, re.I,
+    )
+    if recorded:
+        facets.append(("recorded", FilterCondition("skills", FilterOperator.EXISTS)))
+    result = AnalyticalAccess(ElasticsearchAdapter(client)).execute(ReadRequest(
+        IRAN_CE_POSTINGS_ID, "counts", record_type="posting", filters=filters, facets=tuple(facets),
+    ))
+    if result.status != "success":
+        raise RuntimeError("Scenario count could not be completed.")
+    matched = result.data["counts"]["matching"]
     evidence = {
         "metric": metric, "skill_id": skill, "index": IRAN_CE_POSTINGS_ID,
         "matched_postings": matched, "matching_field": "skills", "data_classification": "synthetic",
     }
     numeric_only = re.search(r"فقط\s+(?:عدد|رقم|تعداد|مقدار عددی)|(?:number|numeric) only|only (?:the )?number", question, re.I)
     if metric == "demand_share":
-        recorded = re.search(r"(?:دارای|با)\s+مهارت(?:[‌ ]های)?\s+ثبت|recorded skills", question, re.I)
-        denominator_filters = [*filters, {"exists": {"field": "skills"}}] if recorded else filters
-        total = _count_scenario(client, denominator_filters)
+        total = result.data["counts"]["recorded"] if recorded else result.data["total_documents"]
         share = round(100 * matched / total, 2) if total else None
         evidence.update(numerator=matched, denominator=total, percent=share,
                         denominator_scope="postings_with_recorded_skills" if recorded else "all_scoped_postings")
@@ -129,8 +135,9 @@ def answer_scenario(client, question):
     pair_requested = bool(re.search(r"جفت|هم.{0,3}رخداد|هم.{0,3}وقوع", q))
     top_requested = bool(re.search(r"پرتکرار|پرتقاضا|بیشترین.{0,8}مهارت|(?:پنج|5)\s+مهارت\s+اول", q))
     conditions = [{"term": {"data_classification": "synthetic"}}]
-    if "امنیت سایبری" in q:
-        conditions.append({"term": {"job_field": "امنیت سایبری"}})
+    job_field = "امنیت سایبری" if "امنیت سایبری" in q else None
+    if job_field:
+        conditions.append({"term": {"job_field": job_field}})
     years_in_question = re.findall(r"(?<!\d)20\d{2}(?!\d)", q)
     if yearly and len(years_in_question) == 2:
         first, last = sorted(years_in_question)
@@ -139,7 +146,7 @@ def answer_scenario(client, question):
     if not (yearly or pair_requested or top_requested):
         named = _named_skill_metric(q)
         if named:
-            return _answer_named_skill(client, q, conditions, *named)
+            return _answer_named_skill(client, q, job_field, *named)
     years, skills, pairs = Counter(), Counter(), Counter()
     total = 0
     fields = (["published_at"] if yearly else []) + (["skills"] if top_requested or pair_requested else [])

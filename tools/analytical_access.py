@@ -1,0 +1,369 @@
+"""Registry-validated, backend-neutral analytical reads for NexusOps v1."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import date
+from math import isfinite
+import re
+from time import monotonic
+from typing import Protocol
+from uuid import uuid4
+
+from tools.adapters.elasticsearch_adapter import ElasticsearchAdapter, ElasticsearchAdapterError
+from tools.analytics_engine.models import FilterCondition, FilterGroup, FilterOperator, MetricSpec, SortSpec
+from tools.dataset_registry import (
+    get_dataset_profile, get_dataset_query_fields,
+    get_operational_contract, resolve_scope,
+)
+
+MAX_PAGE = 500
+MAX_WINDOW = 5000
+MAX_REQUESTS = 60
+MAX_SECONDS = 30
+_RANGE = {"gt", "gte", "lt", "lte", "between"}
+_NUMERIC = {"byte", "short", "integer", "long", "float", "double", "scaled_float", "half_float"}
+_INTEGER_BITS = {"byte": 8, "short": 16, "integer": 32, "long": 64}
+_OPERATIONS = {"discover", "select", "count", "counts", "aggregate", "group", "distinct", "calendar"}
+
+
+class ReadAdapter(Protocol):
+    def execute_read(self, plan: dict, budget: ReadBudget) -> dict: ...
+
+
+@dataclass
+class ReadBudget:
+    """One deadline and request cap shared by all pages and relationship lookups."""
+
+    deadline: float = field(default_factory=lambda: monotonic() + MAX_SECONDS)
+    requests: int = 0
+
+    def next_timeout(self) -> float:
+        self.check()
+        if self.requests >= MAX_REQUESTS:
+            raise ElasticsearchAdapterError("Request budget exhausted.", details={"code": "budget"})
+        self.requests += 1
+        return min(8.0, self.deadline - monotonic())
+
+    def check(self) -> None:
+        if monotonic() >= self.deadline:
+            raise ElasticsearchAdapterError("Read deadline expired.", details={"code": "timeout"})
+
+
+@dataclass(frozen=True)
+class ReadRequest:
+    dataset: str
+    operation: str
+    scope: str = "operational"
+    classification: str | None = None
+    record_type: str | None = None
+    fields: tuple[str, ...] = ()
+    filters: tuple[FilterCondition | FilterGroup, ...] = ()
+    sort: tuple[SortSpec, ...] = ()
+    keys: tuple[str, ...] = ()
+    metrics: tuple[MetricSpec, ...] = ()
+    calendar: tuple[str, str, str, str] | None = None  # field, interval, inclusive start, exclusive end
+    limit: int = 100
+    offset: int = 0
+    after: tuple | None = None
+    facets: tuple[tuple[str, FilterCondition], ...] = ()
+
+
+@dataclass(frozen=True)
+class ReadResult:
+    status: str
+    operation: str
+    dataset: str | None
+    source: str | None
+    scope: str
+    classification: str | None
+    grain: dict
+    count_unit: str
+    data: dict
+    filters: tuple
+    complete: bool
+    provenance: dict
+    duration_ms: float
+    trace_id: str
+    requests: int
+    relationship: str | None = None
+    diagnostics: dict = field(default_factory=dict)
+    warnings: tuple[str, ...] = ()
+    limitations: tuple[str, ...] = ()
+    error: dict | None = None
+    version: str = "1.0"
+
+
+def _contract(request: ReadRequest) -> dict:
+    (alias,) = resolve_scope(request.scope, dataset_id=request.dataset, classification=request.classification)
+    if request.scope == "operational":
+        return get_operational_contract(request.dataset)
+    profile = get_dataset_profile(request.dataset)
+    fields = get_dataset_query_fields(profile, request.classification)
+    return {
+        "alias": alias, "classification": request.classification, "fields": fields,
+        "record_types": {}, "physical_record_type_field": None,
+        "identity_fields": profile.get("document_id_fields", ()),
+        "provenance_fields": profile.get("provenance_contract", {}).get("required_fields", ()),
+    }
+
+
+def _field(contract, name, role=None):
+    if not isinstance(name, str) or name not in contract["fields"]:
+        raise ValueError("Field is outside the registered query contract.")
+    spec = contract["fields"][name]
+    if role and role not in spec["roles"]:
+        raise ValueError(f"Field '{name}' does not support {role}.")
+    return spec
+
+
+def _scalar(value, kind):
+    if kind == "date":
+        if not isinstance(value, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
+            raise ValueError("Expected an ISO calendar date (YYYY-MM-DD).")
+        return date.fromisoformat(value)
+    if kind in _NUMERIC:
+        bits = _INTEGER_BITS.get(kind)
+        if bits is not None:
+            if type(value) is not int or not -(2 ** (bits - 1)) <= value < 2 ** (bits - 1):
+                raise ValueError("Expected an integer within the mapped field range.")
+        elif type(value) not in (int, float) or abs(value) > 2**63 - 1 or not isfinite(value):
+            raise ValueError("Expected a finite mapped number.")
+    elif kind == "boolean":
+        if type(value) is not bool:
+            raise ValueError("Expected a boolean.")
+    elif kind in {"keyword", "constant_keyword", "wildcard", "ip"}:
+        if not isinstance(value, str) or not value.strip() or len(value) > 1024:
+            raise ValueError("Expected a nonempty exact value of at most 1024 characters.")
+    else:
+        raise ValueError("Mapped field does not support exact values.")
+    return value
+
+
+def _condition(node, contract, depth=0, remaining=None):
+    remaining = [160] if remaining is None else remaining
+    remaining[0] -= 1
+    if remaining[0] < 0:
+        raise ValueError("Too many filter clauses.")
+    if depth > 3:
+        raise ValueError("Filter nesting exceeds the read limit.")
+    if isinstance(node, FilterGroup):
+        if not isinstance(node.conditions, tuple) or not 1 <= len(node.conditions) <= 32:
+            raise ValueError("Invalid filter group size.")
+        return {"node_type": "group", "logic": node.logic.value,
+                "children": [_condition(child, contract, depth + 1, remaining) for child in node.conditions]}
+    if not isinstance(node, FilterCondition):
+        raise ValueError("Filters must use the structured filter model.")
+    spec = _field(contract, node.field, "filter")
+    op = node.operator.value
+    kind = spec["type"]
+    value = node.value
+    if op in {"exists", "not_exists"}:
+        pass
+    elif op in {"in", "not_in", "between"}:
+        if len(value) > 100:
+            raise ValueError("Too many values in one filter.")
+        parsed = [_scalar(item, kind) for item in value]
+        if op == "between" and parsed[0] > parsed[1]:
+            raise ValueError("Range starts after its end.")
+    else:
+        _scalar(value, kind)
+    if op in _RANGE and kind not in _NUMERIC | {"date"}:
+        raise ValueError("Range filters require numeric or date fields.")
+    values = value if op in {"in", "not_in", "between"} else [value]
+    if node.field == contract["physical_record_type_field"] and op not in {"exists", "not_exists"}:
+        if any(item not in contract["record_types"] for item in values):
+            raise ValueError("Record type filter is outside the dataset contract.")
+    if node.field == "data_classification" and op in {"eq", "in"}:
+        if set(values) != {contract["classification"]}:
+            raise ValueError("Classification filter is outside the request scope.")
+    return {"node_type": "condition", "field": {"name": node.field}, "operator": op, "value": value}
+
+
+def _plan(request, contract):
+    op = request.operation
+    if not isinstance(op, str) or op not in _OPERATIONS:
+        raise ValueError("Unsupported read operation.")
+    for values, maximum in ((request.fields, 64), (request.filters, 32), (request.sort, 4),
+                            (request.keys, 4), (request.metrics, 12), (request.facets, 20)):
+        if not isinstance(values, tuple) or len(values) > maximum:
+            raise ValueError("Invalid request collection or collection size.")
+    if type(request.limit) is not int or not 1 <= request.limit <= MAX_PAGE:
+        raise ValueError("Invalid page size.")
+    if type(request.offset) is not int or not 0 <= request.offset < MAX_WINDOW:
+        raise ValueError("Invalid page offset.")
+    if ((request.offset or request.sort or request.fields) and op != "select"
+            or bool(request.keys) != (op in {"group", "distinct"})
+            or bool(request.calendar) != (op == "calendar")
+            or bool(request.facets) != (op == "counts")
+            or request.metrics and op not in {"aggregate", "group", "calendar"}
+            or op == "aggregate" and not request.metrics
+            or request.after is not None and op not in {"group", "distinct", "calendar"}
+            or op == "discover" and (request.filters or request.record_type)):
+        raise ValueError("Parameters are incompatible with this read operation.")
+    if op == "select" and not request.fields:
+        raise ValueError("Select requires an explicit field projection.")
+    for name in request.fields:
+        _field(contract, name)
+    for name in request.keys:
+        _field(contract, name, "group_by")
+    if len(set(request.keys)) != len(request.keys):
+        raise ValueError("Grouping keys must be distinct.")
+    if len(request.keys) > 1 and set(request.keys) & {"skills", "raw_skill_labels", "self_reported_skill_ids",
+                                                         "qualifying_course_ids"}:
+        raise ValueError("Composite identity cannot contain multi-valued skill or course arrays.")
+    sort_fields = set()
+    for sort in request.sort:
+        if not isinstance(sort, SortSpec):
+            raise ValueError("Sort must use the structured sort model.")
+        spec = _field(contract, sort.field)
+        if sort.field in sort_fields:
+            raise ValueError("Sort fields must be distinct.")
+        sort_fields.add(sort.field)
+        if not ({"sort", "group_by"} & set(spec["roles"])):
+            raise ValueError("Field does not support sorting.")
+    remaining = [160]
+    conditions = [_condition(node, contract, remaining=remaining) for node in request.filters]
+    physical_type = contract["physical_record_type_field"]
+    if request.record_type is not None and (not isinstance(request.record_type, str)
+                                            or request.record_type not in contract["record_types"]):
+        raise ValueError("Record type is outside the dataset contract.")
+    if physical_type and request.record_type is not None:
+        conditions.append(_condition(_eq(physical_type, request.record_type), contract))
+    if request.scope == "operational":
+        conditions.append(_condition(_eq("data_classification", contract["classification"]), contract))
+
+    calendar = request.calendar
+    key_types = [contract["fields"][name]["type"] for name in request.keys]
+    if calendar is not None:
+        if not isinstance(calendar, tuple) or len(calendar) != 4:
+            raise ValueError("Calendar requires field, interval, start and end.")
+        name, interval, start, end = calendar
+        spec = _field(contract, name, "filter")
+        if spec["type"] != "date" or interval not in ("day", "week", "month", "quarter", "year"):
+            raise ValueError("Invalid calendar date field or interval.")
+        days = (_scalar(end, "date") - _scalar(start, "date")).days
+        if not 0 < days <= 3660:
+            raise ValueError("Calendar range must be increasing and at most ten years.")
+        conditions += [_condition(FilterCondition(name, FilterOperator.GTE, start), contract),
+                       _condition(FilterCondition(name, FilterOperator.LT, end), contract)]
+        key_types = ["date"]
+    after = request.after
+    if after is not None:
+        if not isinstance(after, tuple) or len(after) != len(key_types):
+            raise ValueError("Invalid composite continuation key.")
+        for value, kind in zip(after, key_types):
+            if value is not None:
+                _scalar(value, kind)
+    metrics = {}
+    for spec in request.metrics:
+        if not isinstance(spec, MetricSpec):
+            raise ValueError("Metrics must use the structured metric model.")
+        name, function = spec.field, spec.function.value
+        if function not in {"count_documents", "value_count", "sum", "avg", "min", "max"}:
+            raise ValueError("Only exact numeric and document aggregation primitives are supported.")
+        if name is not None:
+            definition = _field(contract, name, "metric")
+            if definition["type"] not in _NUMERIC or function not in definition.get("aggregations", (function,)):
+                raise ValueError("Unsupported field aggregation.")
+        alias = spec.alias or (f"{function}_{name}" if name else function)
+        if alias in metrics:
+            raise ValueError("Duplicate aggregation name.")
+        metrics[alias] = {"alias": alias, "function": function, "field": {"name": name}}
+
+    facets = {}
+    for pair in request.facets:
+        if not isinstance(pair, tuple) or len(pair) != 2 or not isinstance(pair[1], FilterCondition):
+            raise ValueError("A named count requires a structured filter condition.")
+        label, condition = pair
+        if not isinstance(label, str) or not label.strip() or len(label) > 1024 or label in facets:
+            raise ValueError("Invalid or duplicate named count.")
+        facets[label] = _condition(condition, contract)
+
+    sorting = {item.field: item.order.value for item in request.sort}
+    if op == "select":
+        for key in contract["identity_fields"]:
+            if key in contract["fields"] and contract["fields"][key]["type"] in {"keyword", "integer", "long"}:
+                sorting.setdefault(key, "asc")
+    return {
+        "operation": op, "index": contract["alias"], "dataset": request.dataset,
+        "scope": request.scope, "classification": request.classification,
+        "filters": {"node_type": "group", "logic": "and", "children": conditions} if conditions else None,
+        "fields": request.fields, "sort": sorting, "keys": request.keys, "metrics": list(metrics.values()),
+        "calendar": calendar, "after": after, "offset": request.offset, "window": MAX_WINDOW,
+        "limit": min(request.limit, MAX_WINDOW - request.offset), "facets": facets,
+    }
+
+
+def _eq(name, value):
+    return FilterCondition(name, FilterOperator.EQ, value)
+
+
+class AnalyticalAccess:
+    def __init__(self, adapter: ReadAdapter | None = None):
+        self._client = None
+        if adapter is None:
+            from config import get_serving_elasticsearch_client
+            self._client = get_serving_elasticsearch_client()
+            adapter = ElasticsearchAdapter(self._client)
+        self.adapter = adapter
+
+    def close(self):
+        if self._client is not None:
+            self._client.close()
+            self._client = None
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        self.close()
+
+    def execute(self, request: ReadRequest) -> ReadResult:
+        return self._execute(request, ReadBudget(), uuid4().hex)
+
+    def _execute(self, request, budget, trace):
+        started = monotonic()
+        contract = {}
+        data = {}
+        error = None
+        status = "success"
+        filters = ()
+        if not isinstance(request, ReadRequest):
+            request = ReadRequest(None, "invalid")
+        try:
+            if not isinstance(request.dataset, str):
+                raise ValueError("Provide a structured request with one logical dataset.")
+            contract = _contract(request)
+            plan = _plan(request, contract)
+            filters = tuple(plan["filters"]["children"]) if plan["filters"] else ()
+            data = self.adapter.execute_read(plan, budget)
+            budget.check()
+            if request.operation == "discover":
+                mapped = data["properties"]
+                expected = {key: value["type"] for key, value in contract["fields"].items()}
+                if any(mapped.get(key, {}).get("type") != kind for key, kind in expected.items()):
+                    raise ElasticsearchAdapterError("Mapped fields differ from the registry.", details={"code": "schema"})
+                data["contract"] = contract
+        except (ValueError, TypeError, KeyError) as exc:
+            status, error, data = "invalid", {"code": "invalid_request", "message": str(exc)}, {}
+        except ElasticsearchAdapterError as exc:
+            code = exc.details.get("code", "backend")
+            status = {"partial": "partial", "unavailable": "unavailable", "authorization": "forbidden"}.get(code, "failed")
+            error, data = {"code": code, "message": str(exc)}, {}
+        grain = contract.get("record_types", {})
+        if isinstance(request.record_type, str) and request.record_type in grain:
+            grain = {request.record_type: grain[request.record_type]}
+        count_unit = {"distinct": "distinct keys", "group": "group buckets",
+                      "calendar": "calendar buckets", "discover": "fields"}.get(
+                          request.operation if isinstance(request.operation, str) else "", "documents")
+        return ReadResult(
+            status, request.operation, request.dataset, contract.get("alias"), request.scope,
+            contract.get("classification"), grain, count_unit, data, filters,
+            status == "success" and data.get("next") is None and not data.get("window_exhausted"),
+            {"alias": contract.get("alias"), "record_fields": contract.get("provenance_fields", ())},
+            (monotonic() - started) * 1000, trace, budget.requests,
+            warnings=("Select window exhausted; additional documents exist.",) if data.get("window_exhausted") else (),
+            limitations=("Pages read the current alias view.",) if request.operation in ("select", "group", "distinct", "calendar") else (),
+            error=error,
+        )
