@@ -1,0 +1,671 @@
+[
+  {
+    "id": "en-01",
+    "text": "Give the posting count after excluding SQL.",
+    "language": "en",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [
+            [
+              "skills",
+              "neq",
+              "sql"
+            ]
+          ],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [
+            "sql"
+          ],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    }
+  },
+  {
+    "id": "fa-01",
+    "text": "شمار آگهی‌های استخدام بدون SQL رو بگو.",
+    "language": "fa",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [
+            [
+              "skills",
+              "neq",
+              "sql"
+            ]
+          ],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [
+            "sql"
+          ],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    }
+  },
+  {
+    "id": "mixed-01",
+    "text": "تعداد job ads بدون SQL رو حساب کن.",
+    "language": "mixed",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [
+            [
+              "skills",
+              "neq",
+              "sql"
+            ]
+          ],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [
+            "sql"
+          ],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    }
+  },
+  {
+    "id": "en-02",
+    "text": "Break down the national curriculum catalog by specialization.",
+    "language": "en",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "group",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [
+            "specialization"
+          ],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    }
+  },
+  {
+    "id": "fa-02",
+    "text": "فهرست ملی دروس را بر حسب گرایش تفکیک کن.",
+    "language": "fa",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "group",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [
+            "specialization"
+          ],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    }
+  },
+  {
+    "id": "mixed-02",
+    "text": "national course catalog رو بر حسب specialization گروه‌بندی کن.",
+    "language": "mixed",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "group",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [
+            "specialization"
+          ],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    }
+  },
+  {
+    "id": "en-03",
+    "text": "Which publication year had the largest number of job ads?",
+    "language": "en",
+    "expected": {
+      "status": "deferred",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "metric",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [
+            [
+              "peak_year",
+              "1.0.0"
+            ]
+          ],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "deferred"
+        }
+      ]
+    }
+  },
+  {
+    "id": "fa-03",
+    "text": "آگهی استخدام در کدام سال انتشار به بیشترین تعداد رسید؟",
+    "language": "fa",
+    "expected": {
+      "status": "deferred",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "metric",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [
+            [
+              "peak_year",
+              "1.0.0"
+            ]
+          ],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "deferred"
+        }
+      ]
+    }
+  },
+  {
+    "id": "mixed-03",
+    "text": "کدام publication year بیشترین تعداد job ads را داشت؟",
+    "language": "mixed",
+    "expected": {
+      "status": "deferred",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "metric",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [
+            [
+              "peak_year",
+              "1.0.0"
+            ]
+          ],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "deferred"
+        }
+      ]
+    }
+  },
+  {
+    "id": "en-04",
+    "text": "Connect documented syllabus skill evidence with its matching national course membership.",
+    "language": "en",
+    "expected": {
+      "status": "deferred",
+      "goals": [
+        {
+          "dataset": "course_skill_evidence",
+          "operation": "relationship",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": "course_witness",
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "deferred"
+        }
+      ]
+    }
+  },
+  {
+    "id": "fa-04",
+    "text": "شواهد مستند مهارت سرفصل را به عضویت متناظر درس در فهرست ملی پیوند بزن.",
+    "language": "fa",
+    "expected": {
+      "status": "deferred",
+      "goals": [
+        {
+          "dataset": "course_skill_evidence",
+          "operation": "relationship",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": "course_witness",
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "deferred"
+        }
+      ]
+    }
+  },
+  {
+    "id": "mixed-04",
+    "text": "skill evidence سرفصل را به course membership متناظر وصل کن.",
+    "language": "mixed",
+    "expected": {
+      "status": "deferred",
+      "goals": [
+        {
+          "dataset": "course_skill_evidence",
+          "operation": "relationship",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": "course_witness",
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "deferred"
+        }
+      ]
+    }
+  },
+  {
+    "id": "en-05",
+    "text": "Count national program rules, then separately list course IDs in the national curriculum catalog.",
+    "language": "en",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "national_curriculum_program_rules",
+          "operation": "count",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        },
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "select",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [
+            "course_id"
+          ],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    }
+  },
+  {
+    "id": "fa-05",
+    "text": "ضوابط برنامه ملی را بشمار و جداگانه کد درس‌های فهرست ملی را بده.",
+    "language": "fa",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "national_curriculum_program_rules",
+          "operation": "count",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        },
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "select",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [
+            "course_id"
+          ],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    }
+  },
+  {
+    "id": "mixed-05",
+    "text": "تعداد national program rules و جداگانه فهرست course ID درس‌های فهرست ملی را بده.",
+    "language": "mixed",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "national_curriculum_program_rules",
+          "operation": "count",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        },
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "select",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [
+            "course_id"
+          ],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    }
+  },
+  {
+    "id": "en-06",
+    "text": "Count records from the synthetic reference dataset of career-website job postings.",
+    "language": "en",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "job_postings",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "reference",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    }
+  },
+  {
+    "id": "fa-06",
+    "text": "رکوردهای آگهی سایت کاریابی را از مجموعه مرجع مصنوعی بشمار.",
+    "language": "fa",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "job_postings",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "reference",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    }
+  },
+  {
+    "id": "mixed-06",
+    "text": "تعداد رکوردهای synthetic reference آگهی‌های سایت کاریابی را بده.",
+    "language": "mixed",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "job_postings",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "reference",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    }
+  },
+  {
+    "id": "en-07",
+    "text": "Count synthetic student outcomes records.",
+    "language": "en",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "student_outcomes_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    }
+  },
+  {
+    "id": "fa-07",
+    "text": "تعداد رکوردهای سناریوی مصنوعی پیامدهای دانشجو را بده.",
+    "language": "fa",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "student_outcomes_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    }
+  },
+  {
+    "id": "mixed-07",
+    "text": "تعداد synthetic student outcome records رو بگو.",
+    "language": "mixed",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "student_outcomes_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,107 @@
+"""Replay a small diagnostic subset, then score independently frozen stabilized goals."""
+import argparse
+from dataclasses import asdict
+import json
+from pathlib import Path
+from time import sleep
+from scripts.phase4a_architecture_evaluation import projection
+from scripts.phase4a_model_evaluation import RuntimeGateway
+from scripts.verify_nexusops_v1_phase3 import _reader
+from tools.adapters.elasticsearch_adapter import ElasticsearchAdapter
+from tools.agent.llm_settings import LLMSettings
+from tools.analytical_access import AnalyticalAccess
+from tools.conversation import Conversation
+
+ROOT = Path("docs/architecture")
+FROZEN = Path("tests/phase4a_stabilization_cases.json")
+
+
+def project(goal):
+    # Goal order preserves the user's order. Exchangeable field/filter lists
+    # currently use exact order. An implicit Phase 3 limit canonicalizes to 25.
+    result = projection(goal, [])
+    result.update(metrics=[list(metric) for metric in goal.metrics], status=goal.status,
+                  limit=goal.read.limit if goal.read else None,
+                  sort=[[s.field, s.order.value] for s in goal.read.sort] if goal.read else [],
+                  format=goal.output_format)
+    return result
+
+
+def evaluate(cases, access, model, output, *, replay=False):
+    rows = json.loads(output.read_text(encoding="utf-8")) if output.exists() else []
+    done = {row["id"] for row in rows}
+    for case in cases:
+        if case["id"] in done:
+            continue
+        first = turn = Conversation(model, access).respond(case["text"])
+        if first.status == "infrastructure_failure":
+            sleep(62)
+            turn = Conversation(model, access).respond(case["text"])
+        goals = turn.semantic.resolved_goals
+        observed = {"status": turn.status, "goals": [project(goal) for goal in goals]}
+        expected = case["expected"]
+        comparable = observed if not replay else {"status":turn.status,
+                        "goal":projection(goals[0], []) if len(goals)==1 else None}
+        rows.append({**case,"observed":observed,"exact":comparable==expected,
+                     "issues":[goal.issue for goal in goals],
+                     "first_status":first.status,"intents":list(turn.semantic.intents),
+                     "proposal":asdict(turn.model_call) if turn.model_call else None})
+        scratch = output.with_suffix(".tmp")
+        scratch.write_text(json.dumps(rows,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+        scratch.replace(output)
+        print(case["id"],turn.status,rows[-1]["exact"],flush=True)
+        sleep(18)
+
+
+def replay_resolver(access):
+    """Reuse validated live proposals to measure resolver-only changes without model calls."""
+    from tools.conversation_gateway import Classification
+
+    class CapturedGateway:
+        def __init__(self, proposal):
+            self.proposal = proposal
+
+        def classify(self, text):
+            props = self.proposal
+            if props is None:
+                raise RuntimeError("The live attempt did not capture a proposal.")
+            arrays = {key: tuple(props[key]) for key in
+                      ("intents", "entities", "constraints", "periods", "metrics", "relationships", "goals")}
+            return Classification(**(props | arrays))
+
+    data = json.loads((ROOT / "nexusops-v1-phase4a-stabilization-evaluation.json").read_text(encoding="utf-8"))
+    results = []
+    for case in data:
+        if case["proposal"] is None:
+            continue
+        turn = Conversation(CapturedGateway(case["proposal"]), access).respond(case["text"])
+        observed = {"status": turn.status, "goals": [project(goal) for goal in turn.semantic.resolved_goals]}
+        results.append(dict(id=case["id"], text=case["text"], first_exact=case["exact"],
+                            expected=case["expected"], observed=observed, exact=observed==case["expected"],
+                            issues=[goal.issue for goal in turn.semantic.resolved_goals]))
+    output = ROOT / "nexusops-v1-phase4a-stabilization-resolver-replay.json"
+    output.write_text(json.dumps(results, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
+    print(sum(row["exact"] for row in results), "exact resolver replays out of", len(results))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--controls", action="store_true")
+    parser.add_argument("--resolver-replay", action="store_true")
+    args = parser.parse_args()
+    historical = json.loads((ROOT/"nexusops-v1-phase4a-architecture-evaluation.json").read_text(encoding="utf-8"))
+    replay_ids = {"en-02","en-03","en-04","en-09","en-14","fa-05"}
+    replay_cases = [{k:row[k] for k in ("id","text","language","expected")} for row in historical if row["id"] in replay_ids]
+    gateway = RuntimeGateway(LLMSettings("groq","https://api.groq.com/openai/v1","qwen/qwen3.8-27b","",40))
+    with _reader("nexusops-local-mcp-1") as transport:
+        access = AnalyticalAccess(ElasticsearchAdapter(transport))
+        if args.resolver_replay:
+            replay_resolver(access)
+        elif args.controls:
+            controls = Path("tests/phase4a_stabilization_controls_cases.json")
+            evaluate(json.loads(controls.read_text(encoding="utf-8")),access,gateway,
+                     ROOT/"nexusops-v1-phase4a-stabilization-controls.json")
+        else:
+            evaluate(replay_cases,access,gateway,ROOT/"nexusops-v1-phase4a-stabilization-replay.json",replay=True)
+            evaluate(json.loads(FROZEN.read_text(encoding="utf-8")),access,gateway,
+                     ROOT/"nexusops-v1-phase4a-stabilization-evaluation.json")

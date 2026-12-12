@@ -1,0 +1,1381 @@
+[
+  {
+    "id": "en-01",
+    "text": "Give the posting count after excluding SQL.",
+    "language": "en",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [
+            [
+              "skills",
+              "neq",
+              "sql"
+            ]
+          ],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [
+            "sql"
+          ],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    },
+    "observed": {
+      "status": "needs_clarification",
+      "goals": [
+        {
+          "dataset": null,
+          "operation": "count",
+          "classification": null,
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "status": "needs_clarification",
+          "limit": null,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": false,
+    "issues": [
+      "invalid_source_scope"
+    ],
+    "first_status": "needs_clarification",
+    "intents": [
+      "count"
+    ],
+    "proposal": {
+      "intent": "count",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1387.52,
+      "input_tokens": 2261,
+      "output_tokens": 195,
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "SQL"
+      ],
+      "constraints": [
+        "excluding SQL"
+      ],
+      "periods": [],
+      "metrics": [],
+      "relationships": [],
+      "goals": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "source": "Give the posting count after excluding SQL.",
+          "goal_span": "posting count after excluding SQL",
+          "filters": [
+            {
+              "field": "skills",
+              "operator": "neq",
+              "value": "SQL",
+              "evidence": "excluding SQL"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "fa-01",
+    "text": "شمار آگهی‌های استخدام بدون SQL رو بگو.",
+    "language": "fa",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [
+            [
+              "skills",
+              "neq",
+              "sql"
+            ]
+          ],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [
+            "sql"
+          ],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    },
+    "observed": {
+      "status": "needs_clarification",
+      "goals": [
+        {
+          "dataset": null,
+          "operation": "count",
+          "classification": null,
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "status": "needs_clarification",
+          "limit": null,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": false,
+    "issues": [
+      "invalid_source_scope"
+    ],
+    "first_status": "needs_clarification",
+    "intents": [
+      "count"
+    ],
+    "proposal": {
+      "intent": "count",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1415.28,
+      "input_tokens": 2267,
+      "output_tokens": 198,
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "SQL"
+      ],
+      "constraints": [],
+      "periods": [],
+      "metrics": [],
+      "relationships": [],
+      "goals": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "source": "شمار آگهی‌های استخدام بدون SQL رو بگو.",
+          "goal_span": "شمار آگهی‌های استخدام بدون SQL",
+          "filters": [
+            {
+              "field": "skills",
+              "operator": "neq",
+              "value": "SQL",
+              "evidence": "بدون SQL"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "mixed-01",
+    "text": "تعداد job ads بدون SQL رو حساب کن.",
+    "language": "mixed",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [
+            [
+              "skills",
+              "neq",
+              "sql"
+            ]
+          ],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [
+            "sql"
+          ],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    },
+    "observed": {
+      "status": "needs_clarification",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "status": "needs_clarification",
+          "limit": null,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": false,
+    "issues": [
+      "entity_unresolved"
+    ],
+    "first_status": "needs_clarification",
+    "intents": [
+      "count"
+    ],
+    "proposal": {
+      "intent": "count",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1454.58,
+      "input_tokens": 2263,
+      "output_tokens": 214,
+      "intents": [
+        "count"
+      ],
+      "entities": [],
+      "constraints": [
+        "بدون SQL"
+      ],
+      "periods": [],
+      "metrics": [
+        "row_count"
+      ],
+      "relationships": [],
+      "goals": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "source": "تعداد job ads بدون SQL رو حساب کن.",
+          "goal_span": "تعداد job ads بدون SQL رو حساب کن.",
+          "metric": "row_count",
+          "filters": [
+            {
+              "field": "job_field",
+              "operator": "neq",
+              "value": "SQL",
+              "evidence": "بدون SQL"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "en-02",
+    "text": "Break down the national curriculum catalog by specialization.",
+    "language": "en",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "group",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [
+            "specialization"
+          ],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    },
+    "observed": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "group",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [
+            "specialization"
+          ],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "status": "ready",
+          "limit": 25,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": true,
+    "issues": [
+      null
+    ],
+    "first_status": "ready",
+    "intents": [
+      "analysis"
+    ],
+    "proposal": {
+      "intent": "analysis",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1893.08,
+      "input_tokens": 2262,
+      "output_tokens": 143,
+      "intents": [
+        "analysis"
+      ],
+      "entities": [],
+      "constraints": [],
+      "periods": [],
+      "metrics": [],
+      "relationships": [],
+      "goals": [
+        {
+          "intent": "analysis",
+          "operation": "group",
+          "dataset": "national_curriculum_catalog",
+          "source": "Break down the national curriculum catalog by specialization.",
+          "goal_span": "Break down the national curriculum catalog by specialization.",
+          "keys": [
+            "specialization"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "fa-02",
+    "text": "فهرست ملی دروس را بر حسب گرایش تفکیک کن.",
+    "language": "fa",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "group",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [
+            "specialization"
+          ],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    },
+    "observed": {
+      "status": "needs_clarification",
+      "goals": [
+        {
+          "dataset": null,
+          "operation": "group",
+          "classification": null,
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "status": "needs_clarification",
+          "limit": null,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": false,
+    "issues": [
+      "invalid_source_scope"
+    ],
+    "first_status": "needs_clarification",
+    "intents": [
+      "analysis"
+    ],
+    "proposal": {
+      "intent": "analysis",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1715.83,
+      "input_tokens": 2269,
+      "output_tokens": 150,
+      "intents": [
+        "analysis"
+      ],
+      "entities": [],
+      "constraints": [],
+      "periods": [],
+      "metrics": [],
+      "relationships": [],
+      "goals": [
+        {
+          "intent": "analysis",
+          "operation": "group",
+          "dataset": "national_curriculum_catalog",
+          "source": "فهرست ملی دروس را بر حسب گرایش تفکیک کن.",
+          "goal_span": "بر حسب گرایش تفکیک کن",
+          "keys": [
+            "specialization"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "mixed-02",
+    "text": "national course catalog رو بر حسب specialization گروه‌بندی کن.",
+    "language": "mixed",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "group",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [
+            "specialization"
+          ],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    },
+    "observed": {
+      "status": "needs_clarification",
+      "goals": [
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "group",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [
+            "specialization"
+          ],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "status": "ready",
+          "limit": 25,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": false,
+    "issues": [
+      null
+    ],
+    "first_status": "needs_clarification",
+    "intents": [
+      "analysis"
+    ],
+    "proposal": {
+      "intent": "analysis",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1379.56,
+      "input_tokens": 2266,
+      "output_tokens": 152,
+      "intents": [
+        "analysis"
+      ],
+      "entities": [
+        "national course catalog"
+      ],
+      "constraints": [],
+      "periods": [],
+      "metrics": [],
+      "relationships": [],
+      "goals": [
+        {
+          "intent": "analysis",
+          "operation": "group",
+          "dataset": "national_curriculum_catalog",
+          "source": "national course catalog",
+          "goal_span": "national course catalog رو بر حسب specialization گروه‌بندی کن",
+          "keys": [
+            "specialization"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "en-03",
+    "text": "Which publication year had the largest number of job ads?",
+    "language": "en",
+    "expected": {
+      "status": "deferred",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "metric",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [
+            [
+              "peak_year",
+              "1.0.0"
+            ]
+          ],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "deferred"
+        }
+      ]
+    },
+    "observed": {
+      "status": "needs_clarification",
+      "goals": [
+        {
+          "dataset": null,
+          "operation": "rank",
+          "classification": null,
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "status": "needs_clarification",
+          "limit": null,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": false,
+    "issues": [
+      "invalid_operation"
+    ],
+    "first_status": "needs_clarification",
+    "intents": [
+      "rank"
+    ],
+    "proposal": {
+      "intent": "rank",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1291.96,
+      "input_tokens": 2264,
+      "output_tokens": 152,
+      "intents": [
+        "rank"
+      ],
+      "entities": [],
+      "constraints": [],
+      "periods": [],
+      "metrics": [
+        "publication_years"
+      ],
+      "relationships": [],
+      "goals": [
+        {
+          "intent": "rank",
+          "operation": "rank",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "source": "Which publication year had the largest number of job ads?",
+          "goal_span": "Which publication year had the largest number of job ads?",
+          "rank_by": "document_count",
+          "keys": [
+            "publication_years"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "fa-03",
+    "text": "آگهی استخدام در کدام سال انتشار به بیشترین تعداد رسید؟",
+    "language": "fa",
+    "expected": {
+      "status": "deferred",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "metric",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [
+            [
+              "peak_year",
+              "1.0.0"
+            ]
+          ],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "deferred"
+        }
+      ]
+    },
+    "observed": {
+      "status": "needs_clarification",
+      "goals": [
+        {
+          "dataset": null,
+          "operation": "metric",
+          "classification": null,
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "status": "needs_clarification",
+          "limit": null,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": false,
+    "issues": [
+      "invalid_source_scope"
+    ],
+    "first_status": "needs_clarification",
+    "intents": [
+      "analysis"
+    ],
+    "proposal": {
+      "intent": "analysis",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1534.51,
+      "input_tokens": 2267,
+      "output_tokens": 166,
+      "intents": [
+        "analysis"
+      ],
+      "entities": [],
+      "constraints": [],
+      "periods": [],
+      "metrics": [
+        "peak_year"
+      ],
+      "relationships": [],
+      "goals": [
+        {
+          "intent": "analysis",
+          "operation": "metric",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "source": "job_postings_synthetic_iran_ce",
+          "goal_span": "آگهی استخدام در کدام سال انتشار به بیشترین تعداد رسید؟",
+          "metric": "peak_year",
+          "date_field": "published_at"
+        }
+      ]
+    }
+  },
+  {
+    "id": "mixed-03",
+    "text": "کدام publication year بیشترین تعداد job ads را داشت؟",
+    "language": "mixed",
+    "expected": {
+      "status": "deferred",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "metric",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [
+            [
+              "peak_year",
+              "1.0.0"
+            ]
+          ],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "deferred"
+        }
+      ]
+    },
+    "observed": {
+      "status": "needs_clarification",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "group",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "status": "needs_clarification",
+          "limit": null,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": false,
+    "issues": [
+      "invalid_limit"
+    ],
+    "first_status": "needs_clarification",
+    "intents": [
+      "rank"
+    ],
+    "proposal": {
+      "intent": "rank",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1411.62,
+      "input_tokens": 2265,
+      "output_tokens": 182,
+      "intents": [
+        "rank"
+      ],
+      "entities": [],
+      "constraints": [],
+      "periods": [],
+      "metrics": [
+        "publication_years"
+      ],
+      "relationships": [],
+      "goals": [
+        {
+          "intent": "rank",
+          "operation": "group",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "source": "کدام publication year بیشترین تعداد job ads را داشت؟",
+          "goal_span": "کدام publication year بیشترین تعداد job ads را داشت؟",
+          "keys": [
+            "publication_years"
+          ],
+          "sort": "publication_years",
+          "order": "desc",
+          "limit": 1,
+          "limit_span": "بیشترین"
+        }
+      ]
+    }
+  },
+  {
+    "id": "en-04",
+    "text": "Connect documented syllabus skill evidence with its matching national course membership.",
+    "language": "en",
+    "expected": {
+      "status": "deferred",
+      "goals": [
+        {
+          "dataset": "course_skill_evidence",
+          "operation": "relationship",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": "course_witness",
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "deferred"
+        }
+      ]
+    },
+    "observed": {
+      "status": "deferred",
+      "goals": [
+        {
+          "dataset": "course_skill_evidence",
+          "operation": "relationship",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": "course_witness",
+          "entities": [],
+          "status": "deferred",
+          "limit": 25,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": true,
+    "issues": [
+      null
+    ],
+    "first_status": "deferred",
+    "intents": [
+      "analysis"
+    ],
+    "proposal": {
+      "intent": "analysis",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1936.6,
+      "input_tokens": 2266,
+      "output_tokens": 156,
+      "intents": [
+        "analysis"
+      ],
+      "entities": [],
+      "constraints": [],
+      "periods": [],
+      "metrics": [],
+      "relationships": [
+        "course_witness"
+      ],
+      "goals": [
+        {
+          "intent": "analysis",
+          "operation": "relationship",
+          "dataset": "course_skill_evidence",
+          "source": "Connect documented syllabus skill evidence with its matching national course membership.",
+          "goal_span": "Connect documented syllabus skill evidence with its matching national course membership.",
+          "relationship": "course_witness"
+        }
+      ]
+    }
+  },
+  {
+    "id": "fa-04",
+    "text": "شواهد مستند مهارت سرفصل را به عضویت متناظر درس در فهرست ملی پیوند بزن.",
+    "language": "fa",
+    "expected": {
+      "status": "deferred",
+      "goals": [
+        {
+          "dataset": "course_skill_evidence",
+          "operation": "relationship",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": "course_witness",
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "deferred"
+        }
+      ]
+    },
+    "observed": {
+      "status": "deferred",
+      "goals": [
+        {
+          "dataset": "course_skill_evidence",
+          "operation": "relationship",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": "course_witness",
+          "entities": [],
+          "status": "deferred",
+          "limit": 25,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": true,
+    "issues": [
+      null
+    ],
+    "first_status": "deferred",
+    "intents": [
+      "analysis"
+    ],
+    "proposal": {
+      "intent": "analysis",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 2201.75,
+      "input_tokens": 2280,
+      "output_tokens": 184,
+      "intents": [
+        "analysis"
+      ],
+      "entities": [],
+      "constraints": [],
+      "periods": [],
+      "metrics": [],
+      "relationships": [
+        "course_witness"
+      ],
+      "goals": [
+        {
+          "intent": "analysis",
+          "operation": "relationship",
+          "dataset": "course_skill_evidence",
+          "source": "شواهد مستند مهارت سرفصل را به عضویت متناظر درس در فهرست ملی پیوند بزن.",
+          "goal_span": "شواهد مستند مهارت سرفصل را به عضویت متناظر درس در فهرست ملی پیوند بزن.",
+          "relationship": "course_witness"
+        }
+      ]
+    }
+  },
+  {
+    "id": "mixed-04",
+    "text": "skill evidence سرفصل را به course membership متناظر وصل کن.",
+    "language": "mixed",
+    "expected": {
+      "status": "deferred",
+      "goals": [
+        {
+          "dataset": "course_skill_evidence",
+          "operation": "relationship",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": "course_witness",
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "deferred"
+        }
+      ]
+    },
+    "observed": {
+      "status": "deferred",
+      "goals": [
+        {
+          "dataset": "course_skill_evidence",
+          "operation": "relationship",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": "course_witness",
+          "entities": [],
+          "status": "deferred",
+          "limit": 25,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": true,
+    "issues": [
+      null
+    ],
+    "first_status": "deferred",
+    "intents": [
+      "analysis"
+    ],
+    "proposal": {
+      "intent": "analysis",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1074.65,
+      "input_tokens": 2268,
+      "output_tokens": 160,
+      "intents": [
+        "analysis"
+      ],
+      "entities": [],
+      "constraints": [],
+      "periods": [],
+      "metrics": [],
+      "relationships": [
+        "course_witness"
+      ],
+      "goals": [
+        {
+          "intent": "analysis",
+          "operation": "relationship",
+          "dataset": "course_skill_evidence",
+          "source": "skill evidence سرفصل را به course membership متناظر وصل کن.",
+          "goal_span": "skill evidence سرفصل را به course membership متناظر وصل کن.",
+          "relationship": "course_witness"
+        }
+      ]
+    }
+  },
+  {
+    "id": "en-05",
+    "text": "Count national program rules, then separately list course IDs in the national curriculum catalog.",
+    "language": "en",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "national_curriculum_program_rules",
+          "operation": "count",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        },
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "select",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [
+            "course_id"
+          ],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    },
+    "observed": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "national_curriculum_program_rules",
+          "operation": "count",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "status": "ready",
+          "limit": 25,
+          "sort": [],
+          "format": null
+        },
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "select",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [
+            "course_id"
+          ],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "status": "ready",
+          "limit": 25,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": true,
+    "issues": [
+      null,
+      null
+    ],
+    "first_status": "ready",
+    "intents": [
+      "count",
+      "analysis"
+    ],
+    "proposal": {
+      "intent": "count",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1374.01,
+      "input_tokens": 2269,
+      "output_tokens": 206,
+      "intents": [
+        "count",
+        "analysis"
+      ],
+      "entities": [],
+      "constraints": [],
+      "periods": [],
+      "metrics": [],
+      "relationships": [],
+      "goals": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": "national_curriculum_program_rules",
+          "source": "Count national program rules",
+          "goal_span": "Count national program rules"
+        },
+        {
+          "intent": "analysis",
+          "operation": "select",
+          "dataset": "national_curriculum_catalog",
+          "source": "list course IDs in the national curriculum catalog",
+          "goal_span": "list course IDs in the national curriculum catalog",
+          "output_fields": [
+            "course_id"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "fa-05",
+    "text": "ضوابط برنامه ملی را بشمار و جداگانه کد درس‌های فهرست ملی را بده.",
+    "language": "fa",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "national_curriculum_program_rules",
+          "operation": "count",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        },
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "select",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [
+            "course_id"
+          ],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    },
+    "observed": {
+      "status": "infrastructure_failure",
+      "goals": []
+    },
+    "exact": false,
+    "issues": [],
+    "first_status": "infrastructure_failure",
+    "intents": [
+      "provider_failure"
+    ],
+    "proposal": null
+  },
+  {
+    "id": "mixed-05",
+    "text": "تعداد national program rules و جداگانه فهرست course ID درس‌های فهرست ملی را بده.",
+    "language": "mixed",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "national_curriculum_program_rules",
+          "operation": "count",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        },
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "select",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [
+            "course_id"
+          ],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    },
+    "observed": {
+      "status": "infrastructure_failure",
+      "goals": []
+    },
+    "exact": false,
+    "issues": [],
+    "first_status": "infrastructure_failure",
+    "intents": [
+      "provider_failure"
+    ],
+    "proposal": null
+  },
+  {
+    "id": "en-06",
+    "text": "Count records from the synthetic reference dataset of career-website job postings.",
+    "language": "en",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "job_postings",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "reference",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    },
+    "observed": {
+      "status": "infrastructure_failure",
+      "goals": []
+    },
+    "exact": false,
+    "issues": [],
+    "first_status": "infrastructure_failure",
+    "intents": [
+      "provider_failure"
+    ],
+    "proposal": null
+  }
+]

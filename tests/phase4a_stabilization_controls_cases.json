@@ -1,0 +1,314 @@
+[
+  {
+    "id": "en-extra-1",
+    "language": "en",
+    "text": "During 2022 and 2023 combined, count job ads that mention Linux.",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [
+            [
+              "skills",
+              "eq",
+              "linux"
+            ]
+          ],
+          "dates": [
+            "2022-01-01",
+            "2024-01-01"
+          ],
+          "metrics": [],
+          "relationship": null,
+          "entities": [
+            "linux"
+          ],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    }
+  },
+  {
+    "id": "fa-extra-1",
+    "language": "fa",
+    "text": "تعداد آگهی‌های استخدام حاوی Linux را در بازه ۲۰۲۲ تا ۲۰۲۳ حساب کن.",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [
+            [
+              "skills",
+              "eq",
+              "linux"
+            ]
+          ],
+          "dates": [
+            "2022-01-01",
+            "2024-01-01"
+          ],
+          "metrics": [],
+          "relationship": null,
+          "entities": [
+            "linux"
+          ],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    }
+  },
+  {
+    "id": "mixed-extra-1",
+    "language": "mixed",
+    "text": "در بازه 2022 تا 2023، چند job ad حاوی Linux بوده؟",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [
+            [
+              "skills",
+              "eq",
+              "linux"
+            ]
+          ],
+          "dates": [
+            "2022-01-01",
+            "2024-01-01"
+          ],
+          "metrics": [],
+          "relationship": null,
+          "entities": [
+            "linux"
+          ],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    }
+  },
+  {
+    "id": "en-extra-2",
+    "language": "en",
+    "text": "Show 3 course IDs from the national curriculum catalog as a table.",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "select",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [
+            "course_id"
+          ],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 3,
+          "sort": [],
+          "format": "table",
+          "status": "ready"
+        }
+      ]
+    }
+  },
+  {
+    "id": "fa-extra-2",
+    "language": "fa",
+    "text": "۳ کد درس از فهرست ملی برنامه درسی را به صورت جدول نشان بده.",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "select",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [
+            "course_id"
+          ],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 3,
+          "sort": [],
+          "format": "table",
+          "status": "ready"
+        }
+      ]
+    }
+  },
+  {
+    "id": "mixed-extra-2",
+    "language": "mixed",
+    "text": "سه تا course ID از national curriculum به صورت جدول بده، حداکثر ۳ مورد.",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "select",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [
+            "course_id"
+          ],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 3,
+          "sort": [],
+          "format": "table",
+          "status": "ready"
+        }
+      ]
+    }
+  },
+  {
+    "id": "en-extra-3",
+    "language": "en",
+    "text": "List course names for course CSE-112 in the national curriculum catalog.",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "select",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [
+            "course_name"
+          ],
+          "keys": [],
+          "filters": [
+            [
+              "course_id",
+              "eq",
+              "CSE-112"
+            ]
+          ],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [
+            "CSE-112"
+          ],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    }
+  },
+  {
+    "id": "fa-extra-3",
+    "language": "fa",
+    "text": "نام درس با کد CSE-112 را از فهرست ملی برنامه درسی نمایش بده.",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "select",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [
+            "course_name"
+          ],
+          "keys": [],
+          "filters": [
+            [
+              "course_id",
+              "eq",
+              "CSE-112"
+            ]
+          ],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [
+            "CSE-112"
+          ],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    }
+  },
+  {
+    "id": "mixed-extra-3",
+    "language": "mixed",
+    "text": "نام course با ID CSE-112 را از national curriculum بده.",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "select",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [
+            "course_name"
+          ],
+          "keys": [],
+          "filters": [
+            [
+              "course_id",
+              "eq",
+              "CSE-112"
+            ]
+          ],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [
+            "CSE-112"
+          ],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    }
+  }
+]

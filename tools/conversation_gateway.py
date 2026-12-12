@@ -107,9 +107,10 @@ class ModelGateway:
             "intent": {"type": "string", "enum": sorted(ANALYTICAL_INTENTS)},
             "operation": {"type": "string", "enum": ["count", "select", "group", "metric", "relationship", "compare", "forecast"]},
             "dataset": {"type": "string", "enum": ["", *dataset_ids]},
-            "source": string, "metric": string, "relationship": string,
-            "fields": array(), "keys": array(), "sort": string, "order": string,
+            "source": string, "goal_span": string, "metric": string, "relationship": string,
+            "fields": array(), "output_fields": array(), "keys": array(), "sort": string, "order": string,
             "logic": {"type": "string", "enum": ["and", "or"]},
+            "rank_by": {"type": "string", "enum": ["document_count"]},
             "limit": {"type": "integer"}, "limit_span": string, "format": string,
             "filters": {"type": "array", "maxItems": 8, "items": {"type": "object",
                 "properties": {"field": string, "operator": {"type":"string","enum":["eq","neq"]}, "value": string, "evidence": string},
@@ -119,12 +120,15 @@ class ModelGateway:
         goal_schema = {"type":"array", "maxItems": 4, "items": {"type":"object", "properties":goal_fields,
                        "required":["intent","operation","dataset","source"], "additionalProperties":False}}
         prompt += (" Supply a goals array with one item per analytical request, including repeated intent types. "
-                   "Source, date_span, limit_span, and filter values and evidence are exact user text spans. "
+                   "Source, goal_span, date_span, limit_span, and filter values and evidence are exact user text spans. "
+                   "In a multi-goal request, include goal_span for each goal, covering only its relevant clause. "
                    "Leave unspecified fields absent. Never supply a default date or limit. "
                    "Every goal intent must also appear in intents. Use analysis for factual retrieval and grouping. "
                    "Use eq for exact inclusion and neq for exclusion of a skill or category. "
                    "Filter evidence must include the value and the words expressing exclusion when negated. "
                    "For postings publication dates use published_at, never activation_month. "
+                   "Use sort only in select goals. For grouping specify keys, and omit fields and sort. "
+                   "Use output_fields only for explicitly requested raw columns. Never list metric inputs in output_fields. "
                    "Omit metric for document counts unless an indicator was explicitly requested. "
                    "record_count refers to pooled reference data and is never the operational posting count. "
                    "Use logical datasets and their field names from these contracts: " +

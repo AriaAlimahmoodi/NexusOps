@@ -1,0 +1,516 @@
+[
+  {
+    "id": "en-02",
+    "text": "Count postings that exclude Python.",
+    "language": "en",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [
+          [
+            "skills",
+            "neq",
+            "python"
+          ]
+        ],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": [
+          "python"
+        ]
+      }
+    },
+    "observed": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [
+            [
+              "skills",
+              "neq",
+              "python"
+            ]
+          ],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [
+            "python"
+          ],
+          "status": "ready",
+          "limit": 25,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": true,
+    "issues": [
+      null
+    ],
+    "first_status": "ready",
+    "intents": [
+      "count"
+    ],
+    "proposal": {
+      "intent": "count",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1515.35,
+      "input_tokens": 2209,
+      "output_tokens": 180,
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "Python"
+      ],
+      "constraints": [
+        "exclude Python"
+      ],
+      "periods": [],
+      "metrics": [],
+      "relationships": [],
+      "goals": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "source": "Count postings that exclude Python.",
+          "filters": [
+            {
+              "field": "skills",
+              "operator": "neq",
+              "value": "Python",
+              "evidence": "exclude Python"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "en-03",
+    "text": "What was the 2024 job-ad total?",
+    "language": "en",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [
+          "2024-01-01",
+          "2025-01-01"
+        ],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "observed": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [
+            "2024-01-01",
+            "2025-01-01"
+          ],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "status": "ready",
+          "limit": 25,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": true,
+    "issues": [
+      null
+    ],
+    "first_status": "ready",
+    "intents": [
+      "count"
+    ],
+    "proposal": {
+      "intent": "count",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1387.56,
+      "input_tokens": 2215,
+      "output_tokens": 166,
+      "intents": [
+        "count"
+      ],
+      "entities": [],
+      "constraints": [],
+      "periods": [
+        "2024"
+      ],
+      "metrics": [
+        "row_count"
+      ],
+      "relationships": [],
+      "goals": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "source": "2024 job-ad total",
+          "metric": "row_count",
+          "date_field": "published_at",
+          "date_span": "2024"
+        }
+      ]
+    }
+  },
+  {
+    "id": "en-04",
+    "text": "Break down the postings by job field.",
+    "language": "en",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "group",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [
+          "job_field"
+        ],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "observed": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "group",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [
+            "job_field"
+          ],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "status": "ready",
+          "limit": 25,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": true,
+    "issues": [
+      null
+    ],
+    "first_status": "ready",
+    "intents": [
+      "analysis"
+    ],
+    "proposal": {
+      "intent": "analysis",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1430.22,
+      "input_tokens": 2211,
+      "output_tokens": 130,
+      "intents": [
+        "analysis"
+      ],
+      "entities": [],
+      "constraints": [],
+      "periods": [],
+      "metrics": [],
+      "relationships": [],
+      "goals": [
+        {
+          "intent": "analysis",
+          "operation": "group",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "source": "Break down the postings by job field.",
+          "keys": [
+            "job_field"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "fa-05",
+    "text": "سال اوج انتشار آگهی استخدام را پیدا کن.",
+    "language": "fa",
+    "expected": {
+      "status": "deferred",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "metric",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [
+          "peak_year"
+        ],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "observed": {
+      "status": "deferred",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "metric",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [
+            [
+              "peak_year",
+              "1.0.0"
+            ]
+          ],
+          "relationship": null,
+          "entities": [],
+          "status": "deferred",
+          "limit": 25,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": true,
+    "issues": [
+      null
+    ],
+    "first_status": "deferred",
+    "intents": [
+      "analysis"
+    ],
+    "proposal": {
+      "intent": "analysis",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1784.23,
+      "input_tokens": 2215,
+      "output_tokens": 134,
+      "intents": [
+        "analysis"
+      ],
+      "entities": [],
+      "constraints": [],
+      "periods": [],
+      "metrics": [
+        "peak_year"
+      ],
+      "relationships": [],
+      "goals": [
+        {
+          "intent": "analysis",
+          "operation": "metric",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "source": "سال اوج انتشار آگهی استخدام",
+          "metric": "peak_year"
+        }
+      ]
+    }
+  },
+  {
+    "id": "en-09",
+    "text": "Group national curriculum course memberships by degree level.",
+    "language": "en",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "national_curriculum_catalog",
+        "operation": "group",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [
+          "study_level"
+        ],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    },
+    "observed": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "group",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [
+            "study_level"
+          ],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "status": "ready",
+          "limit": 25,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": true,
+    "issues": [
+      null
+    ],
+    "first_status": "ready",
+    "intents": [
+      "analysis"
+    ],
+    "proposal": {
+      "intent": "analysis",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1298.76,
+      "input_tokens": 2262,
+      "output_tokens": 143,
+      "intents": [
+        "analysis"
+      ],
+      "entities": [],
+      "constraints": [],
+      "periods": [],
+      "metrics": [],
+      "relationships": [],
+      "goals": [
+        {
+          "intent": "analysis",
+          "operation": "group",
+          "dataset": "national_curriculum_catalog",
+          "source": "Group national curriculum course memberships by degree level.",
+          "goal_span": "Group national curriculum course memberships by degree level.",
+          "keys": [
+            "study_level"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "en-14",
+    "text": "Link syllabus skill evidence to its catalog course membership.",
+    "language": "en",
+    "expected": {
+      "status": "deferred",
+      "goal": {
+        "dataset": "course_skill_evidence",
+        "operation": "relationship",
+        "classification": "real",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": "course_witness",
+        "entities": []
+      }
+    },
+    "observed": {
+      "status": "deferred",
+      "goals": [
+        {
+          "dataset": "course_skill_evidence",
+          "operation": "relationship",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": "course_witness",
+          "entities": [],
+          "status": "deferred",
+          "limit": 25,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": true,
+    "issues": [
+      null
+    ],
+    "first_status": "deferred",
+    "intents": [
+      "analysis"
+    ],
+    "proposal": {
+      "intent": "analysis",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1429.98,
+      "input_tokens": 2264,
+      "output_tokens": 152,
+      "intents": [
+        "analysis"
+      ],
+      "entities": [],
+      "constraints": [],
+      "periods": [],
+      "metrics": [],
+      "relationships": [
+        "course_witness"
+      ],
+      "goals": [
+        {
+          "intent": "analysis",
+          "operation": "relationship",
+          "dataset": "course_skill_evidence",
+          "source": "Link syllabus skill evidence to its catalog course membership.",
+          "goal_span": "Link syllabus skill evidence to its catalog course membership.",
+          "relationship": "course_witness"
+        }
+      ]
+    }
+  }
+]

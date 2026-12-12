@@ -188,7 +188,9 @@ class Conversation:
             classification = get_operational_contract(turn.handoff.dataset)["classification"]
             semantic = replace(semantic, classification=classification)
         if turn.model_call and turn.model_call.goals:
-            goals = tuple(resolve_goal(proposal, turn.message.original, now, self.access)
+            scoped_multi_goal = len(turn.model_call.goals) > 1
+            goals = tuple(resolve_goal(proposal, turn.message.original, now, self.access,
+                                       require_goal_span=scoped_multi_goal)
                           for proposal in turn.model_call.goals)
             analytical = {"analysis", "count", "rank", "compare", "forecast"}
             covered_values = {item.get("value") for proposal in turn.model_call.goals
@@ -198,8 +200,13 @@ class Conversation:
                               ) else set()
             covered_periods = {proposal.get("date_span") for proposal in turn.model_call.goals
                                if isinstance(proposal.get("date_span"), str)}
+            covered_sources = {
+                proposal.get("source")
+                for proposal, goal in zip(turn.model_call.goals, goals)
+                if goal.planner_ready and isinstance(proposal.get("source"), str)
+            }
             consistent = ({goal.intent for goal in goals} == analytical.intersection(semantic.intents)
-                          and set(turn.model_call.entities) <= covered_values
+                          and set(turn.model_call.entities) <= (covered_values | covered_sources)
                           and set(turn.model_call.periods) <= covered_periods)
             semantic = replace(semantic, resolved_goals=goals)
             if consistent and len(goals) == 1:

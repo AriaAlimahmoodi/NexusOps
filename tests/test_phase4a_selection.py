@@ -247,5 +247,239 @@ def test_malformed_nested_span_abstains():
 
     goal = resolve_goal(dict(intent="count", operation="count", dataset=CATALOG, source=123),
                         "How many catalog rows?", datetime(2026, 12, 12, tzinfo=timezone.utc), None)
-    assert goal.issue == "invalid_semantic_fields"
+    assert goal.issue == "invalid_source_scope"
     assert goal.read is None
+
+@pytest.mark.parametrize(("operation", "extras"), [
+    ("count", {"metric": "record_count"}),
+    ("group", {"metric": "row_count", "fields": ["job_field"], "keys": ["job_field"]}),
+])
+def test_supporting_count_label_does_not_defer(operation, extras):
+    from datetime import datetime, timezone
+    from tools.conversation_semantics import resolve_goal
+    from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID
+
+    goal = resolve_goal(dict(intent="analysis", operation=operation, dataset=IRAN_CE_POSTINGS_ID,
+                             source="job postings", **extras), "Summarize job postings.",
+                        datetime(2026, 12, 12, tzinfo=timezone.utc), None)
+    assert goal.status == "ready"
+    assert goal.metrics == ()
+    assert goal.read.fields == ()
+
+
+def test_metric_input_projection_is_derived_from_registry():
+    from datetime import datetime, timezone
+    from tools.conversation_semantics import resolve_goal
+    from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID
+
+    goal = resolve_goal(dict(intent="analysis", operation="metric", dataset=IRAN_CE_POSTINGS_ID,
+                             source="job postings", metric="peak_year", fields=["published_at"]),
+                        "Find the peak publication year for job postings.",
+                        datetime(2026, 12, 12, tzinfo=timezone.utc), None)
+    assert goal.status == "deferred"
+    assert goal.metrics == (("peak_year", "1.0.0"),)
+    assert goal.read.fields == ()
+    assert goal.read.operation == "count"
+
+def test_group_ranking_retains_measure_and_limit_as_deferred():
+    from datetime import datetime, timezone
+    from tools.conversation_semantics import Ranking, resolve_goal
+    from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID
+
+    proposal = dict(intent="rank", operation="group", dataset=IRAN_CE_POSTINGS_ID, source="job postings",
+                    keys=["job_field"], rank_by="document_count", limit=3, limit_span="3", order="desc")
+    text = "Rank the top 3 job fields by number of job postings."
+    now = datetime(2026, 12, 12, tzinfo=timezone.utc)
+    goal = resolve_goal(proposal, text, now, None)
+    assert goal.status == "deferred"
+    assert goal.ranking == Ranking("document_count", "desc", 3)
+    del proposal["rank_by"]
+    assert resolve_goal(proposal, text, now, None).issue == "missing_ranking_parameters"
+
+def test_reference_and_operational_scope_bound_to_goal_span():
+    from datetime import datetime, timezone
+    from tools.conversation_semantics import resolve_goal
+    from tools.semantic_relationships import CATALOG
+
+    text = "Count synthetic reference archived ads, then count national catalog courses"
+    now = datetime(2026, 12, 12, tzinfo=timezone.utc)
+    catalog = dict(intent="count", operation="count", dataset=CATALOG, source="national catalog",
+                   goal_span="count national catalog courses")
+    goal = resolve_goal(catalog, text, now, None, require_goal_span=True)
+    assert (goal.scope, goal.classification, goal.status) == ("operational", "real", "ready")
+    del catalog["goal_span"]
+    missing = resolve_goal(catalog, text, now, None, require_goal_span=True)
+    assert missing.issue == "missing_goal_span"
+    assert missing.read is None
+
+def test_reference_entity_grounding_uses_explicit_classification():
+    from types import SimpleNamespace
+    from tools.conversation_semantics import ground_entities
+
+    class Reader:
+        def execute(self, request):
+            assert (request.scope, request.classification) == ("reference", "synthetic")
+            assert request.facets[0][1].value == "python"
+            return SimpleNamespace(status="success", complete=True, trace_id="fixture", data={"counts": {"0": 1}})
+
+    hits = ground_entities(("Python",), "job_postings", Reader(), field="skills",
+                           scope="reference", classification="synthetic")
+    assert [hit.canonical for hit in hits] == ["python"]
+
+def test_metric_planner_readiness_distinct_from_runtime():
+    from datetime import datetime, timezone
+    from tools.conversation_semantics import resolve_goal
+    from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID
+
+    params = dict(intent="analysis", operation="metric", dataset=IRAN_CE_POSTINGS_ID,
+                  source="job postings", metric="peak_year")
+    clock = datetime(2026, 12, 12, tzinfo=timezone.utc)
+    ready = resolve_goal(params, "Peak publication year of job postings", clock, None)
+    assert ready.planner_ready
+    assert ready.runtime_capability == "deferred"
+    params["metric"] = "demand_share"
+    incomplete = resolve_goal(params, "What is the demand share in job postings?", clock, None)
+    assert not incomplete.planner_ready
+    assert incomplete.issue == "missing_metric_skill"
+
+def test_single_goal_narrow_optional_span_does_not_invalidate_source():
+    from datetime import datetime, timezone
+    from tools.conversation_semantics import resolve_goal
+    from tools.semantic_relationships import CATALOG
+
+    text = "Please show national catalog course codes."
+    proposal = dict(intent="analysis", operation="select", dataset=CATALOG, fields=["course_id"],
+                    source=text, goal_span="show national catalog course codes")
+    now = datetime(2026, 12, 12, tzinfo=timezone.utc)
+    assert resolve_goal(proposal, text, now, None).planner_ready
+    assert not resolve_goal(proposal, text, now, None, require_goal_span=True).planner_ready
+
+
+# Phase 4A resolver correction safeguards
+
+@pytest.mark.parametrize("job_hits,skill_hits,explicit,expected", [
+    (0, 10, False, "skills"),
+    (10, 10, False, "job_field"),
+    (0, 10, True, None),
+    (0, 0, False, None),
+])
+def test_v1_entity_field_correction_is_grounded(
+    job_hits, skill_hits, explicit, expected
+):
+    from datetime import datetime, timezone
+    from types import SimpleNamespace
+    from tools.conversation_semantics import resolve_goal
+    from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID
+
+    class Reader:
+        def execute(self, request):
+            counts = {}
+            for label, condition in request.facets:
+                counts[label] = (
+                    skill_hits if condition.field == "skills"
+                    else job_hits
+                )
+            return SimpleNamespace(
+                complete=True,
+                status="success",
+                trace_id="fixture",
+                data={"counts": counts},
+            )
+
+    text = (
+        "Count job ads excluding job field SQL."
+        if explicit
+        else "Count job ads without SQL."
+    )
+
+    proposal = {
+        "intent": "count",
+        "operation": "count",
+        "dataset": IRAN_CE_POSTINGS_ID,
+        "source": "job ads",
+        "goal_span": text,
+        "filters": [{
+            "field": "job_field",
+            "operator": "neq",
+            "value": "SQL",
+            "evidence": (
+                "excluding job field SQL"
+                if explicit else "without SQL"
+            ),
+        }],
+    }
+
+    goal = resolve_goal(
+        proposal, text, datetime.now(timezone.utc), Reader()
+    )
+
+    if expected is None:
+        assert goal.status == "needs_clarification"
+        assert goal.read is None
+    else:
+        assert goal.status == "ready"
+        assert goal.read.filters[0].field == expected
+        assert goal.read.filters[0].operator.value == "neq"
+
+
+@pytest.mark.parametrize("word,expected", [
+    ("largest", True),
+    ("lowest", False),
+])
+def test_v1_peak_year_semantic_direction(word, expected):
+    from datetime import datetime, timezone
+    from tools.conversation_semantics import resolve_goal
+    from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID
+
+    text = (
+        f"Which publication year had the {word} "
+        "number of job ads?"
+    )
+
+    proposal = {
+        "intent": "rank",
+        "operation": "rank",
+        "dataset": IRAN_CE_POSTINGS_ID,
+        "source": "job ads",
+        "goal_span": text,
+        "rank_by": "document_count",
+        "keys": ["publication_years"],
+    }
+
+    goal = resolve_goal(
+        proposal, text, datetime.now(timezone.utc), None
+    )
+
+    has_peak = any(
+        metric[0] == "peak_year" for metric in goal.metrics
+    )
+
+    assert has_peak is expected
+
+    if expected:
+        assert goal.operation == "metric"
+        assert goal.status == "deferred"
+
+
+def test_v1_invalid_reference_source_is_not_recovered():
+    from datetime import datetime, timezone
+    from tools.conversation_semantics import resolve_goal
+    from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID
+
+    text = "Count job ads from a reference dataset."
+
+    proposal = {
+        "intent": "count",
+        "operation": "count",
+        "dataset": IRAN_CE_POSTINGS_ID,
+        "source": IRAN_CE_POSTINGS_ID,
+        "goal_span": text,
+    }
+
+    goal = resolve_goal(
+        proposal, text, datetime.now(timezone.utc), None
+    )
+
+    assert goal.status == "needs_clarification"
+    assert goal.read is None
+

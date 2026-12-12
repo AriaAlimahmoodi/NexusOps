@@ -1,0 +1,820 @@
+[
+  {
+    "id": "en-01",
+    "text": "Give the posting count after excluding SQL.",
+    "first_exact": false,
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [
+            [
+              "skills",
+              "neq",
+              "sql"
+            ]
+          ],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [
+            "sql"
+          ],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    },
+    "observed": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [
+            [
+              "skills",
+              "neq",
+              "sql"
+            ]
+          ],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [
+            "sql"
+          ],
+          "status": "ready",
+          "limit": 25,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": true,
+    "issues": [
+      null
+    ]
+  },
+  {
+    "id": "fa-01",
+    "text": "شمار آگهی‌های استخدام بدون SQL رو بگو.",
+    "first_exact": false,
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [
+            [
+              "skills",
+              "neq",
+              "sql"
+            ]
+          ],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [
+            "sql"
+          ],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    },
+    "observed": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [
+            [
+              "skills",
+              "neq",
+              "sql"
+            ]
+          ],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [
+            "sql"
+          ],
+          "status": "ready",
+          "limit": 25,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": true,
+    "issues": [
+      null
+    ]
+  },
+  {
+    "id": "mixed-01",
+    "text": "تعداد job ads بدون SQL رو حساب کن.",
+    "first_exact": false,
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [
+            [
+              "skills",
+              "neq",
+              "sql"
+            ]
+          ],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [
+            "sql"
+          ],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    },
+    "observed": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [
+            [
+              "skills",
+              "neq",
+              "sql"
+            ]
+          ],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [
+            "sql"
+          ],
+          "status": "ready",
+          "limit": 25,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": true,
+    "issues": [
+      null
+    ]
+  },
+  {
+    "id": "en-02",
+    "text": "Break down the national curriculum catalog by specialization.",
+    "first_exact": true,
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "group",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [
+            "specialization"
+          ],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    },
+    "observed": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "group",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [
+            "specialization"
+          ],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "status": "ready",
+          "limit": 25,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": true,
+    "issues": [
+      null
+    ]
+  },
+  {
+    "id": "fa-02",
+    "text": "فهرست ملی دروس را بر حسب گرایش تفکیک کن.",
+    "first_exact": false,
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "group",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [
+            "specialization"
+          ],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    },
+    "observed": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "group",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [
+            "specialization"
+          ],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "status": "ready",
+          "limit": 25,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": true,
+    "issues": [
+      null
+    ]
+  },
+  {
+    "id": "mixed-02",
+    "text": "national course catalog رو بر حسب specialization گروه‌بندی کن.",
+    "first_exact": false,
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "group",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [
+            "specialization"
+          ],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    },
+    "observed": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "group",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [
+            "specialization"
+          ],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "status": "ready",
+          "limit": 25,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": true,
+    "issues": [
+      null
+    ]
+  },
+  {
+    "id": "en-03",
+    "text": "Which publication year had the largest number of job ads?",
+    "first_exact": false,
+    "expected": {
+      "status": "deferred",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "metric",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [
+            [
+              "peak_year",
+              "1.0.0"
+            ]
+          ],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "deferred"
+        }
+      ]
+    },
+    "observed": {
+      "status": "deferred",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "metric",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [
+            [
+              "peak_year",
+              "1.0.0"
+            ]
+          ],
+          "relationship": null,
+          "entities": [],
+          "status": "deferred",
+          "limit": 25,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": true,
+    "issues": [
+      null
+    ]
+  },
+  {
+    "id": "fa-03",
+    "text": "آگهی استخدام در کدام سال انتشار به بیشترین تعداد رسید؟",
+    "first_exact": false,
+    "expected": {
+      "status": "deferred",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "metric",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [
+            [
+              "peak_year",
+              "1.0.0"
+            ]
+          ],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "deferred"
+        }
+      ]
+    },
+    "observed": {
+      "status": "deferred",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "metric",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [
+            [
+              "peak_year",
+              "1.0.0"
+            ]
+          ],
+          "relationship": null,
+          "entities": [],
+          "status": "deferred",
+          "limit": 25,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": true,
+    "issues": [
+      null
+    ]
+  },
+  {
+    "id": "mixed-03",
+    "text": "کدام publication year بیشترین تعداد job ads را داشت؟",
+    "first_exact": false,
+    "expected": {
+      "status": "deferred",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "metric",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [
+            [
+              "peak_year",
+              "1.0.0"
+            ]
+          ],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "deferred"
+        }
+      ]
+    },
+    "observed": {
+      "status": "deferred",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "metric",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [
+            [
+              "peak_year",
+              "1.0.0"
+            ]
+          ],
+          "relationship": null,
+          "entities": [],
+          "status": "deferred",
+          "limit": 25,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": true,
+    "issues": [
+      null
+    ]
+  },
+  {
+    "id": "en-04",
+    "text": "Connect documented syllabus skill evidence with its matching national course membership.",
+    "first_exact": true,
+    "expected": {
+      "status": "deferred",
+      "goals": [
+        {
+          "dataset": "course_skill_evidence",
+          "operation": "relationship",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": "course_witness",
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "deferred"
+        }
+      ]
+    },
+    "observed": {
+      "status": "deferred",
+      "goals": [
+        {
+          "dataset": "course_skill_evidence",
+          "operation": "relationship",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": "course_witness",
+          "entities": [],
+          "status": "deferred",
+          "limit": 25,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": true,
+    "issues": [
+      null
+    ]
+  },
+  {
+    "id": "fa-04",
+    "text": "شواهد مستند مهارت سرفصل را به عضویت متناظر درس در فهرست ملی پیوند بزن.",
+    "first_exact": true,
+    "expected": {
+      "status": "deferred",
+      "goals": [
+        {
+          "dataset": "course_skill_evidence",
+          "operation": "relationship",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": "course_witness",
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "deferred"
+        }
+      ]
+    },
+    "observed": {
+      "status": "deferred",
+      "goals": [
+        {
+          "dataset": "course_skill_evidence",
+          "operation": "relationship",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": "course_witness",
+          "entities": [],
+          "status": "deferred",
+          "limit": 25,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": true,
+    "issues": [
+      null
+    ]
+  },
+  {
+    "id": "mixed-04",
+    "text": "skill evidence سرفصل را به course membership متناظر وصل کن.",
+    "first_exact": true,
+    "expected": {
+      "status": "deferred",
+      "goals": [
+        {
+          "dataset": "course_skill_evidence",
+          "operation": "relationship",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": "course_witness",
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "deferred"
+        }
+      ]
+    },
+    "observed": {
+      "status": "deferred",
+      "goals": [
+        {
+          "dataset": "course_skill_evidence",
+          "operation": "relationship",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": "course_witness",
+          "entities": [],
+          "status": "deferred",
+          "limit": 25,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": true,
+    "issues": [
+      null
+    ]
+  },
+  {
+    "id": "en-05",
+    "text": "Count national program rules, then separately list course IDs in the national curriculum catalog.",
+    "first_exact": true,
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "national_curriculum_program_rules",
+          "operation": "count",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        },
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "select",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [
+            "course_id"
+          ],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    },
+    "observed": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "national_curriculum_program_rules",
+          "operation": "count",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "status": "ready",
+          "limit": 25,
+          "sort": [],
+          "format": null
+        },
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "select",
+          "classification": "real",
+          "scope": "operational",
+          "fields": [
+            "course_id"
+          ],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "status": "ready",
+          "limit": 25,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": true,
+    "issues": [
+      null,
+      null
+    ]
+  }
+]
