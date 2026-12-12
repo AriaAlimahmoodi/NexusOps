@@ -96,6 +96,9 @@ DATASET_LANGUAGE_ALIASES = {
     "job_postings": (
         "career-website job postings",
         "career website job postings",
+        '\u0622\u06af\u0647\u06cc \u0633\u0627\u06cc\u062a \u06a9\u0627\u0631\u06cc\u0627\u0628\u06cc',
+        '\u0622\u06af\u0647\u06cc\u200c\u0647\u0627\u06cc \u0633\u0627\u06cc\u062a \u06a9\u0627\u0631\u06cc\u0627\u0628\u06cc',
+        '\u0622\u06af\u0647\u06cc \u0648\u0628\u200c\u0633\u0627\u06cc\u062a \u06a9\u0627\u0631\u06cc\u0627\u0628\u06cc',
         "\u0622\u06af\u0647\u06cc\u200c\u0647\u0627\u06cc \u0648\u0628\u200c\u0633\u0627\u06cc\u062a \u06a9\u0627\u0631\u06cc\u0627\u0628\u06cc",
     ),
 }
@@ -114,7 +117,7 @@ def resolved_schema_mentions(entities, proposal, goal):
 
     def normalized(value):
         return re.sub(
-            r"[\\s_-]+", " ", value.strip().casefold()
+            r"[\s_\-\u200c]+", " ", value.strip().casefold()
         )
 
     allowed = {
@@ -156,7 +159,7 @@ def explicit_reference(text, proposed_dataset=None):
         for dataset, aliases in DATASET_LANGUAGE_ALIASES.items()
         if dataset in DATASET_PROFILES
         and any(
-            re.search(r"(?<!\\w)" + re.escape(alias.casefold()) + r"(?!\\w)",
+            re.search(r"(?<!\w)" + re.escape(alias.casefold()) + r"(?!\w)",
                       text.casefold())
             for alias in aliases
         )

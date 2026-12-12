@@ -535,3 +535,62 @@ def test_v1_schema_mentions_do_not_hide_unresolved_entities():
     )
 
     assert result == {"national course catalog", "course ID"}
+# Reference scope and provider rate-limit safeguards
+
+@pytest.mark.parametrize("text,expected", [
+    (
+        "\u0622\u06af\u0647\u06cc \u0633\u0627\u06cc\u062a \u06a9\u0627\u0631\u06cc\u0627\u0628\u06cc \u0645\u0631\u062c\u0639 \u0645\u0635\u0646\u0648\u0639\u06cc",
+        ("reference", "job_postings", "synthetic"),
+    ),
+    (
+        "Count synthetic reference xcareer website job postings.",
+        ("reference", None, None),
+    ),
+    (
+        "Count real and synthetic reference career website job postings.",
+        ("reference", None, None),
+    ),
+])
+def test_v1_reference_scope_boundaries(text, expected):
+    from tools.conversation_semantics import explicit_reference
+    from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID
+
+    assert explicit_reference(
+        text, IRAN_CE_POSTINGS_ID
+    ) == expected
+
+
+def test_v1_provider_rate_limit_cooldown():
+    from unittest.mock import patch
+    from tools.conversation_gateway import (
+        ModelGateway,
+        ModelRateLimitError,
+        parse_retry_after,
+    )
+    from tools.agent.llm_settings import LLMSettings
+
+    assert parse_retry_after("542") == 542
+
+    settings = LLMSettings(
+        "groq",
+        "https://api.groq.com/openai/v1",
+        "qwen/qwen3.8-27b",
+        "",
+        40,
+    )
+
+    gateway = ModelGateway(settings)
+
+    with patch.object(
+        gateway,
+        "_send",
+        side_effect=ModelRateLimitError(542)
+    ) as transport:
+
+        for _ in range(2):
+            with pytest.raises(ModelRateLimitError):
+                gateway.classify("Count Python job postings.")
+
+        assert transport.call_count == 1
+        assert gateway.last_rate_limit
+        assert 0 < gateway.retry_after_seconds <= 542

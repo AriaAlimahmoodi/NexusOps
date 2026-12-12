@@ -34,7 +34,7 @@ def evaluate(cases, access, model, output, *, replay=False):
         if case["id"] in done:
             continue
         first = turn = Conversation(model, access).respond(case["text"])
-        if first.status == "infrastructure_failure":
+        if first.status == "infrastructure_failure" and not getattr(model, "last_rate_limit", False):
             sleep(62)
             turn = Conversation(model, access).respond(case["text"])
         goals = turn.semantic.resolved_goals
@@ -50,6 +50,12 @@ def evaluate(cases, access, model, output, *, replay=False):
         scratch.write_text(json.dumps(rows,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
         scratch.replace(output)
         print(case["id"],turn.status,rows[-1]["exact"],flush=True)
+
+        if getattr(model, "last_rate_limit", False):
+            print("PAUSED: provider rate limit.", flush=True)
+            print("RETRY_AFTER_SECONDS:", getattr(model, "retry_after_seconds", None), flush=True)
+            break
+
         sleep(18)
 
 

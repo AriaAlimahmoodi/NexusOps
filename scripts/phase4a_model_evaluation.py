@@ -7,7 +7,7 @@ import subprocess
 from time import monotonic
 
 from tools.agent.llm_settings import LLMSettings, load_v1_settings
-from tools.conversation_gateway import ModelGateway
+from tools.conversation_gateway import ModelGateway, ModelRateLimitError, parse_retry_after
 
 GROQ_TRANSPORT = """
 import os,sys,httpx
@@ -16,6 +16,9 @@ url=os.environ.get('NEXUSOPS_LLM_BASE_URL','https://api.groq.com/openai/v1').rst
 with httpx.Client(timeout=40,follow_redirects=False) as client:
     r=client.post(url,json=payload,headers={'Authorization':'Bearer '+os.environ['GROQ_API_KEY']})
     if not r.is_success:
+        retry = r.headers.get('retry-after', '')
+        if r.status_code == 429:
+            sys.exit('HTTP 429 retry-after=' + retry)
         sys.exit('HTTP '+str(r.status_code))
     if len(r.content)>65536: sys.exit('Oversized response')
     sys.stdout.buffer.write(r.content)
@@ -31,6 +34,9 @@ class RuntimeGateway(ModelGateway):
             raise RuntimeError("Runtime timeout") from None
         if result.returncode:
             error = result.stderr.decode(errors="replace").strip()
+            if error.startswith("HTTP 429 retry-after="):
+                retry = error.partition("retry-after=")[2]
+                raise ModelRateLimitError(parse_retry_after(retry))
             raise RuntimeError(error if error.startswith("HTTP ") else "Runtime transport failed")
         return result.stdout
 

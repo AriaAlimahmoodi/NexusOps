@@ -3,10 +3,48 @@ from dataclasses import dataclass
 import json
 import re
 from time import monotonic
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from tools.agent.llm_settings import LLMSettings, validate_v1_model
+
+
+class ModelRateLimitError(RuntimeError):
+    """Safe, structured upstream rate-limit error."""
+
+    def __init__(self, retry_after=None):
+        self.retry_after = retry_after
+        super().__init__(
+            "Model rate limited."
+            if retry_after is None
+            else f"Model rate limited. Retry after {retry_after:.0f} seconds."
+        )
+
+
+def parse_retry_after(value):
+    from email.utils import parsedate_to_datetime
+    from datetime import datetime, timezone
+    from math import isfinite
+
+    if value is None:
+        return None
+
+    try:
+        seconds = float(value)
+        return max(0.0, seconds) if isfinite(seconds) else None
+    except (ValueError, TypeError):
+        pass
+
+    try:
+        target = parsedate_to_datetime(value)
+        if target.utcoffset() is None:
+            return None
+        return max(
+            0.0,
+            (target - datetime.now(timezone.utc)).total_seconds()
+        )
+    except (ValueError, TypeError, OverflowError):
+        return None
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -62,6 +100,12 @@ class ModelGateway:
     def __init__(self, settings: LLMSettings):
         validate_v1_model(settings.model)
         self.settings = settings
+        self._retry_not_before = 0.0
+        self.last_rate_limit = False
+
+    @property
+    def retry_after_seconds(self):
+        return max(0.0, self._retry_not_before - monotonic())
 
     def classify(self, text: str) -> Classification:
         from tools.metric_registry import METRIC_REGISTRY
@@ -149,7 +193,19 @@ class ModelGateway:
             payload = {"model": self.settings.model, "messages": messages, "max_tokens": 768,
                        "temperature": 0, "response_format": {"type": "json_object"}}
         start = monotonic()
-        raw = self._send(url, payload)
+        if self.retry_after_seconds > 0:
+            self.last_rate_limit = True
+            raise ModelRateLimitError(self.retry_after_seconds)
+
+        self.last_rate_limit = False
+
+        try:
+            raw = self._send(url, payload)
+        except ModelRateLimitError as exc:
+            self.last_rate_limit = True
+            if exc.retry_after is not None:
+                self._retry_not_before = monotonic() + exc.retry_after
+            raise
         try:
             if len(raw) > 65536:
                 raise ValueError()
@@ -198,5 +254,13 @@ class ModelGateway:
         try:
             with build_opener(NoRedirect()).open(request, timeout=min(45, self.settings.timeout_seconds)) as response:
                 return response.read(65537)
+        except HTTPError as exc:
+            if exc.code == 429:
+                raise ModelRateLimitError(
+                    parse_retry_after(exc.headers.get("Retry-After"))
+                ) from None
+            raise RuntimeError(
+                f"Model provider HTTP {exc.code}."
+            ) from None
         except (URLError, OSError):
             raise RuntimeError("Model transport unavailable.") from None

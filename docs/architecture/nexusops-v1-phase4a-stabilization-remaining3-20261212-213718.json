@@ -1,0 +1,124 @@
+[
+  {
+    "id": "fa-06",
+    "text": "رکوردهای آگهی سایت کاریابی را از مجموعه مرجع مصنوعی بشمار.",
+    "language": "fa",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "job_postings",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "reference",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    },
+    "observed": {
+      "status": "needs_clarification",
+      "goals": [
+        {
+          "dataset": null,
+          "operation": "count",
+          "classification": null,
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "status": "needs_clarification",
+          "limit": null,
+          "sort": [],
+          "format": null
+        }
+      ]
+    },
+    "exact": false,
+    "issues": [
+      "incomplete_reference_scope"
+    ],
+    "first_status": "needs_clarification",
+    "intents": [
+      "count"
+    ],
+    "proposal": {
+      "intent": "count",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 2185.94,
+      "input_tokens": 2497,
+      "output_tokens": 172,
+      "intents": [
+        "count"
+      ],
+      "entities": [],
+      "constraints": [],
+      "periods": [],
+      "metrics": [
+        "record_count"
+      ],
+      "relationships": [],
+      "goals": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "source": "رکوردهای آگهی سایت کاریابی را از مجموعه مرجع مصنوعی بشمار.",
+          "goal_span": "رکوردهای آگهی سایت کاریابی را از مجموعه مرجع مصنوعی بشمار.",
+          "metric": "record_count"
+        }
+      ]
+    }
+  },
+  {
+    "id": "mixed-06",
+    "text": "تعداد رکوردهای synthetic reference آگهی‌های سایت کاریابی را بده.",
+    "language": "mixed",
+    "expected": {
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "job_postings",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "reference",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [],
+          "limit": 25,
+          "sort": [],
+          "format": null,
+          "status": "ready"
+        }
+      ]
+    },
+    "observed": {
+      "status": "infrastructure_failure",
+      "goals": []
+    },
+    "exact": false,
+    "issues": [],
+    "first_status": "infrastructure_failure",
+    "intents": [
+      "provider_failure"
+    ],
+    "proposal": null
+  }
+]
