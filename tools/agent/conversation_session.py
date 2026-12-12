@@ -1,15 +1,26 @@
 """Internal Phase 4 dialogue/execution boundary; no production route or new analytics."""
 from copy import deepcopy
 from dataclasses import dataclass, replace
+from uuid import uuid4
 
 from tools.agent.semantic_execution import ExecutionOutcome, SemanticExecution
-from tools.conversation import Conversation, Turn
+from tools.conversation import Conversation, Message, Turn
+
+
+_RECALL_PHRASES = frozenset({
+    "show the previous result again", "show previous result again",
+    "repeat the previous result", "repeat my last result",
+    "show my last result again", "show the last result again",
+    "نتیجه قبلی را دوباره نشان بده", "نتیجه قبلی را دوباره نمایش بده",
+    "نتیجه آخر را دوباره نشان بده", "نتیجه آخر را دوباره نمایش بده",
+})
 
 
 @dataclass(frozen=True)
 class SessionReply:
     turn: Turn
     execution: ExecutionOutcome | None = None
+    source_request_id: str | None = None
 
 
 class ConversationSession:
@@ -27,7 +38,23 @@ class ConversationSession:
         self._last_verified = None
         self.conversation.state.result_trace = None
 
+    def _recall_turn(self, message: Message) -> SessionReply:
+        previous = self._last_verified
+        if previous is None:
+            answer = ("هنوز نتیجهٔ تأییدشده‌ای در این گفتگو ندارم." if message.language == "fa"
+                      else "There is no verified result to recall in this conversation yet.")
+            return SessionReply(Turn(self.conversation.conversation_id, message, "recall", "empty_memory",
+                                     answer, request_id=uuid4().hex))
+        prefix = ("نتیجهٔ تأییدشدهٔ قبلی:" if message.language == "fa" else "Previous verified result:")
+        turn = replace(previous.turn, message=message, intent="recall", status="verified",
+                       response=prefix + "\n" + previous.turn.response, request_id=uuid4().hex)
+        return SessionReply(turn, deepcopy(previous.execution), previous.turn.request_id)
+
     def respond(self, text: str) -> SessionReply:
+        message = Message.parse(text)
+        key = message.normalized.casefold().rstrip("؟?!.,، ").strip()
+        if key in _RECALL_PHRASES:
+            return self._recall_turn(message)
         turn = self.conversation.respond(text)
         if turn.intent == "cancel" or turn.semantic and "cancel" in turn.semantic.intents:
             self.clear()
