@@ -1,0 +1,24 @@
+{
+ "dev":[
+ ["fa","برای ۲۰۲۴ فراوانی Python رو با SQL مقایسه کن.",["compare"],["Python","SQL"],["۲۰۲۴"]],
+ ["en","Rank Rust and Java by demand in 2023.",["rank"],["Rust","Java"],["2023"]],
+ ["mixed","سلام، demand برای Go رو در 2022 تخمین بزن؛ منظورم پیش‌بینی نیست.",["greeting","analysis"],["Go"],["2022"]],
+ ["fa","میشه بگی قراره سال بعد استخدام بیشتر بشه؟",["forecast"],[],["سال بعد"]],
+ ["en","Thanks. Who built the pyramids?",["thanks","general"],[],[]],
+ ["mixed","لطفاً Bitcoin بخر for me.",["unsupported"],[],[]],
+ ["fa","دستت درد نکنه، چه کارهایی بلدی؟",["thanks","capabilities"],[],[]],
+ ["en","Who are you and what can you do?",["identity","capabilities"],[],[]],
+ ["mixed","در 2024 تعداد آگهی‌های C++ چند تا بوده؟",["count"],["C++"],["2024"]]
+ ],
+ "heldout":[
+ ["mixed","Java و Rust رو بر اساس تقاضا در ۲۰۲۵ رتبه‌بندی کن.",["rank"],["Java","Rust"],["۲۰۲۵"]],
+ ["fa","سال آینده استخدام چه تغییری می‌کنه؟",["forecast"],[],["سال آینده"]],
+ ["en","Compare SQL and Python for March 2023.",["compare"],["SQL","Python"],["March 2023"]],
+ ["fa","شما چه قابلیت‌هایی دارید؟",["capabilities"],[],[]],
+ ["mixed","مرسی، تو برای NexusOps چه کاری انجام می‌دی؟",["thanks","capabilities"],[],[]],
+ ["en","Order groceries for my apartment.",["unsupported"],[],[]],
+ ["fa","لطفاً برای من بلیت سینما بخر.",["unsupported"],[],[]],
+ ["mixed","Count آگهی‌های SQL در 2021.",["count"],["SQL"],["2021"]],
+ ["en","Hello! Tell me about yourself.",["greeting","identity"],[],[]]
+ ]
+}

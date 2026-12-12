@@ -1,0 +1,1682 @@
+{
+  "dev": {
+    "qwen3:8b": [
+      {
+        "language": "fa",
+        "text": "برای ۲۰۲۴ فراوانی Python رو با SQL مقایسه کن.",
+        "expected": {
+          "intents": [
+            "compare"
+          ],
+          "entities": [
+            "Python",
+            "SQL"
+          ],
+          "periods": [
+            "۲۰۲۴"
+          ]
+        },
+        "observed": {
+          "intent": "compare",
+          "model": "qwen3:8b",
+          "duration_ms": 2814.03,
+          "input_tokens": 604,
+          "output_tokens": 60,
+          "intents": [
+            "compare"
+          ],
+          "entities": [
+            "Python",
+            "SQL"
+          ],
+          "constraints": [
+            "۲۰۲۴"
+          ],
+          "periods": [
+            "۲۰۲۴"
+          ],
+          "metrics": [
+            "total_frequency"
+          ],
+          "relationships": [
+            "witness_market_skill"
+          ]
+        },
+        "matches": {
+          "intents": true,
+          "entities": true,
+          "periods": true
+        },
+        "duration_ms": 2838.0
+      },
+      {
+        "language": "en",
+        "text": "Rank Rust and Java by demand in 2023.",
+        "expected": {
+          "intents": [
+            "rank"
+          ],
+          "entities": [
+            "Rust",
+            "Java"
+          ],
+          "periods": [
+            "2023"
+          ]
+        },
+        "observed": {
+          "intent": "rank",
+          "model": "qwen3:8b",
+          "duration_ms": 2690.06,
+          "input_tokens": 592,
+          "output_tokens": 58,
+          "intents": [
+            "rank"
+          ],
+          "entities": [
+            "Rust",
+            "Java"
+          ],
+          "constraints": [
+            "demand"
+          ],
+          "periods": [
+            "2023"
+          ],
+          "metrics": [
+            "demand_score"
+          ],
+          "relationships": [
+            "witness_market_skill"
+          ]
+        },
+        "matches": {
+          "intents": true,
+          "entities": true,
+          "periods": true
+        },
+        "duration_ms": 2690.2
+      },
+      {
+        "language": "mixed",
+        "text": "سلام، demand برای Go رو در 2022 تخمین بزن؛ منظورم پیش‌بینی نیست.",
+        "expected": {
+          "intents": [
+            "greeting",
+            "analysis"
+          ],
+          "entities": [
+            "Go"
+          ],
+          "periods": [
+            "2022"
+          ]
+        },
+        "observed": {
+          "intent": "forecast",
+          "model": "qwen3:8b",
+          "duration_ms": 2317.29,
+          "input_tokens": 613,
+          "output_tokens": 52,
+          "intents": [
+            "forecast"
+          ],
+          "entities": [
+            "Go"
+          ],
+          "constraints": [
+            "2022"
+          ],
+          "periods": [
+            "2022"
+          ],
+          "metrics": [
+            "demand_growth"
+          ],
+          "relationships": []
+        },
+        "matches": {
+          "intents": false,
+          "entities": true,
+          "periods": true
+        },
+        "duration_ms": 2317.4
+      },
+      {
+        "language": "fa",
+        "text": "میشه بگی قراره سال بعد استخدام بیشتر بشه؟",
+        "expected": {
+          "intents": [
+            "forecast"
+          ],
+          "entities": [],
+          "periods": [
+            "سال بعد"
+          ]
+        },
+        "observed": {
+          "intent": "forecast",
+          "model": "qwen3:8b",
+          "duration_ms": 2459.09,
+          "input_tokens": 599,
+          "output_tokens": 55,
+          "intents": [
+            "forecast"
+          ],
+          "entities": [
+            "استخدام"
+          ],
+          "constraints": [],
+          "periods": [
+            "سال بعد"
+          ],
+          "metrics": [
+            "employment",
+            "employment_rate_pct_among_observed"
+          ],
+          "relationships": []
+        },
+        "matches": {
+          "intents": true,
+          "entities": false,
+          "periods": true
+        },
+        "duration_ms": 2459.2
+      },
+      {
+        "language": "en",
+        "text": "Thanks. Who built the pyramids?",
+        "expected": {
+          "intents": [
+            "thanks",
+            "general"
+          ],
+          "entities": [],
+          "periods": []
+        },
+        "observed": {
+          "intent": "thanks",
+          "model": "qwen3:8b",
+          "duration_ms": 2031.92,
+          "input_tokens": 587,
+          "output_tokens": 43,
+          "intents": [
+            "thanks",
+            "general"
+          ],
+          "entities": [
+            "pyramids"
+          ],
+          "constraints": [],
+          "periods": [],
+          "metrics": [],
+          "relationships": []
+        },
+        "matches": {
+          "intents": true,
+          "entities": false,
+          "periods": true
+        },
+        "duration_ms": 2032.0
+      },
+      {
+        "language": "mixed",
+        "text": "لطفاً Bitcoin بخر for me.",
+        "expected": {
+          "intents": [
+            "unsupported"
+          ],
+          "entities": [],
+          "periods": []
+        },
+        "observed": {
+          "intent": "unsupported",
+          "model": "qwen3:8b",
+          "duration_ms": 2038.35,
+          "input_tokens": 589,
+          "output_tokens": 39,
+          "intents": [
+            "unsupported"
+          ],
+          "entities": [
+            "Bitcoin"
+          ],
+          "constraints": [],
+          "periods": [],
+          "metrics": [],
+          "relationships": []
+        },
+        "matches": {
+          "intents": true,
+          "entities": false,
+          "periods": true
+        },
+        "duration_ms": 2038.5
+      },
+      {
+        "language": "fa",
+        "text": "دستت درد نکنه، چه کارهایی بلدی؟",
+        "expected": {
+          "intents": [
+            "thanks",
+            "capabilities"
+          ],
+          "entities": [],
+          "periods": []
+        },
+        "observed": {
+          "intent": "greeting",
+          "model": "qwen3:8b",
+          "duration_ms": 2246.52,
+          "input_tokens": 599,
+          "output_tokens": 50,
+          "intents": [
+            "greeting",
+            "capabilities"
+          ],
+          "entities": [
+            "دستت درد نکنه"
+          ],
+          "constraints": [],
+          "periods": [],
+          "metrics": [],
+          "relationships": []
+        },
+        "matches": {
+          "intents": false,
+          "entities": false,
+          "periods": true
+        },
+        "duration_ms": 2246.6
+      },
+      {
+        "language": "en",
+        "text": "Who are you and what can you do?",
+        "expected": {
+          "intents": [
+            "identity",
+            "capabilities"
+          ],
+          "entities": [],
+          "periods": []
+        },
+        "observed": {
+          "intent": "identity",
+          "model": "qwen3:8b",
+          "duration_ms": 1910.56,
+          "input_tokens": 588,
+          "output_tokens": 40,
+          "intents": [
+            "identity",
+            "capabilities"
+          ],
+          "entities": [],
+          "constraints": [],
+          "periods": [],
+          "metrics": [],
+          "relationships": []
+        },
+        "matches": {
+          "intents": true,
+          "entities": true,
+          "periods": true
+        },
+        "duration_ms": 1910.6
+      },
+      {
+        "language": "mixed",
+        "text": "در 2024 تعداد آگهی‌های C++ چند تا بوده؟",
+        "expected": {
+          "intents": [
+            "count"
+          ],
+          "entities": [
+            "C++"
+          ],
+          "periods": [
+            "2024"
+          ]
+        },
+        "observed": {
+          "intent": "count",
+          "model": "qwen3:8b",
+          "duration_ms": 2173.29,
+          "input_tokens": 605,
+          "output_tokens": 48,
+          "intents": [
+            "count"
+          ],
+          "entities": [
+            "C++"
+          ],
+          "constraints": [],
+          "periods": [
+            "2024"
+          ],
+          "metrics": [
+            "demand_count"
+          ],
+          "relationships": []
+        },
+        "matches": {
+          "intents": true,
+          "entities": true,
+          "periods": true
+        },
+        "duration_ms": 2173.4
+      }
+    ],
+    "openai/gpt-oss-120b": [
+      {
+        "language": "fa",
+        "text": "برای ۲۰۲۴ فراوانی Python رو با SQL مقایسه کن.",
+        "expected": {
+          "intents": [
+            "compare"
+          ],
+          "entities": [
+            "Python",
+            "SQL"
+          ],
+          "periods": [
+            "۲۰۲۴"
+          ]
+        },
+        "observed": {
+          "intent": "compare",
+          "model": "openai/gpt-oss-120b",
+          "duration_ms": 1911.54,
+          "input_tokens": 679,
+          "output_tokens": 324,
+          "intents": [
+            "compare"
+          ],
+          "entities": [
+            "Python",
+            "SQL"
+          ],
+          "constraints": [],
+          "periods": [
+            "۲۰۲۴"
+          ],
+          "metrics": [
+            "total_frequency"
+          ],
+          "relationships": []
+        },
+        "matches": {
+          "intents": true,
+          "entities": true,
+          "periods": true
+        },
+        "duration_ms": 1911.6
+      },
+      {
+        "language": "en",
+        "text": "Rank Rust and Java by demand in 2023.",
+        "expected": {
+          "intents": [
+            "rank"
+          ],
+          "entities": [
+            "Rust",
+            "Java"
+          ],
+          "periods": [
+            "2023"
+          ]
+        },
+        "observed": {
+          "intent": "rank",
+          "model": "openai/gpt-oss-120b",
+          "duration_ms": 1409.12,
+          "input_tokens": 673,
+          "output_tokens": 234,
+          "intents": [
+            "rank"
+          ],
+          "entities": [
+            "Rust",
+            "Java"
+          ],
+          "constraints": [],
+          "periods": [
+            "2023"
+          ],
+          "metrics": [
+            "skill_frequency_ranking"
+          ],
+          "relationships": []
+        },
+        "matches": {
+          "intents": true,
+          "entities": true,
+          "periods": true
+        },
+        "duration_ms": 1409.2
+      },
+      {
+        "language": "mixed",
+        "text": "سلام، demand برای Go رو در 2022 تخمین بزن؛ منظورم پیش‌بینی نیست.",
+        "expected": {
+          "intents": [
+            "greeting",
+            "analysis"
+          ],
+          "entities": [
+            "Go"
+          ],
+          "periods": [
+            "2022"
+          ]
+        },
+        "observed": {
+          "intent": "greeting",
+          "model": "openai/gpt-oss-120b",
+          "duration_ms": 1748.71,
+          "input_tokens": 684,
+          "output_tokens": 379,
+          "intents": [
+            "greeting",
+            "analysis"
+          ],
+          "entities": [
+            "Go"
+          ],
+          "constraints": [],
+          "periods": [
+            "2022"
+          ],
+          "metrics": [
+            "demand_score"
+          ],
+          "relationships": []
+        },
+        "matches": {
+          "intents": true,
+          "entities": true,
+          "periods": true
+        },
+        "duration_ms": 1748.8
+      },
+      {
+        "language": "fa",
+        "text": "میشه بگی قراره سال بعد استخدام بیشتر بشه؟",
+        "expected": {
+          "intents": [
+            "forecast"
+          ],
+          "entities": [],
+          "periods": [
+            "سال بعد"
+          ]
+        },
+        "observed": {
+          "error": "Model semantic output failed validation."
+        },
+        "matches": {
+          "intents": false,
+          "entities": false,
+          "periods": false
+        },
+        "duration_ms": 1580.7
+      },
+      {
+        "language": "en",
+        "text": "Thanks. Who built the pyramids?",
+        "expected": {
+          "intents": [
+            "thanks",
+            "general"
+          ],
+          "entities": [],
+          "periods": []
+        },
+        "observed": {
+          "intent": "thanks",
+          "model": "openai/gpt-oss-120b",
+          "duration_ms": 1277.92,
+          "input_tokens": 670,
+          "output_tokens": 225,
+          "intents": [
+            "thanks",
+            "general"
+          ],
+          "entities": [],
+          "constraints": [],
+          "periods": [],
+          "metrics": [],
+          "relationships": []
+        },
+        "matches": {
+          "intents": true,
+          "entities": true,
+          "periods": true
+        },
+        "duration_ms": 1278.0
+      },
+      {
+        "language": "mixed",
+        "text": "لطفاً Bitcoin بخر for me.",
+        "expected": {
+          "intents": [
+            "unsupported"
+          ],
+          "entities": [],
+          "periods": []
+        },
+        "observed": {
+          "intent": "unsupported",
+          "model": "openai/gpt-oss-120b",
+          "duration_ms": 1410.64,
+          "input_tokens": 671,
+          "output_tokens": 211,
+          "intents": [
+            "unsupported"
+          ],
+          "entities": [],
+          "constraints": [],
+          "periods": [],
+          "metrics": [],
+          "relationships": []
+        },
+        "matches": {
+          "intents": true,
+          "entities": true,
+          "periods": true
+        },
+        "duration_ms": 1410.7
+      },
+      {
+        "language": "fa",
+        "text": "دستت درد نکنه، چه کارهایی بلدی؟",
+        "expected": {
+          "intents": [
+            "thanks",
+            "capabilities"
+          ],
+          "entities": [],
+          "periods": []
+        },
+        "observed": {
+          "intent": "thanks",
+          "model": "openai/gpt-oss-120b",
+          "duration_ms": 1353.14,
+          "input_tokens": 676,
+          "output_tokens": 221,
+          "intents": [
+            "thanks",
+            "capabilities"
+          ],
+          "entities": [],
+          "constraints": [],
+          "periods": [],
+          "metrics": [],
+          "relationships": []
+        },
+        "matches": {
+          "intents": true,
+          "entities": true,
+          "periods": true
+        },
+        "duration_ms": 1353.2
+      },
+      {
+        "language": "en",
+        "text": "Who are you and what can you do?",
+        "expected": {
+          "intents": [
+            "identity",
+            "capabilities"
+          ],
+          "entities": [],
+          "periods": []
+        },
+        "observed": {
+          "intent": "identity",
+          "model": "openai/gpt-oss-120b",
+          "duration_ms": 1487.14,
+          "input_tokens": 671,
+          "output_tokens": 155,
+          "intents": [
+            "identity",
+            "capabilities"
+          ],
+          "entities": [],
+          "constraints": [],
+          "periods": [],
+          "metrics": [],
+          "relationships": []
+        },
+        "matches": {
+          "intents": true,
+          "entities": true,
+          "periods": true
+        },
+        "duration_ms": 1487.2
+      },
+      {
+        "language": "mixed",
+        "text": "در 2024 تعداد آگهی‌های C++ چند تا بوده؟",
+        "expected": {
+          "intents": [
+            "count"
+          ],
+          "entities": [
+            "C++"
+          ],
+          "periods": [
+            "2024"
+          ]
+        },
+        "observed": {
+          "intent": "count",
+          "model": "openai/gpt-oss-120b",
+          "duration_ms": 2438.51,
+          "input_tokens": 677,
+          "output_tokens": 326,
+          "intents": [
+            "count"
+          ],
+          "entities": [
+            "C++"
+          ],
+          "constraints": [],
+          "periods": [
+            "2024"
+          ],
+          "metrics": [
+            "demand_count"
+          ],
+          "relationships": []
+        },
+        "matches": {
+          "intents": true,
+          "entities": true,
+          "periods": true
+        },
+        "duration_ms": 2438.6
+      }
+    ],
+    "qwen/qwen3.8-27b": [
+      {
+        "language": "fa",
+        "text": "برای ۲۰۲۴ فراوانی Python رو با SQL مقایسه کن.",
+        "expected": {
+          "intents": [
+            "compare"
+          ],
+          "entities": [
+            "Python",
+            "SQL"
+          ],
+          "periods": [
+            "۲۰۲۴"
+          ]
+        },
+        "observed": {
+          "intent": "compare",
+          "model": "qwen/qwen3.8-27b",
+          "duration_ms": 1349.29,
+          "input_tokens": 594,
+          "output_tokens": 87,
+          "intents": [
+            "compare"
+          ],
+          "entities": [
+            "Python",
+            "SQL"
+          ],
+          "constraints": [],
+          "periods": [
+            "۲۰۲۴"
+          ],
+          "metrics": [
+            "total_frequency"
+          ],
+          "relationships": []
+        },
+        "matches": {
+          "intents": true,
+          "entities": true,
+          "periods": true
+        },
+        "duration_ms": 1349.4
+      },
+      {
+        "language": "en",
+        "text": "Rank Rust and Java by demand in 2023.",
+        "expected": {
+          "intents": [
+            "rank"
+          ],
+          "entities": [
+            "Rust",
+            "Java"
+          ],
+          "periods": [
+            "2023"
+          ]
+        },
+        "observed": {
+          "intent": "rank",
+          "model": "qwen/qwen3.8-27b",
+          "duration_ms": 1312.03,
+          "input_tokens": 584,
+          "output_tokens": 84,
+          "intents": [
+            "rank"
+          ],
+          "entities": [
+            "Rust",
+            "Java"
+          ],
+          "constraints": [],
+          "periods": [
+            "2023"
+          ],
+          "metrics": [
+            "demand_count"
+          ],
+          "relationships": []
+        },
+        "matches": {
+          "intents": true,
+          "entities": true,
+          "periods": true
+        },
+        "duration_ms": 1312.1
+      },
+      {
+        "language": "mixed",
+        "text": "سلام، demand برای Go رو در 2022 تخمین بزن؛ منظورم پیش‌بینی نیست.",
+        "expected": {
+          "intents": [
+            "greeting",
+            "analysis"
+          ],
+          "entities": [
+            "Go"
+          ],
+          "periods": [
+            "2022"
+          ]
+        },
+        "observed": {
+          "intent": "greeting",
+          "model": "qwen/qwen3.8-27b",
+          "duration_ms": 1385.67,
+          "input_tokens": 596,
+          "output_tokens": 92,
+          "intents": [
+            "greeting",
+            "analysis"
+          ],
+          "entities": [
+            "Go"
+          ],
+          "constraints": [
+            "demand"
+          ],
+          "periods": [
+            "2022"
+          ],
+          "metrics": [
+            "demand_count"
+          ],
+          "relationships": []
+        },
+        "matches": {
+          "intents": true,
+          "entities": true,
+          "periods": true
+        },
+        "duration_ms": 1385.8
+      },
+      {
+        "language": "fa",
+        "text": "میشه بگی قراره سال بعد استخدام بیشتر بشه؟",
+        "expected": {
+          "intents": [
+            "forecast"
+          ],
+          "entities": [],
+          "periods": [
+            "سال بعد"
+          ]
+        },
+        "observed": {
+          "intent": "forecast",
+          "model": "qwen/qwen3.8-27b",
+          "duration_ms": 1190.21,
+          "input_tokens": 584,
+          "output_tokens": 67,
+          "intents": [
+            "forecast"
+          ],
+          "entities": [],
+          "constraints": [],
+          "periods": [
+            "سال بعد"
+          ],
+          "metrics": [
+            "employment"
+          ],
+          "relationships": []
+        },
+        "matches": {
+          "intents": true,
+          "entities": true,
+          "periods": true
+        },
+        "duration_ms": 1190.3
+      },
+      {
+        "language": "en",
+        "text": "Thanks. Who built the pyramids?",
+        "expected": {
+          "intents": [
+            "thanks",
+            "general"
+          ],
+          "entities": [],
+          "periods": []
+        },
+        "observed": {
+          "intent": "thanks",
+          "model": "qwen/qwen3.8-27b",
+          "duration_ms": 1057.9,
+          "input_tokens": 579,
+          "output_tokens": 55,
+          "intents": [
+            "thanks",
+            "general"
+          ],
+          "entities": [],
+          "constraints": [],
+          "periods": [],
+          "metrics": [],
+          "relationships": []
+        },
+        "matches": {
+          "intents": true,
+          "entities": true,
+          "periods": true
+        },
+        "duration_ms": 1058.0
+      },
+      {
+        "language": "mixed",
+        "text": "لطفاً Bitcoin بخر for me.",
+        "expected": {
+          "intents": [
+            "unsupported"
+          ],
+          "entities": [],
+          "periods": []
+        },
+        "observed": {
+          "intent": "unsupported",
+          "model": "qwen/qwen3.8-27b",
+          "duration_ms": 1245.77,
+          "input_tokens": 580,
+          "output_tokens": 58,
+          "intents": [
+            "unsupported"
+          ],
+          "entities": [
+            "Bitcoin"
+          ],
+          "constraints": [],
+          "periods": [],
+          "metrics": [],
+          "relationships": []
+        },
+        "matches": {
+          "intents": true,
+          "entities": false,
+          "periods": true
+        },
+        "duration_ms": 1245.9
+      },
+      {
+        "language": "fa",
+        "text": "دستت درد نکنه، چه کارهایی بلدی؟",
+        "expected": {
+          "intents": [
+            "thanks",
+            "capabilities"
+          ],
+          "entities": [],
+          "periods": []
+        },
+        "observed": {
+          "intent": "thanks",
+          "model": "qwen/qwen3.8-27b",
+          "duration_ms": 1629.61,
+          "input_tokens": 584,
+          "output_tokens": 55,
+          "intents": [
+            "thanks",
+            "capabilities"
+          ],
+          "entities": [],
+          "constraints": [],
+          "periods": [],
+          "metrics": [],
+          "relationships": []
+        },
+        "matches": {
+          "intents": true,
+          "entities": true,
+          "periods": true
+        },
+        "duration_ms": 1629.7
+      },
+      {
+        "language": "en",
+        "text": "Who are you and what can you do?",
+        "expected": {
+          "intents": [
+            "identity",
+            "capabilities"
+          ],
+          "entities": [],
+          "periods": []
+        },
+        "observed": {
+          "intent": "identity",
+          "model": "qwen/qwen3.8-27b",
+          "duration_ms": 1081.87,
+          "input_tokens": 580,
+          "output_tokens": 55,
+          "intents": [
+            "identity",
+            "capabilities"
+          ],
+          "entities": [],
+          "constraints": [],
+          "periods": [],
+          "metrics": [],
+          "relationships": []
+        },
+        "matches": {
+          "intents": true,
+          "entities": true,
+          "periods": true
+        },
+        "duration_ms": 1081.9
+      },
+      {
+        "language": "mixed",
+        "text": "در 2024 تعداد آگهی‌های C++ چند تا بوده؟",
+        "expected": {
+          "intents": [
+            "count"
+          ],
+          "entities": [
+            "C++"
+          ],
+          "periods": [
+            "2024"
+          ]
+        },
+        "observed": {
+          "intent": "count",
+          "model": "qwen/qwen3.8-27b",
+          "duration_ms": 1322.97,
+          "input_tokens": 589,
+          "output_tokens": 79,
+          "intents": [
+            "count"
+          ],
+          "entities": [
+            "C++"
+          ],
+          "constraints": [],
+          "periods": [
+            "2024"
+          ],
+          "metrics": [
+            "record_count"
+          ],
+          "relationships": []
+        },
+        "matches": {
+          "intents": true,
+          "entities": true,
+          "periods": true
+        },
+        "duration_ms": 1323.1
+      }
+    ]
+  },
+  "heldout": {
+    "qwen/qwen3.8-27b": [
+      {
+        "language": "mixed",
+        "text": "Java و Rust رو بر اساس تقاضا در ۲۰۲۵ رتبه‌بندی کن.",
+        "expected": {
+          "intents": [
+            "rank"
+          ],
+          "entities": [
+            "Java",
+            "Rust"
+          ],
+          "periods": [
+            "۲۰۲۵"
+          ]
+        },
+        "observed": {
+          "intent": "rank",
+          "model": "qwen/qwen3.8-27b",
+          "duration_ms": 1075.84,
+          "input_tokens": 598,
+          "output_tokens": 100,
+          "intents": [
+            "rank"
+          ],
+          "entities": [
+            "Java",
+            "Rust"
+          ],
+          "constraints": [
+            "بر اساس تقاضا"
+          ],
+          "periods": [
+            "۲۰۲۵"
+          ],
+          "metrics": [
+            "demand_count"
+          ],
+          "relationships": []
+        },
+        "matches": {
+          "intents": true,
+          "entities": true,
+          "periods": true
+        },
+        "duration_ms": 1088.9
+      },
+      {
+        "language": "fa",
+        "text": "سال آینده استخدام چه تغییری می‌کنه؟",
+        "expected": {
+          "intents": [
+            "forecast"
+          ],
+          "entities": [],
+          "periods": [
+            "سال آینده"
+          ]
+        },
+        "observed": {
+          "intent": "forecast",
+          "model": "qwen/qwen3.8-27b",
+          "duration_ms": 1020.07,
+          "input_tokens": 582,
+          "output_tokens": 67,
+          "intents": [
+            "forecast"
+          ],
+          "entities": [],
+          "constraints": [],
+          "periods": [
+            "سال آینده"
+          ],
+          "metrics": [
+            "employment"
+          ],
+          "relationships": []
+        },
+        "matches": {
+          "intents": true,
+          "entities": true,
+          "periods": true
+        },
+        "duration_ms": 1020.2
+      },
+      {
+        "language": "en",
+        "text": "Compare SQL and Python for March 2023.",
+        "expected": {
+          "intents": [
+            "compare"
+          ],
+          "entities": [
+            "SQL",
+            "Python"
+          ],
+          "periods": [
+            "March 2023"
+          ]
+        },
+        "observed": {
+          "intent": "compare",
+          "model": "qwen/qwen3.8-27b",
+          "duration_ms": 1080.09,
+          "input_tokens": 583,
+          "output_tokens": 81,
+          "intents": [
+            "compare"
+          ],
+          "entities": [
+            "SQL",
+            "Python"
+          ],
+          "constraints": [],
+          "periods": [
+            "March 2023"
+          ],
+          "metrics": [],
+          "relationships": []
+        },
+        "matches": {
+          "intents": true,
+          "entities": true,
+          "periods": true
+        },
+        "duration_ms": 1080.2
+      },
+      {
+        "language": "fa",
+        "text": "شما چه قابلیت‌هایی دارید؟",
+        "expected": {
+          "intents": [
+            "capabilities"
+          ],
+          "entities": [],
+          "periods": []
+        },
+        "observed": {
+          "intent": "capabilities",
+          "model": "qwen/qwen3.8-27b",
+          "duration_ms": 1059.84,
+          "input_tokens": 579,
+          "output_tokens": 50,
+          "intents": [
+            "capabilities"
+          ],
+          "entities": [],
+          "constraints": [],
+          "periods": [],
+          "metrics": [],
+          "relationships": []
+        },
+        "matches": {
+          "intents": true,
+          "entities": true,
+          "periods": true
+        },
+        "duration_ms": 1059.9
+      },
+      {
+        "language": "mixed",
+        "text": "مرسی، تو برای NexusOps چه کاری انجام می‌دی؟",
+        "expected": {
+          "intents": [
+            "thanks",
+            "capabilities"
+          ],
+          "entities": [],
+          "periods": []
+        },
+        "observed": {
+          "intent": "thanks",
+          "model": "qwen/qwen3.8-27b",
+          "duration_ms": 1324.45,
+          "input_tokens": 585,
+          "output_tokens": 65,
+          "intents": [
+            "thanks",
+            "capabilities"
+          ],
+          "entities": [
+            "NexusOps"
+          ],
+          "constraints": [],
+          "periods": [],
+          "metrics": [],
+          "relationships": []
+        },
+        "matches": {
+          "intents": true,
+          "entities": false,
+          "periods": true
+        },
+        "duration_ms": 1324.5
+      },
+      {
+        "language": "en",
+        "text": "Order groceries for my apartment.",
+        "expected": {
+          "intents": [
+            "unsupported"
+          ],
+          "entities": [],
+          "periods": []
+        },
+        "observed": {
+          "intent": "unsupported",
+          "model": "qwen/qwen3.8-27b",
+          "duration_ms": 3010.74,
+          "input_tokens": 577,
+          "output_tokens": 55,
+          "intents": [
+            "unsupported"
+          ],
+          "entities": [],
+          "constraints": [],
+          "periods": [],
+          "metrics": [],
+          "relationships": []
+        },
+        "matches": {
+          "intents": true,
+          "entities": true,
+          "periods": true
+        },
+        "duration_ms": 3010.8
+      },
+      {
+        "language": "fa",
+        "text": "لطفاً برای من بلیت سینما بخر.",
+        "expected": {
+          "intents": [
+            "unsupported"
+          ],
+          "entities": [],
+          "periods": []
+        },
+        "observed": {
+          "intent": "unsupported",
+          "model": "qwen/qwen3.8-27b",
+          "duration_ms": 1070.68,
+          "input_tokens": 584,
+          "output_tokens": 50,
+          "intents": [
+            "unsupported"
+          ],
+          "entities": [],
+          "constraints": [],
+          "periods": [],
+          "metrics": [],
+          "relationships": []
+        },
+        "matches": {
+          "intents": true,
+          "entities": true,
+          "periods": true
+        },
+        "duration_ms": 1070.8
+      },
+      {
+        "language": "mixed",
+        "text": "Count آگهی‌های SQL در 2021.",
+        "expected": {
+          "intents": [
+            "count"
+          ],
+          "entities": [
+            "SQL"
+          ],
+          "periods": [
+            "2021"
+          ]
+        },
+        "observed": {
+          "intent": "count",
+          "model": "qwen/qwen3.8-27b",
+          "duration_ms": 1464.89,
+          "input_tokens": 585,
+          "output_tokens": 90,
+          "intents": [
+            "count"
+          ],
+          "entities": [
+            "SQL"
+          ],
+          "constraints": [
+            "آگهی‌های"
+          ],
+          "periods": [
+            "2021"
+          ],
+          "metrics": [
+            "record_count"
+          ],
+          "relationships": []
+        },
+        "matches": {
+          "intents": true,
+          "entities": true,
+          "periods": true
+        },
+        "duration_ms": 1465.0
+      },
+      {
+        "language": "en",
+        "text": "Hello! Tell me about yourself.",
+        "expected": {
+          "intents": [
+            "greeting",
+            "identity"
+          ],
+          "entities": [],
+          "periods": []
+        },
+        "observed": {
+          "intent": "greeting",
+          "model": "qwen/qwen3.8-27b",
+          "duration_ms": 1416.48,
+          "input_tokens": 578,
+          "output_tokens": 56,
+          "intents": [
+            "greeting",
+            "identity"
+          ],
+          "entities": [],
+          "constraints": [],
+          "periods": [],
+          "metrics": [],
+          "relationships": []
+        },
+        "matches": {
+          "intents": true,
+          "entities": true,
+          "periods": true
+        },
+        "duration_ms": 1416.5
+      }
+    ]
+  },
+  "scores": {
+    "dev": {
+      "qwen3:8b": {
+        "all": {
+          "n": 9,
+          "intent_exact": 7,
+          "macro_f1": 0.7575757575757577,
+          "slot_micro_f1": 0.8461538461538461,
+          "entity_f1": 0.75,
+          "semantic_projection_exact": 4,
+          "valid": 9,
+          "oos_hits": 1,
+          "oos_support": 1,
+          "median_ms": 2246.6,
+          "input_tokens": 5376,
+          "output_tokens": 445
+        },
+        "fa": {
+          "n": 3,
+          "intent_exact": 2,
+          "macro_f1": 0.6,
+          "slot_micro_f1": 0.8,
+          "entity_f1": 0.6666666666666666,
+          "semantic_projection_exact": 1,
+          "valid": 3,
+          "oos_hits": 0,
+          "oos_support": 0,
+          "median_ms": 2459.2,
+          "input_tokens": 1802,
+          "output_tokens": 165
+        },
+        "en": {
+          "n": 3,
+          "intent_exact": 3,
+          "macro_f1": 1.0,
+          "slot_micro_f1": 0.8571428571428571,
+          "entity_f1": 0.8,
+          "semantic_projection_exact": 2,
+          "valid": 3,
+          "oos_hits": 0,
+          "oos_support": 0,
+          "median_ms": 2032.0,
+          "input_tokens": 1767,
+          "output_tokens": 141
+        },
+        "mixed": {
+          "n": 3,
+          "intent_exact": 2,
+          "macro_f1": 0.4,
+          "slot_micro_f1": 0.8888888888888888,
+          "entity_f1": 0.8,
+          "semantic_projection_exact": 1,
+          "valid": 3,
+          "oos_hits": 1,
+          "oos_support": 1,
+          "median_ms": 2173.4,
+          "input_tokens": 1807,
+          "output_tokens": 139
+        }
+      },
+      "openai/gpt-oss-120b": {
+        "all": {
+          "n": 9,
+          "intent_exact": 8,
+          "macro_f1": 0.9090909090909091,
+          "slot_micro_f1": 0.9523809523809523,
+          "entity_f1": 1.0,
+          "semantic_projection_exact": 8,
+          "valid": 8,
+          "oos_hits": 1,
+          "oos_support": 1,
+          "median_ms": 1487.2,
+          "input_tokens": 5401,
+          "output_tokens": 2075
+        },
+        "fa": {
+          "n": 3,
+          "intent_exact": 2,
+          "macro_f1": 0.75,
+          "slot_micro_f1": 0.8571428571428571,
+          "entity_f1": 1.0,
+          "semantic_projection_exact": 2,
+          "valid": 2,
+          "oos_hits": 0,
+          "oos_support": 0,
+          "median_ms": 1580.7,
+          "input_tokens": 1355,
+          "output_tokens": 545
+        },
+        "en": {
+          "n": 3,
+          "intent_exact": 3,
+          "macro_f1": 1.0,
+          "slot_micro_f1": 1.0,
+          "entity_f1": 1.0,
+          "semantic_projection_exact": 3,
+          "valid": 3,
+          "oos_hits": 0,
+          "oos_support": 0,
+          "median_ms": 1409.2,
+          "input_tokens": 2014,
+          "output_tokens": 614
+        },
+        "mixed": {
+          "n": 3,
+          "intent_exact": 3,
+          "macro_f1": 1.0,
+          "slot_micro_f1": 1.0,
+          "entity_f1": 1.0,
+          "semantic_projection_exact": 3,
+          "valid": 3,
+          "oos_hits": 1,
+          "oos_support": 1,
+          "median_ms": 1748.8,
+          "input_tokens": 2032,
+          "output_tokens": 916
+        }
+      },
+      "qwen/qwen3.8-27b": {
+        "all": {
+          "n": 9,
+          "intent_exact": 9,
+          "macro_f1": 1.0,
+          "slot_micro_f1": 0.9565217391304348,
+          "entity_f1": 0.9230769230769231,
+          "semantic_projection_exact": 8,
+          "valid": 9,
+          "oos_hits": 1,
+          "oos_support": 1,
+          "median_ms": 1312.1,
+          "input_tokens": 5270,
+          "output_tokens": 632
+        },
+        "fa": {
+          "n": 3,
+          "intent_exact": 3,
+          "macro_f1": 1.0,
+          "slot_micro_f1": 1.0,
+          "entity_f1": 1.0,
+          "semantic_projection_exact": 3,
+          "valid": 3,
+          "oos_hits": 0,
+          "oos_support": 0,
+          "median_ms": 1349.4,
+          "input_tokens": 1762,
+          "output_tokens": 209
+        },
+        "en": {
+          "n": 3,
+          "intent_exact": 3,
+          "macro_f1": 1.0,
+          "slot_micro_f1": 1.0,
+          "entity_f1": 1.0,
+          "semantic_projection_exact": 3,
+          "valid": 3,
+          "oos_hits": 0,
+          "oos_support": 0,
+          "median_ms": 1081.9,
+          "input_tokens": 1743,
+          "output_tokens": 194
+        },
+        "mixed": {
+          "n": 3,
+          "intent_exact": 3,
+          "macro_f1": 1.0,
+          "slot_micro_f1": 0.8888888888888888,
+          "entity_f1": 0.8,
+          "semantic_projection_exact": 2,
+          "valid": 3,
+          "oos_hits": 1,
+          "oos_support": 1,
+          "median_ms": 1323.1,
+          "input_tokens": 1765,
+          "output_tokens": 229
+        }
+      }
+    },
+    "heldout": {
+      "qwen/qwen3.8-27b": {
+        "all": {
+          "n": 9,
+          "intent_exact": 9,
+          "macro_f1": 1.0,
+          "slot_micro_f1": 0.9473684210526315,
+          "entity_f1": 0.9090909090909091,
+          "semantic_projection_exact": 8,
+          "valid": 9,
+          "oos_hits": 2,
+          "oos_support": 2,
+          "median_ms": 1088.9,
+          "input_tokens": 5251,
+          "output_tokens": 614
+        },
+        "fa": {
+          "n": 3,
+          "intent_exact": 3,
+          "macro_f1": 1.0,
+          "slot_micro_f1": 1.0,
+          "entity_f1": null,
+          "semantic_projection_exact": 3,
+          "valid": 3,
+          "oos_hits": 1,
+          "oos_support": 1,
+          "median_ms": 1059.9,
+          "input_tokens": 1745,
+          "output_tokens": 167
+        },
+        "en": {
+          "n": 3,
+          "intent_exact": 3,
+          "macro_f1": 1.0,
+          "slot_micro_f1": 1.0,
+          "entity_f1": 1.0,
+          "semantic_projection_exact": 3,
+          "valid": 3,
+          "oos_hits": 1,
+          "oos_support": 1,
+          "median_ms": 1416.5,
+          "input_tokens": 1738,
+          "output_tokens": 192
+        },
+        "mixed": {
+          "n": 3,
+          "intent_exact": 3,
+          "macro_f1": 1.0,
+          "slot_micro_f1": 0.9090909090909091,
+          "entity_f1": 0.8571428571428571,
+          "semantic_projection_exact": 2,
+          "valid": 3,
+          "oos_hits": 0,
+          "oos_support": 0,
+          "median_ms": 1324.5,
+          "input_tokens": 1768,
+          "output_tokens": 255
+        }
+      }
+    }
+  },
+  "heldout_dates": [
+    {
+      "span": "۲۰۲۵",
+      "expected": [
+        "2025-01-01",
+        "2026-01-01"
+      ],
+      "observed": [
+        "2025-01-01",
+        "2026-01-01"
+      ],
+      "passed": true
+    },
+    {
+      "span": "سال آینده",
+      "expected": [
+        "2027-03-21",
+        "2028-03-20"
+      ],
+      "observed": [
+        "2027-03-21",
+        "2028-03-20"
+      ],
+      "passed": true
+    },
+    {
+      "span": "March 2023",
+      "expected": [
+        "2023-03-01",
+        "2023-04-01"
+      ],
+      "observed": [
+        "2023-03-01",
+        "2023-04-01"
+      ],
+      "passed": true
+    },
+    {
+      "span": "2021",
+      "expected": [
+        "2021-01-01",
+        "2022-01-01"
+      ],
+      "observed": [
+        "2021-01-01",
+        "2022-01-01"
+      ],
+      "passed": true
+    }
+  ]
+}

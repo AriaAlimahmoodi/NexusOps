@@ -1,7 +1,7 @@
 """Source-level conversational interface. Instances belong to a trusted caller's session."""
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
-from tools.conversation_semantics import SemanticRequest
+from tools.conversation_semantics import SemanticRequest, ground_entities, explicit_reference
 import re
 import unicodedata
 from uuid import uuid4
@@ -163,7 +163,33 @@ class Conversation:
 
     def respond(self, raw: str) -> Turn:
         turn = self._respond(raw)
-        return replace(turn, semantic=SemanticRequest.from_turn(turn, self.clock()))
+        semantic = SemanticRequest.from_turn(turn, self.clock())
+        reference = explicit_reference(raw) if turn.model_call and set(semantic.intents) & {"analysis", "count", "rank", "compare"} else None
+        if reference:
+            scope, dataset, classification = reference
+            semantic = replace(semantic, scope=scope, dataset=dataset, classification=classification,
+                               metric_versions=(), grounded_entities=())
+            if not dataset:
+                turn = replace(turn, status="needs_clarification", response=(
+                    "کدام مجموعه مرجع و کدام طبقه داده مدنظر است؟" if turn.message.language=="fa" else
+                    "Which reference dataset and classification should I use?"))
+                semantic = replace(semantic, status=turn.status)
+        elif turn.handoff:
+            from tools.dataset_registry import get_operational_contract
+            classification = get_operational_contract(turn.handoff.dataset)["classification"]
+            semantic = replace(semantic, classification=classification)
+        elif turn.model_call and set(semantic.intents) & {"analysis", "count", "rank", "compare"}:
+            from tools.dataset_registry import get_operational_contract
+            from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID
+            from tools.semantic_relationships import CATALOG
+            # Only resolve against an explicitly named logical operational source.
+            names = [name for name in (IRAN_CE_POSTINGS_ID, CATALOG) if name in raw.split()]
+            if len(names) == 1:
+                dataset = names[0]
+                grounded = ground_entities(semantic.proposed_entities, dataset, self.access)
+                semantic = replace(semantic, dataset=dataset, grounded_entities=grounded,
+                                   classification=get_operational_contract(dataset)["classification"])
+        return replace(turn, semantic=semantic)
 
     def _respond(self, raw: str) -> Turn:
         message = Message.parse(raw)
@@ -200,10 +226,14 @@ class Conversation:
             try:
                 model_call = self.gateway.classify(message.original)
                 act = model_call.intent if model_call.intent != "unknown" else None
-            except (ValueError, RuntimeError):
+            except ValueError:
+                act = "clarify"
+            except RuntimeError:
                 act = "provider_failure"
         goals = model_call.intents if model_call else ((act,) if act else ())
-        if act in {"compare", "rank"}:
+        if act == "unsupported":
+            act = "abstain"
+        if act in {"compare", "rank", "count"}:
             act = "analysis"
         if act == "cancel":
             self.state.pending = ()
@@ -223,7 +253,7 @@ class Conversation:
         language = int(message.language == "fa")
         replies = [act]
         for goal in goals[1:]:
-            label = {"compare": "analysis", "rank": "analysis", "unknown": "clarify"}.get(goal, goal)
+            label = {"compare": "analysis", "rank": "analysis", "count": "analysis", "unknown": "clarify", "unsupported": "abstain"}.get(goal, goal)
             if label in _REPLIES and label not in replies:
                 replies.append(label)
         if self.state.pending:

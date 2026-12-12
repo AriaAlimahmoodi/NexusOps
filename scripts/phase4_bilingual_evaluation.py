@@ -2,12 +2,12 @@
 from collections import Counter
 import json
 from pathlib import Path
-from tools.agent.llm_settings import load_llm_settings
+from tools.agent.llm_settings import load_v1_settings
 from tools.conversation import Conversation, ModelGateway
 
 def evaluate():
     cases = json.loads(Path("tests/phase4_heldout.json").read_text(encoding="utf-8-sig"))
-    gateway = ModelGateway(load_llm_settings())
+    gateway = ModelGateway(load_v1_settings())
     rows = []
     for text, expected in cases:
         turn = Conversation(gateway).respond(text)
@@ -26,7 +26,7 @@ def evaluate():
                 macro_f1=sum(s["f1"] for s in scores.values())/len(scores))
 
 if __name__ == "__main__":
-    path = Path("docs/architecture/nexusops-v1-phase4-acceptance.json")
-    evidence = json.loads(path.read_text(encoding="utf8"))
+    path = Path("docs/architecture/nexusops-v1-phase4-bilingual-rerun.json")
+    evidence = {}
     evidence["bilingual_heldout"] = evaluate()
     path.write_text(json.dumps(evidence, ensure_ascii=False, indent=2)+"\n", encoding="utf8")

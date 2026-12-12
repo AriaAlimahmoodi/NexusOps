@@ -49,3 +49,27 @@ def load_llm_settings(env: Mapping[str, str] | None = None) -> LLMSettings:
     if timeout <= 0:
         raise ValueError("LLM timeout must be a positive number of seconds.")
     return LLMSettings(provider, base_url.rstrip("/"), model, api_key, timeout)
+
+V1_TASKS = {"understanding", "generation", "memory", "reasoning"}
+
+
+def validate_v1_model(model: str) -> None:
+    import re
+    name = model.strip().casefold().split("/")[-1]
+    if not name or re.search(r"qwen3[:_-]4b(?:$|[^a-z0-9])", name):
+        raise ValueError("Select an explicitly authorized V1 model. Qwen3:4b is retired.")
+
+
+def load_v1_settings(task="understanding", env=None) -> LLMSettings:
+    if task not in V1_TASKS:
+        raise ValueError("Unknown V1 model task.")
+    values = dict(os.environ if env is None else env)
+    prefix = "NEXUSOPS_V1_" + task.upper()
+    provider = values.get(prefix + "_PROVIDER", "").strip().lower()
+    model = values.get(prefix + "_MODEL", "").strip()
+    if not model or provider not in {"ollama", "groq"}:
+        raise ValueError(f"Configure {prefix}_PROVIDER and {prefix}_MODEL.")
+    validate_v1_model(model)
+    values["NEXUSOPS_LLM_PROVIDER"] = provider
+    values["OLLAMA_MODEL" if provider == "ollama" else "NEXUSOPS_LLM_MODEL"] = model
+    return load_llm_settings(values)
