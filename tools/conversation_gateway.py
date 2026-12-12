@@ -174,8 +174,13 @@ class ModelGateway:
             "date_field": string, "date_span": string,
         }
         goal_schema = {"type":"array", "maxItems": 4, "items": {"type":"object", "properties":goal_fields,
-                       "required":["intent","operation","dataset","source"], "additionalProperties":False}}
+                       "required":["intent","operation","dataset","scope","goal_span"], "additionalProperties":False}}
         prompt += (" Supply a goals array with one item per analytical request, including repeated intent types. "
+                   "The dataset is a registry identifier, not a quotation from the user. "
+                   "Always report the interpreted scope and an exact goal_span. "
+                   "Source is optional for operational goals: use it only for literal source wording, "
+                   "not the registry identifier unless the user actually wrote it. "
+                   "For reference goals provide literal source, scope and classification evidence. "
                    "Source, goal_span, date_span, limit_span, and filter values and evidence are exact user text spans. "
                    "In a multi-goal request, include goal_span for each goal, covering only its relevant clause. "
                    "Interpret the meaning of the full clause, regardless of phrasing or language. "

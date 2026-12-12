@@ -603,3 +603,63 @@ def test_stabilization_checkpoint_retries_without_duplicate_ids(tmp_path, monkey
     rows = json.loads(output.read_text())
     assert len(rows) == 1
     assert rows[0]["proposal"]["model"] == "fixture"
+
+
+@pytest.mark.parametrize("source", [None, "job_postings_synthetic_iran_ce", "posting"])
+def test_operational_source_is_registry_selection_not_required_quote(source):
+    from datetime import datetime, timezone
+    from tools.conversation_semantics import resolve_goal
+    from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID
+    text = "Give the posting count after excluding SQL."
+    proposal = dict(intent="count", operation="count", dataset=IRAN_CE_POSTINGS_ID,
+                    scope="operational", goal_span=text)
+    if source is not None:
+        proposal["source"] = source
+    goal = resolve_goal(proposal, text, datetime.now(timezone.utc), None)
+    assert goal.status == "ready"
+    assert goal.dataset == IRAN_CE_POSTINGS_ID
+
+
+def test_inferred_source_requires_grounded_clause_and_explicit_scope():
+    from datetime import datetime, timezone
+    from tools.conversation_semantics import resolve_goal
+    from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID
+    now = datetime.now(timezone.utc)
+    text = "How many postings?"
+    proposal = dict(intent="count", operation="count", dataset=IRAN_CE_POSTINGS_ID,
+                    scope="operational", goal_span=text, source=IRAN_CE_POSTINGS_ID)
+    for changes in (dict(goal_span="invented text"), dict(scope="reference"),
+                    dict(dataset="unknown"), dict(source="invented source")):
+        assert not resolve_goal(proposal | changes, text, now, None).planner_ready
+    assert not resolve_goal({k:v for k,v in proposal.items() if k != "scope"}, text, now, None).planner_ready
+
+
+def test_explicit_operational_scope_preserves_exclusion_handoff():
+    from types import SimpleNamespace
+    from tools.conversation import Conversation
+    from tools.conversation_gateway import Classification
+    from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID
+
+    text = "Give the posting count after excluding SQL."
+
+    class Gateway:
+        def classify(self, message):
+            return Classification("count", "fixture", 0, None, None, ("count",),
+                                  ("SQL",), ("excluding SQL",), metrics=("row_count",),
+                                  goals=(dict(intent="count", operation="count", dataset=IRAN_CE_POSTINGS_ID,
+                                              scope="operational", goal_span=message,
+                                              source=IRAN_CE_POSTINGS_ID,
+                                              filters=[dict(field="skills", operator="neq",
+                                                            value="SQL", evidence="excluding SQL")]),))
+
+    class Access:
+        def execute(self, request):
+            assert request.operation == "counts"
+            return SimpleNamespace(complete=True, status="success", data={"counts": {"0": 20}},
+                                   trace_id="fixture")
+
+    turn = Conversation(Gateway(), Access()).respond(text)
+    assert turn.status == "ready"
+    assert turn.handoff.dataset == IRAN_CE_POSTINGS_ID
+    assert turn.handoff.filters[0].operator.value == "neq"
+    assert turn.handoff.filters[0].value == "sql"

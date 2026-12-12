@@ -267,9 +267,9 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False):
         dataset = proposal["dataset"]
         from tools.dataset_registry import resolve_scope
         scope = proposal.get("scope", "operational")
-        source = proposal["source"]
-        source_span(message, source)
+        source = proposal.get("source")
         if scope == "reference":
+            source_span(message, source)
             classification = proposal.get("classification")
             if not classification or not proposal.get("scope_span") or not proposal.get("classification_span"):
                 raise ValueError("incomplete_reference_scope")
@@ -278,6 +278,17 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False):
             resolve_scope(scope, dataset_id=dataset, classification=classification)
         elif scope == "operational":
             classification = get_operational_contract(dataset)["classification"]
+            # Registry identifiers and user quotations are different types of
+            # evidence. An inferred source requires an explicit model scope
+            # and a literal goal clause; it is not a literal source mention.
+            if source is None or source == dataset:
+                if proposal.get("scope") != "operational":
+                    # Legacy proposals may still carry a genuinely quoted ID.
+                    source_span(message, source)
+                else:
+                    source_span(message, proposal.get("goal_span"))
+            else:
+                source_span(message, source)
             if proposal.get("classification") not in (None, classification):
                 raise ValueError("invalid_source_scope")
         else:
