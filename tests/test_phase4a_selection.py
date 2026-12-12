@@ -34,13 +34,6 @@ def test_persian_calendar():
     with pytest.raises(ValueError):
         civil_date(1402,12,30)
 
-def test_explicit_scope_requires_unique_target():
-    from tools.conversation_semantics import explicit_reference
-    assert explicit_reference("reference job_postings synthetic") == ("reference", "job_postings", "synthetic")
-    assert explicit_reference("reference job_postings") == ("reference", None, None)
-    assert explicit_reference("reference job_postings real synthetic") == ("reference", None, None)
-    assert explicit_reference("compare market demand") is None
-
 @pytest.mark.parametrize(("expression", "start", "end"), [
     ("مارس ۲۰۲۴", "2024-03-01", "2024-04-01"),
     ("from March to May 2024", "2024-03-01", "2024-06-01"),
@@ -76,7 +69,7 @@ def test_natural_metric_handoff():
 
     class Gateway:
         def classify(self, text):
-            return Classification("analysis", "fixture", 0, None, None, ("analysis",))
+            return Classification("analysis", "fixture", 0, None, None, ("analysis",), metrics=("mean_satisfaction_1_to_5",))
 
     turn = Conversation(Gateway()).respond("Show the average course satisfaction.")
     assert turn.semantic.metric_versions == (("mean_satisfaction_1_to_5", "1.0.0"),)
@@ -146,15 +139,15 @@ def test_structured_goals_keep_different_sources_and_reject_private_projection()
     assert private.read is None
 
 
-def test_structured_goal_rejects_unspoken_exclusion():
+def test_structured_goal_rejects_missing_literal_evidence():
     from datetime import datetime, timezone
     from tools.conversation_semantics import resolve_goal
     from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID
     goal = resolve_goal(dict(intent="count", operation="count", dataset=IRAN_CE_POSTINGS_ID,
                              source="job ads", filters=[dict(field="skills", operator="neq",
-                                                           value="SQL", evidence="with SQL")]),
+                                                           value="SQL", evidence="without SQL")]),
                         "Count job ads with SQL", datetime(2026, 12, 12, tzinfo=timezone.utc), None)
-    assert goal.issue == "unverified_filter_polarity"
+    assert goal.issue == "invalid_filter"
     assert goal.read is None
 
 def test_local_identity_checks_owner_before_composite_lookup(tmp_path):
@@ -216,11 +209,12 @@ def test_reference_does_not_require_spoken_internal_id():
     from tools.conversation_semantics import resolve_goal
 
     proposal = dict(intent="count", operation="count", dataset="job_postings",
-                    source="archived job ads")
+                    source="archived job ads", scope="reference", classification="synthetic",
+                    scope_span="reference dataset", classification_span="synthetic")
     now = datetime(2026, 12, 12, tzinfo=timezone.utc)
     ready = resolve_goal(proposal, "Count archived job ads in the synthetic reference dataset.", now, None)
     assert (ready.status, ready.scope, ready.classification) == ("ready", "reference", "synthetic")
-    absent = resolve_goal(proposal, "Count archived job ads in the reference dataset.", now, None)
+    absent = resolve_goal({k: v for k, v in proposal.items() if k != "classification"}, "Count archived job ads in the reference dataset.", now, None)
     assert absent.issue == "incomplete_reference_scope"
     assert absent.read is None
 
@@ -358,12 +352,12 @@ def test_single_goal_narrow_optional_span_does_not_invalidate_source():
 # Phase 4A resolver correction safeguards
 
 @pytest.mark.parametrize("job_hits,skill_hits,explicit,expected", [
-    (0, 10, False, "skills"),
+    (0, 10, False, None),
     (10, 10, False, "job_field"),
     (0, 10, True, None),
     (0, 0, False, None),
 ])
-def test_v1_entity_field_correction_is_grounded(
+def test_v1_entity_field_selection_is_grounded(
     job_hits, skill_hits, explicit, expected
 ):
     from datetime import datetime, timezone
@@ -446,6 +440,8 @@ def test_v1_peak_year_semantic_direction(word, expected):
         "keys": ["publication_years"],
     }
 
+    if expected:
+        proposal.update(operation="metric", metric="peak_year", keys=[])
     goal = resolve_goal(
         proposal, text, datetime.now(timezone.utc), None
     )
@@ -484,36 +480,6 @@ def test_v1_invalid_reference_source_is_not_recovered():
     assert goal.read is None
 
 
-# Phase 4A source resolution safeguards
-
-@pytest.mark.parametrize("text,expected", [
-    (
-        "Count synthetic reference career-website job postings.",
-        ("reference", "job_postings", "synthetic"),
-    ),
-    (
-        "Count reference career-website job postings.",
-        ("reference", None, None),
-    ),
-    (
-        "Count real and synthetic reference career-website job postings.",
-        ("reference", None, None),
-    ),
-    (
-        "Count synthetic reference career-website job postings "
-        "in national_curriculum_catalog.",
-        ("reference", None, None),
-    ),
-])
-def test_v1_reference_alias_scope_safeguards(text, expected):
-    from tools.conversation_semantics import explicit_reference
-    from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID
-
-    assert explicit_reference(
-        text, IRAN_CE_POSTINGS_ID
-    ) == expected
-
-
 def test_v1_schema_mentions_do_not_hide_unresolved_entities():
     from types import SimpleNamespace
     from tools.conversation_semantics import resolved_schema_mentions
@@ -534,32 +500,7 @@ def test_v1_schema_mentions_do_not_hide_unresolved_entities():
         goal,
     )
 
-    assert result == {"national course catalog", "course ID"}
-# Reference scope and provider rate-limit safeguards
-
-@pytest.mark.parametrize("text,expected", [
-    (
-        "\u0622\u06af\u0647\u06cc \u0633\u0627\u06cc\u062a \u06a9\u0627\u0631\u06cc\u0627\u0628\u06cc \u0645\u0631\u062c\u0639 \u0645\u0635\u0646\u0648\u0639\u06cc",
-        ("reference", "job_postings", "synthetic"),
-    ),
-    (
-        "Count synthetic reference xcareer website job postings.",
-        ("reference", None, None),
-    ),
-    (
-        "Count real and synthetic reference career website job postings.",
-        ("reference", None, None),
-    ),
-])
-def test_v1_reference_scope_boundaries(text, expected):
-    from tools.conversation_semantics import explicit_reference
-    from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID
-
-    assert explicit_reference(
-        text, IRAN_CE_POSTINGS_ID
-    ) == expected
-
-
+    assert result == {"course ID"}
 def test_v1_provider_rate_limit_cooldown():
     from unittest.mock import patch
     from tools.conversation_gateway import (
@@ -594,3 +535,71 @@ def test_v1_provider_rate_limit_cooldown():
         assert transport.call_count == 1
         assert gateway.last_rate_limit
         assert 0 < gateway.retry_after_seconds <= 542
+
+
+@pytest.mark.parametrize("text,source,scope_span,classification_span", [
+    ("Count archived job ads from artificial training records.", "archived job ads", "training records", "artificial"),
+    ("آگهی‌های سایت کاریابی از داده‌های شبیه‌سازی‌شده آرشیوی را بشمار", "آگهی‌های سایت کاریابی", "آرشیوی", "شبیه‌سازی‌شده"),
+])
+def test_reference_interpretation_is_model_owned(text, source, scope_span, classification_span):
+    from datetime import datetime, timezone
+    from tools.conversation_semantics import resolve_goal
+    proposal = dict(intent="count", operation="count", dataset="job_postings", source=source,
+                    scope="reference", classification="synthetic", scope_span=scope_span,
+                    classification_span=classification_span)
+    now = datetime.now(timezone.utc)
+    goal = resolve_goal(proposal, text, now, None)
+    assert (goal.status, goal.scope, goal.classification) == ("ready", "reference", "synthetic")
+    for key in ("scope_span", "classification_span", "classification"):
+        assert not resolve_goal({k:v for k,v in proposal.items() if k != key}, text, now, None).planner_ready
+    assert not resolve_goal(proposal | {"dataset": "unknown"}, text, now, None).planner_ready
+
+def test_configured_model_owns_dialogue_even_for_legacy_phrase():
+    from tools.conversation import Conversation
+    from tools.conversation_gateway import Classification
+
+    class Gateway:
+        def classify(self, text):
+            assert text == "hello"
+            return Classification("greeting", "fixture", 0, None, None,
+                                  ("greeting",), reply="Welcome to a new discussion.")
+
+    assert Conversation(Gateway()).respond("hello").response == "Welcome to a new discussion."
+
+def test_gateway_receives_registry_catalog_without_keyword_gate():
+    import json
+    from tools.conversation_gateway import ModelGateway
+    from tools.agent.llm_settings import LLMSettings
+
+    class Gateway(ModelGateway):
+        def _send(self, url, payload):
+            prompt = payload["messages"][0]["content"]
+            assert "Reference catalog" in prompt
+            assert '"job_postings"' in prompt
+            assert '"classification_span"' in prompt
+            return json.dumps({"model": "fixture", "message": {"content": json.dumps({
+                "intents": ["greeting"], "entities": [], "constraints": [], "periods": [],
+                "metrics": [], "relationships": [], "reply": "Welcome."
+            })}}).encode()
+
+    gateway = Gateway(LLMSettings("ollama", "http://localhost/v1", "fixture", "", 1))
+    assert gateway.classify("Hello").reply == "Welcome."
+
+
+def test_stabilization_checkpoint_retries_without_duplicate_ids(tmp_path, monkeypatch):
+    import json
+    from scripts import phase4a_stabilization_evaluation as evaluation
+    from tools.conversation_gateway import Classification
+
+    case = {"id": "retry-test", "text": "Count catalog entries", "language": "en",
+            "expected": {"status": "ready", "goals": []}}
+    output = tmp_path / "results.json"
+    output.write_text(json.dumps([{**case, "proposal": None, "exact": False}]))
+    class Gateway:
+        def classify(self, text):
+            return Classification("count", "fixture", 0, None, None, ("count",))
+    monkeypatch.setattr(evaluation, "sleep", lambda _: None)
+    evaluation.evaluate([case], None, Gateway(), output)
+    rows = json.loads(output.read_text())
+    assert len(rows) == 1
+    assert rows[0]["proposal"]["model"] == "fixture"

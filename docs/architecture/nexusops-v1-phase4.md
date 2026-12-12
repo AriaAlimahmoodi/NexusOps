@@ -126,3 +126,16 @@ Manual continuation checkpoint: 344 regression tests passed, zero failures and z
 The semantic resolver now separates validated source and field mentions from unresolved analytical entities. Explicit reference-source aliases are resolved through the existing scope registry. Three additional captured proposals passed resolver replay, bringing the stabilization replay result to 16/16. All 75 focused tests passed. Five live stabilization cases remain pending due to the confirmed Groq daily token limit (HTTP 429). Phase 4A remains PARTIAL.
 
 Reference-source resolution and provider rate-limit safeguards were corrected. All 79 focused tests and 353 regression tests passed with zero failures and zero skips. All 17 captured semantic proposals matched their expected resolver outcomes after corrections. Four frozen live cases remain pending. Phase 4A remains PARTIAL.
+
+## اصلاح سفارشی‌سازی معنایی 4A — ۱۲ دسامبر ۲۰۲۶
+
+مبنای تغییر: e91b379c705694af7fc6baebf2438a7f545ed0ef، شاخه nexusops-v1.
+
+- انتخاب معنایی scope، classification، قطبیت فیلتر، فیلد و شاخص به پیشنهاد مدل واگذار شد؛ فهرست منابع مرجع از رجیستری ساخته می‌شود. اعتبارسنجی قرارداد، دامنه داده، شواهد لفظی و دسترسی در کد حفظ شده است.
+- قواعد واژگانی تشخیص منبع و تصحیح معنایی peak_year و job_field حذف شدند. پاسخ مکالمه غیرتحلیلی از خروجی مدل گرفته می‌شود؛ فرمان‌های مدیریتی حافظه، کنترل شناسه خصوصی، اعتبارسنجی تقویم و مسیر سازگاری آفلاین از این تغییر مستثنا هستند.
+- checkpoint ارزیابی تلاش بدون proposal را قابل تکرار کرده و گزینه --output برای ذخیره شواهد جدید بدون بازنویسی تاریخچه دارد. برچسب‌های ثابت ارزیابی تغییر نکرده‌اند.
+- import بلااستفاده ماژول حذف‌شده در مسیر قدیمی کشف درس حذف شد.
+- تست‌های متمرکز: 76 passed. رگرسیون منتخب Phase 2–4A: 345 passed، 0 failed، 5 skipped در 11.15 ثانیه. پنج مورد به فایل اصلی JSONL بازبینی‌شده وابسته‌اند که در محیط اجرای حاضر وجود ندارد.
+- مدل و Elasticsearch زنده در این محیط قابل دسترسی نیستند. نتیجهٔ آزمون‌های fixture و replay جایگزین سنجش مدل زنده نیست. تغییر قرارداد مدل مستلزم اجرای مجدد مجموعه ثابت 21 موردی و کنترل‌ها است؛ معیارهای پذیرش مستقل و جلوگیری از تفسیر نادرست مدل هنوز تأیید نشده‌اند.
+
+وضعیت: PARTIAL — اصلاح کد انجام شد؛ پذیرش زنده و پنج تست وابسته به داده برای بسته‌شدن فاز باقی مانده‌اند. هیچ استقرار یا تغییر داده‌ای اجرا نشده است.

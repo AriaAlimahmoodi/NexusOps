@@ -67,6 +67,7 @@ class Classification:
     metrics: tuple[str, ...] = ()
     relationships: tuple[str, ...] = ()
     goals: tuple[dict, ...] = ()
+    reply: str | None = None
 
 
 INTENTS = ("greeting", "thanks", "identity", "forecast", "analysis", "general", "capabilities",
@@ -136,22 +137,33 @@ class ModelGateway:
                   "periods": array(), "metrics": array(metrics), "relationships": array(relations)}
         string = {"type": "string"}
         dataset_ids = list(operational_dataset_ids())
-        from tools.conversation_semantics import explicit_reference
-        if explicit_reference(text):
-            from tools.dataset_registry import list_registered_datasets
-            references = [profile for profile in list_registered_datasets()
-                          if explicit_reference(text, profile["dataset_id"]) == (
-                              "reference", profile["dataset_id"], "real") or
-                          explicit_reference(text, profile["dataset_id"]) == (
-                              "reference", profile["dataset_id"], "synthetic")]
-            dataset_ids.extend(profile["dataset_id"] for profile in references if profile["dataset_id"] not in dataset_ids)
-            prompt += " Explicit reference candidates: " + json.dumps(
-                {profile["dataset_id"]: profile["description"] for profile in references}, ensure_ascii=False)
+        from tools.dataset_registry import list_registered_datasets, resolve_scope
+        references = {}
+        for profile in list_registered_datasets():
+            dataset = profile["dataset_id"]
+            classifications = []
+            for target in profile["query_targets"]:
+                classification = target["classification"]
+                try:
+                    resolve_scope("reference", dataset_id=dataset, classification=classification)
+                except ValueError:
+                    continue
+                classifications.append(classification)
+            if classifications:
+                references[dataset] = {"description": profile["description"],
+                                       "classifications": classifications}
+        dataset_ids.extend(d for d in references if d not in dataset_ids)
+        prompt += (" Reference catalog (select only when the user explicitly requests "
+                   "reference data and a classification; otherwise use operational scope): "
+                   + json.dumps(references, ensure_ascii=False))
         goal_fields = {
             "intent": {"type": "string", "enum": sorted(ANALYTICAL_INTENTS)},
             "operation": {"type": "string", "enum": ["count", "select", "group", "metric", "relationship", "compare", "forecast"]},
             "dataset": {"type": "string", "enum": ["", *dataset_ids]},
-            "source": string, "goal_span": string, "metric": string, "relationship": string,
+            "source": string, "goal_span": string,
+            "scope": {"type": "string", "enum": ["operational", "reference"]},
+            "classification": {"type": "string", "enum": ["real", "synthetic"]},
+            "scope_span": string, "classification_span": string, "metric": string, "relationship": string,
             "fields": array(), "output_fields": array(), "keys": array(), "sort": string, "order": string,
             "logic": {"type": "string", "enum": ["and", "or"]},
             "rank_by": {"type": "string", "enum": ["document_count"]},
@@ -166,6 +178,10 @@ class ModelGateway:
         prompt += (" Supply a goals array with one item per analytical request, including repeated intent types. "
                    "Source, goal_span, date_span, limit_span, and filter values and evidence are exact user text spans. "
                    "In a multi-goal request, include goal_span for each goal, covering only its relevant clause. "
+                   "Interpret the meaning of the full clause, regardless of phrasing or language. "
+                   "For reference scope provide scope_span and classification_span as exact evidence; "
+                   "if classification is unspecified leave it absent. Do not infer a reference source from an operational request. "
+                   "Select metric and ranking direction from meaning, not surface words. "
                    "Leave unspecified fields absent. Never supply a default date or limit. "
                    "Every goal intent must also appear in intents. Use analysis for factual retrieval and grouping. "
                    "Use eq for exact inclusion and neq for exclusion of a skill or category. "
@@ -180,7 +196,9 @@ class ModelGateway:
                                   {"fields": [f for f, spec in c["fields"].items() if set(spec["roles"]) & {"filter", "dimension", "group_by"} and f not in {"person_id", "degree_episode_id", "linked_prior_episode_id"}]}
                                for d in operational_dataset_ids() for c in [get_operational_contract(d)]},
                               ensure_ascii=False))
-        schema = {"type": "object", "properties": {**fields, "goals": goal_schema}, "required": list(fields), "additionalProperties": False}
+        prompt += (" For a non-analytical conversation, generate a natural reply in the user's language "
+                   "using the NexusOps context. Do not claim an analytical result or tool execution. ")
+        schema = {"type": "object", "properties": {**fields, "goals": goal_schema, "reply": string}, "required": list(fields), "additionalProperties": False}
         messages = [{"role": "system", "content": prompt + json.dumps(schema, ensure_ascii=False)},
                     {"role": "user", "content": text}]
         native = self.settings.provider == "ollama" and self.settings.base_url.endswith("/v1")
@@ -212,6 +230,9 @@ class ModelGateway:
             result = json.loads(raw)
             message = result["message"] if native else result["choices"][0]["message"]
             obj = json.loads(message["content"])
+            reply = obj.pop("reply", None)
+            if reply is not None and (not isinstance(reply, str) or len(reply) > 4000):
+                raise ValueError()
             goals = obj.pop("goals", [])
             if not isinstance(goals, list) or len(goals) > 4 or any(
                 not isinstance(g, dict) or set(g)-set(goal_fields) for g in goals
@@ -239,7 +260,7 @@ class ModelGateway:
                                   result.get("prompt_eval_count", usage.get("prompt_tokens")),
                                   result.get("eval_count", usage.get("completion_tokens")), intents,
                                   *(tuple(obj[k]) for k in ("entities", "constraints", "periods", "metrics", "relationships")),
-                                  tuple(goals))
+                                  tuple(goals), reply)
         except (ValueError, TypeError, KeyError, IndexError, AttributeError):
             raise ValueError("Model semantic output failed validation.") from None
 

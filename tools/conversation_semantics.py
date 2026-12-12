@@ -80,30 +80,6 @@ def interpret_period(text: str, now: datetime) -> Period | None:
 
 
 
-DATASET_LANGUAGE_ALIASES = {
-    "national_curriculum_program_rules": (
-        "national program rules",
-        "national program",
-        "\u0628\u0631\u0646\u0627\u0645\u0647 \u0645\u0644\u06cc",
-        "\u0636\u0648\u0627\u0628\u0637 \u0628\u0631\u0646\u0627\u0645\u0647 \u0645\u0644\u06cc",
-    ),
-    "national_curriculum_catalog": (
-        "national course catalog",
-        "national curriculum catalog",
-        "\u0641\u0647\u0631\u0633\u062a \u0645\u0644\u06cc",
-        "\u0641\u0647\u0631\u0633\u062a \u0645\u0644\u06cc \u062f\u0631\u0648\u0633",
-    ),
-    "job_postings": (
-        "career-website job postings",
-        "career website job postings",
-        '\u0622\u06af\u0647\u06cc \u0633\u0627\u06cc\u062a \u06a9\u0627\u0631\u06cc\u0627\u0628\u06cc',
-        '\u0622\u06af\u0647\u06cc\u200c\u0647\u0627\u06cc \u0633\u0627\u06cc\u062a \u06a9\u0627\u0631\u06cc\u0627\u0628\u06cc',
-        '\u0622\u06af\u0647\u06cc \u0648\u0628\u200c\u0633\u0627\u06cc\u062a \u06a9\u0627\u0631\u06cc\u0627\u0628\u06cc',
-        "\u0622\u06af\u0647\u06cc\u200c\u0647\u0627\u06cc \u0648\u0628\u200c\u0633\u0627\u06cc\u062a \u06a9\u0627\u0631\u06cc\u0627\u0628\u06cc",
-    ),
-}
-
-
 def resolved_schema_mentions(entities, proposal, goal):
     """Only accept source and field labels covered by a validated goal."""
     from tools.conversation_gateway import source_span
@@ -120,12 +96,9 @@ def resolved_schema_mentions(entities, proposal, goal):
             r"[\s_\-\u200c]+", " ", value.strip().casefold()
         )
 
-    allowed = {
-        normalized(alias)
-        for alias in DATASET_LANGUAGE_ALIASES.get(goal.dataset, ())
-    }
-
-    allowed.add(normalized(goal.dataset))
+    allowed = {normalized(goal.dataset)}
+    from tools.dataset_registry import get_dataset_profile
+    allowed.add(normalized(get_dataset_profile(goal.dataset)["description"]))
 
     if goal.read:
         allowed.update(
@@ -145,40 +118,6 @@ def resolved_schema_mentions(entities, proposal, goal):
         covered.add(entity)
 
     return covered
-
-
-def explicit_reference(text, proposed_dataset=None):
-    """Recognize explicit reference requests; authorization remains in the Phase 2 scope resolver."""
-    from tools.dataset_registry import DATASET_PROFILES, resolve_scope
-    tokens = set(re.findall(r"[\w]+", text.casefold()))
-    if not tokens & {"reference", "training", "مرجع", "آموزشی"}:
-        return None
-    ids = set(DATASET_PROFILES) & tokens
-    named_ids = {
-        dataset
-        for dataset, aliases in DATASET_LANGUAGE_ALIASES.items()
-        if dataset in DATASET_PROFILES
-        and any(
-            re.search(r"(?<!\w)" + re.escape(alias.casefold()) + r"(?!\w)",
-                      text.casefold())
-            for alias in aliases
-        )
-    }
-    if ids and named_ids and not named_ids <= ids:
-        return ("reference", None, None)
-    ids = ids or named_ids
-    if not ids and isinstance(proposed_dataset, str) and proposed_dataset in DATASET_PROFILES:
-        ids = {proposed_dataset}
-    classes = {cl for cl, words in (("real", {"real", "واقعی"}), ("synthetic", {"synthetic", "مصنوعی"}))
-               if tokens & words}
-    if len(ids) != 1 or len(classes) != 1:
-        return ("reference", None, None)
-    dataset, classification = ids.pop(), classes.pop()
-    try:
-        resolve_scope("reference", dataset_id=dataset, classification=classification)
-    except ValueError:
-        return ("reference", None, None)
-    return ("reference", dataset, classification)
 
 
 @dataclass(frozen=True)
@@ -241,25 +180,6 @@ def ground_entities(spans, dataset, access, *, field=None, scope="operational", 
 
 
 # Surface forms for established definitions with materially specific semantics.
-_METRIC_TERMS = {
-    "peak_year": ("peak publication year", "سال اوج انتشار"),
-    "mean_satisfaction_1_to_5": ("average course satisfaction", "میانگین رضایت از درس"),
-    "employment_rate_pct_among_observed": (
-        "employment rate among observed follow-ups", "نرخ اشتغال در پیگیری های مشاهده شده"),
-    "documented_content_alignment": ("documented content alignment", "همسویی مستند محتوا"),
-}
-_RELATION_TERMS = {
-    "episode_prior_path": ("linked prior degree episode", "دوره تحصیلی قبلی پیوندخورده"),
-    "course_witness": ("documented syllabus evidence for a course", "شواهد مستند سرفصل درس"),
-}
-
-
-def named_contracts(text, terms):
-    for identifier, phrases in terms.items():
-        if any(re.search(r"(?<!\w)" + re.escape(phrase) + r"(?!\w)", text) for phrase in (identifier, *phrases)):
-            yield identifier
-
-
 def ground_course_pair(program, course, access):
     from tools.analytical_access import ReadRequest
     from tools.analytics_engine.models import FilterCondition, FilterOperator
@@ -345,64 +265,25 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False):
         # A single goal owns the entire request. An optional clause boundary
         # can be narrower than the literal source without changing that scope.
         dataset = proposal["dataset"]
-        reference = explicit_reference(message, dataset)
+        from tools.dataset_registry import resolve_scope
+        scope = proposal.get("scope", "operational")
         source = proposal["source"]
-        try:
-            source_span(message, source)
-        except ValueError:
-            # Recover literal provenance for an operational proposal.
-            # Reference requests retain their stricter explicit scope.
-            if reference is not None or source != dataset:
-                raise
-            literal_goal = proposal.get("goal_span")
-            if not literal_goal:
-                raise
-            source_span(message, literal_goal)
-            get_operational_contract(dataset)
-        if reference:
-            if not reference[1]:
+        source_span(message, source)
+        if scope == "reference":
+            classification = proposal.get("classification")
+            if not classification or not proposal.get("scope_span") or not proposal.get("classification_span"):
                 raise ValueError("incomplete_reference_scope")
-            dataset = reference[1]
-        scope = "reference" if reference else "operational"
-        contract = get_operational_contract(dataset) if not reference else None
-        classification = reference[2] if reference else contract["classification"]
+            source_span(message, proposal["scope_span"])
+            source_span(message, proposal["classification_span"])
+            resolve_scope(scope, dataset_id=dataset, classification=classification)
+        elif scope == "operational":
+            classification = get_operational_contract(dataset)["classification"]
+            if proposal.get("classification") not in (None, classification):
+                raise ValueError("invalid_source_scope")
+        else:
+            raise ValueError("invalid_source_scope")
 
-        from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID
-
-        maximum_year = (
-            scope == "operational"
-            and dataset == IRAN_CE_POSTINGS_ID
-            and intent == "rank"
-            and operation in {"rank", "group"}
-            and tuple(proposal.get("keys", ())) == ("publication_years",)
-            and proposal.get("limit", 1) == 1
-            and re.search(
-                r"largest|highest|maximum|greatest|most|\u0628\u06cc\u0634\u062a\u0631\u06cc\u0646|\u0628\u0627\u0644\u0627\u062a\u0631\u06cc\u0646",
-                message,
-                re.I,
-            )
-            and re.search(
-                r"\byear\b|\u0633\u0627\u0644",
-                message,
-                re.I,
-            )
-            and re.search(
-                r"number|count|postings|job ads|\u062a\u0639\u062f\u0627\u062f",
-                message,
-                re.I,
-            )
-            and not re.search(r"least|lowest|minimum", message, re.I)
-        )
-
-        if maximum_year:
-            proposal = dict(proposal)
-            proposal["operation"] = "metric"
-            proposal["metric"] = "peak_year"
-            proposal["keys"] = []
-            for key in ("rank_by", "sort", "order", "limit", "limit_span"):
-                proposal.pop(key, None)
-            operation = "metric"
-        elif operation == "rank":
+        if operation == "rank":
             operation = "group"
 
         goal = replace(goal, operation=operation, dataset=dataset,
@@ -436,39 +317,9 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False):
             value = source_span(message, entry["value"])
             evidence = source_span(message, entry["evidence"])
             source_span(evidence, value)
-            negated = bool(re.search(r"(?<!\w)(?:without|exclud(?:e|es|ed|ing)|except|not|no|بدون|بجز|غیر از|به جز)(?!\w)", evidence, re.I))
-            if negated != (op == Op.NEQ):
-                raise ValueError("unverified_filter_polarity")
-            explicit_job_dimension = re.search(
-                r"job[_ -]field|job category|occupation|"
-                r"\u062d\u0648\u0632\u0647\s*\u0634\u063a\u0644\u06cc|"
-                r"\u062f\u0633\u062a\u0647\s*\u0634\u063a\u0644\u06cc",
-                message,
-                re.I,
-            )
-            if (
-                scope == "operational"
-                and dataset == IRAN_CE_POSTINGS_ID
-                and field == "job_field"
-                and access is not None
-                and not explicit_job_dimension
-            ):
-                from tools.computational_engine.skill_ids import canonical
-                probe = ReadRequest(
-                    dataset,
-                    "counts",
-                    facets=(
-                        ("job", FilterCondition("job_field", Op.EQ, value.casefold())),
-                        ("skill", FilterCondition("skills", Op.EQ, canonical(value))),
-                    ),
-                )
-                validate_read_request(probe)
-                result = access.execute(probe)
-                if result.complete and result.status == "success":
-                    counts = result.data.get("counts", {})
-                    if counts.get("job") == 0 and counts.get("skill", 0) > 0:
-                        field = "skills"
-
+            # The model interprets polarity and selects the registry field.
+            # Validate the literal evidence and entity against the data contract,
+            # without reinterpreting the user's language in Python.
             verified.append((field, op, value))
         joint = {}
         if scope == "operational" and dataset == CATALOG and proposal.get("logic", "and") == "and":
@@ -569,7 +420,7 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False):
             # Validate the anchor's filters and projection without pretending to execute
             # the indicator calculation or the relationship join.
             read_operation = "group" if keys else "select" if fields else "count"
-        read = ReadRequest(dataset, read_operation, scope=scope, classification=classification if reference else None,
+        read = ReadRequest(dataset, read_operation, scope=scope, classification=classification if scope == "reference" else None,
                            fields=fields, filters=tuple(filters), sort=sort, keys=keys, limit=limit)
         validate_read_request(read)
         ranking = None
@@ -697,16 +548,11 @@ class SemanticRequest:
                 unresolved.append(span)
         text = turn.message.normalized.casefold()
         analytical = model and any(goal in {"analysis", "count", "rank", "compare"} for goal in model.intents)
-        named_metrics = set(named_contracts(text, _METRIC_TERMS))
-        named_metrics.update(re.findall(r"[a-z][a-z0-9_]*", text))
         metrics = tuple(pair for pair, contract in METRIC_REGISTRY.items()
-                        if analytical and pair[0] in named_metrics and contract.scope == "operational"
-                        and (pair[0] in model.metrics or pair[0] in _METRIC_TERMS))
+                        if analytical and pair[0] in model.metrics and contract.scope == "operational")
         from tools.semantic_relationships import list_relationships
-        named_relationships = set(named_contracts(text, _RELATION_TERMS))
-        relationships = tuple(name for name in list_relationships() if analytical and
-                              (name in named_relationships or (name in model.relationships and
-                               name in text.split())))
+        relationships = tuple(name for name in list_relationships()
+                              if analytical and name in model.relationships)
         return cls("1.0", turn.conversation_id, turn.request_id, turn.message.language,
                    model.intents if model else (turn.intent,), turn.status, "operational",
                    turn.handoff.dataset if turn.handoff else None, model.entities if model else (),

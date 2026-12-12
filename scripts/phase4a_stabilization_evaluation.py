@@ -29,7 +29,7 @@ def project(goal):
 
 def evaluate(cases, access, model, output, *, replay=False):
     rows = json.loads(output.read_text(encoding="utf-8")) if output.exists() else []
-    done = {row["id"] for row in rows}
+    done = {row["id"] for row in rows if row.get("proposal") is not None}
     for case in cases:
         if case["id"] in done:
             continue
@@ -42,6 +42,7 @@ def evaluate(cases, access, model, output, *, replay=False):
         expected = case["expected"]
         comparable = observed if not replay else {"status":turn.status,
                         "goal":projection(goals[0], []) if len(goals)==1 else None}
+        rows = [row for row in rows if row["id"] != case["id"]]
         rows.append({**case,"observed":observed,"exact":comparable==expected,
                      "issues":[goal.issue for goal in goals],
                      "first_status":first.status,"intents":list(turn.semantic.intents),
@@ -94,6 +95,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--controls", action="store_true")
     parser.add_argument("--resolver-replay", action="store_true")
+    parser.add_argument("--output", type=Path, help="New checkpoint file; historical evidence remains unchanged.")
     args = parser.parse_args()
     historical = json.loads((ROOT/"nexusops-v1-phase4a-architecture-evaluation.json").read_text(encoding="utf-8"))
     replay_ids = {"en-02","en-03","en-04","en-09","en-14","fa-05"}
@@ -103,6 +105,9 @@ if __name__ == "__main__":
         access = AnalyticalAccess(ElasticsearchAdapter(transport))
         if args.resolver_replay:
             replay_resolver(access)
+        elif args.output:
+            cases = Path("tests/phase4a_stabilization_controls_cases.json") if args.controls else FROZEN
+            evaluate(json.loads(cases.read_text(encoding="utf-8")), access, gateway, args.output)
         elif args.controls:
             controls = Path("tests/phase4a_stabilization_controls_cases.json")
             evaluate(json.loads(controls.read_text(encoding="utf-8")),access,gateway,

@@ -153,7 +153,6 @@ def is_course_discovery(question):
 
 
 def discover_courses(client, question):
-    from scripts.publish_phase19_evidence import search
     if question.rstrip("؟? .") in CATALOG_QUESTIONS:
         hits = scan(client, index=get_dataset_index("curriculum_catalog", "real"),
                     query={"query": {"term": {"data_classification": "real"}}},
