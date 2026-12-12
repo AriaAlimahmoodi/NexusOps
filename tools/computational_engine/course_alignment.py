@@ -9,6 +9,10 @@ from tools.computational_engine.source_context import summarize
 from tools.dataset_registry import get_dataset_index, list_registered_datasets
 
 
+from tools.metric_registry import V1, get_metric
+
+_CONTENT_ALIGNMENT = get_metric("documented_content_alignment", V1).definition
+
 TITLE_PATTERNS = {
     "fpga": re.compile(r"(?<![a-z0-9])FPGAs?(?![a-z0-9])", re.I),
     "systemverilog": re.compile(r"(?<![a-z0-9])System[\s-]*Verilog(?![a-z0-9])", re.I),
@@ -148,9 +152,9 @@ def evaluate(courses, postings, statements=()):
             )
             row["content_alignment"] = {
                 "computation_id": "documented_content_alignment",
-                "metric_version": "1.0.0",
-                "unit": "percent",
-                "formula": "100 * matched documented skills / documented skills",
+                "metric_version": _CONTENT_ALIGNMENT.version,
+                "unit": _CONTENT_ALIGNMENT.unit,
+                "formula": _CONTENT_ALIGNMENT.formula,
                 "numerator": content_matches if content_status == "computed" else None,
                 "denominator": len(content_skills),
                 "result": 100 * content_matches / len(content_skills) if content_status == "computed" else None,

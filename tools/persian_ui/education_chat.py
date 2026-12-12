@@ -8,24 +8,16 @@ from tools.computational_engine.skill_ids import ALIASES, canonical
 from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID
 from tools.persian_ui.market_chat import JOBVISION, OTHER_SOURCE, _normalize
 
-CATALOG = "curriculum_catalog_national_real"
-RULES = "curriculum_program_rules_national_real"
-WITNESSES = "course_skill_evidence_real"
+from tools.dataset_registry import get_operational_alias
+from tools.semantic_relationships import CATALOG as CATALOG_ID, EVIDENCE, RULES as RULES_ID, SKILL_CROSSWALK, entity_key
+
+CATALOG = get_operational_alias(CATALOG_ID)
+RULES = get_operational_alias(RULES_ID)
+WITNESSES = get_operational_alias(EVIDENCE)
 _EXPLICIT = re.compile(r"دانشگاه|تهران|شریف|فردوسی|مصنوعی|\b(?:tehran|sharif|synthetic|train)\b", re.I)
 _EDUCATION = re.compile(r"درس|دروس|سرفصل|برنامه.{0,6}درسی|دکتری|کارشناسی|ارشد")
 _COURSE_CODE = re.compile(r"\b(?:CSE|SCI)-\d{3}\b", re.I)
 _SKILL_LOOKUP = re.compile(r"^(?:مهارت\s+)?(.+?)\s+در\s+(?:کدام|چند)\s+درس", re.I)
-
-# (National witness IDs, V2 posting label), verified against both sources.
-_SKILL_CROSSWALK = (
-    (("python", "پایتون"), "python"),
-    (("linux", "لینوکس"), "linux"),
-    (("javascript", "جاوا اسکریپت"), "javascript"),
-    (("powerbi",), "power bi"),
-    (("spark",), "apache spark"),
-    (("natural_language_processing",), "nlp"),
-)
-
 
 def select_education(question):
     q = _normalize(question)
@@ -46,7 +38,7 @@ def _rows(client, index, query=None, fields=None):
 
 
 def _pair(row):
-    return row["program_id"], row["course_id"]
+    return entity_key("program_course", row)
 
 
 def _pair_query(keys):
@@ -140,7 +132,7 @@ def _skill_courses(client, q, requested):
                                          fields=["program_id", "course_id", "course_name_fa"])}
     label = canonical(requested)
     crosswalk = next(
-        ((ids, market_label) for ids, market_label in _SKILL_CROSSWALK
+        ((ids, market_label) for ids, market_label in SKILL_CROSSWALK
          if label in (*ids, market_label)),
         None,
     )

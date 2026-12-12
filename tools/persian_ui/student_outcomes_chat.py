@@ -6,7 +6,9 @@ from uuid import uuid4
 
 from elasticsearch.helpers import scan
 
+from tools.dataset_registry import get_operational_alias
 from tools.datasets.student_outcomes import DATASET_ID
+from tools.semantic_relationships import CATALOG, entity_key
 from tools.persian_ui.market_chat import _normalize
 
 BSC = "iran_national_computer_engineering_bsc"
@@ -18,7 +20,7 @@ def _rows(client, *filters):
     query = {"query": {"bool": {"filter": [
         {"term": {"data_classification": "synthetic"}}, *filters,
     ]}}}
-    return (hit["_source"] for hit in scan(client, index=DATASET_ID, query=query,
+    return (hit["_source"] for hit in scan(client, index=get_operational_alias(DATASET_ID), query=query,
                                             allow_partial_search_results=False))
 
 
@@ -50,11 +52,11 @@ def _status(client, as_of):
 def _feedback(client, course_id):
     program = BSC
     if course_id != "CSE-112":
-        courses = list(scan(client, index="curriculum_catalog_national_real", query={
+        courses = list(scan(client, index=get_operational_alias(CATALOG), query={
             "query": {"term": {"course_id": course_id}},
             "_source": ["program_id", "course_id"],
         }, allow_partial_search_results=False))
-        pairs = {(h["_source"]["program_id"], h["_source"]["course_id"]) for h in courses}
+        pairs = {entity_key("program_course", h["_source"]) for h in courses}
         if len(pairs) != 1:
             raise ValueError("No unique national course/program key.")
         program, _ = pairs.pop()

@@ -7,9 +7,13 @@ from tools.datasets.job_postings import IRAN_CE_POSTINGS_PROFILE, JOB_POSTINGS_P
 from tools.datasets.iranitjobs2021 import IRANITJOBS2021_PROFILE
 from tools.datasets.labor_market import LABOR_MARKET_PROFILE
 from tools.datasets.skill_mapping import SKILL_MAPPING_PROFILE
-from tools.datasets.student_outcomes import DATASET_ID as STUDENT_OUTCOMES_ID, STUDENT_OUTCOMES_PROFILE, outcomes_mapping
+from tools.datasets.student_outcomes import DATASET_ID as STUDENT_OUTCOMES_ID
+from tools.datasets.student_outcomes import STUDENT_OUTCOMES_PROFILE, academic_v2_mapping, outcomes_mapping
+from tools.datasets.synthetic_education_v2 import apply_synthetic_education_v2
 from tools.datasets.university_courses import UNIVERSITY_COURSES_PROFILE
 from tools.datasets.university_graduates import UNIVERSITY_GRADUATES_PROFILE
+
+
 DATASET_PROFILES = {
     profile["dataset_id"]: profile
     for profile in (
@@ -31,10 +35,83 @@ DATASET_PROFILES = {
 }
 
 
-from tools.datasets.synthetic_education_v2 import apply_synthetic_education_v2
-
 for _profile in DATASET_PROFILES.values():
     apply_synthetic_education_v2(_profile)
+
+
+_DATASET_SEMANTICS = {
+    "national_curriculum_catalog": (
+        "real", {"course_membership": "One course membership in a national program and publication batch."},
+    ),
+    "national_curriculum_program_rules": (
+        "real", {"program_rules": "One program's degree requirements per batch.",
+                 "program_structure": "One program's degree structure per batch."},
+    ),
+    "course_skill_evidence": (
+        "real", {"evidence": "One course-skill witness; multiple witnesses can support one analytical course-skill pair."},
+    ),
+    IRAN_CE_POSTINGS_PROFILE["dataset_id"]: (
+        "synthetic", {"posting": "One scenario job posting per collection batch."},
+    ),
+    STUDENT_OUTCOMES_ID: (
+        "synthetic", {
+            "student_profile": "One synthetic person profile.",
+            "student_status": "One dated status observation for a person and enrollment.",
+            "course_feedback": "One person's course and term feedback.",
+            "graduate_outcome": "One graduation baseline or horizon follow-up per person.",
+            "completed_course": "One linked completion record in a degree episode.",
+            "academic_path": "One academic-path summary per degree episode.",
+            "academic_course_attempt": "One catalog-course attempt record in a degree episode.",
+            "academic_component": "One requirement component in a degree episode.",
+            "academic_prior_profile": "One synthetic prior-degree enrollment profile.",
+            "academic_prior_status": "One synthetic prior-degree status observation.",
+        },
+    ),
+}
+
+
+def get_operational_alias(dataset_id: str) -> str:
+    """Resolve an operational dataset ID to its sole permitted default target."""
+    if dataset_id not in _DATASET_SEMANTICS:
+        raise ValueError(f"Dataset '{dataset_id}' is outside operational scope.")
+    return get_dataset_index(dataset_id, _DATASET_SEMANTICS[dataset_id][0])
+
+
+def resolve_scope(scope: str = "operational", *, dataset_id=None, classification=None) -> tuple[str, ...]:
+    """Resolve operational targets or one explicitly selected reference target."""
+    if scope == "operational":
+        if classification is not None:
+            raise ValueError("Operational classification is fixed per dataset.")
+        ids = _DATASET_SEMANTICS if dataset_id is None else (dataset_id,)
+        return tuple(get_operational_alias(key) for key in ids)
+    if scope == "reference":
+        if dataset_id is None or classification is None:
+            raise ValueError("Reference scope requires one dataset and classification.")
+        index = get_dataset_index(dataset_id, classification)
+        if index in resolve_scope():
+            raise ValueError("Select the operational scope for this target.")
+        return (index,)
+    raise ValueError(f"Unknown scope '{scope}'.")
+
+
+def get_operational_contract(dataset_id: str) -> dict:
+    """Return one isolated contract for the currently served read schema."""
+    alias = get_operational_alias(dataset_id)
+    classification, record_types = _DATASET_SEMANTICS[dataset_id]
+    profile = get_dataset_profile(dataset_id)
+    provenance = profile["provenance_contract"]
+    fields = get_dataset_query_fields(profile, classification)
+    return {
+        "dataset_id": dataset_id, "alias": alias, "classification": classification,
+        "description": profile["description"], "identity_fields": profile["document_id_fields"],
+        "physical_record_type_field": "record_type" if "record_type" in fields else None,
+        "record_types": dict(record_types),
+        "provenance_fields": [*provenance["required_fields"], *provenance["optional_fields"]],
+        "fields": fields,
+        "operations": ("retrieve", "count", *sorted({
+            role for spec in fields.values() for role in spec["roles"] if role != "dimension"
+        })),
+    }
 
 
 def get_dataset_profile(dataset_id: str) -> dict:
@@ -124,7 +201,7 @@ def validate_dataset_field(
 ) -> bool:
     """Validate whether a field supports a specific analytical role."""
     profile = get_dataset_profile(dataset_id)
-    field_config = profile["fields"].get(field)
+    field_config = get_dataset_query_fields(profile, profile["data_classification"]).get(field)
 
     if field_config is None:
         raise ValueError(
@@ -164,8 +241,16 @@ def get_dataset_index(dataset_id: str, classification: str) -> str:
 
 
 def get_dataset_query_fields(profile: dict, classification: str) -> dict:
-    """Expose registered real-data provenance for querying, outside analytical profiles."""
-    fields = dict(profile.get("fields", {}))
+    """Expose live operational fields and legacy classification-specific query fields."""
+    fields = deepcopy(profile.get("fields", {}))
+    semantics = _DATASET_SEMANTICS.get(profile["dataset_id"])
+    if semantics and semantics[0] == classification:
+        properties = (academic_v2_mapping() if profile["dataset_id"] == STUDENT_OUTCOMES_ID
+                      else canonical_mapping(profile["dataset_id"]))["properties"]
+        for name, spec in properties.items():
+            roles = ["filter", "group_by"] if spec["type"] == "keyword" else ["filter", "sort"]
+            fields.setdefault(name, {"roles": roles})
+        return {name: {**fields[name], **spec} for name, spec in properties.items()}
     if classification == "real":
         for name in profile.get("synthetic_only_query_fields", []):
             fields.pop(name, None)

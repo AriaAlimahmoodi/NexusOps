@@ -1,11 +1,9 @@
 import copy
 import hashlib
 import json
-from contextlib import nullcontext
 from types import SimpleNamespace
 
 import pytest
-from fastapi.testclient import TestClient
 
 from scripts import generate_student_outcomes_iran_ce as generator
 from scripts import publish_student_outcomes_iran_ce as publisher
@@ -113,22 +111,17 @@ QUESTIONS = [
 ]
 
 
-def test_explicit_chat_route_matches_generation_summary(pilot, monkeypatch):
-    from tools.persian_ui.app import create_app
-
-    monkeypatch.delenv("NEXUSOPS_N8N_CHAT_URL", raising=False)
+def test_outcome_calculations_match_generation_summary(pilot, monkeypatch):
     monkeypatch.setattr(chat, "scan", fake_scan(pilot))
-    client = TestClient(create_app(client_factory=lambda: nullcontext(object())))
     expected = generator.query_examples(pilot)
-    results = [client.post("/api/chat", json={"question": q, "dataset_id": chat.DATASET_ID})
-               for q in QUESTIONS]
-    assert all(r.status_code == 200 and "مصنوعی" in r.json()["answer"] for r in results)
-    a, b, c = [r.json()["evidence"] for r in results]
+    results = [chat.answer_selected(object(), question) for question in QUESTIONS]
+    assert all("مصنوعی" in result["answer"] for result in results)
+    a, b, c = [result["evidence"] for result in results]
     assert a["distinct_people"] == expected["distinct_people"] == 116
     assert a["degree_status"] == expected["degree_status"]
     assert b["respondents"] == 65 and b["mean_satisfaction_1_to_5"] == 3.0923
     assert b["program_id"] == chat.BSC and b["course_id"] == "CSE-112"
-    assert c["employment"] == {str(k): v for k, v in expected["employment"].items()}
+    assert c["employment"] == expected["employment"]
 
 
 def test_feedback_deduplicates_and_requires_exact_program(pilot, monkeypatch):

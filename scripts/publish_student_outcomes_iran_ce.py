@@ -15,7 +15,13 @@ from scripts.generate_student_outcomes_iran_ce import generate, load_config, loa
 from scripts.generate_completed_courses import dump, from_live
 from scripts.generate_academic_paths import from_live as academic_from_live
 from tools.atomic_data_publisher import _PUBLISH_LOCK, _body, _flush_actions
-from tools.datasets.student_outcomes import DATASET_ID, outcomes_mapping
+from tools.datasets.student_outcomes import (
+    DATASET_ID,
+    academic_mapping,
+    academic_v2_mapping,
+    completion_mapping,
+    outcomes_mapping,
+)
 
 PILOT_SHA256 = "6e0a58abab3640ae8088645a212aa10ccbfc2a3ac6110e093a4dbd8f49366121"
 COUNTS = {"student_profile": 120, "student_status": 670,
@@ -31,33 +37,6 @@ MAIN_INDEX = f"{DATASET_ID}__v_{MAIN_SHA256[:16]}"
 COMPLETION_INDEX = f"{DATASET_ID}__v_completed_bfb35c1cad4e3d21"
 COMPLETION_DIGEST = "bfb35c1cad4e3d21db0963d9d07dd2c0b8013f4054231b6239719a7f81267801"
 ACADEMIC_INDEX = f"{DATASET_ID}__v_academic_05f5958e676c7791"
-
-
-def completion_mapping():
-    mapping = outcomes_mapping()
-    mapping["properties"].update({
-        field: {"type": "keyword"} for field in (
-            "completion_status", "degree_episode_id", "status_record_id", "track", "requirement_category",
-            "choice_group", "course_source_sha256", "course_source_url", "rule_version",
-        )
-    })
-    mapping["properties"].update(completed_on={"type": "date"}, credits={"type": "integer"})
-    return mapping
-
-
-def academic_mapping():
-    mapping = completion_mapping()
-    mapping["properties"].update({
-        field: {"type": "keyword"} for field in (
-            "component_id", "component_type", "component_status", "research_topic",
-            "episode_status", "rule_applicability", "track_provenance", "catalog_program_id",
-            "attempt_status", "completion_record_id", "path_completeness", "path_blocker",
-        )
-    })
-    mapping["properties"].update({field: {"type": "integer"} for field in (
-        "rule_source_pages", "term_number", "completed_catalog_course_count",
-    )})
-    return mapping
 
 
 def publish_academic_v2(client, *, apply=False):
@@ -105,11 +84,7 @@ def publish_academic_v2(client, *, apply=False):
                if json.loads(item)["record_type"] in unchanged):
             raise RuntimeError("An existing outcome or completed-course document changed")
         del replay
-        mapping = academic_mapping()
-        mapping["properties"].update({field: {"type":"keyword"} for field in (
-            "selection_provenance","linked_prior_episode_id","advisor_plan_provenance",
-            "qualifying_course_ids","history_provenance",
-        )})
+        mapping = academic_v2_mapping()
         if not apply:
             return dict(result,status="verified_dry_run")
         if previous not in {ACADEMIC_INDEX,staging}:

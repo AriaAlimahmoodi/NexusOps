@@ -4,18 +4,13 @@ from fractions import Fraction
 
 from elasticsearch.helpers import scan
 
-from tools.computational_engine.metric_definition import MetricDefinition
+from tools.metric_registry import MONTHLY_VERSION as VERSION, get_metric
 from tools.computational_engine.skill_ids import canonical
 from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID
 
-VERSION = "2.0.0"
 METRICS = {
-    ("demand_score", VERSION): MetricDefinition(
-        VERSION, "percent", "100 × distinct matching postings / distinct postings with recorded skills"
-    ),
-    ("average_demand_score", VERSION): MetricDefinition(
-        VERSION, "percent", "arithmetic mean of unrounded monthly demand scores with nonzero denominators"
-    ),
+    (name, VERSION): get_metric(name, VERSION).definition
+    for name in ("demand_score", "average_demand_score")
 }
 
 

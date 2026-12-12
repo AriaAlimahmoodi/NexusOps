@@ -4,6 +4,9 @@ from collections import Counter
 
 from elasticsearch.helpers import scan
 
+from tools.dataset_registry import get_operational_alias
+from tools.semantic_relationships import CATALOG, EVIDENCE, PROGRAM_COURSE_KEY
+
 
 def _share(count, total):
     return round(100 * count / total, 2) if total else None
@@ -58,12 +61,12 @@ def _rows(client, index, query):
 
 def _key(row):
     return tuple(str(row.get(field) or "").strip()
-                 for field in ("program_id", "course_id"))
+                 for field in PROGRAM_COURSE_KEY)
 
 
 def _curriculum(client, skill):
-    catalog = "curriculum_catalog_national_real"
-    evidence = "course_skill_evidence_real"
+    catalog = get_operational_alias(CATALOG)
+    evidence = get_operational_alias(EVIDENCE)
     courses = _rows(client, catalog, {"term": {"record_type": "course_membership"}})
     records = _rows(client, evidence, {"bool": {"filter": [
         {"term": {"skill_id": skill}},

@@ -19,17 +19,20 @@ from tools.dataset_registry import (
     canonical_mapping,
     get_dataset_index,
     get_dataset_profile,
+    get_operational_alias,
+    get_operational_contract,
 )
+from tools.datasets.student_outcomes import DATASET_ID as OUTCOMES, academic_v2_mapping
 
 MAX_UPLOAD_BYTES = MAX_SOURCE_BYTES
 SUPPORTED_DATASETS = {
-    "national_curriculum_catalog": "curriculum_catalog_national_real",
-    "national_curriculum_program_rules": "curriculum_program_rules_national_real",
-    "course_skill_evidence": "course_skill_evidence_real",
-    "job_postings": "job_postings_real",
-    "job_postings_synthetic_iran_ce": "job_postings_synthetic_iran_ce",
-    "student_outcomes_synthetic_iran_ce": "student_outcomes_synthetic_iran_ce",
+    dataset_id: get_operational_alias(dataset_id)
+    for dataset_id in (
+        "national_curriculum_catalog", "national_curriculum_program_rules",
+        "course_skill_evidence", "job_postings_synthetic_iran_ce", OUTCOMES,
+    )
 }
+SUPPORTED_DATASETS["job_postings"] = get_dataset_index("job_postings", "real")
 
 
 def enforce_byte_budget(total: int) -> None:
@@ -206,15 +209,8 @@ def sniff_file_format(path: str) -> str:
 def suggested_mapping(dataset_id: str | None, columns: Sequence[str]) -> dict[str, str]:
     if not dataset_id:
         return {}
-    if dataset_id == "student_outcomes_synthetic_iran_ce":
-        from scripts.publish_student_outcomes_iran_ce import academic_mapping
-        properties = academic_mapping()["properties"]
-        properties.update({field: {"type": "keyword"} for field in (
-            "selection_provenance", "linked_prior_episode_id", "advisor_plan_provenance",
-            "qualifying_course_ids", "history_provenance",
-        )})
-    else:
-        properties = canonical_mapping(dataset_id)["properties"]
+    properties = (get_operational_contract(OUTCOMES)["fields"] if dataset_id == OUTCOMES
+                  else canonical_mapping(dataset_id)["properties"])
     return {field: field for field in columns if field in properties}
 
 
@@ -370,14 +366,9 @@ def review_records(
 
 def review_academic2_records(rows, *, field_mapping, source, collection_batch, columns=None):
     """Validate uploads against the active academic2 mapping; this contract has no generic publisher."""
-    from scripts.publish_student_outcomes_iran_ce import academic_mapping
     from tools.data_normalization import _normalize_value
 
-    mapping = academic_mapping()
-    mapping["properties"].update({field: {"type": "keyword"} for field in (
-        "selection_provenance", "linked_prior_episode_id", "advisor_plan_provenance",
-        "qualifying_course_ids", "history_provenance",
-    )})
+    mapping = academic_v2_mapping()
     properties = mapping["properties"]
     source_columns = set(columns or (rows[0].keys() if isinstance(rows, Sequence) and rows else ()))
     errors = []

@@ -375,7 +375,7 @@ def test_student_outcome_gateway_uses_active_academic2_mapping_and_blocks_generi
     assert "review_id" not in review.json()
 
 
-def test_gateway_api_adapter_detects_json_and_enforces_shared_response_budget(monkeypatch):
+def test_gateway_api_adapter_detects_json_and_enforces_shared_response_budget(monkeypatch, tmp_path):
     from io import BytesIO
     from fastapi.testclient import TestClient
     from tools.adapters import api_adapter
@@ -385,6 +385,7 @@ def test_gateway_api_adapter_detects_json_and_enforces_shared_response_budget(mo
         def __enter__(self): return self
         def __exit__(self, *_): self.close()
 
+    monkeypatch.setenv("NEXUSOPS_UI_STATE_FILE", str(tmp_path / "ui.sqlite3"))
     monkeypatch.setenv("NEXUSOPS_INGEST_API_HOSTS", "api.example.test")
     monkeypatch.setattr(api_adapter, "MAX_SOURCE_BYTES", 9)
     payload = b'[{"a":1}]'
@@ -399,7 +400,7 @@ def test_gateway_api_adapter_detects_json_and_enforces_shared_response_budget(mo
     assert over.status_code == 413
 
 
-def test_gateway_api_envelope_streams_more_than_10000_records(monkeypatch):
+def test_gateway_api_envelope_streams_more_than_10000_records(monkeypatch, tmp_path):
     import json
     from io import BytesIO
     from fastapi.testclient import TestClient
@@ -410,6 +411,7 @@ def test_gateway_api_envelope_streams_more_than_10000_records(monkeypatch):
         def __enter__(self): return self
         def __exit__(self, *_): self.close()
 
+    monkeypatch.setenv("NEXUSOPS_UI_STATE_FILE", str(tmp_path / "ui.sqlite3"))
     monkeypatch.setenv("NEXUSOPS_INGEST_API_HOSTS", "api.example.test")
     body = (b'{"data":{"items":[' + b",".join(
         json.dumps({"row_id": number}, separators=(",", ":")).encode()

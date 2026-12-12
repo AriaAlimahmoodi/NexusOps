@@ -4,7 +4,7 @@ import math
 import re
 
 from tools.dataset_registry import get_dataset_index
-from tools.computational_engine.metric_definition import MetricDefinition
+from tools.metric_registry import V1, get_metric
 from tools.computational_engine.jobvision_fpga import is_scope_question, market_evidence
 from tools.computational_engine.monthly_demand import METRICS as MONTHLY_DEMAND_METRICS
 
@@ -13,14 +13,11 @@ def now():
     return datetime.now(timezone.utc).isoformat()
 
 
-DEFINITIONS = dict(MONTHLY_DEMAND_METRICS)
-for name, unit, formula in [
-    ("demand_count", "postings", "count scoped postings containing skill"),
-    ("demand_share", "percent", "100 × matching postings / scoped postings"),
-    ("recorded_share", "percent", "100 × matching postings / postings with recorded skills"),
-    ("demand_growth", "percent", "100 × (current share - previous share) / previous share"),
-]:
-    DEFINITIONS[name, "1.0.0"] = MetricDefinition("1.0.0", unit, formula)
+DEFINITIONS = {
+    **MONTHLY_DEMAND_METRICS,
+    **{(name, V1): get_metric(name, V1).definition
+       for name in ("demand_count", "demand_share", "recorded_share", "demand_growth")},
+}
 
 
 def compute(name, numerator, denominator=None, *, version="1.0.0", limitation=None):
