@@ -197,6 +197,13 @@ def ground_course_pair(program, course, access):
                  for field, span in zip(PROGRAM_COURSE_KEY, values, strict=True))
 
 
+# Shared access boundary for conversational analytics (not language rules).
+PROTECTED_IDENTITY_FIELDS = frozenset({
+    "person_id", "degree_episode_id", "linked_prior_episode_id", "student_id",
+    "record_id", "status_record_id", "completion_record_id", "feedback_term_id",
+})
+
+
 @dataclass(frozen=True)
 class Ranking:
     measure: str
@@ -299,8 +306,7 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False):
 
         goal = replace(goal, operation=operation, dataset=dataset,
                        classification=classification, scope=scope)
-        blocked = {"person_id", "degree_episode_id", "linked_prior_episode_id", "student_id",
-                   "record_id", "status_record_id", "completion_record_id", "feedback_term_id"}
+        blocked = PROTECTED_IDENTITY_FIELDS
         stage = "projection"
         fields = tuple(proposal.get("output_fields", proposal.get("fields", ())))
         keys = tuple(proposal.get("keys", ()))

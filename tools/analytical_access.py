@@ -329,8 +329,9 @@ class AnalyticalAccess:
     def __exit__(self, *_):
         self.close()
 
-    def execute(self, request: ReadRequest) -> ReadResult:
-        return self._execute(request, ReadBudget(), uuid4().hex)
+    def execute(self, request: ReadRequest, *, budget: ReadBudget | None = None) -> ReadResult:
+        """Execute with a fresh budget, or share an existing request-scoped budget."""
+        return self._execute(request, budget if budget is not None else ReadBudget(), uuid4().hex)
 
     def _execute(self, request, budget, trace):
         started = monotonic()
