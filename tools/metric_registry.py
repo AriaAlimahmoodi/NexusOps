@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from types import MappingProxyType
 
 from tools.computational_engine.metric_definition import MetricDefinition
-from tools.dataset_registry import get_operational_alias
+from tools.dataset_registry import get_operational_alias, get_unified_market_sources
 from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID as MARKET
 from tools.datasets.student_outcomes import DATASET_ID as OUTCOMES
 from tools.semantic_relationships import CATALOG, EVIDENCE
@@ -23,9 +23,18 @@ class MetricContract:
     denominator: str | None
     limitation: str
     implementation: str
+    kind: str = "indicator"
+    depends_on: tuple[tuple[str, str], ...] = ()
+    reference_sources: tuple[str, ...] = ()
+
+    @property
+    def scope(self) -> str:
+        return "reference" if self.reference_sources else "operational"
 
     @property
     def source_aliases(self) -> tuple[str, ...]:
+        if self.reference_sources:
+            return self.reference_sources
         return tuple(get_operational_alias(dataset) for dataset, _ in self.required_fields)
 
 
@@ -33,11 +42,21 @@ def _input(dataset, fields):
     return dataset, tuple(fields.split())
 
 
-def _metric(unit, formula, inputs, denominator, limitation, implementation, version=V1):
-    return MetricContract(MetricDefinition(version, unit, formula), inputs, denominator, limitation, implementation)
+def _metric(unit, formula, inputs, denominator, limitation, implementation, version=V1, *,
+            kind="indicator", depends_on=(), reference_sources=()):
+    return MetricContract(
+        MetricDefinition(version, unit, formula), inputs, denominator, limitation, implementation,
+        kind=kind, depends_on=depends_on, reference_sources=reference_sources,
+    )
 
 
 _MARKET = (_input(MARKET, "data_classification posting_id skills"),)
+_ANNUAL = (_input(MARKET, "data_classification published_at"),)
+_POOL = get_unified_market_sources()
+_POOL_INPUTS = tuple(dict.fromkeys((source["dataset_id"], tuple(source["fields"])) for source in _POOL))
+_POOL_TARGETS = tuple(source["index"] for source in _POOL)
+_POOL_CALCULATOR = "tools.unified_market_analytics.collect_market_skill_metrics"
+_POOL_LIMITATION = "Explicit pooled reference scope with mixed sources and grains; results cannot estimate national vacancies."
 _MONTHLY = (_input(MARKET, "data_classification posting_id published_at skills"),)
 _COURSES = (
     _input(CATALOG, "program_id course_id record_type"),
@@ -55,6 +74,14 @@ _METRICS = {
                             "All scoped postings.", _SCENARIO, _MARKET_CHAT + "._answer_named_skill"),
     "recorded_share": _metric("percent", "100 × matching postings / postings with recorded skills", _MARKET,
                               "Scoped postings with indexed skills.", _SCENARIO, _MARKET_CHAT + "._answer_named_skill"),
+    "total_frequency": _metric("weighted occurrences",
+                               "round(matching posting occurrences + sum of eligible fixture frequency weights, 2)",
+                               _POOL_INPUTS, None, _POOL_LIMITATION, _POOL_CALCULATOR,
+                               reference_sources=_POOL_TARGETS),
+    "record_count": _metric("contributing source records",
+                            "matching posting records + count of eligible fixture observations for the skill",
+                            _POOL_INPUTS, None, _POOL_LIMITATION, _POOL_CALCULATOR,
+                            reference_sources=_POOL_TARGETS),
     "demand_growth": _metric("percent", "100 × (current share - previous share) / previous share",
                              (_input(MARKET, "data_classification published_at skills skill_count"),),
                              "Earlier month's all-posting demand share.",
@@ -62,18 +89,23 @@ _METRICS = {
                              _OP_METRICS + ".trend_report"),
     "demand_score": _metric("percent", "100 × distinct matching postings / distinct postings with recorded skills",
                             _MONTHLY, "Unique postings with recorded skills in that publication month.",
-                            _SCENARIO, "tools.computational_engine.monthly_demand.monthly_demand", MONTHLY_VERSION),
+                            _SCENARIO + " A zero recorded denominator gives no monthly score.",
+                            "tools.computational_engine.monthly_demand.monthly_demand", MONTHLY_VERSION,
+                            kind="component"),
     "average_demand_score": _metric("percent", "arithmetic mean of unrounded monthly demand scores with nonzero denominators",
                                     _MONTHLY, "Number of computable months; equal weight per month.",
-                                    _SCENARIO, "tools.computational_engine.monthly_demand.monthly_demand", MONTHLY_VERSION),
-    "posting_frequency": _metric("postings", "count scoped postings containing skill", _MARKET,
-                                 None, _SCENARIO, _MARKET_CHAT + "._answer_named_skill"),
+                                    _SCENARIO + " An empty set of computable months gives no average.",
+                                    "tools.computational_engine.monthly_demand.monthly_demand", MONTHLY_VERSION,
+                                    depends_on=(("demand_score", MONTHLY_VERSION),)),
     "row_count": _metric("postings", "count scoped posting documents",
-                             (_input(MARKET, "data_classification"),), None, _SCENARIO,
-                             _MARKET_CHAT + ".answer_scenario"),
+                         (_input(MARKET, "data_classification"),), None, _SCENARIO,
+                         _MARKET_CHAT + ".answer_scenario", kind="supporting"),
     "publication_years": _metric("postings per year", "count scoped posting documents by publication year",
-                                 (_input(MARKET, "data_classification published_at"),), None, _SCENARIO,
-                                 _MARKET_CHAT + ".answer_scenario"),
+                                 _ANNUAL, None, _SCENARIO, _MARKET_CHAT + ".answer_scenario"),
+    "peak_year": _metric("publication year",
+                         "year with the largest posting count; choose the earliest year on ties",
+                         _ANNUAL, None, _SCENARIO + " Empty results have no peak year.",
+                         _MARKET_CHAT + ".answer_scenario", depends_on=(("publication_years", V1),)),
     "skill_frequency_ranking": _metric("postings per skill", "count each canonical skill once per posting; rank by descending count then skill ID",
                                        _MARKET, None, _SCENARIO, _MARKET_CHAT + ".answer_scenario"),
     "top_pair": _metric("postings per pair", "count unordered distinct skill pairs once per posting; keep the leading pair by count then ID",
@@ -117,8 +149,12 @@ METRIC_REGISTRY = MappingProxyType({
 })
 
 
+METRIC_ALIASES = MappingProxyType({("posting_frequency", V1): ("demand_count", V1)})
+
+
 def get_metric(name: str, version: str) -> MetricContract:
+    key = (name, version)
     try:
-        return METRIC_REGISTRY[name, version]
+        return METRIC_REGISTRY[METRIC_ALIASES.get(key, key)]
     except KeyError:
         raise ValueError(f"Unknown metric '{name}' or version '{version}'.") from None

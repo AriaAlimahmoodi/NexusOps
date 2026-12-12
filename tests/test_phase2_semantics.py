@@ -13,7 +13,8 @@ from tools.dataset_registry import (
     validate_dataset_field,
 )
 from tools.datasets.student_outcomes import DATASET_ID, academic_v2_mapping, outcomes_mapping
-from tools.metric_registry import METRIC_REGISTRY, get_metric
+from tools.metric_registry import METRIC_ALIASES, METRIC_REGISTRY, get_metric
+from tools.persian_ui import market_chat
 from tools.semantic_relationships import (
     entity_key,
     get_relationship,
@@ -91,15 +92,75 @@ def test_relationship_endpoints_use_registered_fields_and_require_exact_keys():
     assert glossary_term("missing") != glossary_term("zero")
 
 
-def test_retained_metrics_have_versioned_inputs_on_operational_aliases():
-    assert len(METRIC_REGISTRY) == 19
-    assert {version for _, version in METRIC_REGISTRY} == {"1.0.0", "2.0.0"}
-    for contract in METRIC_REGISTRY.values():
+def test_retained_metric_identities_versions_and_scopes():
+    approved_v1 = {
+        "demand_count", "demand_share", "recorded_share", "total_frequency", "record_count",
+        "skill_frequency_ranking", "top_pair", "publication_years", "peak_year", "demand_growth",
+        "market_frequency_share", "documented_course_coverage", "documented_market_curriculum_gap",
+        "documented_content_alignment", "distinct_people", "mean_satisfaction_1_to_5",
+        "employment", "employment_rate_pct_among_observed",
+    }
+    assert {key for key, contract in METRIC_REGISTRY.items() if contract.kind == "indicator"} == {
+        (name, "1.0.0") for name in approved_v1
+    } | {("average_demand_score", "2.0.0")}
+    assert {key: contract.kind for key, contract in METRIC_REGISTRY.items()
+            if contract.kind != "indicator"} == {
+        ("demand_score", "2.0.0"): "component", ("row_count", "1.0.0"): "supporting",
+    }
+    reference_targets = (
+        "job_postings_real", "job_postings_synthetic", "iranitjobs2021_market_real", "labor_market",
+    )
+    for (name, version), contract in METRIC_REGISTRY.items():
+        assert contract.definition.version == version
         assert contract.definition.formula and contract.definition.unit
         assert contract.limitation and contract.implementation
-        assert set(contract.source_aliases) <= set(resolve_scope())
-        for dataset, fields in contract.required_fields:
-            assert set(fields) <= get_operational_contract(dataset)["fields"].keys()
+        for dependency in contract.depends_on:
+            assert dependency in METRIC_REGISTRY
+        if name in {"total_frequency", "record_count"}:
+            assert contract.scope == "reference"
+            assert contract.source_aliases == reference_targets
+            assert set(contract.source_aliases).isdisjoint(resolve_scope())
+            assert ("labor_market", "frequency") in {
+                (dataset, field) for dataset, fields in contract.required_fields for field in fields
+            }
+        else:
+            assert contract.scope == "operational"
+            assert set(contract.source_aliases) <= set(resolve_scope())
+            for dataset, fields in contract.required_fields:
+                assert set(fields) <= get_operational_contract(dataset)["fields"].keys()
+
+
+def test_metric_alias_and_distinct_count_semantics():
+    assert dict(METRIC_ALIASES) == {("posting_frequency", "1.0.0"): ("demand_count", "1.0.0")}
+    assert get_metric("posting_frequency", "1.0.0") is get_metric("demand_count", "1.0.0")
+    assert get_metric("demand_count", "1.0.0").definition.formula == "count scoped postings containing skill"
+    assert get_metric("row_count", "1.0.0").definition.formula == "count scoped posting documents"
+    weighted = get_metric("total_frequency", "1.0.0").definition
+    records = get_metric("record_count", "1.0.0").definition
+    assert weighted.unit == "weighted occurrences"
+    assert weighted.formula == "round(matching posting occurrences + sum of eligible fixture frequency weights, 2)"
+    assert records.unit == "contributing source records"
+    assert records.formula == "matching posting records + count of eligible fixture observations for the skill"
+    with pytest.raises(ValueError, match="Unknown metric"):
+        get_metric("posting_frequency", "2.0.0")
+
+
+def test_metric_denominators_and_dependencies():
+    assert get_metric("demand_share", "1.0.0").denominator == "All scoped postings."
+    assert get_metric("recorded_share", "1.0.0").denominator == "Scoped postings with indexed skills."
+    assert get_metric("market_frequency_share", "1.0.0").denominator == "All deduplicated posting-skill occurrences."
+    assert get_metric("employment_rate_pct_among_observed", "1.0.0").denominator == (
+        "Observed follow-ups at the selected horizon."
+    )
+    peak = get_metric("peak_year", "1.0.0")
+    assert peak.definition.unit == "publication year"
+    assert peak.depends_on == (("publication_years", "1.0.0"),)
+    assert peak.denominator is None
+    average = get_metric("average_demand_score", "2.0.0")
+    assert average.depends_on == (("demand_score", "2.0.0"),)
+    assert get_metric("demand_score", "2.0.0").denominator == (
+        "Unique postings with recorded skills in that publication month."
+    )
 
     assert compute("demand_count", 3)["result"] == 3
     assert compute("demand_share", 2, 8)["result"] == 25
@@ -111,6 +172,48 @@ def test_retained_metrics_have_versioned_inputs_on_operational_aliases():
         get_metric("observed_alignment_percent", "1.0.0")
     with pytest.raises(ValueError, match="Unknown metric"):
         get_metric("demand_score", "1.0.0")
+
+@pytest.mark.parametrize(("published", "expected"), [
+    (["2024-01-01", "2023-02-01", "2024-03-01"], "2024"),
+    (["2024-01-01", "2023-02-01"], "2023"),
+    ([], None),
+])
+def test_peak_publication_year_counts_ties_and_empty_scope(monkeypatch, published, expected):
+    def scan(_client, *, index, query, allow_partial_search_results):
+        assert index == "job_postings_synthetic_iran_ce"
+        assert query["_source"] == ["published_at"]
+        assert not allow_partial_search_results
+        return ({"_source": {"published_at": day}} for day in published)
+
+    monkeypatch.setattr(market_chat, "scan", scan)
+    evidence = market_chat.answer_scenario(object(), "در هر سال چند آگهی ثبت شد؟")["evidence"]
+    assert evidence["row_count"] == len(published)
+    assert evidence.get("peak_year") == expected
+    assert sum(evidence.get("publication_years", {}).values()) == len(published)
+
+
+def test_ranking_and_cooccurrence_deduplicate_skill_aliases_within_each_posting(monkeypatch):
+    labels = [
+        ["Python", "Python Programming", "SQL"],
+        ["SQL", "python"],
+        ["python", "linux"],
+        ["Linux", "SQL"],
+    ]
+
+    def scan(_client, *, index, query, allow_partial_search_results):
+        assert index == "job_postings_synthetic_iran_ce"
+        assert query["_source"] == ["skills"]
+        assert not allow_partial_search_results
+        return ({"_source": {"skills": row}} for row in labels)
+
+    monkeypatch.setattr(market_chat, "scan", scan)
+    ranking = market_chat.answer_scenario(object(), "پنج مهارت اول")["evidence"]
+    pair = market_chat.answer_scenario(object(), "پرتکرارترین جفت مهارت")["evidence"]
+    assert ranking["metric"] == "skill_frequency_ranking"
+    assert list(ranking["top_skills"].items()) == [("python", 3), ("sql", 3), ("linux", 2)]
+    assert pair["top_pair"] == {"skills": ["python", "sql"], "posting_count": 2}
+    assert ranking["row_count"] == pair["row_count"] == 4
+
 
 def test_monthly_demand_deduplicates_and_weights_only_computable_months(monkeypatch):
     entries = [
