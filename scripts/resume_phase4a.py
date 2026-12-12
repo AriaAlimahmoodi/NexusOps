@@ -55,13 +55,7 @@ def resume(directory):
     with _reader("nexusops-local-mcp-1") as transport:
         access = AnalyticalAccess(ElasticsearchAdapter(transport))
         for suffix, fixture in (("live", FROZEN), ("controls", Path("tests/phase4a_stabilization_controls_cases.json"))):
-            output = directory / f"nexusops-v1-phase4a-v3-continuation-{suffix}.json"
-            if not output.exists():
-                source = ROOT / output.name
-                if not source.exists():
-                    source = ROOT / f"nexusops-v1-phase4a-customization-v3-{suffix}.json"
-                if source.exists():
-                    output.write_bytes(source.read_bytes())
+            output = directory / f"nexusops-v1-phase4a-v4-{suffix}.json"
             cases = frozen_cases(fixture, suffix)
             evaluate(cases, access, model, output, quota=budget)
             if model.last_rate_limit:

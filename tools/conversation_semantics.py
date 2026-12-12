@@ -87,7 +87,7 @@ def resolved_schema_mentions(entities, proposal, goal):
     if not goal.planner_ready:
         return set()
 
-    source = proposal.get("source")
+    source = proposal.get("source") or proposal.get("goal_span")
     if not isinstance(source, str):
         return set()
 

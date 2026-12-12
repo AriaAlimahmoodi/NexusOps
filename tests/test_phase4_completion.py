@@ -143,3 +143,61 @@ def test_provider_limit_is_distinct_from_semantic_error_at_http_boundary(tmp_pat
     assert response.headers["Retry-After"] == "74"
     assert response.json()["status"] == "infrastructure_failure"
     assert response.json()["evidence"] == []
+
+def test_schema_entity_covered_by_validated_clause_without_optional_source():
+    from tools.conversation import Conversation
+    from tools.conversation_gateway import Classification
+    from tools.semantic_relationships import CATALOG
+
+    class Model:
+        def classify(self, text):
+            proposal = dict(intent="analysis", operation="group", dataset=CATALOG,
+                            scope="operational", goal_span=text, keys=["study_level"])
+            return Classification("analysis", "fixture", 0, None, None, ("analysis",),
+                                  ("national curriculum catalog",), goals=(proposal,))
+
+    turn = Conversation(Model()).respond("Summarize the national curriculum catalog by degree level")
+    assert turn.status == "ready"
+
+
+def test_unrepresented_constraint_never_executes_unfiltered_read():
+    from tools.conversation import Conversation
+    from tools.conversation_gateway import Classification
+    from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID
+
+    class Model:
+        def classify(self, text):
+            proposal = dict(intent="count", operation="count", dataset=IRAN_CE_POSTINGS_ID,
+                            scope="operational", goal_span=text)
+            return Classification("count", "fixture", 0, None, None, ("count",),
+                                  constraints=("excluding Rust",), goals=(proposal,))
+
+    turn = Conversation(Model()).respond("Count postings excluding Rust")
+    assert turn.status == "needs_clarification"
+    assert turn.handoff is None
+
+def test_archived_evidence_survives_reopen_and_remains_owner_isolated(tmp_path):
+    from tools.agent.conversation_session import ConversationSession
+    from tools.conversation import Conversation
+    from tools.conversation_memory import ConversationOwners
+
+    path = tmp_path / "archive.sqlite"
+    owners = ConversationOwners(path)
+    token, other = owners.provision(), owners.provision()
+    model, backend = Gateway(), data_client()
+    conversation = Conversation.authenticated(owners, token, authorized_gateway=model, access=read(backend))
+    conversation.memory.enable()
+    session = ConversationSession(conversation)
+    reply = session.respond("Count courses and count postings")
+    request_id = session.archive_last_verified()
+    assert request_id == reply.turn.request_id
+    reopened = ConversationOwners(path)
+    memory = reopened.authenticate(token)
+    archived = memory.archived_count(request_id)
+    assert archived["historical"]
+    assert [row["total"] for row in archived["evidence"]] == [2,3]
+    assert reopened.authenticate(other).archived_count(request_id) is None
+    assert len(backend.calls) == 2 and len(model.calls) == 1
+    memory.disable()
+    memory.enable()
+    assert memory.archived_count(request_id) is None

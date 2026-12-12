@@ -41,6 +41,19 @@ class ConversationSession:
             self.clear()
         return deepcopy(self._last_verified)
 
+    def archive_last_verified(self) -> str:
+        """Explicit owner action. Recalling it later never initiates a read."""
+        memory = self.conversation.memory
+        if memory is None:
+            raise PermissionError("Authentication required.")
+        reply = self.recall_last_verified()
+        if reply is None:
+            raise LookupError("No current verified result.")
+        results = (reply.turn.evidence,) if reply.turn.evidence else tuple(
+            step.read for step in reply.execution.steps) if reply.execution else ()
+        memory.archive_counts(reply.turn.request_id, reply.turn.conversation_id, results)
+        return reply.turn.request_id
+
     def clear(self) -> None:
         self._last_verified = None
         self._verified_at = None

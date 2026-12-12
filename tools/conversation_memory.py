@@ -1,6 +1,7 @@
 """Owner-bound preference storage. Trusted application code supplies the authenticated owner."""
 from contextlib import closing, contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+import json
 from pathlib import Path
 import sqlite3
 
@@ -25,6 +26,50 @@ class PreferenceMemory:
                 (owner TEXT, kind TEXT, name TEXT, value TEXT NOT NULL, conversation TEXT NOT NULL,
                  message TEXT NOT NULL, revision INTEGER NOT NULL, updated TEXT NOT NULL,
                  expires TEXT, PRIMARY KEY(owner, kind, name))""")
+
+            db.execute("""CREATE TABLE IF NOT EXISTS v1_evidence_memory (
+                owner TEXT NOT NULL, request_id TEXT NOT NULL, conversation_id TEXT NOT NULL,
+                recorded TEXT NOT NULL, expires TEXT NOT NULL, payload TEXT NOT NULL,
+                PRIMARY KEY(owner, request_id))""")
+
+    def archive_counts(self, request_id, conversation_id, results):
+        """Keep only complete document totals and their provenance, never raw texts or rows."""
+        items = []
+        for result in results:
+            total = result.data.get("total_documents")
+            if result.operation != "count" or not result.complete or result.status != "success" or type(total) is not int:
+                raise ValueError("Only verified document counts can be archived.")
+            items.append({"total": total, "dataset": result.dataset, "scope": result.scope,
+                          "classification": result.classification, "source": result.source,
+                          "trace_id": result.trace_id, "complete": True})
+        if not items or len(items) > 4:
+            raise ValueError("Invalid evidence archive size.")
+        now = datetime.now(timezone.utc)
+        with self._connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            if not db.execute("SELECT 1 FROM v1_memory_policy WHERE owner=? AND enabled=1", (self._owner,)).fetchone():
+                raise PermissionError("Persistent memory is disabled.")
+            db.execute("INSERT OR IGNORE INTO v1_evidence_memory VALUES (?,?,?,?,?,?)",
+                       (self._owner, request_id, conversation_id, now.isoformat(),
+                        (now + timedelta(days=7)).isoformat(), json.dumps(items)))
+            db.execute("""DELETE FROM v1_evidence_memory WHERE owner=? AND
+                (expires<=? OR request_id NOT IN (SELECT request_id FROM v1_evidence_memory WHERE owner=?
+                ORDER BY recorded DESC, request_id DESC LIMIT 20))""", (self._owner, now.isoformat(), self._owner))
+
+    def archived_count(self, request_id):
+        with self._connection() as db:
+            row = db.execute("""SELECT conversation_id, recorded, expires, payload FROM v1_evidence_memory
+                JOIN v1_memory_policy USING(owner) WHERE owner=? AND request_id=? AND enabled=1 AND expires>?""",
+                (self._owner, request_id, datetime.now(timezone.utc).isoformat())).fetchone()
+        if row:
+            return dict(request_id=request_id, conversation_id=row[0], recorded=row[1],
+                        expires=row[2], historical=True, evidence=json.loads(row[3]))
+        return None
+
+    def forget_archived_count(self, request_id):
+        with self._connection() as db:
+            return db.execute("DELETE FROM v1_evidence_memory WHERE owner=? AND request_id=?",
+                              (self._owner, request_id)).rowcount == 1
 
     def remember(self, kind, name, value, conversation, message, *, expires=None):
         """Store allowlisted explicit facts. No free-text secrets or model instructions are accepted."""
@@ -77,6 +122,7 @@ class PreferenceMemory:
 
     def disable(self):
         with self._connection() as db:
+            db.execute("DELETE FROM v1_evidence_memory WHERE owner=?", (self._owner,))
             db.execute("DELETE FROM v1_named_memory WHERE owner=?", (self._owner,))
             db.execute("DELETE FROM v1_memory_policy WHERE owner=?", (self._owner,))
             db.execute("DELETE FROM v1_style_memory WHERE owner=?", (self._owner,))

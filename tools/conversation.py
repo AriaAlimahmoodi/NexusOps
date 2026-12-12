@@ -212,10 +212,24 @@ class Conversation:
                     )
                 )
 
+            from tools.conversation_gateway import source_span
+            evidence = [item["evidence"] for proposal, goal in zip(turn.model_call.goals, goals)
+                        if goal.planner_ready for item in proposal.get("filters", [])
+                        if isinstance(item, dict) and isinstance(item.get("evidence"), str)]
+            evidence.extend(covered_periods)
+            def covered_constraint(span):
+                for literal in evidence:
+                    try:
+                        source_span(literal, span)
+                        return True
+                    except ValueError:
+                        continue
+                return False
             consistent = ({goal.intent for goal in goals} == analytical.intersection(semantic.intents)
                           and set(turn.model_call.entities) <=
                               (covered_values | covered_sources | covered_schema_mentions)
-                          and set(turn.model_call.periods) <= covered_periods)
+                          and set(turn.model_call.periods) <= covered_periods
+                          and all(covered_constraint(span) for span in turn.model_call.constraints))
             semantic = replace(semantic, resolved_goals=goals)
             if consistent and len(goals) == 1:
                 goal, = goals
