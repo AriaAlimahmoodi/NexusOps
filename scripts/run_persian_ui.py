@@ -1,5 +1,6 @@
 """Run the Phase 17 browser interface on this computer."""
 import argparse
+import os
 from pathlib import Path
 
 import uvicorn
@@ -19,8 +20,12 @@ def main():
     if args.workers < 1:
         parser.error("--workers must be at least one")
     load_dotenv(args.env_file)
+    v1_enabled = os.getenv("NEXUSOPS_V1_UI_ENABLED") == "1"
+    if v1_enabled and args.workers != 1:
+        parser.error("The V1 UI requires one worker for owner sessions and staged grants.")
+    app_factory = "create_v1_app" if v1_enabled else "create_app"
     uvicorn.run(
-        "tools.persian_ui.app:create_app",
+        f"tools.persian_ui.app:{app_factory}",
         factory=True,
         host=args.host,
         port=args.port,

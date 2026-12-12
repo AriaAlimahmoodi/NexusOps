@@ -7,7 +7,7 @@ from time import monotonic
 from uuid import uuid4
 
 from tools.agent.semantic_execution import ExecutionOutcome, SemanticExecution
-from tools.conversation import Conversation, Message, Turn
+from tools.conversation import Conversation, Message, Turn, _boundary_response
 
 
 _RECALL_PHRASES = frozenset({
@@ -177,10 +177,24 @@ class ConversationSession:
             return SessionReply(turn, outcome)
         from tools.agent.evidence_presentation import render_outcome
         verified = outcome.status == "success" and outcome.complete
-        response = render_outcome(outcome, language=turn.message.language, style=self._stored_style())
-        reply = SessionReply(replace(turn, status="verified" if verified else outcome.status,
+        status = "verified" if verified else outcome.status
+        if outcome.status in {"unavailable", "failed", "error"}:
+            status = "backend_failure"
+        elif outcome.status in {"forbidden", "unauthorized"}:
+            status = "unauthorized"
+        elif outcome.status == "invalid":
+            status = "invalid_request"
+        elif verified and outcome.steps and all(
+            step.read.operation == "select" and step.read.data.get("records") == []
+            for step in outcome.steps
+        ):
+            status = "insufficient_data"
+        response = (_boundary_response(status, turn.message.language)
+                    if status in {"backend_failure", "unauthorized", "invalid_request", "insufficient_data"}
+                    else render_outcome(outcome, language=turn.message.language, style=self._stored_style()))
+        reply = SessionReply(replace(turn, status=status,
                                     response=response), outcome)
-        if verified:
+        if status == "verified":
             self._record_verified(reply)
             self.conversation.state.result_trace = outcome.trace_id
         return reply

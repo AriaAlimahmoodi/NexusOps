@@ -16,6 +16,7 @@ VERSION = "nexusops.conversation.v1"
 _TRANSLATION = str.maketrans("يك۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "یک01234567890123456789")
 _PROTECTED = re.compile(r'("[^"]*"|«[^»]*»|`[^`]*`|[A-Za-z][A-Za-z0-9_+#.\-]*[۰-۹٠-٩][\w.\-]*)')
 _PERSIAN = re.compile(r"[\u0621-\u064a\u067e\u0686\u0698\u06af\u06a9\u06cc]")
+_EXCLUSION_CUE = re.compile(r"\b(?:without|excluding|except|بدون|به جز|به استثنای)\b", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -100,10 +101,30 @@ def _authoritative_dialogue(act, language, *, reader_available):
                         if reader_available else "I can prepare validated count, retrieval and grouping requests on registered datasets; the read service is unavailable in this session.")
         return availability + " Write operations are not supported here. Forecasting is not available."
     if act == "forecast":
-        return "پیش‌بینی آینده هنوز در دسترس نیست." if fa else "Forecasting is deferred and not available yet."
+        return ("پیش‌بینی در دسترس نیست و برای نسخهٔ V1.1 در نظر گرفته شده است."
+                if fa else "Forecasting is deferred to V1.1.")
     if act == "abstain":
         return "این درخواست خارج از قابلیت‌های تأییدشدهٔ NexusOps است." if fa else "This request is outside the verified capabilities of NexusOps."
     return None
+
+
+_BOUNDARY_RESPONSES = {
+    "deferred": ("This capability is planned for V1.1.", "این قابلیت برای نسخهٔ V1.1 در نظر گرفته شده است."),
+    "semantic_failure": ("I couldn't interpret the request reliably. Please rephrase it.",
+                         "نتوانستم درخواست را با اطمینان تفسیر کنم. لطفاً آن را بازنویسی کنید."),
+    "invalid_request": ("This analytical request contains an invalid operation or parameter.",
+                        "این درخواست تحلیلی عملیات یا پارامتر نامعتبری دارد."),
+    "unresolved_entity": ("I couldn't verify the requested entity. Please check its name or identifier.",
+                          "نتوانستم موجودیت درخواستی را تأیید کنم. لطفاً نام یا شناسهٔ آن را بررسی کنید."),
+    "unauthorized": ("You are not authorized to make this request.", "شما مجوز انجام این درخواست را ندارید."),
+    "backend_failure": ("The data service could not complete the read. No verified result is available.",
+                         "سرویس داده نتوانست خواندن را کامل کند. نتیجهٔ تأییدشده‌ای در دسترس نیست."),
+    "insufficient_data": ("The read returned no records for this request.", "خواندن داده برای این درخواست رکوردی برنگرداند."),
+}
+
+
+def _boundary_response(status, language):
+    return _BOUNDARY_RESPONSES[status][language == "fa"]
 
 
 @dataclass
@@ -205,6 +226,10 @@ class Conversation:
             from tools.dataset_registry import get_operational_contract
             classification = get_operational_contract(turn.handoff.dataset)["classification"]
             semantic = replace(semantic, classification=classification)
+        if turn.model_call and "unsupported" in turn.model_call.intents:
+            response = _authoritative_dialogue("abstain", turn.message.language, reader_available=False)
+            return replace(turn, status="unsupported", response=response, handoff=None,
+                           semantic=replace(semantic, status="unsupported"))
         if turn.model_call and turn.model_call.goals:
             scoped_multi_goal = len(turn.model_call.goals) > 1
             goals = tuple(resolve_goal(proposal, turn.message.original, now, self.access,
@@ -238,6 +263,15 @@ class Conversation:
                         if goal.planner_ready for item in proposal.get("filters", [])
                         if isinstance(item, dict) and isinstance(item.get("evidence"), str)]
             evidence.extend(covered_periods)
+            # A common explicit exclusion must never disappear when a model
+            # omits it from both the goal and its derived constraint metadata.
+            negative_markers = sum(
+                len(_EXCLUSION_CUE.findall(item["evidence"]))
+                for proposal, goal in zip(turn.model_call.goals, goals) if goal.planner_ready
+                for item in proposal.get("filters", [])
+                if isinstance(item, dict) and item.get("operator") in {"neq", "not_contains"}
+                and isinstance(item.get("evidence"), str)
+            )
             def _literal_span_covers(literal, span):
                 try:
                     source_span(literal, span)
@@ -246,38 +280,54 @@ class Conversation:
                     return False
             def covered_constraint(span):
                 return any(_literal_span_covers(literal, span) for literal in evidence)
-            consistent = ({goal.intent for goal in goals} == analytical.intersection(semantic.intents)
+            consistent = (not (len(_EXCLUSION_CUE.findall(turn.message.normalized)) > negative_markers
+                               and any(goal.planner_ready for goal in goals))
+                          and {goal.intent for goal in goals} == analytical.intersection(semantic.intents)
                           and set(turn.model_call.entities) <=
                               (covered_values | covered_sources | covered_schema_mentions)
                           and all(any(_literal_span_covers(literal, span) for literal in covered_periods)
                                   for span in turn.model_call.periods)
                           and all(covered_constraint(span) for span in turn.model_call.constraints))
             semantic = replace(semantic, resolved_goals=goals)
-            if consistent and len(goals) == 1:
+            if any(goal.status == "unauthorized" for goal in goals):
+                turn = replace(turn, status="unauthorized", handoff=None,
+                               response=_boundary_response("unauthorized", turn.message.language))
+                semantic = replace(semantic, status=turn.status)
+            elif consistent and len(goals) == 1:
                 goal, = goals
                 if goal.status == "ready":
                     answer = ("درخواست آماده است." if turn.message.language == "fa" else "Request prepared.")
                     turn = replace(turn, status="ready", handoff=goal.read, response=answer)
                 elif goal.status == "deferred":
-                    turn = replace(turn, status="deferred", response=(
-                        "درخواست شناسایی شد؛ اجرای آن به مرحله بعد موکول شده است." if turn.message.language == "fa"
-                        else "Request understood. Execution is deferred."))
-                elif goal.status == "unauthorized":
-                    turn = replace(turn, status="unauthorized", response=(
-                        "دسترسی مجاز نیست." if turn.message.language == "fa" else "This request requires authorization."))
+                    turn = replace(turn, status="deferred", response=_boundary_response("deferred", turn.message.language))
                 semantic = replace(semantic, status=turn.status, dataset=goal.dataset,
                                    classification=goal.classification, scope=goal.scope, filters=goal.read.filters if goal.read else (),
                                    grounded_entities=goal.entities, metric_versions=goal.metrics, periods=goal.periods)
             elif not consistent:
-                turn = replace(turn, status="needs_clarification", response=(
-                    "لطفاً هدف و محدودیت هر درخواست را مشخص کنید." if turn.message.language == "fa" else
-                    "Which operation and constraints belong to each request?"))
+                turn = replace(turn, status="needs_clarification", handoff=None,
+                               response=_boundary_response("semantic_failure", turn.message.language))
                 semantic = replace(semantic, status=turn.status)
             elif all(goal.status in {"ready", "deferred"} for goal in goals):
                 status = "ready" if all(goal.status == "ready" for goal in goals) else "deferred"
                 turn = replace(turn, status=status, response=(
                     "درخواست‌ها تفسیر شدند." if turn.message.language == "fa" else "The analytical requests are prepared."))
                 semantic = replace(semantic, status=status)
+            if consistent and turn.status == "needs_clarification":
+                issues = {goal.issue for goal in goals if goal.issue}
+                if "entity_unresolved" in issues:
+                    status = "unresolved_entity"
+                elif any(issue in issues for issue in ("invalid_group_keys", "unsupported_sort_field",
+                                                       "incompatible_read_parameters", "metric_not_applicable",
+                                                       "relationship_not_applicable")):
+                    status = "invalid_request"
+                elif issues & {"invalid_source_scope", "invalid_filter", "misplaced_temporal_filter",
+                               "unverified_limit", "incompatible_intent_operation"}:
+                    status = "semantic_failure"
+                else:
+                    status = None
+                if status:
+                    turn = replace(turn, status=status, handoff=None, response=_boundary_response(status, turn.message.language))
+                    semantic = replace(semantic, status=status)
         return replace(turn, semantic=semantic)
 
     def _respond(self, raw: str, *, context=None) -> Turn:
@@ -331,7 +381,8 @@ class Conversation:
                             "The language service is rate limited.",
                             rate_limited=True, retry_after_seconds=exc.retry_after)
             except ValueError:
-                act = "clarify"
+                return Turn(self.conversation_id, message, "clarify", "semantic_failure",
+                            _boundary_response("semantic_failure", message.language))
             except RuntimeError:
                 act = "provider_failure"
         goals = model_call.intents if model_call else ((act,) if act else ())
@@ -347,7 +398,7 @@ class Conversation:
         elif goals and act not in {"clarification", "correction"}:
             self.state.pending = tuple(g for g in goals if g in {"analysis", "rank", "compare"})
             self.state.last_goals = goals
-        if act == "analysis" and self.state.needs_clarification:
+        if act == "analysis" and self.gateway is None and self.state.needs_clarification:
             act = "abstain"
         if act is None:
             act = "abstain" if self.state.needs_clarification else "clarify"
