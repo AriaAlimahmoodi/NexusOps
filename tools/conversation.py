@@ -1,7 +1,7 @@
 """Source-level conversational interface. Instances belong to a trusted caller's session."""
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
-from tools.conversation_semantics import SemanticRequest, ground_entities, explicit_reference
+from tools.conversation_semantics import SemanticRequest, ground_entities, explicit_reference, operational_entity_source
 import re
 import unicodedata
 from uuid import uuid4
@@ -184,9 +184,10 @@ class Conversation:
             from tools.semantic_relationships import CATALOG
             # Only resolve against an explicitly named logical operational source.
             names = [name for name in (IRAN_CE_POSTINGS_ID, CATALOG) if name in raw.split()]
-            if len(names) == 1:
-                dataset = names[0]
-                grounded = ground_entities(semantic.proposed_entities, dataset, self.access)
+            inferred = operational_entity_source(turn.message.normalized) if not names and self.access is not None else None
+            if len(names) == 1 or inferred:
+                dataset, field = inferred or (names[0], None)
+                grounded = ground_entities(semantic.proposed_entities, dataset, self.access, field=field)
                 semantic = replace(semantic, dataset=dataset, grounded_entities=grounded,
                                    classification=get_operational_contract(dataset)["classification"])
         return replace(turn, semantic=semantic)

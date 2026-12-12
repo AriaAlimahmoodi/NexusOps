@@ -40,3 +40,45 @@ def test_explicit_scope_requires_unique_target():
     assert explicit_reference("reference job_postings") == ("reference", None, None)
     assert explicit_reference("reference job_postings real synthetic") == ("reference", None, None)
     assert explicit_reference("compare market demand") is None
+
+@pytest.mark.parametrize(("expression", "start", "end"), [
+    ("مارس ۲۰۲۴", "2024-03-01", "2024-04-01"),
+    ("from March to May 2024", "2024-03-01", "2024-06-01"),
+    ("از فروردین تا خرداد ۱۴۰۳", "2024-03-20", "2024-06-21"),
+    ("before 2024", None, "2024-01-01"),
+    ("after 2024-02-29", "2024-03-01", None),
+])
+def test_extended_periods(expression, start, end):
+    from datetime import datetime, timezone
+    from tools.conversation_semantics import interpret_period
+    actual = interpret_period(expression, datetime(2026, 12, 12, tzinfo=timezone.utc))
+    assert tuple(str(x) if x else None for x in (actual.start, actual.end_exclusive)) == (start, end)
+
+def test_social_slots_are_discarded_before_grounding():
+    import json
+    from tools.conversation import Conversation
+
+    class SocialGateway(ModelGateway):
+        def _send(self, url, payload):
+            obj = {"intents": ["capabilities"], "entities": ["assistant topics"], "constraints": [],
+                   "periods": [], "metrics": [], "relationships": []}
+            return json.dumps({"model":"fixture","message":{"content":json.dumps(obj)}}).encode()
+
+    gateway = SocialGateway(LLMSettings("ollama", "http://localhost/v1", "fixture", "", 1))
+    turn = Conversation(gateway).respond("What are your capabilities?")
+    assert turn.semantic.intents == ("capabilities",)
+    assert turn.semantic.proposed_entities == ()
+    assert turn.semantic.analytical_goals == ()
+
+def test_natural_metric_handoff():
+    from tools.conversation import Conversation
+    from tools.conversation_gateway import Classification
+
+    class Gateway:
+        def classify(self, text):
+            return Classification("analysis", "fixture", 0, None, None, ("analysis",))
+
+    turn = Conversation(Gateway()).respond("Show the average course satisfaction.")
+    assert turn.semantic.metric_versions == (("mean_satisfaction_1_to_5", "1.0.0"),)
+    assert turn.semantic.analytical_goals == ("analysis",)
+    assert turn.semantic.clarification_reasons

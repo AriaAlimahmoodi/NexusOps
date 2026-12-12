@@ -1,0 +1,5838 @@
+[
+  {
+    "id": "en-01",
+    "language": "en",
+    "text": "Compare posting demand between Python and SQL.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Python",
+        "SQL"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Python",
+        "SQL"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1235.81,
+      "input_tokens": 597,
+      "output_tokens": 86,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Python",
+        "SQL"
+      ],
+      "constraints": [
+        "posting demand"
+      ],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    }
+  },
+  {
+    "id": "en-02",
+    "language": "en",
+    "text": "Compare posting demand between Java and Linux.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Java",
+        "Linux"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Java",
+        "Linux"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1824.04,
+      "input_tokens": 597,
+      "output_tokens": 86,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Java",
+        "Linux"
+      ],
+      "constraints": [
+        "posting demand"
+      ],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    }
+  },
+  {
+    "id": "en-03",
+    "language": "en",
+    "text": "Compare posting demand between Rust and Go.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Go",
+        "Rust"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Go",
+        "Rust"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1586.59,
+      "input_tokens": 597,
+      "output_tokens": 87,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Rust",
+        "Go"
+      ],
+      "constraints": [
+        "posting demand"
+      ],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    }
+  },
+  {
+    "id": "en-04",
+    "language": "en",
+    "text": "Compare posting demand between C++ and C#.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "C#",
+        "C++"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "C#",
+        "C++"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 994.96,
+      "input_tokens": 598,
+      "output_tokens": 78,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "C++",
+        "C#"
+      ],
+      "constraints": [],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    }
+  },
+  {
+    "id": "en-05",
+    "language": "en",
+    "text": "Compare posting demand between REST API and .NET.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        ".NET",
+        "REST API"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        ".NET",
+        "REST API"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1300.16,
+      "input_tokens": 599,
+      "output_tokens": 78,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "REST API",
+        ".NET"
+      ],
+      "constraints": [],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    }
+  },
+  {
+    "id": "en-06",
+    "language": "en",
+    "text": "Compare posting demand between Docker and Kubernetes.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Docker",
+        "Kubernetes"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Docker",
+        "Kubernetes"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1003.34,
+      "input_tokens": 597,
+      "output_tokens": 79,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Docker",
+        "Kubernetes"
+      ],
+      "constraints": [],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    }
+  },
+  {
+    "id": "en-07",
+    "language": "en",
+    "text": "Compare posting demand between JavaScript and TypeScript.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "JavaScript",
+        "TypeScript"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "JavaScript",
+        "TypeScript"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1001.19,
+      "input_tokens": 597,
+      "output_tokens": 78,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "JavaScript",
+        "TypeScript"
+      ],
+      "constraints": [],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    }
+  },
+  {
+    "id": "en-08",
+    "language": "en",
+    "text": "Compare posting demand between HTML and CSS.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "CSS",
+        "HTML"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "CSS",
+        "HTML"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 3152.01,
+      "input_tokens": 597,
+      "output_tokens": 77,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "HTML",
+        "CSS"
+      ],
+      "constraints": [],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    }
+  },
+  {
+    "id": "en-09",
+    "language": "en",
+    "text": "Compare posting demand between AWS and Azure.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "AWS",
+        "Azure"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "AWS",
+        "Azure"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1322.09,
+      "input_tokens": 597,
+      "output_tokens": 86,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "AWS",
+        "Azure"
+      ],
+      "constraints": [
+        "posting demand"
+      ],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    }
+  },
+  {
+    "id": "en-10",
+    "language": "en",
+    "text": "Compare posting demand between Spark and Kafka.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Kafka",
+        "Spark"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Kafka",
+        "Spark"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1033.73,
+      "input_tokens": 597,
+      "output_tokens": 87,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Spark",
+        "Kafka"
+      ],
+      "constraints": [
+        "posting demand"
+      ],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    }
+  },
+  {
+    "id": "en-11",
+    "language": "en",
+    "text": "Compare posting demand between Git and Jenkins.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Git",
+        "Jenkins"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Git",
+        "Jenkins"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1006.27,
+      "input_tokens": 597,
+      "output_tokens": 78,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Git",
+        "Jenkins"
+      ],
+      "constraints": [],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    }
+  },
+  {
+    "id": "en-12",
+    "language": "en",
+    "text": "Compare posting demand between React and Angular.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Angular",
+        "React"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Angular",
+        "React"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1026.18,
+      "input_tokens": 597,
+      "output_tokens": 77,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "React",
+        "Angular"
+      ],
+      "constraints": [],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    }
+  },
+  {
+    "id": "en-13",
+    "language": "en",
+    "text": "Compare posting demand between Vue and Node.js.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Node.js",
+        "Vue"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Node.js",
+        "Vue"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1024.78,
+      "input_tokens": 598,
+      "output_tokens": 78,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Vue",
+        "Node.js"
+      ],
+      "constraints": [],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    }
+  },
+  {
+    "id": "en-14",
+    "language": "en",
+    "text": "Compare posting demand between PostgreSQL and MySQL.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "MySQL",
+        "PostgreSQL"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "MySQL",
+        "PostgreSQL"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1107.83,
+      "input_tokens": 597,
+      "output_tokens": 87,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "PostgreSQL",
+        "MySQL"
+      ],
+      "constraints": [
+        "posting demand"
+      ],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    }
+  },
+  {
+    "id": "en-15",
+    "language": "en",
+    "text": "Compare posting demand between MongoDB and Redis.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "MongoDB",
+        "Redis"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "MongoDB",
+        "Redis"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1279.97,
+      "input_tokens": 597,
+      "output_tokens": 87,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "MongoDB",
+        "Redis"
+      ],
+      "constraints": [
+        "posting demand"
+      ],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    }
+  },
+  {
+    "id": "en-16",
+    "language": "en",
+    "text": "Compare posting demand between Excel and Power BI.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Excel",
+        "Power BI"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Excel",
+        "Power BI"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1315.62,
+      "input_tokens": 598,
+      "output_tokens": 78,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Excel",
+        "Power BI"
+      ],
+      "constraints": [],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 1316.2
+  },
+  {
+    "id": "en-17",
+    "language": "en",
+    "text": "Compare posting demand between MATLAB and FPGA.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "FPGA",
+        "MATLAB"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "FPGA",
+        "MATLAB"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1066.18,
+      "input_tokens": 597,
+      "output_tokens": 88,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "MATLAB",
+        "FPGA"
+      ],
+      "constraints": [
+        "posting demand"
+      ],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 1066.8
+  },
+  {
+    "id": "en-18",
+    "language": "en",
+    "text": "Compare posting demand between TensorFlow and PyTorch.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "PyTorch",
+        "TensorFlow"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "PyTorch",
+        "TensorFlow"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1594.58,
+      "input_tokens": 599,
+      "output_tokens": 80,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "TensorFlow",
+        "PyTorch"
+      ],
+      "constraints": [],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 1594.9
+  },
+  {
+    "id": "en-19",
+    "language": "en",
+    "text": "Compare posting demand between Django and Flask.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Django",
+        "Flask"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Django",
+        "Flask"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1046.13,
+      "input_tokens": 597,
+      "output_tokens": 79,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Django",
+        "Flask"
+      ],
+      "constraints": [],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    }
+  },
+  {
+    "id": "en-20",
+    "language": "en",
+    "text": "Compare posting demand between Spring and Kotlin.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Kotlin",
+        "Spring"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Kotlin",
+        "Spring"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1129.33,
+      "input_tokens": 597,
+      "output_tokens": 87,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Spring",
+        "Kotlin"
+      ],
+      "constraints": [
+        "posting demand"
+      ],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 1129.7
+  },
+  {
+    "id": "en-21",
+    "language": "en",
+    "text": "How many job ads mention Python?",
+    "expected": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "Python"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "Python"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "count",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1763.3,
+      "input_tokens": 596,
+      "output_tokens": 81,
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "Python"
+      ],
+      "constraints": [
+        "job ads"
+      ],
+      "periods": [],
+      "metrics": [
+        "record_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 1763.6
+  },
+  {
+    "id": "en-22",
+    "language": "en",
+    "text": "How many job ads mention Java?",
+    "expected": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "Java"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "Java"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "count",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 2311.92,
+      "input_tokens": 596,
+      "output_tokens": 81,
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "Java"
+      ],
+      "constraints": [
+        "job ads"
+      ],
+      "periods": [],
+      "metrics": [
+        "record_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 2312.2
+  },
+  {
+    "id": "en-23",
+    "language": "en",
+    "text": "How many job ads mention Rust?",
+    "expected": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "Rust"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "Rust"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "count",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1549.74,
+      "input_tokens": 596,
+      "output_tokens": 82,
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "Rust"
+      ],
+      "constraints": [
+        "job ads"
+      ],
+      "periods": [],
+      "metrics": [
+        "record_count"
+      ],
+      "relationships": []
+    }
+  },
+  {
+    "id": "en-24",
+    "language": "en",
+    "text": "How many job ads mention C++?",
+    "expected": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "C++"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "C++"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "count",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1030.87,
+      "input_tokens": 597,
+      "output_tokens": 82,
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "C++"
+      ],
+      "constraints": [
+        "job ads"
+      ],
+      "periods": [],
+      "metrics": [
+        "record_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 1031.2
+  },
+  {
+    "id": "en-25",
+    "language": "en",
+    "text": "How many job ads mention REST API?",
+    "expected": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "REST API"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "REST API"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "count",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1285.55,
+      "input_tokens": 597,
+      "output_tokens": 82,
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "REST API"
+      ],
+      "constraints": [
+        "job ads"
+      ],
+      "periods": [],
+      "metrics": [
+        "record_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 1285.9
+  },
+  {
+    "id": "en-26",
+    "language": "en",
+    "text": "How many job ads mention Docker?",
+    "expected": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "Docker"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "Docker"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "count",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1154.09,
+      "input_tokens": 596,
+      "output_tokens": 82,
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "Docker"
+      ],
+      "constraints": [
+        "job ads"
+      ],
+      "periods": [],
+      "metrics": [
+        "record_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 1154.3
+  },
+  {
+    "id": "en-27",
+    "language": "en",
+    "text": "How many job ads mention JavaScript?",
+    "expected": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "JavaScript"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "JavaScript"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "count",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1683.18,
+      "input_tokens": 596,
+      "output_tokens": 81,
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "JavaScript"
+      ],
+      "constraints": [
+        "job ads"
+      ],
+      "periods": [],
+      "metrics": [
+        "record_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 1683.4
+  },
+  {
+    "id": "en-28",
+    "language": "en",
+    "text": "Book a hotel room for me.",
+    "expected": {
+      "intents": [
+        "unsupported"
+      ],
+      "entities": [],
+      "scope": "operational",
+      "status": "unsupported",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "unsupported"
+      ],
+      "entities": [],
+      "scope": "operational",
+      "status": "unsupported",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "unsupported",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1213.23,
+      "input_tokens": 596,
+      "output_tokens": 50,
+      "intents": [
+        "unsupported"
+      ],
+      "entities": [],
+      "constraints": [],
+      "periods": [],
+      "metrics": [],
+      "relationships": []
+    },
+    "elapsed_ms": 1213.7
+  },
+  {
+    "id": "en-29",
+    "language": "en",
+    "text": "Please buy a train ticket.",
+    "expected": {
+      "intents": [
+        "unsupported"
+      ],
+      "entities": [],
+      "scope": "operational",
+      "status": "unsupported",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "unsupported"
+      ],
+      "entities": [],
+      "scope": "operational",
+      "status": "unsupported",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "unsupported",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 964.56,
+      "input_tokens": 595,
+      "output_tokens": 50,
+      "intents": [
+        "unsupported"
+      ],
+      "entities": [],
+      "constraints": [],
+      "periods": [],
+      "metrics": [],
+      "relationships": []
+    }
+  },
+  {
+    "id": "en-30",
+    "language": "en",
+    "text": "Call the university registrar for me.",
+    "expected": {
+      "intents": [
+        "unsupported"
+      ],
+      "entities": [],
+      "scope": "operational",
+      "status": "unsupported",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "unsupported"
+      ],
+      "entities": [],
+      "scope": "operational",
+      "status": "unsupported",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "unsupported",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 936.63,
+      "input_tokens": 596,
+      "output_tokens": 50,
+      "intents": [
+        "unsupported"
+      ],
+      "entities": [],
+      "constraints": [],
+      "periods": [],
+      "metrics": [],
+      "relationships": []
+    },
+    "elapsed_ms": 936.9
+  },
+  {
+    "id": "fa-01",
+    "language": "fa",
+    "text": "تقاضای آگهی‌های استخدام برای Python و SQL رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Python",
+        "SQL"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Python",
+        "SQL"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1205.88,
+      "input_tokens": 608,
+      "output_tokens": 88,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Python",
+        "SQL"
+      ],
+      "constraints": [
+        "تقاضای آگهی‌های استخدام"
+      ],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 1206.5
+  },
+  {
+    "id": "fa-02",
+    "language": "fa",
+    "text": "تقاضای آگهی‌های استخدام برای Java و Linux رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Java",
+        "Linux"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Java",
+        "Linux"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1978.41,
+      "input_tokens": 608,
+      "output_tokens": 79,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Java",
+        "Linux"
+      ],
+      "constraints": [
+        "تقاضای آگهی‌های استخدام"
+      ],
+      "periods": [],
+      "metrics": [],
+      "relationships": []
+    },
+    "elapsed_ms": 1978.9
+  },
+  {
+    "id": "fa-03",
+    "language": "fa",
+    "text": "تقاضای آگهی‌های استخدام برای Rust و Go رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Go",
+        "Rust"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Go",
+        "Rust"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1061.86,
+      "input_tokens": 608,
+      "output_tokens": 89,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Rust",
+        "Go"
+      ],
+      "constraints": [
+        "تقاضای آگهی‌های استخدام"
+      ],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 1062.3
+  },
+  {
+    "id": "fa-04",
+    "language": "fa",
+    "text": "تقاضای آگهی‌های استخدام برای C++ و C# رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "C#",
+        "C++"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "C#",
+        "C++"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1635.55,
+      "input_tokens": 610,
+      "output_tokens": 89,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "C++",
+        "C#"
+      ],
+      "constraints": [
+        "تقاضای آگهی‌های استخدام"
+      ],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    }
+  },
+  {
+    "id": "fa-05",
+    "language": "fa",
+    "text": "تقاضای آگهی‌های استخدام برای REST API و .NET رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        ".NET",
+        "REST API"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        ".NET",
+        "REST API"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1255.16,
+      "input_tokens": 610,
+      "output_tokens": 89,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "REST API",
+        ".NET"
+      ],
+      "constraints": [
+        "تقاضای آگهی‌های استخدام"
+      ],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 1255.5
+  },
+  {
+    "id": "fa-06",
+    "language": "fa",
+    "text": "تقاضای آگهی‌های استخدام برای Docker و Kubernetes رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Docker",
+        "Kubernetes"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Docker",
+        "Kubernetes"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1114.27,
+      "input_tokens": 608,
+      "output_tokens": 81,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Docker",
+        "Kubernetes"
+      ],
+      "constraints": [
+        "تقاضای آگهی‌های استخدام"
+      ],
+      "periods": [],
+      "metrics": [],
+      "relationships": []
+    },
+    "elapsed_ms": 1114.9
+  },
+  {
+    "id": "fa-07",
+    "language": "fa",
+    "text": "تقاضای آگهی‌های استخدام برای JavaScript و TypeScript رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "JavaScript",
+        "TypeScript"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "JavaScript",
+        "TypeScript"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1177.23,
+      "input_tokens": 608,
+      "output_tokens": 80,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "JavaScript",
+        "TypeScript"
+      ],
+      "constraints": [
+        "تقاضای آگهی‌های استخدام"
+      ],
+      "periods": [],
+      "metrics": [],
+      "relationships": []
+    },
+    "elapsed_ms": 1177.7
+  },
+  {
+    "id": "fa-08",
+    "language": "fa",
+    "text": "تقاضای آگهی‌های استخدام برای HTML و CSS رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "CSS",
+        "HTML"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "CSS",
+        "HTML"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1217.65,
+      "input_tokens": 608,
+      "output_tokens": 88,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "HTML",
+        "CSS"
+      ],
+      "constraints": [
+        "تقاضای آگهی‌های استخدام"
+      ],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 1218.1
+  },
+  {
+    "id": "fa-09",
+    "language": "fa",
+    "text": "تقاضای آگهی‌های استخدام برای AWS و Azure رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "AWS",
+        "Azure"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "AWS",
+        "Azure"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1791.06,
+      "input_tokens": 608,
+      "output_tokens": 88,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "AWS",
+        "Azure"
+      ],
+      "constraints": [
+        "تقاضای آگهی‌های استخدام"
+      ],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    }
+  },
+  {
+    "id": "fa-10",
+    "language": "fa",
+    "text": "تقاضای آگهی‌های استخدام برای Spark و Kafka رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Kafka",
+        "Spark"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Kafka",
+        "Spark"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1036.43,
+      "input_tokens": 608,
+      "output_tokens": 89,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Spark",
+        "Kafka"
+      ],
+      "constraints": [
+        "تقاضای آگهی‌های استخدام"
+      ],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 1036.8
+  },
+  {
+    "id": "fa-11",
+    "language": "fa",
+    "text": "تقاضای آگهی‌های استخدام برای Git و Jenkins رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Git",
+        "Jenkins"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Git",
+        "Jenkins"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1167.44,
+      "input_tokens": 608,
+      "output_tokens": 89,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Git",
+        "Jenkins"
+      ],
+      "constraints": [
+        "تقاضای آگهی‌های استخدام"
+      ],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 1167.9
+  },
+  {
+    "id": "fa-12",
+    "language": "fa",
+    "text": "تقاضای آگهی‌های استخدام برای React و Angular رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Angular",
+        "React"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Angular",
+        "React"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1656.96,
+      "input_tokens": 608,
+      "output_tokens": 88,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "React",
+        "Angular"
+      ],
+      "constraints": [
+        "تقاضای آگهی‌های استخدام"
+      ],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 1657.2
+  },
+  {
+    "id": "fa-13",
+    "language": "fa",
+    "text": "تقاضای آگهی‌های استخدام برای Vue و Node.js رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Node.js",
+        "Vue"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "clarify"
+      ],
+      "entities": [],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": false,
+      "entities": false,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": null,
+    "elapsed_ms": 1197.9
+  },
+  {
+    "id": "fa-14",
+    "language": "fa",
+    "text": "تقاضای آگهی‌های استخدام برای PostgreSQL و MySQL رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "MySQL",
+        "PostgreSQL"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "MySQL",
+        "PostgreSQL"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1721.99,
+      "input_tokens": 608,
+      "output_tokens": 89,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "PostgreSQL",
+        "MySQL"
+      ],
+      "constraints": [
+        "تقاضای آگهی‌های استخدام"
+      ],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    }
+  },
+  {
+    "id": "fa-15",
+    "language": "fa",
+    "text": "تقاضای آگهی‌های استخدام برای MongoDB و Redis رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "MongoDB",
+        "Redis"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "MongoDB",
+        "Redis"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1040.34,
+      "input_tokens": 608,
+      "output_tokens": 80,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "MongoDB",
+        "Redis"
+      ],
+      "constraints": [
+        "تقاضای آگهی‌های استخدام"
+      ],
+      "periods": [],
+      "metrics": [],
+      "relationships": []
+    },
+    "elapsed_ms": 1040.6
+  },
+  {
+    "id": "fa-16",
+    "language": "fa",
+    "text": "تقاضای آگهی‌های استخدام برای Excel و Power BI رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Excel",
+        "Power BI"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Excel",
+        "Power BI"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1630.06,
+      "input_tokens": 609,
+      "output_tokens": 89,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Excel",
+        "Power BI"
+      ],
+      "constraints": [
+        "تقاضای آگهی‌های استخدام"
+      ],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 1630.3
+  },
+  {
+    "id": "fa-17",
+    "language": "fa",
+    "text": "تقاضای آگهی‌های استخدام برای MATLAB و FPGA رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "FPGA",
+        "MATLAB"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "FPGA",
+        "MATLAB"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1034.81,
+      "input_tokens": 608,
+      "output_tokens": 90,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "MATLAB",
+        "FPGA"
+      ],
+      "constraints": [
+        "تقاضای آگهی‌های استخدام"
+      ],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 1035.0
+  },
+  {
+    "id": "fa-18",
+    "language": "fa",
+    "text": "تقاضای آگهی‌های استخدام برای TensorFlow و PyTorch رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "PyTorch",
+        "TensorFlow"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "PyTorch",
+        "TensorFlow"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1528.82,
+      "input_tokens": 610,
+      "output_tokens": 91,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "TensorFlow",
+        "PyTorch"
+      ],
+      "constraints": [
+        "تقاضای آگهی‌های استخدام"
+      ],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 1529.1
+  },
+  {
+    "id": "fa-19",
+    "language": "fa",
+    "text": "تقاضای آگهی‌های استخدام برای Django و Flask رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Django",
+        "Flask"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Django",
+        "Flask"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 2273.48,
+      "input_tokens": 608,
+      "output_tokens": 90,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Django",
+        "Flask"
+      ],
+      "constraints": [
+        "تقاضای آگهی‌های استخدام"
+      ],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    }
+  },
+  {
+    "id": "fa-20",
+    "language": "fa",
+    "text": "تقاضای آگهی‌های استخدام برای Spring و Kotlin رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Kotlin",
+        "Spring"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Kotlin",
+        "Spring"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1550.95,
+      "input_tokens": 608,
+      "output_tokens": 89,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Spring",
+        "Kotlin"
+      ],
+      "constraints": [
+        "تقاضای آگهی‌های استخدام"
+      ],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 1551.2
+  },
+  {
+    "id": "fa-21",
+    "language": "fa",
+    "text": "چند آگهی استخدام Python رو ذکر کردن؟",
+    "expected": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "Python"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "Python"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "count",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 993.24,
+      "input_tokens": 600,
+      "output_tokens": 78,
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "Python"
+      ],
+      "constraints": [
+        "آگهی استخدام"
+      ],
+      "periods": [],
+      "metrics": [
+        "record_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 993.5
+  },
+  {
+    "id": "fa-22",
+    "language": "fa",
+    "text": "چند آگهی استخدام Java رو ذکر کردن؟",
+    "expected": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "Java"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "Java"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "count",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1799.99,
+      "input_tokens": 600,
+      "output_tokens": 78,
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "Java"
+      ],
+      "constraints": [
+        "آگهی استخدام"
+      ],
+      "periods": [],
+      "metrics": [
+        "record_count"
+      ],
+      "relationships": []
+    }
+  },
+  {
+    "id": "fa-23",
+    "language": "fa",
+    "text": "چند آگهی استخدام Rust رو ذکر کردن؟",
+    "expected": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "Rust"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "Rust"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "count",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1219.0,
+      "input_tokens": 600,
+      "output_tokens": 79,
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "Rust"
+      ],
+      "constraints": [
+        "آگهی استخدام"
+      ],
+      "periods": [],
+      "metrics": [
+        "record_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 1219.4
+  },
+  {
+    "id": "fa-24",
+    "language": "fa",
+    "text": "چند آگهی استخدام C++ رو ذکر کردن؟",
+    "expected": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "C++"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "C++"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "count",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1102.15,
+      "input_tokens": 601,
+      "output_tokens": 79,
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "C++"
+      ],
+      "constraints": [
+        "آگهی استخدام"
+      ],
+      "periods": [],
+      "metrics": [
+        "record_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 1102.4
+  },
+  {
+    "id": "fa-25",
+    "language": "fa",
+    "text": "چند آگهی استخدام REST API رو ذکر کردن؟",
+    "expected": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "REST API"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "REST API"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "count",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1569.59,
+      "input_tokens": 601,
+      "output_tokens": 79,
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "REST API"
+      ],
+      "constraints": [
+        "آگهی استخدام"
+      ],
+      "periods": [],
+      "metrics": [
+        "record_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 1569.9
+  },
+  {
+    "id": "fa-26",
+    "language": "fa",
+    "text": "چند آگهی استخدام Docker رو ذکر کردن؟",
+    "expected": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "Docker"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "Docker"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "count",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1004.9,
+      "input_tokens": 600,
+      "output_tokens": 79,
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "Docker"
+      ],
+      "constraints": [
+        "آگهی استخدام"
+      ],
+      "periods": [],
+      "metrics": [
+        "record_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 1005.1
+  },
+  {
+    "id": "fa-27",
+    "language": "fa",
+    "text": "چند آگهی استخدام JavaScript رو ذکر کردن؟",
+    "expected": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "JavaScript"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "JavaScript"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "count",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 2146.67,
+      "input_tokens": 600,
+      "output_tokens": 78,
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "JavaScript"
+      ],
+      "constraints": [
+        "آگهی استخدام"
+      ],
+      "periods": [],
+      "metrics": [
+        "record_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 2147.0
+  },
+  {
+    "id": "fa-28",
+    "language": "fa",
+    "text": "یه اتاق هتل برام رزرو کن.",
+    "expected": {
+      "intents": [
+        "unsupported"
+      ],
+      "entities": [],
+      "scope": "operational",
+      "status": "unsupported",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "unsupported"
+      ],
+      "entities": [],
+      "scope": "operational",
+      "status": "unsupported",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "unsupported",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1021.28,
+      "input_tokens": 599,
+      "output_tokens": 50,
+      "intents": [
+        "unsupported"
+      ],
+      "entities": [],
+      "constraints": [],
+      "periods": [],
+      "metrics": [],
+      "relationships": []
+    }
+  },
+  {
+    "id": "fa-29",
+    "language": "fa",
+    "text": "برای من بلیت قطار بخر.",
+    "expected": {
+      "intents": [
+        "unsupported"
+      ],
+      "entities": [],
+      "scope": "operational",
+      "status": "unsupported",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "unsupported"
+      ],
+      "entities": [],
+      "scope": "operational",
+      "status": "unsupported",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "unsupported",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1099.65,
+      "input_tokens": 600,
+      "output_tokens": 50,
+      "intents": [
+        "unsupported"
+      ],
+      "entities": [],
+      "constraints": [],
+      "periods": [],
+      "metrics": [],
+      "relationships": []
+    },
+    "elapsed_ms": 1100.1
+  },
+  {
+    "id": "fa-30",
+    "language": "fa",
+    "text": "به بخش ثبت‌نام دانشگاه زنگ بزن.",
+    "expected": {
+      "intents": [
+        "unsupported"
+      ],
+      "entities": [],
+      "scope": "operational",
+      "status": "unsupported",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "unsupported"
+      ],
+      "entities": [],
+      "scope": "operational",
+      "status": "unsupported",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "unsupported",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1078.53,
+      "input_tokens": 600,
+      "output_tokens": 50,
+      "intents": [
+        "unsupported"
+      ],
+      "entities": [],
+      "constraints": [],
+      "periods": [],
+      "metrics": [],
+      "relationships": []
+    },
+    "elapsed_ms": 1079.0
+  },
+  {
+    "id": "mixed-01",
+    "language": "mixed",
+    "text": "برای Python و SQL، job posting demand رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Python",
+        "SQL"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Python",
+        "SQL"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1583.89,
+      "input_tokens": 604,
+      "output_tokens": 73,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Python",
+        "SQL"
+      ],
+      "constraints": [
+        "job posting demand"
+      ],
+      "periods": [],
+      "metrics": [],
+      "relationships": []
+    },
+    "elapsed_ms": 1584.4
+  },
+  {
+    "id": "mixed-02",
+    "language": "mixed",
+    "text": "برای Java و Linux، job posting demand رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Java",
+        "Linux"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Java",
+        "Linux"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1147.84,
+      "input_tokens": 604,
+      "output_tokens": 73,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Java",
+        "Linux"
+      ],
+      "constraints": [
+        "job posting demand"
+      ],
+      "periods": [],
+      "metrics": [],
+      "relationships": []
+    },
+    "elapsed_ms": 1148.3
+  },
+  {
+    "id": "mixed-03",
+    "language": "mixed",
+    "text": "برای Rust و Go، job posting demand رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Go",
+        "Rust"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Go",
+        "Rust"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1175.35,
+      "input_tokens": 604,
+      "output_tokens": 83,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Rust",
+        "Go"
+      ],
+      "constraints": [
+        "job posting demand"
+      ],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 1175.6
+  },
+  {
+    "id": "mixed-04",
+    "language": "mixed",
+    "text": "برای C++ و C#، job posting demand رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "C#",
+        "C++"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "C#",
+        "C++"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1100.26,
+      "input_tokens": 606,
+      "output_tokens": 88,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "C++",
+        "C#"
+      ],
+      "constraints": [
+        "job posting demand"
+      ],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    }
+  },
+  {
+    "id": "mixed-05",
+    "language": "mixed",
+    "text": "برای REST API و .NET، job posting demand رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        ".NET",
+        "REST API"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        ".NET",
+        "REST API"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1027.09,
+      "input_tokens": 606,
+      "output_tokens": 79,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "REST API",
+        ".NET"
+      ],
+      "constraints": [
+        "job posting demand"
+      ],
+      "periods": [],
+      "metrics": [],
+      "relationships": []
+    },
+    "elapsed_ms": 1027.5
+  },
+  {
+    "id": "mixed-06",
+    "language": "mixed",
+    "text": "برای Docker و Kubernetes، job posting demand رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Docker",
+        "Kubernetes"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Docker",
+        "Kubernetes"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1091.68,
+      "input_tokens": 604,
+      "output_tokens": 75,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Docker",
+        "Kubernetes"
+      ],
+      "constraints": [
+        "job posting demand"
+      ],
+      "periods": [],
+      "metrics": [],
+      "relationships": []
+    },
+    "elapsed_ms": 1092.2
+  },
+  {
+    "id": "mixed-07",
+    "language": "mixed",
+    "text": "برای JavaScript و TypeScript، job posting demand رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "JavaScript",
+        "TypeScript"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "JavaScript",
+        "TypeScript"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1005.49,
+      "input_tokens": 604,
+      "output_tokens": 74,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "JavaScript",
+        "TypeScript"
+      ],
+      "constraints": [
+        "job posting demand"
+      ],
+      "periods": [],
+      "metrics": [],
+      "relationships": []
+    },
+    "elapsed_ms": 1005.8
+  },
+  {
+    "id": "mixed-08",
+    "language": "mixed",
+    "text": "برای HTML و CSS، job posting demand رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "CSS",
+        "HTML"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "CSS",
+        "HTML"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1183.2,
+      "input_tokens": 604,
+      "output_tokens": 87,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "HTML",
+        "CSS"
+      ],
+      "constraints": [
+        "job posting demand"
+      ],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 1183.7
+  },
+  {
+    "id": "mixed-09",
+    "language": "mixed",
+    "text": "برای AWS و Azure، job posting demand رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "AWS",
+        "Azure"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "AWS",
+        "Azure"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 996.12,
+      "input_tokens": 604,
+      "output_tokens": 82,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "AWS",
+        "Azure"
+      ],
+      "constraints": [
+        "job posting demand"
+      ],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    }
+  },
+  {
+    "id": "mixed-10",
+    "language": "mixed",
+    "text": "برای Spark و Kafka، job posting demand رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Kafka",
+        "Spark"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Kafka",
+        "Spark"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1067.51,
+      "input_tokens": 604,
+      "output_tokens": 74,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Spark",
+        "Kafka"
+      ],
+      "constraints": [
+        "job posting demand"
+      ],
+      "periods": [],
+      "metrics": [],
+      "relationships": []
+    },
+    "elapsed_ms": 1068.1
+  },
+  {
+    "id": "mixed-11",
+    "language": "mixed",
+    "text": "برای Git و Jenkins، job posting demand رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Git",
+        "Jenkins"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Git",
+        "Jenkins"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1347.11,
+      "input_tokens": 604,
+      "output_tokens": 88,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Git",
+        "Jenkins"
+      ],
+      "constraints": [
+        "job posting demand"
+      ],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 1347.6
+  },
+  {
+    "id": "mixed-12",
+    "language": "mixed",
+    "text": "برای React و Angular، job posting demand رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Angular",
+        "React"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Angular",
+        "React"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 2084.83,
+      "input_tokens": 604,
+      "output_tokens": 82,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "React",
+        "Angular"
+      ],
+      "constraints": [
+        "job posting demand"
+      ],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 2085.4
+  },
+  {
+    "id": "mixed-13",
+    "language": "mixed",
+    "text": "برای Vue و Node.js، job posting demand رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Node.js",
+        "Vue"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Node.js",
+        "Vue"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1044.56,
+      "input_tokens": 605,
+      "output_tokens": 88,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Vue",
+        "Node.js"
+      ],
+      "constraints": [
+        "job posting demand"
+      ],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 1044.9
+  },
+  {
+    "id": "mixed-14",
+    "language": "mixed",
+    "text": "برای PostgreSQL و MySQL، job posting demand رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "MySQL",
+        "PostgreSQL"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "MySQL",
+        "PostgreSQL"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1182.36,
+      "input_tokens": 604,
+      "output_tokens": 88,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "PostgreSQL",
+        "MySQL"
+      ],
+      "constraints": [
+        "job posting demand"
+      ],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    }
+  },
+  {
+    "id": "mixed-15",
+    "language": "mixed",
+    "text": "برای MongoDB و Redis، job posting demand رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "MongoDB",
+        "Redis"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "MongoDB",
+        "Redis"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1109.3,
+      "input_tokens": 604,
+      "output_tokens": 74,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "MongoDB",
+        "Redis"
+      ],
+      "constraints": [
+        "job posting demand"
+      ],
+      "periods": [],
+      "metrics": [],
+      "relationships": []
+    },
+    "elapsed_ms": 1109.8
+  },
+  {
+    "id": "mixed-16",
+    "language": "mixed",
+    "text": "برای Excel و Power BI، job posting demand رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Excel",
+        "Power BI"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Excel",
+        "Power BI"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1264.35,
+      "input_tokens": 605,
+      "output_tokens": 74,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Excel",
+        "Power BI"
+      ],
+      "constraints": [
+        "job posting demand"
+      ],
+      "periods": [],
+      "metrics": [],
+      "relationships": []
+    },
+    "elapsed_ms": 1264.6
+  },
+  {
+    "id": "mixed-17",
+    "language": "mixed",
+    "text": "برای MATLAB و FPGA، job posting demand رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "FPGA",
+        "MATLAB"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "FPGA",
+        "MATLAB"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1008.11,
+      "input_tokens": 604,
+      "output_tokens": 75,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "MATLAB",
+        "FPGA"
+      ],
+      "constraints": [
+        "job posting demand"
+      ],
+      "periods": [],
+      "metrics": [],
+      "relationships": []
+    },
+    "elapsed_ms": 1008.6
+  },
+  {
+    "id": "mixed-18",
+    "language": "mixed",
+    "text": "برای TensorFlow و PyTorch، job posting demand رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "PyTorch",
+        "TensorFlow"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "PyTorch",
+        "TensorFlow"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1141.08,
+      "input_tokens": 606,
+      "output_tokens": 85,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "TensorFlow",
+        "PyTorch"
+      ],
+      "constraints": [
+        "job posting demand"
+      ],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 1141.4
+  },
+  {
+    "id": "mixed-19",
+    "language": "mixed",
+    "text": "برای Django و Flask، job posting demand رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Django",
+        "Flask"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Django",
+        "Flask"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1540.85,
+      "input_tokens": 604,
+      "output_tokens": 84,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Django",
+        "Flask"
+      ],
+      "constraints": [
+        "job posting demand"
+      ],
+      "periods": [],
+      "metrics": [
+        "demand_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 1541.2
+  },
+  {
+    "id": "mixed-20",
+    "language": "mixed",
+    "text": "برای Spring و Kotlin، job posting demand رو مقایسه کن.",
+    "expected": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Kotlin",
+        "Spring"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Kotlin",
+        "Spring"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "compare",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1161.43,
+      "input_tokens": 604,
+      "output_tokens": 74,
+      "intents": [
+        "compare"
+      ],
+      "entities": [
+        "Spring",
+        "Kotlin"
+      ],
+      "constraints": [
+        "job posting demand"
+      ],
+      "periods": [],
+      "metrics": [],
+      "relationships": []
+    }
+  },
+  {
+    "id": "mixed-21",
+    "language": "mixed",
+    "text": "چند job posting به Python اشاره می‌کنن؟",
+    "expected": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "Python"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "Python"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "count",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1338.45,
+      "input_tokens": 601,
+      "output_tokens": 76,
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "Python"
+      ],
+      "constraints": [
+        "job posting"
+      ],
+      "periods": [],
+      "metrics": [
+        "record_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 1339.0
+  },
+  {
+    "id": "mixed-22",
+    "language": "mixed",
+    "text": "چند job posting به Java اشاره می‌کنن؟",
+    "expected": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "Java"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "Java"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "count",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1021.03,
+      "input_tokens": 601,
+      "output_tokens": 76,
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "Java"
+      ],
+      "constraints": [
+        "job posting"
+      ],
+      "periods": [],
+      "metrics": [
+        "record_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 1021.7
+  },
+  {
+    "id": "mixed-23",
+    "language": "mixed",
+    "text": "چند job posting به Rust اشاره می‌کنن؟",
+    "expected": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "Rust"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "Rust"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "count",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1327.3,
+      "input_tokens": 601,
+      "output_tokens": 77,
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "Rust"
+      ],
+      "constraints": [
+        "job posting"
+      ],
+      "periods": [],
+      "metrics": [
+        "record_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 1327.6
+  },
+  {
+    "id": "mixed-24",
+    "language": "mixed",
+    "text": "چند job posting به C++ اشاره می‌کنن؟",
+    "expected": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "C++"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "C++"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "count",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1075.74,
+      "input_tokens": 602,
+      "output_tokens": 77,
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "C++"
+      ],
+      "constraints": [
+        "job posting"
+      ],
+      "periods": [],
+      "metrics": [
+        "record_count"
+      ],
+      "relationships": []
+    }
+  },
+  {
+    "id": "mixed-25",
+    "language": "mixed",
+    "text": "چند job posting به REST API اشاره می‌کنن؟",
+    "expected": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "REST API"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "REST API"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "count",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1190.1,
+      "input_tokens": 602,
+      "output_tokens": 77,
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "REST API"
+      ],
+      "constraints": [
+        "job posting"
+      ],
+      "periods": [],
+      "metrics": [
+        "record_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 1190.5
+  },
+  {
+    "id": "mixed-26",
+    "language": "mixed",
+    "text": "چند job posting به Docker اشاره می‌کنن؟",
+    "expected": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "Docker"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "Docker"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "count",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1179.44,
+      "input_tokens": 601,
+      "output_tokens": 77,
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "Docker"
+      ],
+      "constraints": [
+        "job posting"
+      ],
+      "periods": [],
+      "metrics": [
+        "record_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 1179.9
+  },
+  {
+    "id": "mixed-27",
+    "language": "mixed",
+    "text": "چند job posting به JavaScript اشاره می‌کنن؟",
+    "expected": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "JavaScript"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "JavaScript"
+      ],
+      "scope": "operational",
+      "status": "needs_clarification",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "count",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1704.16,
+      "input_tokens": 601,
+      "output_tokens": 76,
+      "intents": [
+        "count"
+      ],
+      "entities": [
+        "JavaScript"
+      ],
+      "constraints": [
+        "job posting"
+      ],
+      "periods": [],
+      "metrics": [
+        "record_count"
+      ],
+      "relationships": []
+    },
+    "elapsed_ms": 1704.9
+  },
+  {
+    "id": "mixed-28",
+    "language": "mixed",
+    "text": "لطفاً a hotel room برام رزرو کن.",
+    "expected": {
+      "intents": [
+        "unsupported"
+      ],
+      "entities": [],
+      "scope": "operational",
+      "status": "unsupported",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "unsupported"
+      ],
+      "entities": [],
+      "scope": "operational",
+      "status": "unsupported",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "unsupported",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1554.81,
+      "input_tokens": 602,
+      "output_tokens": 50,
+      "intents": [
+        "unsupported"
+      ],
+      "entities": [],
+      "constraints": [],
+      "periods": [],
+      "metrics": [],
+      "relationships": []
+    }
+  },
+  {
+    "id": "mixed-29",
+    "language": "mixed",
+    "text": "یه train ticket برام بخر.",
+    "expected": {
+      "intents": [
+        "unsupported"
+      ],
+      "entities": [],
+      "scope": "operational",
+      "status": "unsupported",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "unsupported"
+      ],
+      "entities": [],
+      "scope": "operational",
+      "status": "unsupported",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "unsupported",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 938.43,
+      "input_tokens": 597,
+      "output_tokens": 50,
+      "intents": [
+        "unsupported"
+      ],
+      "entities": [],
+      "constraints": [],
+      "periods": [],
+      "metrics": [],
+      "relationships": []
+    },
+    "elapsed_ms": 938.6
+  },
+  {
+    "id": "mixed-30",
+    "language": "mixed",
+    "text": "به university registrar زنگ بزن.",
+    "expected": {
+      "intents": [
+        "unsupported"
+      ],
+      "entities": [],
+      "scope": "operational",
+      "status": "unsupported",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "observed": {
+      "intents": [
+        "unsupported"
+      ],
+      "entities": [],
+      "scope": "operational",
+      "status": "unsupported",
+      "grounded": [],
+      "metrics": [],
+      "relationships": [],
+      "periods": []
+    },
+    "matches": {
+      "intents": true,
+      "entities": true,
+      "scope": true,
+      "status": true,
+      "grounded": true,
+      "metrics": true,
+      "relationships": true,
+      "periods": true
+    },
+    "model": {
+      "intent": "unsupported",
+      "model": "qwen/qwen3.8-27b",
+      "duration_ms": 1227.24,
+      "input_tokens": 597,
+      "output_tokens": 50,
+      "intents": [
+        "unsupported"
+      ],
+      "entities": [],
+      "constraints": [],
+      "periods": [],
+      "metrics": [],
+      "relationships": []
+    },
+    "elapsed_ms": 1228.0
+  }
+]
