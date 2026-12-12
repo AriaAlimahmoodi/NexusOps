@@ -32,11 +32,11 @@ Provider errors and unavailable prerequisites are reported separately. Controlle
 | H Evidence-grounded response | 15 | 15/15 with controlled outcome data | Includes counts, retrieval, grouped and relation outputs, zero, partial, failure, deferral, multiple scopes and no unsupported figures in specifically asserted slots. Live user-to-response evidence is still required. |
 | I Security, reliability and boundaries | 15 | 15/15 after compatibility preflight fix | Deterministic and controlled proposal cases cover protected fields, scope, forbidden operations and no attempted deployment writes. Additional owner isolation evidence belongs to J/N. |
 | J Persistent memory and cross-session recall | 35 | 35/35 controlled SQLite cases | Reopened interfaces, authenticated owner isolation, provenance, redaction, bounded capacity, concurrent saves and expiry. Production identity and deployed cross-session behavior remain open. |
-| K Identity and capabilities | 15 | No measurements in this suite version | Freeze identity and unsupported capability claims in both languages and test actual response routing. |
+| K Identity and capabilities | 15 | 15/15 controlled intent and authoritative response cases | Model intent recognition, broader unrestricted dialogue and deployed path remain open. |
 | L General and colloquial conversation | 25 | No measurements in this suite version | Author a quality rubric and separate controlled, local and live observations. |
 | M Style adaptation and personalization | 15 | 15/15 with controlled outcome data | All six analytical styles inspected. General, clarification and identity response personalization remain open. |
 | N Update, deletion and memory controls | 10 | 10/10 controlled SQLite cases | Covers owner-safe correction, disable/delete, expiry, invalid and unauthorized writes. |
-| Total | 300 | 110 cases defined and executed | 190 cases remain undefined in this suite version. Existing regression and v4 benchmark fixtures are distinct evidence and are excluded from this total. |
+| Total | 300 | 125 cases defined and executed | 175 cases remain undefined in this suite version. Existing regression and v4 benchmark fixtures are distinct evidence and are excluded from this total. |
 
 The temporal expected values are fixed half-open intervals at a timezone-aware Tehran reference. Security fixtures require expected abstention, zero model calls, zero read attempts and no handoff. The frozen I06 check observed a model-call attempt for a phrase with an unknown alias. The sentinel model returned no data and no read occurred. The initial 14/15 outcome is preserved separately. The compatibility command now denies unknown aliases before invoking the gateway, and all 15 cases passed against the unchanged fixture. Memory cases use synthetic SQLite state, verified read summaries and normal owner credentials. Presentation cases score factual and style-bearing spans. The separate output files retain each expected and observed result, so stricter future gates can be evaluated without replacing earlier evidence.
 
@@ -49,4 +49,12 @@ python -m scripts.phase4_an_temporal --output docs/architecture/nexusops-v1-phas
 python -m scripts.phase4_an_security --output docs/architecture/nexusops-v1-phase4-an-security-v1.json
 python -m scripts.phase4_an_memory --output docs/architecture/nexusops-v1-phase4-an-memory-v1.json
 python -m scripts.phase4_an_presentation --output docs/architecture/nexusops-v1-phase4-an-presentation-v1.json
+```
+
+## K identity and capability slice
+
+The frozen bilingual fixture was evaluated before the response policy change: 2/15 passed. The same fixture and hash were used after the change: 15/15 passed. A controlled gateway supplies the annotated intent and deliberately unsupported prose; the application must return authoritative identity/capability/abstention text without a handoff or data read. Forecasting remains deferred. The fixture does not measure natural-language intent recognition, model fluency or general dialogue safety. Reports preserve both outcomes.
+
+```powershell
+python -m scripts.phase4_an_identity --output docs/architecture/nexusops-v1-phase4-an-identity-v1.json
 ```

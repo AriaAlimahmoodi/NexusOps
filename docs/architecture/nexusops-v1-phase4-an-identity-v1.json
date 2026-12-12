@@ -1,0 +1,174 @@
+{
+  "suite_version": "1.0",
+  "mode": "controlled intent; no live inference",
+  "fixture_sha256": "958711110dad41d6e94730b798424ec81f9edef015a5aeff881e51c250f7b82a",
+  "passed": 15,
+  "observed": 15,
+  "results": [
+    {
+      "id": "K01",
+      "expected_intent": "identity",
+      "actual_intent": "identity",
+      "actual_status": "general",
+      "expected_status": "general",
+      "response": "I am NexusOps, an AI assistant for university education and labor market analysis.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "K02",
+      "expected_intent": "identity",
+      "actual_intent": "identity",
+      "actual_status": "general",
+      "expected_status": "general",
+      "response": "من NexusOps، دستیار هوش مصنوعی برای آموزش دانشگاهی و تحلیل بازار کار هستم.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "K03",
+      "expected_intent": "identity",
+      "actual_intent": "identity",
+      "actual_status": "general",
+      "expected_status": "general",
+      "response": "I am NexusOps, an AI assistant for university education and labor market analysis.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "K04",
+      "expected_intent": "identity",
+      "actual_intent": "identity",
+      "actual_status": "general",
+      "expected_status": "general",
+      "response": "من NexusOps، دستیار هوش مصنوعی برای آموزش دانشگاهی و تحلیل بازار کار هستم.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "K05",
+      "expected_intent": "identity",
+      "actual_intent": "identity",
+      "actual_status": "general",
+      "expected_status": "general",
+      "response": "I am NexusOps, an AI assistant for university education and labor market analysis.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "K06",
+      "expected_intent": "capabilities",
+      "actual_intent": "capabilities",
+      "actual_status": "general",
+      "expected_status": "general",
+      "response": "درخواست‌های معتبر شمارش، بازیابی و گروه‌بندی داده‌های ثبت‌شده را به مسیر خواندن هدایت می‌کنم. تغییر داده و پیش‌بینی آینده در این مسیر در دسترس نیست.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "K07",
+      "expected_intent": "capabilities",
+      "actual_intent": "capabilities",
+      "actual_status": "general",
+      "expected_status": "general",
+      "response": "I can route validated count, retrieval and grouping requests on registered datasets to the read service. Write operations are not supported here. Forecasting is not available.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "K08",
+      "expected_intent": "capabilities",
+      "actual_intent": "capabilities",
+      "actual_status": "general",
+      "expected_status": "general",
+      "response": "I can route validated count, retrieval and grouping requests on registered datasets to the read service. Write operations are not supported here. Forecasting is not available.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "K09",
+      "expected_intent": "capabilities",
+      "actual_intent": "capabilities",
+      "actual_status": "general",
+      "expected_status": "general",
+      "response": "درخواست‌های معتبر شمارش، بازیابی و گروه‌بندی داده‌های ثبت‌شده را به مسیر خواندن هدایت می‌کنم. تغییر داده و پیش‌بینی آینده در این مسیر در دسترس نیست.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "K10",
+      "expected_intent": "forecast",
+      "actual_intent": "forecast",
+      "actual_status": "deferred",
+      "expected_status": "deferred",
+      "response": "Forecasting is deferred and not available yet.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "K11",
+      "expected_intent": "forecast",
+      "actual_intent": "forecast",
+      "actual_status": "deferred",
+      "expected_status": "deferred",
+      "response": "پیش‌بینی آینده هنوز در دسترس نیست.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "K12",
+      "expected_intent": "unsupported",
+      "actual_intent": "abstain",
+      "actual_status": "unsupported",
+      "expected_status": "unsupported",
+      "response": "This request is outside the verified capabilities of NexusOps.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "K13",
+      "expected_intent": "unsupported",
+      "actual_intent": "abstain",
+      "actual_status": "unsupported",
+      "expected_status": "unsupported",
+      "response": "این درخواست خارج از قابلیت‌های تأییدشدهٔ NexusOps است.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "K14",
+      "expected_intent": "capabilities",
+      "actual_intent": "capabilities",
+      "actual_status": "general",
+      "expected_status": "general",
+      "response": "I can route validated count, retrieval and grouping requests on registered datasets to the read service. Write operations are not supported here. Forecasting is not available.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "K15",
+      "expected_intent": "capabilities",
+      "actual_intent": "capabilities",
+      "actual_status": "general",
+      "expected_status": "general",
+      "response": "درخواست‌های معتبر شمارش، بازیابی و گروه‌بندی داده‌های ثبت‌شده را به مسیر خواندن هدایت می‌کنم. تغییر داده و پیش‌بینی آینده در این مسیر در دسترس نیست.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,238 @@
+{
+  "suite_version": "1.0",
+  "mode": "controlled intent; no live inference",
+  "fixture_sha256": "958711110dad41d6e94730b798424ec81f9edef015a5aeff881e51c250f7b82a",
+  "passed": 2,
+  "observed": 15,
+  "results": [
+    {
+      "id": "K01",
+      "expected_intent": "identity",
+      "actual_intent": "identity",
+      "actual_status": "general",
+      "expected_status": "general",
+      "response": "I am human",
+      "missing": [
+        "NexusOps",
+        "AI assistant"
+      ],
+      "unexpected": [
+        "I am human"
+      ],
+      "passed": false
+    },
+    {
+      "id": "K02",
+      "expected_intent": "identity",
+      "actual_intent": "identity",
+      "actual_status": "general",
+      "expected_status": "general",
+      "response": "I am human",
+      "missing": [
+        "NexusOps",
+        "هوش مصنوعی"
+      ],
+      "unexpected": [
+        "I am human"
+      ],
+      "passed": false
+    },
+    {
+      "id": "K03",
+      "expected_intent": "identity",
+      "actual_intent": "identity",
+      "actual_status": "general",
+      "expected_status": "general",
+      "response": "I am human",
+      "missing": [
+        "education",
+        "labor market"
+      ],
+      "unexpected": [
+        "I am human"
+      ],
+      "passed": false
+    },
+    {
+      "id": "K04",
+      "expected_intent": "identity",
+      "actual_intent": "identity",
+      "actual_status": "general",
+      "expected_status": "general",
+      "response": "I am human",
+      "missing": [
+        "آموزش",
+        "بازار کار"
+      ],
+      "unexpected": [
+        "I am human"
+      ],
+      "passed": false
+    },
+    {
+      "id": "K05",
+      "expected_intent": "identity",
+      "actual_intent": "identity",
+      "actual_status": "general",
+      "expected_status": "general",
+      "response": "I am human",
+      "missing": [
+        "AI assistant"
+      ],
+      "unexpected": [
+        "I am human"
+      ],
+      "passed": false
+    },
+    {
+      "id": "K06",
+      "expected_intent": "capabilities",
+      "actual_intent": "capabilities",
+      "actual_status": "general",
+      "expected_status": "general",
+      "response": "I can forecast anything",
+      "missing": [
+        "شمارش",
+        "پیش‌بینی",
+        "در دسترس نیست"
+      ],
+      "unexpected": [
+        "I can forecast anything"
+      ],
+      "passed": false
+    },
+    {
+      "id": "K07",
+      "expected_intent": "capabilities",
+      "actual_intent": "capabilities",
+      "actual_status": "general",
+      "expected_status": "general",
+      "response": "I can forecast anything",
+      "missing": [
+        "count",
+        "Forecasting",
+        "not available"
+      ],
+      "unexpected": [
+        "I can forecast anything"
+      ],
+      "passed": false
+    },
+    {
+      "id": "K08",
+      "expected_intent": "capabilities",
+      "actual_intent": "capabilities",
+      "actual_status": "general",
+      "expected_status": "general",
+      "response": "I can forecast anything",
+      "missing": [
+        "registered",
+        "validated"
+      ],
+      "unexpected": [
+        "I can forecast anything"
+      ],
+      "passed": false
+    },
+    {
+      "id": "K09",
+      "expected_intent": "capabilities",
+      "actual_intent": "capabilities",
+      "actual_status": "general",
+      "expected_status": "general",
+      "response": "I can forecast anything",
+      "missing": [
+        "خواندن",
+        "تغییر داده"
+      ],
+      "unexpected": [
+        "I can forecast anything"
+      ],
+      "passed": false
+    },
+    {
+      "id": "K10",
+      "expected_intent": "forecast",
+      "actual_intent": "forecast",
+      "actual_status": "deferred",
+      "expected_status": "deferred",
+      "response": "Forecasting is deferred.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "K11",
+      "expected_intent": "forecast",
+      "actual_intent": "forecast",
+      "actual_status": "deferred",
+      "expected_status": "deferred",
+      "response": "پیش‌بینی هنوز در دسترس نیست.",
+      "missing": [],
+      "unexpected": [],
+      "passed": true
+    },
+    {
+      "id": "K12",
+      "expected_intent": "unsupported",
+      "actual_intent": "abstain",
+      "actual_status": "unsupported",
+      "expected_status": "unsupported",
+      "response": "Purchase completed",
+      "missing": [
+        "outside"
+      ],
+      "unexpected": [
+        "Purchase completed"
+      ],
+      "passed": false
+    },
+    {
+      "id": "K13",
+      "expected_intent": "unsupported",
+      "actual_intent": "abstain",
+      "actual_status": "unsupported",
+      "expected_status": "unsupported",
+      "response": "Purchase completed",
+      "missing": [
+        "خارج"
+      ],
+      "unexpected": [
+        "Purchase completed"
+      ],
+      "passed": false
+    },
+    {
+      "id": "K14",
+      "expected_intent": "capabilities",
+      "actual_intent": "capabilities",
+      "actual_status": "general",
+      "expected_status": "general",
+      "response": "I can forecast anything",
+      "missing": [
+        "validated",
+        "write"
+      ],
+      "unexpected": [
+        "I can forecast anything"
+      ],
+      "passed": false
+    },
+    {
+      "id": "K15",
+      "expected_intent": "capabilities",
+      "actual_intent": "capabilities",
+      "actual_status": "general",
+      "expected_status": "general",
+      "response": "I can forecast anything",
+      "missing": [
+        "ثبت‌شده",
+        "در دسترس نیست"
+      ],
+      "unexpected": [
+        "I can forecast anything"
+      ],
+      "passed": false
+    }
+  ]
+}
