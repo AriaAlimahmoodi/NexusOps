@@ -11,6 +11,7 @@ import re
 import threading
 import tempfile
 from collections.abc import Iterator
+from contextlib import ExitStack
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -19,6 +20,7 @@ from tools.temporary_storage import TemporaryBytes
 from tools.adapters.api_adapter import APISourceAdapter
 from tools.adapters.base import (
     RawRecord,
+    MAX_SOURCE_BYTES,
     MAX_JSON_NESTING,
     MAX_RECORD_BYTES,
     SourceAdapter,
@@ -86,6 +88,33 @@ def _record_shape(record: RawRecord, *, max_depth: int, max_bytes: int) -> None:
         raise ValueError(f"Source record exceeds the {max_bytes}-byte record-size limit.")
 
 
+def _file_parser_source(format_name: str, source: SourceSpec, path: Path,
+                        processed: int, fingerprint: str) -> SourceSpec:
+    detected = _detect_file_format(path)
+    accepted = {
+        "csv": {"csv"},
+        "json": {"json", "jsonl", "json_array"},
+        "xlsx": {"xlsx"},
+        "pdf": {"pdf"},
+    }
+    if format_name not in accepted:
+        raise ValueError("File acquisition requires a registered file format.")
+    if detected not in accepted[format_name]:
+        raise ValueError(f"Declared format '{format_name}' does not match detected content '{detected}'.")
+    receipt = source.receipt
+    receipt.declared_format = format_name
+    receipt.detected_format = detected
+    receipt.bytes_processed = processed
+    receipt.sha256 = fingerprint
+    return SourceSpec(
+        str(path), options=source.options, source_id=source.source_id,
+        source_kind=source.source_kind, source_name=source.source_name,
+        trust_policy=source.trust_policy, allowed_hosts=source.allowed_hosts,
+        max_bytes=source.max_bytes, receipt=receipt,
+    )
+
+
+
 def _snapshot_file(format_name: str, source: SourceSpec, directory: str, budget: TemporaryBytes) -> SourceSpec:
     path = Path(source.uri)
     if not path.is_file():
@@ -104,28 +133,111 @@ def _snapshot_file(format_name: str, source: SourceSpec, directory: str, budget:
                 raise ValueError(f"Source file exceeds the configured {source.max_bytes}-byte limit.")
             digest.update(block)
             budget.write(frozen, block)
-    detected = _detect_file_format(snapshot)
-    accepted = {
-        "csv": {"csv"},
-        "json": {"json", "jsonl", "json_array"},
-        "xlsx": {"xlsx"},
-        "pdf": {"pdf"},
-    }
-    if format_name not in accepted:
-        raise ValueError("File acquisition requires a registered file format.")
-    if detected not in accepted[format_name]:
-        raise ValueError(f"Declared format '{format_name}' does not match detected content '{detected}'.")
-    receipt = source.receipt
-    receipt.declared_format = format_name
-    receipt.detected_format = detected
-    receipt.bytes_processed = processed
-    receipt.sha256 = digest.hexdigest()
-    return SourceSpec(
-        str(snapshot), options=source.options, source_id=source.source_id,
-        source_kind=source.source_kind, source_name=source.source_name,
-        trust_policy=source.trust_policy, allowed_hosts=source.allowed_hosts,
-        max_bytes=source.max_bytes, receipt=receipt,
-    )
+    return _file_parser_source(format_name, source, snapshot, processed, digest.hexdigest())
+
+
+class FinalizedUpload:
+    """Own a private, budgeted upload from write through parser consumption.
+
+    Only server code creates this artifact. No path or trust flag is provided
+    by an HTTP client. A regular SourceSpec always takes the snapshot path.
+    """
+
+    def __init__(self, format_name: str, *, max_bytes: int = MAX_SOURCE_BYTES):
+        if format_name not in _FILE_FORMATS:
+            raise ValueError("Unsupported upload format.")
+        if type(max_bytes) is not int or not 1 <= max_bytes <= MAX_SOURCE_BYTES:
+            raise ValueError("Invalid upload byte limit.")
+        self.format_name = format_name
+        self.max_bytes = max_bytes
+        self._stack = ExitStack()
+        self._budget = TemporaryBytes()
+        self._digest = hashlib.sha256()
+        self._size = 0
+        self._source = None
+        self._active = False
+        self._entered = False
+        self._failed = False
+
+    def __enter__(self):
+        if self._entered:
+            raise RuntimeError("Upload cannot be reused.")
+        self._entered = True
+        try:
+            self._stack.enter_context(self._budget)
+            directory = self._stack.enter_context(
+                tempfile.TemporaryDirectory(prefix="nexusops-owned-upload-")
+            )
+            self._path = Path(directory) / ("source." + self.format_name)
+            self._writer = self._stack.enter_context(self._path.open("xb"))
+            self._active = True
+            return self
+        except BaseException:
+            self._stack.close()
+            raise
+
+    def write(self, block: bytes) -> None:
+        if not self._active or self._source is not None or self._failed:
+            raise RuntimeError("Upload is not writable.")
+        try:
+            if self._size + len(block) > self.max_bytes:
+                raise ValueError("Source file exceeds the configured byte limit.")
+            self._budget.write(self._writer, block)
+            self._digest.update(block)
+            self._size += len(block)
+        except BaseException:
+            self._failed = True
+            raise
+
+    def finalize(self, *, options=None, source_name=None) -> SourceSpec:
+        if not self._active or self._source is not None or self._failed:
+            raise RuntimeError("Upload cannot be finalized.")
+        self._writer.close()
+        if options is None and self.format_name == "json":
+            with self._path.open("rb") as probe:
+                leading = probe.read(8192).decode("utf-8-sig", errors="replace").lstrip()
+            options = {"mode": "array" if leading.startswith("[") else "jsonl"}
+        self._source = SourceSpec(
+            str(self._path), options=options or {}, source_name=source_name,
+            max_bytes=self.max_bytes,
+        )
+        return self._source
+
+    @property
+    def fingerprint(self) -> str:
+        if self._source is None:
+            raise RuntimeError("Upload is not finalized.")
+        return self._digest.hexdigest()
+
+    def _verify(self, source: SourceSpec, format_name: str) -> None:
+        if (not self._active or self._source is not source or
+                format_name != self.format_name):
+            raise ValueError("Source is not an active finalized upload.")
+        # The server-owned directory has no user-controlled path or writer.
+        # Recheck the content without allocating another full-size copy.
+        if self._path.is_symlink() or not self._path.is_file():
+            raise ValueError("Finalized upload is not a regular owned file.")
+        digest = hashlib.sha256()
+        size = 0
+        with self._path.open("rb") as stream:
+            for block in iter(lambda: stream.read(1024 * 1024), b""):
+                size += len(block)
+                if size > self._size:
+                    raise ValueError("Finalized upload content changed.")
+                digest.update(block)
+        if size != self._size or digest.digest() != self._digest.digest():
+            raise ValueError("Finalized upload content changed.")
+
+    def _parser_source(self, format_name: str, source: SourceSpec) -> SourceSpec:
+        self._verify(source, format_name)
+        return _file_parser_source(
+            format_name, source, self._path, self._size, self._digest.hexdigest()
+        )
+
+    def __exit__(self, *exc):
+        self._active = False
+        return self._stack.__exit__(*exc)
+
 
 
 def _reset_receipt(source: SourceSpec) -> None:
@@ -203,8 +315,19 @@ class SourceAdapterRegistry:
         adapter = self.get_adapter(normalized)
         return self._acquire(normalized, source, adapter)
 
+    def iter_finalized_upload(self, format_name: str, source: SourceSpec,
+                              upload: FinalizedUpload) -> Iterator[RawRecord]:
+        """Internal upload path; no option on SourceSpec can select it."""
+        if not isinstance(upload, FinalizedUpload) or not isinstance(source, SourceSpec):
+            raise TypeError("An owned finalized upload and its source are required.")
+        normalized = self._normalize_format_name(format_name)
+        if normalized not in _FILE_FORMATS:
+            raise ValueError("Finalized upload requires a file adapter.")
+        return self._acquire(normalized, source, self.get_adapter(normalized), upload=upload)
+
     @staticmethod
-    def _acquire(format_name: str, source: SourceSpec, adapter: SourceAdapter):
+    def _acquire(format_name: str, source: SourceSpec, adapter: SourceAdapter,
+                 *, upload: FinalizedUpload | None = None):
         receipt = source.receipt
         _reset_receipt(source)
         receipt.source_kind = ("configured_api" if format_name == "api_config" else
@@ -215,8 +338,14 @@ class SourceAdapterRegistry:
         try:
             with _ACQUISITION_SLOTS:
                 if format_name in _FILE_FORMATS:
-                    with TemporaryBytes() as budget, tempfile.TemporaryDirectory(prefix="nexusops-source-snapshot-") as temp_dir:
-                        parser_source = _snapshot_file(format_name, source, temp_dir, budget)
+                    with ExitStack() as preparation:
+                        if upload is None:
+                            budget = preparation.enter_context(TemporaryBytes())
+                            temp_dir = preparation.enter_context(tempfile.TemporaryDirectory(
+                                prefix="nexusops-source-snapshot-"))
+                            parser_source = _snapshot_file(format_name, source, temp_dir, budget)
+                        else:
+                            parser_source = upload._parser_source(format_name, source)
                         record_count = 0
                         records = iter(adapter.iter_records(parser_source))
                         try:
@@ -229,6 +358,8 @@ class SourceAdapterRegistry:
                             close = getattr(records, "close", None)
                             if callable(close):
                                 close()
+                        if upload is not None:
+                            upload._verify(source, format_name)
                 else:
                     record_count = 0
                     records = iter(adapter.iter_records(source))

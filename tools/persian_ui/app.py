@@ -3,14 +3,12 @@ import logging
 import os
 import re
 import time
-import tempfile
 from datetime import datetime
 from urllib.parse import urlsplit
 from pathlib import Path
 from threading import BoundedSemaphore, Lock, Timer
 from collections import OrderedDict
 import csv
-import hashlib
 import hmac
 import json
 from time import monotonic
@@ -29,7 +27,8 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from elasticsearch.helpers import scan
 
-from tools.persian_ui.temporary_storage import TemporaryBytes
+from contextlib import closing
+from tools.adapters.registry import FinalizedUpload, create_default_adapter_registry
 from tools.computational_engine.skill_ids import canonical
 from tools.dataset_registry import get_dataset_index
 from tools.computational_engine.service import answer, uses_local_evidence
@@ -354,11 +353,14 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
             raise HTTPException(422, str(exc)) from None
         return {"host": normalized, "removed": removed, "hosts": api_hosts.list()}
 
-    def save_draft(source_spec, kind, source, schema_id, owner):
+    def save_draft(source_spec, kind, source, schema_id, owner, *, upload=None):
         try:
             from tools.adapters.registry import create_default_adapter_registry
             registry = create_default_adapter_registry()
-            rows = [dict(row) for row in registry.iter_records(kind, source_spec)]
+            records = (registry.iter_finalized_upload(kind, source_spec, upload)
+                       if upload is not None else registry.iter_records(kind, source_spec))
+            with closing(records):
+                rows = [dict(row) for row in records]
             if not rows:
                 raise ValueError("ورودی رکورد قابل انتشار ندارد.")
             receipt = source_spec.receipt
@@ -387,34 +389,29 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
             if not POSTING_UPLOADS.acquire(blocking=False):
                 raise HTTPException(429, "Posting upload capacity is busy.")
             try:
-                with TemporaryBytes() as budget, tempfile.TemporaryDirectory(prefix="nexusops-ui-posting-upload-") as temp_dir:
-                    path = Path(temp_dir) / "source.csv"
+                with FinalizedUpload("csv") as upload:
                     total = 0
-                    digest = hashlib.sha256()
-                    with path.open("wb") as raw:
-                        async for chunk in request.stream():
-                            total += len(chunk)
-                            if total > posting_stage.MAX_BYTES:
-                                raise HTTPException(413, "حداکثر اندازهٔ فایل ۵۰۰ مگابایت (۵۲۴٬۲۸۸٬۰۰۰ بایت) است.")
-                            budget.write(raw, chunk)
-                            digest.update(chunk)
-                    from tools.adapters.base import SourceSpec
-                    from tools.adapters.registry import create_default_adapter_registry
+                    async for chunk in request.stream():
+                        total += len(chunk)
+                        if total > posting_stage.MAX_BYTES:
+                            raise HTTPException(413, "حداکثر اندازهٔ فایل ۵۰۰ مگابایت (۵۲۴٬۲۸۸٬۰۰۰ بایت) است.")
+                        upload.write(chunk)
                     safe_name = filename.replace(chr(92), "/").rsplit("/", 1)[-1][:200]
-                    source_spec = SourceSpec(str(path), source_name=safe_name)
-                    raw_rows = create_default_adapter_registry().iter_records("csv", source_spec)
-                    try:
-                        first = next(raw_rows)
-                    except StopIteration:
-                        raise ValueError("Input contains no publishable records.") from None
-                    source = {"kind": "csv", "name": safe_name, "sha256": source_spec.receipt.sha256}
-                    from itertools import chain
-                    stage = await run_in_threadpool(
-                        posting_stage.PostingStage.from_records,
-                        chain((first,), raw_rows), source, columns=first.keys(),
-                    )
-                    if source_spec.receipt.sha256 != digest.hexdigest():
-                        raise ValueError("File content changed during acquisition.")
+                    source_spec = upload.finalize(source_name=safe_name)
+                    raw_rows = create_default_adapter_registry().iter_finalized_upload("csv", source_spec, upload)
+                    with closing(raw_rows):
+                        try:
+                            first = next(raw_rows)
+                        except StopIteration:
+                            raise ValueError("Input contains no publishable records.") from None
+                        source = {"kind": "csv", "name": safe_name, "sha256": source_spec.receipt.sha256}
+                        from itertools import chain
+                        stage = await run_in_threadpool(
+                            posting_stage.PostingStage.from_records,
+                            chain((first,), raw_rows), source, columns=first.keys(),
+                        )
+                        if not source_spec.receipt.complete or source_spec.receipt.sha256 != upload.fingerprint:
+                            raise ValueError("File acquisition did not complete with verified content.")
             except (ValueError, csv.Error) as exc:
                 raise HTTPException(422, str(exc)) from None
             finally:
@@ -424,19 +421,18 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                     "sample": stage.sample[:3], "source": stage.source, **stage.totals()}
         safe_name = filename.replace("\\", "/").rsplit("/", 1)[-1][:200]
         try:
-            with TemporaryBytes() as budget, tempfile.TemporaryDirectory(prefix="nexusops-ui-legacy-intake-") as temp_dir:
-                path = Path(temp_dir) / ("source." + kind)
+            with FinalizedUpload(kind) as upload:
                 total = 0
-                with path.open("wb") as raw:
-                    async for chunk in request.stream():
-                        total += len(chunk)
-                        if total > datasets.MAX_BYTES:
-                            raise HTTPException(413, "حداکثر اندازهٔ فایل ۵۰۰ مگابایت (۵۲۴٬۲۸۸٬۰۰۰ بایت) است.")
-                        budget.write(raw, chunk)
-                from tools.adapters.base import SourceSpec
-                options = {"mode": "array", "records_path": records_path[:200]} if kind == "json" else {}
-                source_spec = SourceSpec(str(path), options=options, source_name=safe_name)
-                return save_draft(source_spec, kind, safe_name, schema_id, owner)
+                async for chunk in request.stream():
+                    total += len(chunk)
+                    if total > datasets.MAX_BYTES:
+                        raise HTTPException(413, "حداکثر اندازهٔ فایل ۵۰۰ مگابایت (۵۲۴٬۲۸۸٬۰۰۰ بایت) است.")
+                    upload.write(chunk)
+                options = {"mode": "array"} if kind == "json" else {}
+                if kind == "json" and records_path:
+                    options["records_path"] = records_path[:200]
+                source_spec = upload.finalize(options=options, source_name=safe_name)
+                return save_draft(source_spec, kind, safe_name, schema_id, owner, upload=upload)
         except HTTPException:
             raise
         except TemporaryStorageFull as exc:
@@ -470,58 +466,57 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
             raise HTTPException(415, "فایل را از بخش دریافت داده انتخاب کنید.")
         safe_name = filename.replace("\\", "/").rsplit("/", 1)[-1][:200]
         try:
-            with TemporaryBytes() as budget, tempfile.TemporaryDirectory(prefix="nexusops-ui-intake-") as temp_dir:
-                path = Path(temp_dir) / ("source." + kind)
+            with FinalizedUpload(kind) as upload:
                 total = 0
-                digest = hashlib.sha256()
-                with path.open("wb") as raw:
-                    async for chunk in request.stream():
-                        for offset in range(0, len(chunk), 64 * 1024):
-                            block = chunk[offset:offset + 64 * 1024]
-                            total += len(block)
-                            try:
-                                data_gateway.enforce_byte_budget(total)
-                            except ValueError:
-                                raise HTTPException(413, "حداکثر اندازهٔ فایل ۵۰۰ مگابایت (۵۲۴٬۲۸۸٬۰۰۰ بایت) است.") from None
-                            budget.write(raw, block)
-                            digest.update(block)
+                async for chunk in request.stream():
+                    for offset in range(0, len(chunk), 64 * 1024):
+                        block = chunk[offset:offset + 64 * 1024]
+                        total += len(block)
+                        try:
+                            data_gateway.enforce_byte_budget(total)
+                        except ValueError:
+                            raise HTTPException(413, "حداکثر اندازهٔ فایل ۵۰۰ مگابایت (۵۲۴٬۲۸۸٬۰۰۰ بایت) است.") from None
+                        upload.write(block)
                 if total == 0:
                     raise HTTPException(422, "ورودی در محدودهٔ اندازه است اما رکورد قابل انتشار ندارد.")
-                actual = data_gateway.sniff_file_format(str(path))
+                source_spec = upload.finalize(source_name=safe_name)
+                actual = data_gateway.sniff_file_format(source_spec.uri)
                 if actual != kind:
                     raise HTTPException(415, f"قالب انتخاب‌شده {kind} با محتوای فایل ({actual}) سازگار نیست.")
-                from tools.adapters.base import SourceSpec
-                from tools.adapters.registry import create_default_adapter_registry
-                options = {}
-                if kind == "json":
-                    with path.open("rb") as probe:
-                        leading = probe.read(8192).decode("utf-8-sig", errors="replace").lstrip()
-                    options["mode"] = "array" if leading.startswith("[") else "jsonl"
-                raw_rows = create_default_adapter_registry().iter_records(kind, SourceSpec(str(path), options=options))
+                raw_rows = create_default_adapter_registry().iter_finalized_upload(kind, source_spec, upload)
                 extraction_errors = []
-                if kind == "pdf":
-                    from tools.persian_ui.pdf_templates import extract_pdf_templates
-                    rows, extraction_errors = extract_pdf_templates(
-                        raw_rows, source_name=safe_name, source_sha256=digest.hexdigest()
-                    )
-                else:
-                    rows = data_gateway.RecordSpool()
-                    for row in raw_rows:
-                        rows.append(dict(row))
-                if not len(rows) and kind != "pdf":
-                    raise ValueError("Input is within the byte limit but contains no publishable records.")
-                columns = sorted(rows.columns)
-                source = {"kind": kind, "name": safe_name, "sha256": digest.hexdigest()}
-                inference = data_gateway.infer_dataset_type(columns, rows)
-                dataset_id = inference.get("dataset_type")
-                mapping = data_gateway.suggested_mapping(dataset_id, columns)
-                synthetic_stage = None
-                if dataset_id == "job_postings_synthetic_iran_ce":
-                    synthetic_stage = await run_in_threadpool(posting_stage.PostingStage.from_records, rows, source)
-                draft = {"gateway": True, "rows": rows, "columns": columns, "source": source,
-                         "actual_format": kind, "inference": inference, "mapping": mapping,
-                         "extraction_errors": extraction_errors, "posting_stage": synthetic_stage}
-                draft_id = gateway_drafts.put(draft, owner=owner)
+                with closing(raw_rows):
+                    if kind == "pdf":
+                        from tools.persian_ui.pdf_templates import extract_pdf_templates
+                        rows, extraction_errors = extract_pdf_templates(
+                            raw_rows, source_name=safe_name, source_sha256=upload.fingerprint
+                        )
+                    else:
+                        rows = data_gateway.RecordSpool()
+                        try:
+                            for row in raw_rows:
+                                rows.append(dict(row))
+                        except BaseException:
+                            rows.close()
+                            raise
+                if not source_spec.receipt.complete:
+                    rows.close()
+                    raise ValueError("File acquisition did not complete with verified content.")
+                fingerprint = source_spec.receipt.sha256
+            if not len(rows) and kind != "pdf":
+                raise ValueError("Input is within the byte limit but contains no publishable records.")
+            columns = sorted(rows.columns)
+            source = {"kind": kind, "name": safe_name, "sha256": fingerprint}
+            inference = data_gateway.infer_dataset_type(columns, rows)
+            dataset_id = inference.get("dataset_type")
+            mapping = data_gateway.suggested_mapping(dataset_id, columns)
+            synthetic_stage = None
+            if dataset_id == "job_postings_synthetic_iran_ce":
+                synthetic_stage = await run_in_threadpool(posting_stage.PostingStage.from_records, rows, source)
+            draft = {"gateway": True, "rows": rows, "columns": columns, "source": source,
+                     "actual_format": kind, "inference": inference, "mapping": mapping,
+                     "extraction_errors": extraction_errors, "posting_stage": synthetic_stage}
+            draft_id = gateway_drafts.put(draft, owner=owner)
         except HTTPException:
             raise
         except (ValueError, KeyError, csv.Error, OSError) as exc:

@@ -323,3 +323,76 @@ def test_pdf_page_and_text_resource_limits_are_explicit(tmp_path):
         list(PDFSourceAdapter().iter_records(SourceSpec(str(path), options={"max_pages": 10_001})))
     with pytest.raises(ValueError, match="max_page_text_bytes"):
         list(PDFSourceAdapter().iter_records(SourceSpec(str(path), options={"max_page_text_bytes": MAX_RECORD_BYTES + 1})))
+
+
+def test_finalized_upload_uses_one_reservation_and_preserves_receipt(monkeypatch):
+    from tools.adapters import registry as module
+    from tools.temporary_storage import usage
+    import tools.temporary_storage as storage
+
+    payload = b"item,value\na,1\nb,2\n"
+    baseline = usage()
+    monkeypatch.setattr(storage, "MAX_TEMPORARY_BYTES", baseline + len(payload))
+    def unexpected_snapshot(*args):
+        pytest.fail("Owned upload must not create another snapshot")
+    monkeypatch.setattr(module, "_snapshot_file", unexpected_snapshot)
+    with module.FinalizedUpload("csv", max_bytes=len(payload)) as upload:
+        upload.write(payload)
+        source = upload.finalize(source_name="facts.csv")
+        with pytest.raises(RuntimeError):
+            upload.write(b"x")
+        assert list(module.create_default_adapter_registry().iter_finalized_upload(
+            "csv", source, upload
+        )) == [{"item": "a", "value": "1"}, {"item": "b", "value": "2"}]
+        assert source.receipt.complete and source.receipt.sha256 == hashlib.sha256(payload).hexdigest()
+        assert source.receipt.bytes_processed == len(payload)
+        assert usage() == baseline + len(payload)
+    assert usage() == baseline
+    assert not Path(source.uri).exists()
+
+
+def test_finalized_upload_rejects_mismatched_source_and_changed_content():
+    from tools.adapters.registry import FinalizedUpload, create_default_adapter_registry
+    import tools.temporary_storage as storage
+
+    before = storage.usage()
+    with FinalizedUpload("csv") as upload:
+        upload.write(b"column\nvalue\n")
+        source = upload.finalize()
+        forged = SourceSpec(source.uri)
+        registry = create_default_adapter_registry()
+        with pytest.raises(ValueError, match="active finalized upload"):
+            list(registry.iter_finalized_upload("csv", forged, upload))
+        Path(source.uri).write_bytes(b"column\nother\n")
+        with pytest.raises(ValueError, match="content changed"):
+            list(registry.iter_finalized_upload("csv", source, upload))
+        assert source.receipt.status == "failed" and not source.receipt.complete
+    assert storage.usage() == before
+
+
+def test_finalized_upload_cancellation_and_external_snapshot_are_distinct(monkeypatch, tmp_path):
+    from tools.adapters import registry as module
+    import tools.temporary_storage as storage
+
+    payload = b"column\none\ntwo\n"
+    before = storage.usage()
+    snapshots = []
+    original = module._snapshot_file
+    def observed(*args):
+        snapshots.append(args[1].uri)
+        return original(*args)
+    monkeypatch.setattr(module, "_snapshot_file", observed)
+    external = tmp_path / "external.csv"
+    external.write_bytes(payload)
+    registry = module.create_default_adapter_registry()
+    assert len(list(registry.iter_records("csv", SourceSpec(str(external))))) == 2
+    assert snapshots == [str(external)]
+    with module.FinalizedUpload("csv") as upload:
+        upload.write(payload)
+        source = upload.finalize()
+        rows = registry.iter_finalized_upload("csv", source, upload)
+        assert next(rows) == {"column": "one"}
+        rows.close()
+        assert source.receipt.status == "cancelled" and not source.receipt.complete
+    assert snapshots == [str(external)]
+    assert storage.usage() == before

@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+import hashlib
 from fastapi.testclient import TestClient
 import os
 import tempfile
@@ -661,7 +662,7 @@ def test_gateway_100k_synthetic_market_upload_reviews_and_publishes_to_fake_targ
     assert receipt.json()["verified_record_count"] == 100_000
 
 
-def test_upload_and_snapshot_charge_the_same_temporary_budget(monkeypatch):
+def test_upload_and_parsed_spool_share_temporary_budget(monkeypatch):
     import tools.temporary_storage as temporary_storage
     from tools.persian_ui.app import create_app
 
@@ -674,3 +675,35 @@ def test_upload_and_snapshot_charge_the_same_temporary_budget(monkeypatch):
     assert rejected.status_code == 422
     assert "Temporary staging storage is full" in rejected.json()["detail"]
     assert temporary_storage.usage() == before
+
+
+def test_gateway_upload_avoids_duplicate_snapshot_under_scaled_quota(monkeypatch):
+    import tools.temporary_storage as storage
+    from tools.adapters import registry
+    from tools.persian_ui.app import create_app
+    # Whitespace is part of the source bytes but not the parsed records.
+    payload = b'[{"id":1}' + b" " * 4096 + b']'
+    before = storage.usage()
+    monkeypatch.setattr(storage, "MAX_TEMPORARY_BYTES", before + len(payload) + 128)
+    def unexpected_snapshot(*args):
+        pytest.fail("Gateway upload took external snapshot path")
+    monkeypatch.setattr(registry, "_snapshot_file", unexpected_snapshot)
+    client = authenticated_client(create_app())
+    response = client.post("/api/gateway/intake?kind=json", content=payload,
+                           headers={"content-type": "application/octet-stream"})
+    assert response.status_code == 200, response.text
+    assert response.json()["row_count"] == 1
+    assert response.json()["source"]["sha256"] == hashlib.sha256(payload).hexdigest()
+
+
+def test_legacy_upload_avoids_duplicate_snapshot(monkeypatch):
+    from tools.adapters import registry
+    from tools.persian_ui.app import create_app
+    def unexpected_snapshot(*args):
+        pytest.fail("Legacy upload took external snapshot path")
+    monkeypatch.setattr(registry, "_snapshot_file", unexpected_snapshot)
+    client = authenticated_client(create_app())
+    response = client.post("/api/intake/file?kind=csv", content=b"column\nvalue\n",
+                           headers={"content-type": "application/octet-stream"})
+    assert response.status_code == 200, response.text
+    assert response.json()["row_count"] == 1

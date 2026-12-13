@@ -170,3 +170,19 @@ DI.2 remains **PARTIAL** pending the deployment controls decision, legacy materi
 The 59 failures comprise 57 workflow or workflow-contract checks, one existing legacy chat mock mismatch and one Dataset Registry governance assertion for student_outcomes_synthetic_iran_ce provenance registration. Of the 57 workflow failures, 30 are analysis patcher checks against a committed export missing the expected Ollama Chat Model1 node. The other 27 cover agentic routing, n8n classification behavior, prompts, response composition and evidence/language contracts. The governance assertion passes with the concurrent local governance changes present, so the exact committed-tree discrepancy requires coordination with the dataset owner. The observed CI failure list includes no DI.2 acquisition, adapter, gateway or temporary-ledger tests. The CI result applies to the implementation revision above. The evidence-only commit recording it has the same implementation and test files.
 
 This run establishes a reproducible DI.2-F result with a failing full-suite gate. DI.1's historical baseline remains open. DI.2 remains PARTIAL and requires owner review before DI.3.
+
+## DI.2 targeted finalized-upload correction
+
+Baseline: `0a8e9b9573104cec0a485007554d9f122d17772e` (shared temporary ledger relocation). The normal registry file path always took a second immutable snapshot even when the HTTP upload was already server-owned and finalized.
+
+The registry now provides a server-owned `FinalizedUpload` context and a separate internal `iter_finalized_upload` entry point, sharing the existing adapter selection, record bounds, format validation and receipt lifecycle. It creates a private temporary directory and budgeted writer, closes the writer before parsing, binds the exact SourceSpec, verifies the byte count and SHA-256 before and after complete parsing, and releases the reservation on context exit. Ordinary SourceSpec requests still take the immutable snapshot path; HTTP options cannot select the internal path. Legacy file, specialized posting CSV, and Data Gateway file intake use the same context. Data Gateway releases its raw upload before further posting-specific staging. The source-size policy is unchanged (0–524,288,000 bytes inclusive); aggregate availability, parser constraints and output expansion remain independent limits.
+
+Verification in a scratch source-only copy of the exact baseline (not a local Git checkout):
+
+- Python compilation passed for the modified registry, UI and test modules.
+- Direct registry smoke checks passed for scaled exact limit, over-limit invalidation, incorrect source identity, modified content rejection, external snapshot behavior, cancelled receipt and resource release.
+- A real 524,288,000-byte (500 MiB) JSONL source containing 500 valid 1 MiB records was processed by the owned-upload registry path with matching SHA-256, exact record count, the single 500 MiB raw reservation and zero remaining reservation after cleanup. Observed initial elapsed time: 15.22 seconds on the scratch host. This is not a full HTTP, spooling, publication, process-memory or deployed-environment guarantee.
+- Added regression cases for owned uploads, content mutation, cancellation, external snapshots, wrong source identity, and all three HTTP file routes (including a scaled aggregate-budget gateway case).
+- The existing pytest selection could not run in this scratch environment: pytest and the Elasticsearch/OpenAI client dependencies are not installed, and the complete repository checkout is not available. These new HTTP regression cases remain unexecuted here and must run in the existing project environment. No operational service or Elasticsearch access was used.
+
+DI.2 remains PARTIAL pending the relevant regression and integration evidence, explicit residual resource/retention decisions, and owner acceptance. DI.1 historical exact-revision baseline remains open. DI.3 has not begun.

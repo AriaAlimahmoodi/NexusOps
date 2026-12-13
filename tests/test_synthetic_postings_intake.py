@@ -54,6 +54,11 @@ def test_bad_posting_is_rejected(change):
 
 def test_preview_and_review_keep_postings_and_legacy_compatible(monkeypatch):
     from tools.persian_ui.app import create_app
+    from tools.adapters import registry
+
+    def unexpected_snapshot(*args):
+        pytest.fail("An internally owned posting or legacy upload was snapshotted")
+    monkeypatch.setattr(registry, "_snapshot_file", unexpected_snapshot)
 
     monkeypatch.delenv("NEXUSOPS_N8N_CHAT_URL", raising=False)
     client = authenticated_client(create_app())
