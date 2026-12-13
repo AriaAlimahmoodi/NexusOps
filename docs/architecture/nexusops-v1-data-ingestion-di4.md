@@ -55,3 +55,10 @@ python scripts/run_di4_semantic_smoke.py
 Exit code 0 requires a valid response through `v1_model_gateway` from the approved Groq model or the approved Ollama fallback. Exit code 2 means configuration, quota, provider, or structured-output evidence is still unavailable; do not bypass the existing gateway or quota controls.
 
 DI.4 remains **PARTIAL** until this exact endpoint has live approved-provider evidence and the remaining agreed acceptance review is recorded. DI.5 has not started.
+
+
+## Live semantic smoke attempt
+
+The project owner ran `scripts/run_di4_semantic_smoke.py` from the exact branch tip `22bc4255a65e13e081f4b5eda1f450de8716e1c0`. The authenticated file-intake route and semantic-mapping route both returned HTTP 200. The report contained four deterministic candidate mappings, but provider status was `unavailable`, model label `qwen3:8b`, transport `v1_model_gateway`, error code `v1_gateway_unavailable_or_invalid_output`. The safety flags confirmed no raw source values sent, no automatic mapping/schema/ingestion, and no Elasticsearch or publication attempt.
+
+This does **not** prove an approved live model response. The generic error code does not distinguish configuration, quota, network, or structured-output failure. The reported fallback model label suggests gateway setup may have failed before the approved primary model was assigned, but that is an inference and remains unverified. DI.4 stays **PARTIAL** pending a secret-free configuration/quota diagnosis and a successful approved-provider response.
