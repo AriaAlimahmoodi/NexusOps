@@ -1,0 +1,183 @@
+{
+  "evaluation": "candidate-deterministic-resolver-replay",
+  "model_calls": 0,
+  "reference_time": "2026-12-13T00:00:00Z",
+  "access": "None; entity grounding that requires a read is explicitly not accepted",
+  "source_evidence": "candidate.json",
+  "cases": [
+    {
+      "case_id": "fa_count",
+      "gateway_status": "parser_rejected",
+      "gateway_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "relationship"
+        ]
+      },
+      "resolved_goals": []
+    },
+    {
+      "case_id": "en_count",
+      "gateway_status": "parser_rejected",
+      "gateway_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "relationship"
+        ]
+      },
+      "resolved_goals": []
+    },
+    {
+      "case_id": "mixed_temporal_count",
+      "gateway_status": "parser_rejected",
+      "gateway_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "relationship"
+        ]
+      },
+      "resolved_goals": []
+    },
+    {
+      "case_id": "include_exclude",
+      "gateway_status": "parser_rejected",
+      "gateway_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "relationship"
+        ]
+      },
+      "resolved_goals": []
+    },
+    {
+      "case_id": "date_group",
+      "gateway_status": "parser_rejected",
+      "gateway_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "relationship"
+        ]
+      },
+      "resolved_goals": []
+    },
+    {
+      "case_id": "metric",
+      "gateway_status": "parser_rejected",
+      "gateway_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "relationship"
+        ]
+      },
+      "resolved_goals": []
+    },
+    {
+      "case_id": "relationship",
+      "gateway_status": "parser_rejected",
+      "gateway_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "relationship"
+        ]
+      },
+      "resolved_goals": []
+    },
+    {
+      "case_id": "reference",
+      "gateway_status": "parser_rejected",
+      "gateway_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "relationship"
+        ]
+      },
+      "resolved_goals": []
+    },
+    {
+      "case_id": "multi_goal",
+      "gateway_status": "parser_rejected",
+      "gateway_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "relationship"
+        ]
+      },
+      "resolved_goals": []
+    },
+    {
+      "case_id": "incomplete",
+      "gateway_status": "parser_rejected",
+      "gateway_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "relationship"
+        ]
+      },
+      "resolved_goals": []
+    },
+    {
+      "case_id": "ordinary",
+      "gateway_status": "parser_rejected",
+      "gateway_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "relationship"
+        ]
+      },
+      "resolved_goals": []
+    },
+    {
+      "case_id": "fa_mixed_temporal",
+      "gateway_status": "parser_rejected",
+      "gateway_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "relationship"
+        ]
+      },
+      "resolved_goals": []
+    }
+  ],
+  "summary": {
+    "gateway_accepted": 0,
+    "gateway_parser_rejected": 12,
+    "planner_ready": 0,
+    "dialogue_complete": 0,
+    "full_contract_ready": 0,
+    "unresolved_or_incomplete": 12
+  }
+}

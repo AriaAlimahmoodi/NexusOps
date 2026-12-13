@@ -1,0 +1,14 @@
+[
+  {"id":"fa_count","text":"تعداد آگهی‌های شغلی مصنوعی چقدر است؟","expect":{"operation":"count","dataset":"job_postings_synthetic_iran_ce","scope":"operational","goals":1}},
+  {"id":"en_count","text":"How many synthetic job postings are in the labor market?","expect":{"operation":"count","dataset":"job_postings_synthetic_iran_ce","scope":"operational","goals":1}},
+  {"id":"mixed_temporal_count","text":"Count آگهی‌های شغلی published in 2024.","expect":{"operation":"count","dataset":"job_postings_synthetic_iran_ce","date_field":"published_at","goals":1}},
+  {"id":"include_exclude","text":"Count synthetic job postings that mention Python but exclude Java.","expect":{"operation":"count","dataset":"job_postings_synthetic_iran_ce","filters":[["skills","eq","Python"],["skills","neq","Java"]],"goals":1}},
+  {"id":"date_group","text":"Group synthetic job postings by publication year for postings published in 2024.","expect":{"operation":"group","dataset":"job_postings_synthetic_iran_ce","date_field":"published_at","goals":1}},
+  {"id":"metric","text":"What share of synthetic job postings mention Python?","expect":{"operation":"metric","dataset":"job_postings_synthetic_iran_ce","metric":"demand_share","goals":1}},
+  {"id":"relationship","text":"How are curriculum catalog courses connected to documented course skill evidence?","expect":{"operation":"relationship","relationship":"course_witness","goals":1}},
+  {"id":"reference","text":"From reference university_courses classified as real, count the records.","expect":{"operation":"count","dataset":"university_courses","scope":"reference","classification":"real","goals":1}},
+  {"id":"multi_goal","text":"Count synthetic job postings, and separately group them by publication year.","expect":{"operations":["count","group"],"dataset":"job_postings_synthetic_iran_ce","goals":2}},
+  {"id":"incomplete","text":"Rank the synthetic job postings.","expect":{"clarification":true,"goals":0}},
+  {"id":"ordinary","text":"What kinds of questions can I ask you?","expect":{"analytical":false,"goals":0}},
+  {"id":"fa_mixed_temporal","text":"در سال 2023, count postings by publication month.","expect":{"operation":"group","dataset":"job_postings_synthetic_iran_ce","date_field":"published_at","goals":1}}
+]

@@ -1,0 +1,220 @@
+{
+  "evaluation": "baseline-deterministic-resolver-replay",
+  "model_calls": 0,
+  "reference_time": "2026-12-13T00:00:00Z",
+  "access": "None; entity grounding that requires a read is explicitly not accepted",
+  "source_evidence": "baseline.json",
+  "cases": [
+    {
+      "case_id": "fa_count",
+      "gateway_status": "parser_rejected",
+      "gateway_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "fields"
+        ]
+      },
+      "resolved_goals": []
+    },
+    {
+      "case_id": "en_count",
+      "gateway_status": "accepted",
+      "planner_ready": false,
+      "resolved_goals": [
+        {
+          "status": "needs_clarification",
+          "issue": "invalid_source_scope",
+          "planner_ready": false,
+          "runtime_capability": "unavailable",
+          "operation": "count",
+          "dataset": null,
+          "scope": "operational",
+          "classification": null,
+          "metrics": [],
+          "relationship": null,
+          "period_count": 0
+        }
+      ]
+    },
+    {
+      "case_id": "mixed_temporal_count",
+      "gateway_status": "accepted",
+      "planner_ready": true,
+      "resolved_goals": [
+        {
+          "status": "ready",
+          "issue": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "scope": "operational",
+          "classification": "synthetic",
+          "metrics": [],
+          "relationship": null,
+          "period_count": 1
+        }
+      ]
+    },
+    {
+      "case_id": "include_exclude",
+      "gateway_status": "accepted",
+      "planner_ready": false,
+      "resolved_goals": [
+        {
+          "status": "needs_clarification",
+          "issue": "entity_unresolved",
+          "planner_ready": false,
+          "runtime_capability": "unavailable",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "scope": "operational",
+          "classification": "synthetic",
+          "metrics": [],
+          "relationship": null,
+          "period_count": 0
+        }
+      ]
+    },
+    {
+      "case_id": "date_group",
+      "gateway_status": "accepted",
+      "planner_ready": false,
+      "resolved_goals": [
+        {
+          "status": "needs_clarification",
+          "issue": "misplaced_temporal_filter",
+          "planner_ready": false,
+          "runtime_capability": "unavailable",
+          "operation": "group",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "scope": "operational",
+          "classification": "synthetic",
+          "metrics": [],
+          "relationship": null,
+          "period_count": 0
+        }
+      ]
+    },
+    {
+      "case_id": "metric",
+      "gateway_status": "parser_rejected",
+      "gateway_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "relationship"
+        ]
+      },
+      "resolved_goals": []
+    },
+    {
+      "case_id": "relationship",
+      "gateway_status": "accepted",
+      "planner_ready": true,
+      "resolved_goals": [
+        {
+          "status": "deferred",
+          "issue": null,
+          "planner_ready": true,
+          "runtime_capability": "deferred",
+          "operation": "relationship",
+          "dataset": "course_skill_evidence",
+          "scope": "operational",
+          "classification": "real",
+          "metrics": [],
+          "relationship": "course_witness",
+          "period_count": 0
+        }
+      ]
+    },
+    {
+      "case_id": "reference",
+      "gateway_status": "accepted",
+      "planner_ready": false,
+      "resolved_goals": [
+        {
+          "status": "needs_clarification",
+          "issue": "invalid_source_scope",
+          "planner_ready": false,
+          "runtime_capability": "unavailable",
+          "operation": "count",
+          "dataset": null,
+          "scope": "operational",
+          "classification": null,
+          "metrics": [],
+          "relationship": null,
+          "period_count": 0
+        }
+      ]
+    },
+    {
+      "case_id": "multi_goal",
+      "gateway_status": "parser_rejected",
+      "gateway_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 1,
+        "fields": [
+          "fields"
+        ]
+      },
+      "resolved_goals": []
+    },
+    {
+      "case_id": "incomplete",
+      "gateway_status": "accepted",
+      "planner_ready": false,
+      "resolved_goals": [
+        {
+          "status": "needs_clarification",
+          "issue": "incompatible_intent_operation",
+          "planner_ready": false,
+          "runtime_capability": "unavailable",
+          "operation": "rank",
+          "dataset": null,
+          "scope": "operational",
+          "classification": null,
+          "metrics": [],
+          "relationship": null,
+          "period_count": 0
+        }
+      ]
+    },
+    {
+      "case_id": "ordinary",
+      "gateway_status": "accepted",
+      "dialogue_only": true,
+      "planner_ready": false,
+      "dialogue_complete": false,
+      "semantic_capability": "unresolved",
+      "resolved_goals": []
+    },
+    {
+      "case_id": "fa_mixed_temporal",
+      "gateway_status": "parser_rejected",
+      "gateway_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "fields",
+          "order",
+          "sort"
+        ]
+      },
+      "resolved_goals": []
+    }
+  ],
+  "summary": {
+    "gateway_accepted": 8,
+    "gateway_parser_rejected": 4,
+    "planner_ready": 2,
+    "dialogue_complete": 0,
+    "full_contract_ready": 2,
+    "unresolved_or_incomplete": 10
+  }
+}

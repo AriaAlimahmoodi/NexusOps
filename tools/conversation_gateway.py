@@ -103,6 +103,67 @@ def source_span(text, candidate):
     return spans.pop()
 
 
+def groq_strict_schema(schema):
+    """Return Groq Strict Mode form while retaining every optional semantic slot.
+
+    Groq requires all object properties to be required and closed. Original
+    optional properties are therefore made nullable; their meaning remains
+    absent and is normalized after decoding rather than assigned a default.
+    """
+    import copy
+
+    result = copy.deepcopy(schema)
+
+    def visit(node):
+        if not isinstance(node, dict):
+            return
+        # Groq's documented strict subset does not list dependentRequired.
+        # Its relationship is validated deterministically after decoding.
+        node.pop("dependentRequired", None)
+        properties = node.get("properties")
+        if isinstance(properties, dict):
+            previously_required = set(node.get("required", ()))
+            for name, child in properties.items():
+                if name not in previously_required:
+                    _make_nullable(child)
+                visit(child)
+            node["required"] = list(properties)
+            node["additionalProperties"] = False
+        if isinstance(node.get("items"), dict):
+            visit(node["items"])
+        for key in ("anyOf", "oneOf", "allOf"):
+            for child in node.get(key, ()):
+                visit(child)
+
+    def _make_nullable(node):
+        if not isinstance(node, dict):
+            return
+        if "anyOf" in node:
+            if not any(isinstance(branch, dict) and branch.get("type") == "null"
+                       for branch in node["anyOf"]):
+                node["anyOf"].append({"type": "null"})
+            return
+        kind = node.get("type")
+        if isinstance(kind, str):
+            node["type"] = [kind, "null"]
+        elif isinstance(kind, list) and "null" not in kind:
+            node["type"] = [*kind, "null"]
+        values = node.get("enum")
+        if isinstance(values, list) and None not in values:
+            node["enum"] = [*values, None]
+
+    visit(result)
+    return result
+
+
+def normalize_strict_goal_nulls(goals):
+    """Treat null optional proposal fields exactly as omitted fields."""
+    if not isinstance(goals, list):
+        return goals
+    return [{key: value for key, value in goal.items() if value is not None}
+            if isinstance(goal, dict) else goal for goal in goals]
+
+
 class ModelGateway:
     def __init__(self, settings: LLMSettings, *, quota=None):
         validate_v1_model(settings.model)
@@ -297,15 +358,20 @@ class ModelGateway:
         messages = [{"role": "system", "content": prompt + (" Return one JSON object with dialogue_acts, goals and reply. dialogue_acts labels: " + ",".join(dialogue_intents) + ". Goal field names: " + json.dumps(list(goal_fields), separators=(",", ":")) + ". Each goal has one operation; required keys are operation,dataset,scope,goal_span. Do not emit intent. Omit unused optional keys; filters are arrays of {field,operator,value,evidence}. All identifiers are strings; limits are positive integers; fields and keys are string arrays; scope operational/reference; classification real/synthetic; logic and/or; order asc/desc. Empty arrays are valid.")},
                     {"role": "user", "content": text}]
         native = self.settings.provider == "ollama" and self.settings.base_url.endswith("/v1")
+        strict_mode = False
         if native:
             url = self.settings.base_url[:-3] + "/api/chat"
             payload = {"model": self.settings.model, "messages": messages, "stream": False,
                        "think": False, "format": schema, "options": {"num_predict": 2048, "temperature": 0}}
         else:
+            import os
+            strict_mode = (self.settings.provider == "groq" and
+                           os.environ.get("NEXUSOPS_GROQ_STRICT_STRUCTURED_OUTPUTS", "").strip() == "1")
+            wire_schema = groq_strict_schema(schema) if strict_mode else schema
             url = self.settings.base_url + "/chat/completions"
             payload = {"model": self.settings.model, "messages": messages, "max_tokens": 2048,
                        "temperature": 0, "response_format": {"type": "json_schema", "json_schema": {
-                           "name": "nexusops_semantic_request_v8", "strict": False, "schema": schema}}}
+                           "name": "nexusops_semantic_request_v8", "strict": strict_mode, "schema": wire_schema}}}
         start = monotonic()
         if self.retry_after_seconds > 0:
             self.last_rate_limit = True
@@ -352,6 +418,8 @@ class ModelGateway:
                 raise ValueError()
             stage = "goal_shape"
             goals = obj.pop("goals", [])
+            if strict_mode:
+                goals = normalize_strict_goal_nulls(goals)
             if isinstance(goals, list):
                 # Kept in memory only for bounded, sanitized diagnostics and
                 # copied before the legacy intent adapter mutates each goal.

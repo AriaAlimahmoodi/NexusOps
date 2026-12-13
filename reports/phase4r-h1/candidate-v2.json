@@ -1,0 +1,1479 @@
+{
+  "evaluation": "candidate-v2",
+  "baseline_commit": "0cee853c223eb631d9f302904000db4775840f3a",
+  "fixture_sha256": "922b9af93b9fc5133406e78b5449aae520469c2fc97e2d55a7f6b46164a3b9e4",
+  "provider": "ollama",
+  "model": "qwen3:8b",
+  "cases": [
+    {
+      "case_id": "fa_count",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "status": "blocked_or_rejected",
+      "error": {
+        "type": "ValueError",
+        "stage": "goal_shape",
+        "diagnostics": {
+          "stage": "goal_shape",
+          "code": "operation_incompatible_fields",
+          "goal_index": 0,
+          "fields": [
+            "metric",
+            "relationship"
+          ]
+        }
+      },
+      "proposal": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "تعداد آگهی‌های شغلی مصنوعی",
+          "scope": "operational",
+          "operation": "count",
+          "metric": "row_count",
+          "relationship": "witness_market_skill"
+        }
+      ],
+      "checks": {},
+      "exact_match": false,
+      "input_tokens": 3318,
+      "output_tokens": 113,
+      "latency_ms": 16281.41,
+      "model_calls": 1,
+      "system_prompt_chars": 15880,
+      "schema_bytes": 11066,
+      "serialized_payload_bytes": 28496,
+      "model_visible_property_count": 29,
+      "enum_count": 16,
+      "enum_sizes": [
+        {
+          "path": "$schema.dialogue_acts[]",
+          "size": 11
+        },
+        {
+          "path": "$schema.goals[].dataset",
+          "size": 13
+        },
+        {
+          "path": "$schema.goals[].scope",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].classification",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].filters[].field",
+          "size": 156
+        },
+        {
+          "path": "$schema.goals[].filters[].operator",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].logic",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].format",
+          "size": 3
+        },
+        {
+          "path": "$schema.goals[].fields[]",
+          "size": 165
+        },
+        {
+          "path": "$schema.goals[].sort",
+          "size": 35
+        },
+        {
+          "path": "$schema.goals[].order",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].keys[]",
+          "size": 104
+        },
+        {
+          "path": "$schema.goals[].rank_by",
+          "size": 1
+        },
+        {
+          "path": "$schema.goals[].metric",
+          "size": 21
+        },
+        {
+          "path": "$schema.goals[].relationship",
+          "size": 7
+        },
+        {
+          "path": "$schema.goals[].operation",
+          "size": 9
+        }
+      ],
+      "prompt_sha256": "923442971f60569af9425b66fcf6bcbf0840a6e7a0c38ff6cfba132f0bc24965",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "request_sent": true
+    },
+    {
+      "case_id": "en_count",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "status": "blocked_or_rejected",
+      "error": {
+        "type": "ValueError",
+        "stage": "goal_shape",
+        "diagnostics": {
+          "stage": "goal_shape",
+          "code": "operation_incompatible_fields",
+          "goal_index": 0,
+          "fields": [
+            "metric"
+          ]
+        }
+      },
+      "proposal": [
+        {
+          "dataset": "labor_market",
+          "goal_span": "How many synthetic job postings are in the labor market?",
+          "scope": "operational",
+          "operation": "count",
+          "filters": [
+            {
+              "field": "data_classification",
+              "operator": "eq",
+              "value": "synthetic",
+              "evidence": "synthetic"
+            }
+          ],
+          "metric": "row_count"
+        }
+      ],
+      "checks": {},
+      "exact_match": false,
+      "input_tokens": 3308,
+      "output_tokens": 130,
+      "latency_ms": 8961.8,
+      "model_calls": 1,
+      "system_prompt_chars": 15880,
+      "schema_bytes": 11066,
+      "serialized_payload_bytes": 28484,
+      "model_visible_property_count": 29,
+      "enum_count": 16,
+      "enum_sizes": [
+        {
+          "path": "$schema.dialogue_acts[]",
+          "size": 11
+        },
+        {
+          "path": "$schema.goals[].dataset",
+          "size": 13
+        },
+        {
+          "path": "$schema.goals[].scope",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].classification",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].filters[].field",
+          "size": 156
+        },
+        {
+          "path": "$schema.goals[].filters[].operator",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].logic",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].format",
+          "size": 3
+        },
+        {
+          "path": "$schema.goals[].fields[]",
+          "size": 165
+        },
+        {
+          "path": "$schema.goals[].sort",
+          "size": 35
+        },
+        {
+          "path": "$schema.goals[].order",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].keys[]",
+          "size": 104
+        },
+        {
+          "path": "$schema.goals[].rank_by",
+          "size": 1
+        },
+        {
+          "path": "$schema.goals[].metric",
+          "size": 21
+        },
+        {
+          "path": "$schema.goals[].relationship",
+          "size": 7
+        },
+        {
+          "path": "$schema.goals[].operation",
+          "size": 9
+        }
+      ],
+      "prompt_sha256": "923442971f60569af9425b66fcf6bcbf0840a6e7a0c38ff6cfba132f0bc24965",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "request_sent": true
+    },
+    {
+      "case_id": "mixed_temporal_count",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "status": "blocked_or_rejected",
+      "error": {
+        "type": "ValueError",
+        "stage": "goal_shape",
+        "diagnostics": {
+          "stage": "goal_shape",
+          "code": "operation_incompatible_fields",
+          "goal_index": 0,
+          "fields": [
+            "metric"
+          ]
+        }
+      },
+      "proposal": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Count آگهی‌های شغلی published in 2024",
+          "scope": "operational",
+          "operation": "count",
+          "filters": [
+            {
+              "field": "published_at",
+              "operator": "eq",
+              "value": "2024",
+              "evidence": "2024"
+            }
+          ],
+          "metric": "row_count"
+        }
+      ],
+      "checks": {},
+      "exact_match": false,
+      "input_tokens": 3316,
+      "output_tokens": 151,
+      "latency_ms": 9460.67,
+      "model_calls": 1,
+      "system_prompt_chars": 15880,
+      "schema_bytes": 11066,
+      "serialized_payload_bytes": 28479,
+      "model_visible_property_count": 29,
+      "enum_count": 16,
+      "enum_sizes": [
+        {
+          "path": "$schema.dialogue_acts[]",
+          "size": 11
+        },
+        {
+          "path": "$schema.goals[].dataset",
+          "size": 13
+        },
+        {
+          "path": "$schema.goals[].scope",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].classification",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].filters[].field",
+          "size": 156
+        },
+        {
+          "path": "$schema.goals[].filters[].operator",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].logic",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].format",
+          "size": 3
+        },
+        {
+          "path": "$schema.goals[].fields[]",
+          "size": 165
+        },
+        {
+          "path": "$schema.goals[].sort",
+          "size": 35
+        },
+        {
+          "path": "$schema.goals[].order",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].keys[]",
+          "size": 104
+        },
+        {
+          "path": "$schema.goals[].rank_by",
+          "size": 1
+        },
+        {
+          "path": "$schema.goals[].metric",
+          "size": 21
+        },
+        {
+          "path": "$schema.goals[].relationship",
+          "size": 7
+        },
+        {
+          "path": "$schema.goals[].operation",
+          "size": 9
+        }
+      ],
+      "prompt_sha256": "923442971f60569af9425b66fcf6bcbf0840a6e7a0c38ff6cfba132f0bc24965",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "request_sent": true
+    },
+    {
+      "case_id": "include_exclude",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "status": "completed",
+      "error": null,
+      "proposal": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Count synthetic job postings that mention Python but exclude Java.",
+          "scope": "operational",
+          "operation": "count",
+          "filters": [
+            {
+              "field": "skills",
+              "operator": "eq",
+              "value": "Python",
+              "evidence": "skills"
+            },
+            {
+              "field": "skills",
+              "operator": "neq",
+              "value": "Java",
+              "evidence": "skills"
+            }
+          ]
+        }
+      ],
+      "checks": {
+        "goal_count": true,
+        "operation": true,
+        "dataset": true,
+        "filters": true
+      },
+      "exact_match": true,
+      "input_tokens": 3308,
+      "output_tokens": 160,
+      "latency_ms": 10973.45,
+      "model_calls": 1,
+      "system_prompt_chars": 15880,
+      "schema_bytes": 11066,
+      "serialized_payload_bytes": 28494,
+      "model_visible_property_count": 29,
+      "enum_count": 16,
+      "enum_sizes": [
+        {
+          "path": "$schema.dialogue_acts[]",
+          "size": 11
+        },
+        {
+          "path": "$schema.goals[].dataset",
+          "size": 13
+        },
+        {
+          "path": "$schema.goals[].scope",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].classification",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].filters[].field",
+          "size": 156
+        },
+        {
+          "path": "$schema.goals[].filters[].operator",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].logic",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].format",
+          "size": 3
+        },
+        {
+          "path": "$schema.goals[].fields[]",
+          "size": 165
+        },
+        {
+          "path": "$schema.goals[].sort",
+          "size": 35
+        },
+        {
+          "path": "$schema.goals[].order",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].keys[]",
+          "size": 104
+        },
+        {
+          "path": "$schema.goals[].rank_by",
+          "size": 1
+        },
+        {
+          "path": "$schema.goals[].metric",
+          "size": 21
+        },
+        {
+          "path": "$schema.goals[].relationship",
+          "size": 7
+        },
+        {
+          "path": "$schema.goals[].operation",
+          "size": 9
+        }
+      ],
+      "prompt_sha256": "923442971f60569af9425b66fcf6bcbf0840a6e7a0c38ff6cfba132f0bc24965",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "request_sent": true
+    },
+    {
+      "case_id": "date_group",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "status": "blocked_or_rejected",
+      "error": {
+        "type": "ValueError",
+        "stage": "goal_shape",
+        "diagnostics": {
+          "stage": "goal_shape",
+          "code": "operation_incompatible_fields",
+          "goal_index": 0,
+          "fields": [
+            "metric",
+            "relationship"
+          ]
+        }
+      },
+      "proposal": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Group synthetic job postings by publication year for postings published in 2024",
+          "scope": "operational",
+          "operation": "group",
+          "keys": [
+            "activation_month"
+          ],
+          "metric": "publication_years",
+          "relationship": "witness_market_skill"
+        }
+      ],
+      "checks": {},
+      "exact_match": false,
+      "input_tokens": 3314,
+      "output_tokens": 130,
+      "latency_ms": 9588.47,
+      "model_calls": 1,
+      "system_prompt_chars": 15880,
+      "schema_bytes": 11066,
+      "serialized_payload_bytes": 28508,
+      "model_visible_property_count": 29,
+      "enum_count": 16,
+      "enum_sizes": [
+        {
+          "path": "$schema.dialogue_acts[]",
+          "size": 11
+        },
+        {
+          "path": "$schema.goals[].dataset",
+          "size": 13
+        },
+        {
+          "path": "$schema.goals[].scope",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].classification",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].filters[].field",
+          "size": 156
+        },
+        {
+          "path": "$schema.goals[].filters[].operator",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].logic",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].format",
+          "size": 3
+        },
+        {
+          "path": "$schema.goals[].fields[]",
+          "size": 165
+        },
+        {
+          "path": "$schema.goals[].sort",
+          "size": 35
+        },
+        {
+          "path": "$schema.goals[].order",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].keys[]",
+          "size": 104
+        },
+        {
+          "path": "$schema.goals[].rank_by",
+          "size": 1
+        },
+        {
+          "path": "$schema.goals[].metric",
+          "size": 21
+        },
+        {
+          "path": "$schema.goals[].relationship",
+          "size": 7
+        },
+        {
+          "path": "$schema.goals[].operation",
+          "size": 9
+        }
+      ],
+      "prompt_sha256": "923442971f60569af9425b66fcf6bcbf0840a6e7a0c38ff6cfba132f0bc24965",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "request_sent": true
+    },
+    {
+      "case_id": "metric",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "status": "blocked_or_rejected",
+      "error": {
+        "type": "ValueError",
+        "stage": "goal_shape",
+        "diagnostics": {
+          "stage": "goal_shape",
+          "code": "operation_incompatible_fields",
+          "goal_index": 0,
+          "fields": [
+            "relationship"
+          ]
+        }
+      },
+      "proposal": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "What share of synthetic job postings mention Python?",
+          "scope": "operational",
+          "operation": "metric",
+          "metric": "demand_share",
+          "relationship": "witness_market_skill"
+        }
+      ],
+      "checks": {},
+      "exact_match": false,
+      "input_tokens": 3306,
+      "output_tokens": 105,
+      "latency_ms": 7820.91,
+      "model_calls": 1,
+      "system_prompt_chars": 15880,
+      "schema_bytes": 11066,
+      "serialized_payload_bytes": 28480,
+      "model_visible_property_count": 29,
+      "enum_count": 16,
+      "enum_sizes": [
+        {
+          "path": "$schema.dialogue_acts[]",
+          "size": 11
+        },
+        {
+          "path": "$schema.goals[].dataset",
+          "size": 13
+        },
+        {
+          "path": "$schema.goals[].scope",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].classification",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].filters[].field",
+          "size": 156
+        },
+        {
+          "path": "$schema.goals[].filters[].operator",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].logic",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].format",
+          "size": 3
+        },
+        {
+          "path": "$schema.goals[].fields[]",
+          "size": 165
+        },
+        {
+          "path": "$schema.goals[].sort",
+          "size": 35
+        },
+        {
+          "path": "$schema.goals[].order",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].keys[]",
+          "size": 104
+        },
+        {
+          "path": "$schema.goals[].rank_by",
+          "size": 1
+        },
+        {
+          "path": "$schema.goals[].metric",
+          "size": 21
+        },
+        {
+          "path": "$schema.goals[].relationship",
+          "size": 7
+        },
+        {
+          "path": "$schema.goals[].operation",
+          "size": 9
+        }
+      ],
+      "prompt_sha256": "923442971f60569af9425b66fcf6bcbf0840a6e7a0c38ff6cfba132f0bc24965",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "request_sent": true
+    },
+    {
+      "case_id": "relationship",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "status": "blocked_or_rejected",
+      "error": {
+        "type": "ValueError",
+        "stage": "goal_shape",
+        "diagnostics": {
+          "stage": "goal_shape",
+          "code": "operation_incompatible_fields",
+          "goal_index": 0,
+          "fields": [
+            "metric"
+          ]
+        }
+      },
+      "proposal": [
+        {
+          "dataset": "national_curriculum_catalog",
+          "goal_span": "national_curriculum_catalog",
+          "scope": "reference",
+          "operation": "select",
+          "fields": [
+            "course_id",
+            "course_name_fa",
+            "course_type",
+            "study_level",
+            "specialization",
+            "program_id",
+            "program_name_fa"
+          ],
+          "sort": "observed_at",
+          "metric": "record_count"
+        },
+        {
+          "dataset": "course_skill_evidence",
+          "goal_span": "course_skill_evidence",
+          "scope": "reference",
+          "operation": "select",
+          "fields": [
+            "course_id",
+            "course_name_fa",
+            "skill_id",
+            "skill_name_fa",
+            "alignment_status",
+            "review_status",
+            "evidence_type",
+            "source"
+          ],
+          "sort": "observed_at",
+          "metric": "record_count"
+        },
+        {
+          "dataset": "course_skill_evidence",
+          "goal_span": "course_skill_evidence",
+          "scope": "reference",
+          "operation": "group",
+          "fields": [
+            "course_id",
+            "course_name_fa",
+            "skill_id",
+            "skill_name_fa"
+          ],
+          "metric": "record_count"
+        },
+        {
+          "dataset": "national_curriculum_catalog",
+          "goal_span": "national_curriculum_catalog",
+          "scope": "reference",
+          "operation": "relationship",
+          "relationship": "course_witness"
+        }
+      ],
+      "checks": {},
+      "exact_match": false,
+      "input_tokens": 3309,
+      "output_tokens": 374,
+      "latency_ms": 26091.63,
+      "model_calls": 1,
+      "system_prompt_chars": 15880,
+      "schema_bytes": 11066,
+      "serialized_payload_bytes": 28509,
+      "model_visible_property_count": 29,
+      "enum_count": 16,
+      "enum_sizes": [
+        {
+          "path": "$schema.dialogue_acts[]",
+          "size": 11
+        },
+        {
+          "path": "$schema.goals[].dataset",
+          "size": 13
+        },
+        {
+          "path": "$schema.goals[].scope",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].classification",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].filters[].field",
+          "size": 156
+        },
+        {
+          "path": "$schema.goals[].filters[].operator",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].logic",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].format",
+          "size": 3
+        },
+        {
+          "path": "$schema.goals[].fields[]",
+          "size": 165
+        },
+        {
+          "path": "$schema.goals[].sort",
+          "size": 35
+        },
+        {
+          "path": "$schema.goals[].order",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].keys[]",
+          "size": 104
+        },
+        {
+          "path": "$schema.goals[].rank_by",
+          "size": 1
+        },
+        {
+          "path": "$schema.goals[].metric",
+          "size": 21
+        },
+        {
+          "path": "$schema.goals[].relationship",
+          "size": 7
+        },
+        {
+          "path": "$schema.goals[].operation",
+          "size": 9
+        }
+      ],
+      "prompt_sha256": "923442971f60569af9425b66fcf6bcbf0840a6e7a0c38ff6cfba132f0bc24965",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "request_sent": true
+    },
+    {
+      "case_id": "reference",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "status": "blocked_or_rejected",
+      "error": {
+        "type": "ValueError",
+        "stage": "goal_shape",
+        "diagnostics": {
+          "stage": "goal_shape",
+          "code": "operation_incompatible_fields",
+          "goal_index": 0,
+          "fields": [
+            "metric"
+          ]
+        }
+      },
+      "proposal": [
+        {
+          "dataset": "university_courses",
+          "goal_span": "From reference university_courses classified as real, count the records",
+          "scope": "reference",
+          "operation": "count",
+          "filters": [
+            {
+              "field": "data_classification",
+              "operator": "eq",
+              "value": "real",
+              "evidence": "classified as real"
+            }
+          ],
+          "metric": "record_count"
+        }
+      ],
+      "checks": {},
+      "exact_match": false,
+      "input_tokens": 3309,
+      "output_tokens": 133,
+      "latency_ms": 10114.07,
+      "model_calls": 1,
+      "system_prompt_chars": 15880,
+      "schema_bytes": 11066,
+      "serialized_payload_bytes": 28500,
+      "model_visible_property_count": 29,
+      "enum_count": 16,
+      "enum_sizes": [
+        {
+          "path": "$schema.dialogue_acts[]",
+          "size": 11
+        },
+        {
+          "path": "$schema.goals[].dataset",
+          "size": 13
+        },
+        {
+          "path": "$schema.goals[].scope",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].classification",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].filters[].field",
+          "size": 156
+        },
+        {
+          "path": "$schema.goals[].filters[].operator",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].logic",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].format",
+          "size": 3
+        },
+        {
+          "path": "$schema.goals[].fields[]",
+          "size": 165
+        },
+        {
+          "path": "$schema.goals[].sort",
+          "size": 35
+        },
+        {
+          "path": "$schema.goals[].order",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].keys[]",
+          "size": 104
+        },
+        {
+          "path": "$schema.goals[].rank_by",
+          "size": 1
+        },
+        {
+          "path": "$schema.goals[].metric",
+          "size": 21
+        },
+        {
+          "path": "$schema.goals[].relationship",
+          "size": 7
+        },
+        {
+          "path": "$schema.goals[].operation",
+          "size": 9
+        }
+      ],
+      "prompt_sha256": "923442971f60569af9425b66fcf6bcbf0840a6e7a0c38ff6cfba132f0bc24965",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "request_sent": true
+    },
+    {
+      "case_id": "multi_goal",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "status": "blocked_or_rejected",
+      "error": {
+        "type": "ValueError",
+        "stage": "goal_shape",
+        "diagnostics": {
+          "stage": "goal_shape",
+          "code": "operation_incompatible_fields",
+          "goal_index": 0,
+          "fields": [
+            "fields",
+            "metric"
+          ]
+        }
+      },
+      "proposal": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Count synthetic job postings",
+          "scope": "operational",
+          "operation": "count",
+          "fields": [
+            "posting_id"
+          ],
+          "metric": "row_count"
+        },
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Group them by publication year",
+          "scope": "operational",
+          "operation": "group",
+          "fields": [
+            "published_at"
+          ],
+          "metric": "publication_years"
+        }
+      ],
+      "checks": {},
+      "exact_match": false,
+      "input_tokens": 3310,
+      "output_tokens": 172,
+      "latency_ms": 12062.13,
+      "model_calls": 1,
+      "system_prompt_chars": 15880,
+      "schema_bytes": 11066,
+      "serialized_payload_bytes": 28504,
+      "model_visible_property_count": 29,
+      "enum_count": 16,
+      "enum_sizes": [
+        {
+          "path": "$schema.dialogue_acts[]",
+          "size": 11
+        },
+        {
+          "path": "$schema.goals[].dataset",
+          "size": 13
+        },
+        {
+          "path": "$schema.goals[].scope",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].classification",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].filters[].field",
+          "size": 156
+        },
+        {
+          "path": "$schema.goals[].filters[].operator",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].logic",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].format",
+          "size": 3
+        },
+        {
+          "path": "$schema.goals[].fields[]",
+          "size": 165
+        },
+        {
+          "path": "$schema.goals[].sort",
+          "size": 35
+        },
+        {
+          "path": "$schema.goals[].order",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].keys[]",
+          "size": 104
+        },
+        {
+          "path": "$schema.goals[].rank_by",
+          "size": 1
+        },
+        {
+          "path": "$schema.goals[].metric",
+          "size": 21
+        },
+        {
+          "path": "$schema.goals[].relationship",
+          "size": 7
+        },
+        {
+          "path": "$schema.goals[].operation",
+          "size": 9
+        }
+      ],
+      "prompt_sha256": "923442971f60569af9425b66fcf6bcbf0840a6e7a0c38ff6cfba132f0bc24965",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "request_sent": true
+    },
+    {
+      "case_id": "incomplete",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "status": "blocked_or_rejected",
+      "error": {
+        "type": "ValueError",
+        "stage": "goal_shape",
+        "diagnostics": {
+          "stage": "goal_shape",
+          "code": "operation_incompatible_fields",
+          "goal_index": 0,
+          "fields": [
+            "metric",
+            "relationship"
+          ]
+        }
+      },
+      "proposal": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Rank the synthetic job postings.",
+          "scope": "operational",
+          "operation": "rank",
+          "keys": [
+            "time_granularity"
+          ],
+          "metric": "row_count",
+          "relationship": "witness_market_skill"
+        }
+      ],
+      "checks": {},
+      "exact_match": false,
+      "input_tokens": 3303,
+      "output_tokens": 113,
+      "latency_ms": 8001.82,
+      "model_calls": 1,
+      "system_prompt_chars": 15880,
+      "schema_bytes": 11066,
+      "serialized_payload_bytes": 28460,
+      "model_visible_property_count": 29,
+      "enum_count": 16,
+      "enum_sizes": [
+        {
+          "path": "$schema.dialogue_acts[]",
+          "size": 11
+        },
+        {
+          "path": "$schema.goals[].dataset",
+          "size": 13
+        },
+        {
+          "path": "$schema.goals[].scope",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].classification",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].filters[].field",
+          "size": 156
+        },
+        {
+          "path": "$schema.goals[].filters[].operator",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].logic",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].format",
+          "size": 3
+        },
+        {
+          "path": "$schema.goals[].fields[]",
+          "size": 165
+        },
+        {
+          "path": "$schema.goals[].sort",
+          "size": 35
+        },
+        {
+          "path": "$schema.goals[].order",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].keys[]",
+          "size": 104
+        },
+        {
+          "path": "$schema.goals[].rank_by",
+          "size": 1
+        },
+        {
+          "path": "$schema.goals[].metric",
+          "size": 21
+        },
+        {
+          "path": "$schema.goals[].relationship",
+          "size": 7
+        },
+        {
+          "path": "$schema.goals[].operation",
+          "size": 9
+        }
+      ],
+      "prompt_sha256": "923442971f60569af9425b66fcf6bcbf0840a6e7a0c38ff6cfba132f0bc24965",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "request_sent": true
+    },
+    {
+      "case_id": "ordinary",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "status": "blocked_or_rejected",
+      "error": {
+        "type": "ValueError",
+        "stage": "goal_shape",
+        "diagnostics": {
+          "stage": "goal_shape",
+          "code": "operation_incompatible_fields",
+          "goal_index": 0,
+          "fields": [
+            "metric"
+          ]
+        }
+      },
+      "proposal": [
+        {
+          "dataset": "national_curriculum_catalog",
+          "goal_span": "What kinds of questions can I ask you?",
+          "scope": "operational",
+          "operation": "select",
+          "fields": [
+            "record_type",
+            "source",
+            "source_document",
+            "source_document_sha256",
+            "source_license",
+            "source_url",
+            "study_level",
+            "time_granularity"
+          ],
+          "sort": "observed_at",
+          "metric": "row_count"
+        },
+        {
+          "dataset": "national_curriculum_program_rules",
+          "goal_span": "What kinds of questions can I ask you?",
+          "scope": "operational",
+          "operation": "select",
+          "fields": [
+            "record_type",
+            "source",
+            "source_document",
+            "source_document_sha256",
+            "source_license",
+            "source_url",
+            "time_granularity"
+          ],
+          "sort": "observed_at",
+          "metric": "row_count"
+        },
+        {
+          "dataset": "course_skill_evidence",
+          "goal_span": "What kinds of questions can I ask you?",
+          "scope": "operational",
+          "operation": "select",
+          "fields": [
+            "record_type",
+            "source",
+            "source_document",
+            "source_document_sha256",
+            "source_license",
+            "source_url",
+            "time_granularity"
+          ],
+          "sort": "observed_at",
+          "metric": "row_count"
+        },
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "What kinds of questions can I ask you?",
+          "scope": "operational",
+          "operation": "select",
+          "fields": [
+            "record_type",
+            "source",
+            "source_document",
+            "source_document_sha256",
+            "source_license",
+            "source_url",
+            "time_granularity"
+          ],
+          "sort": "observed_at",
+          "metric": "row_count"
+        }
+      ],
+      "checks": {},
+      "exact_match": false,
+      "input_tokens": 3306,
+      "output_tokens": 479,
+      "latency_ms": 32907.87,
+      "model_calls": 1,
+      "system_prompt_chars": 15880,
+      "schema_bytes": 11066,
+      "serialized_payload_bytes": 28466,
+      "model_visible_property_count": 29,
+      "enum_count": 16,
+      "enum_sizes": [
+        {
+          "path": "$schema.dialogue_acts[]",
+          "size": 11
+        },
+        {
+          "path": "$schema.goals[].dataset",
+          "size": 13
+        },
+        {
+          "path": "$schema.goals[].scope",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].classification",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].filters[].field",
+          "size": 156
+        },
+        {
+          "path": "$schema.goals[].filters[].operator",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].logic",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].format",
+          "size": 3
+        },
+        {
+          "path": "$schema.goals[].fields[]",
+          "size": 165
+        },
+        {
+          "path": "$schema.goals[].sort",
+          "size": 35
+        },
+        {
+          "path": "$schema.goals[].order",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].keys[]",
+          "size": 104
+        },
+        {
+          "path": "$schema.goals[].rank_by",
+          "size": 1
+        },
+        {
+          "path": "$schema.goals[].metric",
+          "size": 21
+        },
+        {
+          "path": "$schema.goals[].relationship",
+          "size": 7
+        },
+        {
+          "path": "$schema.goals[].operation",
+          "size": 9
+        }
+      ],
+      "prompt_sha256": "923442971f60569af9425b66fcf6bcbf0840a6e7a0c38ff6cfba132f0bc24965",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "request_sent": true
+    },
+    {
+      "case_id": "fa_mixed_temporal",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "status": "blocked_or_rejected",
+      "error": {
+        "type": "ValueError",
+        "stage": "goal_shape",
+        "diagnostics": {
+          "stage": "goal_shape",
+          "code": "operation_incompatible_fields",
+          "goal_index": 0,
+          "fields": [
+            "metric",
+            "sort"
+          ]
+        }
+      },
+      "proposal": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "in 2023, count postings by publication month",
+          "scope": "operational",
+          "operation": "count",
+          "filters": [
+            {
+              "field": "published_at",
+              "operator": "eq",
+              "value": "2023",
+              "evidence": "in 2023"
+            }
+          ],
+          "sort": "published_at",
+          "metric": "publication_years"
+        }
+      ],
+      "checks": {},
+      "exact_match": false,
+      "input_tokens": 3312,
+      "output_tokens": 183,
+      "latency_ms": 13091.18,
+      "model_calls": 1,
+      "system_prompt_chars": 15880,
+      "schema_bytes": 11066,
+      "serialized_payload_bytes": 28482,
+      "model_visible_property_count": 29,
+      "enum_count": 16,
+      "enum_sizes": [
+        {
+          "path": "$schema.dialogue_acts[]",
+          "size": 11
+        },
+        {
+          "path": "$schema.goals[].dataset",
+          "size": 13
+        },
+        {
+          "path": "$schema.goals[].scope",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].classification",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].filters[].field",
+          "size": 156
+        },
+        {
+          "path": "$schema.goals[].filters[].operator",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].logic",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].format",
+          "size": 3
+        },
+        {
+          "path": "$schema.goals[].fields[]",
+          "size": 165
+        },
+        {
+          "path": "$schema.goals[].sort",
+          "size": 35
+        },
+        {
+          "path": "$schema.goals[].order",
+          "size": 2
+        },
+        {
+          "path": "$schema.goals[].keys[]",
+          "size": 104
+        },
+        {
+          "path": "$schema.goals[].rank_by",
+          "size": 1
+        },
+        {
+          "path": "$schema.goals[].metric",
+          "size": 21
+        },
+        {
+          "path": "$schema.goals[].relationship",
+          "size": 7
+        },
+        {
+          "path": "$schema.goals[].operation",
+          "size": 9
+        }
+      ],
+      "prompt_sha256": "923442971f60569af9425b66fcf6bcbf0840a6e7a0c38ff6cfba132f0bc24965",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "request_sent": true
+    }
+  ],
+  "summary": {
+    "completed": 1,
+    "blocked_or_rejected": 11,
+    "exact_semantic_matches": 1,
+    "model_calls": 12,
+    "total_input_tokens": 39719,
+    "total_output_tokens": 2243
+  }
+}

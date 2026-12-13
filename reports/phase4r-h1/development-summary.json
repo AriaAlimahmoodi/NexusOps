@@ -1,0 +1,32 @@
+{
+  "status": "partial",
+  "baseline_commit": "0cee853c223eb631d9f302904000db4775840f3a",
+  "fixture_sha256": "922b9af93b9fc5133406e78b5449aae520469c2fc97e2d55a7f6b46164a3b9e4",
+  "ollama": {
+    "model": "qwen3:8b",
+    "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "runs": {
+      "baseline": {"responses": 12, "gateway_accepted": 8, "parser_rejected": 4, "frozen_field_checks": 5, "resolver_planner_ready": 2, "input_tokens_mean": 3739.9, "completion_tokens_mean": 117.2, "latency_median_ms": 8523.03, "calls": 12},
+      "candidate": {"responses": 12, "gateway_accepted": 0, "parser_rejected": 12, "frozen_field_checks": 0, "resolver_planner_ready": 0, "input_tokens_mean": 2546.9, "completion_tokens_mean": 170.8, "latency_median_ms": 10224.78, "calls": 12},
+      "candidate_v2": {"responses": 12, "gateway_accepted": 1, "parser_rejected": 11, "frozen_field_checks": 1, "resolver_planner_ready": 0, "input_tokens_mean": 3309.9, "completion_tokens_mean": 186.9, "latency_median_ms": 10543.76, "calls": 12}
+    },
+    "production_candidate_retained": false,
+    "production_prompt_and_best_effort_schema_restored_to_baseline": true
+  },
+  "schema_measurements": {
+    "baseline_best_effort": {"prompt_chars_mean": 17357, "schema_bytes_mean": 11066, "serialized_payload_bytes_mean": 30059.5, "properties": 29, "enum_properties": 16, "enum_values": 535, "input_tokens_mean": 3739.9},
+    "candidate_1": {"prompt_chars_mean": 12118, "schema_bytes_mean": 2964, "serialized_payload_bytes_mean": 16332.5, "properties": 29, "enum_properties": 12, "enum_values": 75, "input_tokens_mean": 2546.9},
+    "candidate_2": {"prompt_chars_mean": 15880, "schema_bytes_mean": 11066, "serialized_payload_bytes_mean": 28488.5, "properties": 29, "enum_properties": 16, "enum_values": 535, "input_tokens_mean": 3309.9},
+    "groq_strict_local_serialization": {"schema_bytes": 11435, "payload_bytes": 30448, "properties": 29, "enum_values": 543, "largest_enum_size": 165, "largest_enum_chars": 2437, "live_provider_verified": false}
+  },
+  "groq": {
+    "approved_model": "qwen/qwen3.8-27b",
+    "minimal_http_request": "not_run",
+    "production_schema_http_request": "not_run",
+    "strict_default": false,
+    "blocker": "The host lacks V1 understanding provider/model settings. Existing MCP has a credential but is configured for openai/gpt-oss-120b and its image lacks the repository V1 gateway and quota scheduler. No provider request was sent."
+  },
+  "tests": {"focused": {"passed": 32, "failed": 0, "skipped": 0}, "combined_phase4_regression": {"passed": 163, "failed": 0, "skipped": 0}},
+  "integrity": {"ollama_model_inventory_read_only": true, "groq_calls": 0, "elasticsearch_operations": 0, "workflow_or_route_changes": 0, "deployment": false},
+  "historical_reports_modified": false
+}
