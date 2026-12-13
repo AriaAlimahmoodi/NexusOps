@@ -207,7 +207,7 @@ def test_existing_primary_local_fallback_covers_analyst_and_critic_calls(tmp_pat
     from tools.agent.model_failover import HybridModelGateway
 
     class UnavailablePrimary:
-        settings = LLMSettings("groq", "https://api.groq.com/openai/v1", "openai/gpt-oss-120b", "unused", 180)
+        settings = LLMSettings("groq", "https://api.groq.com/openai/v1", "qwen/qwen3.8-27b", "unused", 180)
         retry_after_seconds = 0
         def classify(self, text):
             raise ModelTransportUnavailable("controlled API outage")
@@ -228,7 +228,7 @@ def test_v1_analysis_roles_use_reasoning_gateway_and_preserve_distinct_schemas(t
     from tools.agent.model_failover import HybridModelGateway
 
     class SelectedGroq(RetrievalGateway):
-        settings = LLMSettings("groq", "https://api.groq.com/openai/v1", "openai/gpt-oss-120b", "unused", 180)
+        settings = LLMSettings("groq", "https://api.groq.com/openai/v1", "qwen/qwen3.8-27b", "unused", 180)
         retry_after_seconds = 0
 
     understanding = RetrievalGateway()
@@ -241,14 +241,14 @@ def test_v1_analysis_roles_use_reasoning_gateway_and_preserve_distinct_schemas(t
 
     assert result.turn.status == "verified"
     assert understanding.calls == []
-    assert primary.selected_models == ["openai/gpt-oss-120b", "openai/gpt-oss-120b"]
+    assert primary.selected_models == ["qwen/qwen3.8-27b", "qwen/qwen3.8-27b"]
     assert [call[1]["json_schema"]["name"] for call in primary.calls] == [
         "nexusops_retrieval_analysis", "nexusops_analysis_review"
     ]
     assert result.generation == (
-        {"provider": "groq", "model": "openai/gpt-oss-120b", "reason": "primary",
+        {"provider": "groq", "model": "qwen/qwen3.8-27b", "reason": "primary",
          "outcome": "model_response", "task": "reasoning", "role": "analyst"},
-        {"provider": "groq", "model": "openai/gpt-oss-120b", "reason": "primary",
+        {"provider": "groq", "model": "qwen/qwen3.8-27b", "reason": "primary",
          "outcome": "model_response", "task": "reasoning", "role": "critic"},
     )
 
@@ -262,15 +262,17 @@ def test_v1_app_composes_independent_understanding_generation_and_reasoning_sett
     monkeypatch.setenv("NEXUSOPS_UI_STATE_FILE", str(state))
     monkeypatch.setenv("NEXUSOPS_V1_QUOTA_CHECKPOINT", str(tmp_path / "quota.json"))
     monkeypatch.setenv("GROQ_API_KEY", "test-key")
-    monkeypatch.setenv("NEXUSOPS_LLM_MODEL", "openai/gpt-oss-120b")
-    monkeypatch.setenv("OLLAMA_MODEL", "qwen3:4b")
+    monkeypatch.setenv("NEXUSOPS_LLM_MODEL", "legacy-model-sentinel")
+    monkeypatch.setenv("OLLAMA_MODEL", "legacy-local-sentinel")
     monkeypatch.setenv("NEXUSOPS_V1_UNDERSTANDING_PROVIDER", "groq")
     monkeypatch.setenv("NEXUSOPS_V1_UNDERSTANDING_MODEL", "qwen/qwen3.8-27b")
+    monkeypatch.delenv("NEXUSOPS_V1_REASONING_PROVIDER", raising=False)
+    monkeypatch.delenv("NEXUSOPS_V1_REASONING_MODEL", raising=False)
     with pytest.raises(ValueError, match="NEXUSOPS_V1_REASONING_PROVIDER"):
         ui_app.create_v1_app()
     for task, provider, model in (("understanding", "groq", "qwen/qwen3.8-27b"),
                                   ("generation", "ollama", "generation-test"),
-                                  ("reasoning", "groq", "openai/gpt-oss-120b")):
+                                  ("reasoning", "groq", "qwen/qwen3.8-27b")):
         monkeypatch.setenv(f"NEXUSOPS_V1_{task.upper()}_PROVIDER", provider)
         monkeypatch.setenv(f"NEXUSOPS_V1_{task.upper()}_MODEL", model)
 
@@ -298,7 +300,7 @@ def test_v1_app_composes_independent_understanding_generation_and_reasoning_sett
     assert app is not None
     assert composed["gateway"].primary.settings.provider == "groq"
     assert composed["gateway"].primary.settings.model == "qwen/qwen3.8-27b"
-    assert composed["analysis_gateway"].primary.settings.model == "openai/gpt-oss-120b"
+    assert composed["analysis_gateway"].primary.settings.model == "qwen/qwen3.8-27b"
     assert composed["analysis_gateway"].fallback.settings.model == "qwen3:8b"
     assert composed["gateway"].primary.quota is composed["analysis_gateway"].primary.quota
 

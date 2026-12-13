@@ -28,6 +28,8 @@ with get_serving_elasticsearch_client() as es:
         try:
             if entry == "mapping":
                 reply = client.indices.get_mapping(**params)
+            elif entry == "alias":
+                reply = client.indices.get_alias(**params)
             elif entry == "search":
                 reply = client.search(**params)
             elif entry == "scroll":
@@ -42,6 +44,41 @@ with get_serving_elasticsearch_client() as es:
         print(json.dumps(result, ensure_ascii=True), flush=True)
 """
 
+# Transient exact-source mode executes the current checkout's serving wrapper
+# in the existing reader container. It writes no files and starts no service.
+_EXACT_SOURCE_WORKER = """
+import base64, json, sys, types
+sources = json.loads(base64.b64decode("__SOURCE_B64__"))
+for name in ("tools.runtime.elasticsearch_hosts", "tools.retained_sources"):
+    module = types.ModuleType(name)
+    module.__package__ = name.rpartition(".")[0]
+    sys.modules[name] = module
+    exec(compile(sources[name], "<nexusops-exact-source>", "exec"), module.__dict__)
+namespace = {"__name__": "nexusops_exact_runtime_config"}
+exec(compile(sources["phase6f_config"], "<nexusops-exact-source>", "exec"), namespace)
+with namespace["get_serving_elasticsearch_client"]() as es:
+    for line in sys.stdin:
+        entry, options, params = json.loads(line)
+        client = es.options(**options) if options else es
+        try:
+            if entry == "alias":
+                reply = client.indices.get_alias(**params)
+            elif entry == "mapping":
+                reply = client.indices.get_mapping(**params)
+            elif entry == "search":
+                reply = client.search(**params)
+            elif entry == "scroll":
+                reply = client.scroll(**params)
+            elif entry == "clear_scroll":
+                reply = client.clear_scroll(**params)
+            else:
+                raise ValueError("Read command required.")
+            result = {"body": reply.body}
+        except Exception as exc:
+            result = {"error": getattr(exc, "status_code", None)}
+        print(json.dumps(result), flush=True)
+"""
+
 
 class RemoteReadError(RuntimeError):
     def __init__(self, status_code):
@@ -51,7 +88,10 @@ class RemoteReadError(RuntimeError):
 class ContainerReader:
     def __init__(self, process, options=None):
         self.process, self.transport_options = process, options or {}
-        self.indices = SimpleNamespace(get_mapping=lambda **params: self._call("mapping", params))
+        self.indices = SimpleNamespace(
+            get_mapping=lambda **params: self._call("mapping", params),
+            get_alias=lambda **params: self._call("alias", params),
+        )
 
     def options(self, **options):
         return ContainerReader(self.process, options)
@@ -78,13 +118,25 @@ class ContainerReader:
 
 
 @contextmanager
-def _reader(container):
+def _reader(container, *, exact_source_root=None):
     if not container:
         from config import get_serving_elasticsearch_client
         with get_serving_elasticsearch_client() as client:
             yield client
         return
-    code = "exec(__import__('base64').b64decode('" + b64encode(_WORKER.encode()).decode() + "'))"
+    worker = _WORKER
+    if exact_source_root is not None:
+        from pathlib import Path
+        root = Path(exact_source_root)
+        paths = {
+            "tools.runtime.elasticsearch_hosts": root / "tools/runtime/elasticsearch_hosts.py",
+            "tools.retained_sources": root / "tools/retained_sources.py",
+            "phase6f_config": root / "tools/runtime/config.py",
+        }
+        sources = {name: path.read_text(encoding="utf-8") for name, path in paths.items()}
+        encoded_sources = b64encode(json.dumps(sources).encode()).decode()
+        worker = _EXACT_SOURCE_WORKER.replace("__SOURCE_B64__", encoded_sources)
+    code = "exec(__import__('base64').b64decode('" + b64encode(worker.encode()).decode() + "'))"
     with Popen(["docker", "exec", "-i", container, "python", "-u", "-c", code],
                stdin=PIPE, stdout=PIPE, encoding="utf-8") as process:
         try:
