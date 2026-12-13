@@ -340,6 +340,7 @@ class AnalyticalAccess:
 
     def retrieve(self, request, *, budget: ReadBudget | None = None, trace_id: str | None = None):
         """Run one validated ranked retrieval through this access object's shared client."""
+        from dataclasses import replace
         from time import monotonic
 
         from tools.retrieval_contract import RetrievalRequest, prepare_retrieval
