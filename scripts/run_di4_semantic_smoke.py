@@ -13,10 +13,83 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 
+
+def gateway_preflight() -> dict[str, object]:
+    """Report only safe readiness flags; never print credentials or paths."""
+    from tools.agent.llm_settings import load_v1_settings, load_v1_fallback_settings
+    from tools.agent.model_quota import QuotaSchedule
+
+    primary_status = "unavailable"
+    primary_credential_present = bool(os.getenv("GROQ_API_KEY", "").strip())
+    try:
+        primary = load_v1_settings("understanding")
+    except Exception:
+        pass
+    else:
+        primary_status = (
+            "approved" if (primary.provider, primary.model)
+            == ("groq", "qwen/qwen3.8-27b") else "unapproved"
+        )
+        primary_credential_present = bool(primary.api_key)
+
+    try:
+        fallback = load_v1_fallback_settings("understanding")
+    except Exception:
+        fallback_status = "unavailable"
+    else:
+        fallback_status = (
+            "approved" if (fallback.provider, fallback.model)
+            == ("ollama", "qwen3:8b") else "unapproved"
+        )
+
+    checkpoint = os.getenv("NEXUSOPS_V1_QUOTA_CHECKPOINT")
+    if not checkpoint:
+        quota_status = "checkpoint_not_configured"
+        quota_delay = None
+    else:
+        checkpoint_path = Path(checkpoint)
+        if not checkpoint_path.parent.is_dir():
+            quota_status = "checkpoint_parent_missing"
+            quota_delay = None
+        elif not checkpoint_path.is_file():
+            quota_status = "checkpoint_file_missing"
+            quota_delay = None
+        else:
+            try:
+                quota = QuotaSchedule(checkpoint_path)
+                quota_delay = round(float(quota.delay), 1)
+                quota_status = "hold" if quota_delay > 0 else "ready"
+            except Exception:
+                quota_status = "checkpoint_unreadable"
+                quota_delay = None
+
+    return {
+        "primary_status": primary_status,
+        "primary_credential_present": primary_credential_present,
+        "fallback_status": fallback_status,
+        "quota_status": quota_status,
+        "quota_delay_seconds": quota_delay,
+        "ready": (
+            primary_status == "approved"
+            and primary_credential_present
+            and fallback_status == "approved"
+            and quota_status == "ready"
+        ),
+    }
+
+
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[1]
     if str(repo_root) not in sys.path:
         sys.path.insert(0, str(repo_root))
+    preflight = gateway_preflight()
+    if not preflight["ready"]:
+        print(json.dumps({
+            "status": "preflight_blocked",
+            "preflight": preflight,
+            "live_model_request_attempted": False,
+        }, ensure_ascii=False, indent=2))
+        return 2
     from fastapi.testclient import TestClient
     from tools.persian_ui.app import create_app
 
@@ -41,6 +114,7 @@ def main() -> int:
                     print(json.dumps({
                         "status": "upload_failed",
                         "http_status": upload.status_code,
+                        "preflight": preflight,
                     }))
                     return 1
 
@@ -54,6 +128,7 @@ def main() -> int:
                     print(json.dumps({
                         "status": "semantic_route_failed",
                         "http_status": response.status_code,
+                        "preflight": preflight,
                     }))
                     return 1
                 report = response.json()
@@ -67,6 +142,7 @@ def main() -> int:
     policy = report.get("policy", {})
     summary = {
         "status": provider.get("status"),
+        "preflight": preflight,
         "model": provider.get("model"),
         "transport": provider.get("transport"),
         "candidate_mappings": report.get("summary", {}).get("candidate_mappings"),

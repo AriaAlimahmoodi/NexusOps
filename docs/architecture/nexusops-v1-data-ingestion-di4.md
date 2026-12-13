@@ -69,3 +69,6 @@ This does **not** prove an approved live model response. The generic error code 
 The owner ran the smoke script's secret-free environment check. The V1 understanding provider and model variables were absent, and `NEXUSOPS_V1_QUOTA_CHECKPOINT` was not configured. Loading primary settings raised `ValueError`; the approved Ollama fallback model setting was present.
 
 This confirms the previous semantic endpoint response did not reach a live model call: intake and semantic routes returned HTTP 200, but semantic generation stopped while constructing the configured gateway. No provider credential or quota checkpoint path was disclosed. DI.4's live-provider gate is **BLOCKED on owner-managed runtime configuration**, and no quota bypass or unapproved model fallback will be used.
+
+
+The live smoke script now performs a secret-free preflight before creating an intake draft. It checks approved primary/fallback settings, primary credential presence, and the configured quota checkpoint's parent, file readability, and current hold. If any gate is not ready, it prints only the statuses, makes no model request, and exits 2.
