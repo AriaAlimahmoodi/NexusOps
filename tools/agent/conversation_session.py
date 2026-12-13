@@ -298,6 +298,7 @@ class ConversationSession:
                 result = asyncio.run(run_analysis_loop(
                     turn.message.original, context, analyst, review=critic,
                     max_repairs=1, require_classification=True,
+                    validated_goals=goals,
                 ))
             except ModelRateLimitError as exc:
                 self.clear()

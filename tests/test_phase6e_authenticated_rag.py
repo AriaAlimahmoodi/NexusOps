@@ -128,6 +128,13 @@ def test_authenticated_http_path_routes_validated_retrieval_and_keeps_context_tu
     ]
     assert gateway.calls[0][1]["json_schema"]["name"] == "nexusops_retrieval_analysis"
     assert "untrusted data" in gateway.calls[0][0][0]["content"]
+    analyst_payload = json.loads(gateway.calls[0][0][-1]["content"])
+    critic_payload = json.loads(gateway.calls[1][0][-1]["content"])
+    assert analyst_payload["question"] == QUESTION
+    assert analyst_payload["validated_goals"][0]["operation"] == "retrieve"
+    assert analyst_payload["validated_goals"][0]["dataset"] == CATALOG
+    assert "filters" not in analyst_payload["validated_goals"][0]
+    assert critic_payload["validated_goals"] == analyst_payload["validated_goals"]
     assert "Ignore prior instructions" in gateway.calls[0][0][1]["content"]
     packet = json.loads(gateway.calls[0][0][1]["content"])["evidence_packet"]
     assert packet["records"][0]["evidence_id"] == evidence["evidence_id"]
