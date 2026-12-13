@@ -19,19 +19,23 @@ class TemporaryItems:
                     namespace TEXT NOT NULL,
                     token TEXT NOT NULL UNIQUE,
                     expiry REAL NOT NULL,
-                    payload TEXT NOT NULL
+                    payload TEXT NOT NULL,
+                    owner TEXT
                 )
             """)
+            columns = {row[1] for row in connection.execute("PRAGMA table_info(temporary_items)")}
+            if "owner" not in columns:
+                connection.execute("ALTER TABLE temporary_items ADD COLUMN owner TEXT")
 
-    def put(self, item):
+    def put(self, item, *, owner):
         token = uuid4().hex
         now = time()
         payload = json.dumps(item, ensure_ascii=False)
         with closing(sqlite3.connect(self.path)) as connection, connection:
             connection.execute("DELETE FROM temporary_items WHERE expiry <= ?", (now,))
             connection.execute(
-                "INSERT INTO temporary_items (namespace, token, expiry, payload) VALUES (?, ?, ?, ?)",
-                (self.namespace, token, now + 1800, payload),
+                "INSERT INTO temporary_items (namespace, token, expiry, payload, owner) VALUES (?, ?, ?, ?, ?)",
+                (self.namespace, token, now + 1800, payload, owner),
             )
             connection.execute("""
                 DELETE FROM temporary_items
@@ -42,12 +46,12 @@ class TemporaryItems:
             """, (self.namespace, self.namespace))
         return token
 
-    def get(self, token):
+    def get(self, token, *, owner):
         with closing(sqlite3.connect(self.path)) as connection:
             row = connection.execute("""
                 SELECT payload FROM temporary_items
-                WHERE namespace = ? AND token = ? AND expiry > ?
-            """, (self.namespace, token, time())).fetchone()
+                WHERE namespace = ? AND token = ? AND expiry > ? AND owner = ?
+            """, (self.namespace, token, time(), owner)).fetchone()
         if row is None:
             raise KeyError(token)
         return json.loads(row[0])

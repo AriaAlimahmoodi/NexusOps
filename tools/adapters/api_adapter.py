@@ -135,9 +135,11 @@ class _JSONCursor:
         self.whitespace()
         while True:
             try:
-                _validate_depth(self.buffer[self.position:], self.max_nesting)
+                start = self.position
                 value, end = self.decoder.raw_decode(self.buffer, self.position)
-                if len(self.buffer[self.position:end].encode("utf-8")) > self.max_record_bytes:
+                raw_value = self.buffer[start:end]
+                _validate_depth(raw_value, self.max_nesting)
+                if len(raw_value.encode("utf-8")) > self.max_record_bytes:
                     raise APISourceError(
                         f"API JSON value exceeds the {self.max_record_bytes}-byte record limit."
                     )
@@ -161,36 +163,45 @@ class _JSONCursor:
         first = self._peek()
         if not first:
             raise APISourceError("Invalid JSON API envelope; expected a value.")
-        if first == '"':
-            self.decode()
-            return
-        if first in "[{":
-            depth = 0
-            quoted = False
-            escaped = False
-            while True:
-                char = self._peek()
-                if not char:
-                    raise APISourceError("Invalid JSON API envelope; unterminated value.")
-                self.position += 1
-                if quoted:
-                    if escaped:
-                        escaped = False
-                    elif char == "\\":
-                        escaped = True
-                    elif char == '"':
-                        quoted = False
-                elif char == '"':
-                    quoted = True
-                elif char in "[{":
-                    depth += 1
-                elif char in "]}":
-                    depth -= 1
-                    if depth == 0:
-                        return
-
-        while self._peek() and self._peek() not in ",]} \t\r\n":
+        if first == "{":
             self.position += 1
+            self.whitespace()
+            if self._peek() == "}":
+                self.position += 1
+                return
+            names = set()
+            while True:
+                key = self.decode()
+                if not isinstance(key, str):
+                    raise APISourceError("Invalid JSON API envelope object key.")
+                if key in names:
+                    raise APISourceError("JSON API object contains duplicate field names.")
+                names.add(key)
+                self.take(":")
+                self.skip_value()
+                self.whitespace()
+                separator = self._peek()
+                self.position += 1
+                if separator == "}":
+                    return
+                if separator != ",":
+                    raise APISourceError("Invalid JSON API envelope object separator.")
+        if first == "[":
+            self.position += 1
+            self.whitespace()
+            if self._peek() == "]":
+                self.position += 1
+                return
+            while True:
+                self.skip_value()
+                self.whitespace()
+                separator = self._peek()
+                self.position += 1
+                if separator == "]":
+                    return
+                if separator != ",":
+                    raise APISourceError("Invalid JSON API array separator.")
+        self.decode()
 
     def seek(self, path: list[str]) -> None:
         if not path:
@@ -236,33 +247,159 @@ class _JSONCursor:
         else:
             raise APISourceError("Configured records_path does not exist.")
 
-    def records(self, path: str) -> Iterator[dict[str, Any]]:
-        self.seek(path.split("."))
-        self.take("[")
-        index = 0
-        self.whitespace()
-        if self._peek() == "]":
-            self.position += 1
-        else:
-            while True:
-                index += 1
-                record = self.decode()
-                if not isinstance(record, Mapping):
-                    raise APISourceError(f"API record at envelope item {index} must be an object.")
-                yield dict(record)
+    def records(self, path: str, *, object_values: bool = False) -> Iterator[dict[str, Any]]:
+        target = path.split(".")
+        found = False
+        record_index = 0
+
+        def walk(parts):
+            nonlocal found, record_index
+            self.whitespace()
+            if parts == target:
+                found = True
+                self.take("{" if object_values else "[")
                 self.whitespace()
-                separator = self._peek()
+                closing = "}" if object_values else "]"
+                names = set()
+                if self._peek() == closing:
+                    self.position += 1
+                    return
+                while True:
+                    if object_values:
+                        key = self.decode()
+                        if not isinstance(key, str):
+                            raise APISourceError("API object_values keys must be strings.")
+                        if key in names:
+                            raise APISourceError("JSON API object contains duplicate field names.")
+                        names.add(key)
+                        self.take(":")
+                    record_index += 1
+                    record = self.decode()
+                    if not isinstance(record, Mapping):
+                        raise APISourceError(f"API record at envelope item {record_index} must be an object.")
+                    yield dict(record)
+                    self.whitespace()
+                    separator = self._peek()
+                    self.position += 1
+                    if separator == closing:
+                        return
+                    if separator != ",":
+                        raise APISourceError("Invalid JSON API records array separator.")
+            elif parts != target[:len(parts)]:
+                self.skip_value()
+            elif self._peek() == "{":
                 self.position += 1
-                if separator == "]":
-                    break
-                if separator != ",":
-                    raise APISourceError("Invalid JSON API records array separator.")
-        # Drain the response so the shared budget includes trailing envelope data.
-        while not self.eof or self.position < len(self.buffer):
-            if self.position < len(self.buffer):
-                self.position = len(self.buffer)
-            elif not self.eof:
-                self._fill()
+                self.whitespace()
+                if self._peek() == "}":
+                    self.position += 1
+                    return
+                names = set()
+                while True:
+                    key = self.decode()
+                    if not isinstance(key, str):
+                        raise APISourceError("Invalid JSON API envelope object key.")
+                    if key in names:
+                        raise APISourceError("JSON API object contains duplicate field names.")
+                    names.add(key)
+                    self.take(":")
+                    yield from walk(parts + [key])
+                    self.whitespace()
+                    separator = self._peek()
+                    self.position += 1
+                    if separator == "}":
+                        return
+                    if separator != ",":
+                        raise APISourceError("Invalid JSON API envelope object separator.")
+            elif self._peek() == "[":
+                self.position += 1
+                self.whitespace()
+                if self._peek() == "]":
+                    self.position += 1
+                    return
+                index = 0
+                while True:
+                    yield from walk(parts + [str(index)])
+                    index += 1
+                    self.whitespace()
+                    separator = self._peek()
+                    self.position += 1
+                    if separator == "]":
+                        return
+                    if separator != ",":
+                        raise APISourceError("Invalid JSON API array separator.")
+            else:
+                self.skip_value()
+
+        yield from walk([])
+        if not found:
+            raise APISourceError("Configured records_path does not exist.")
+        self.whitespace()
+        if self._peek():
+            raise APISourceError("Unexpected content after the JSON API response.")
+
+    def value_at(self, path: str) -> Any:
+        target = path.split(".")
+        found = False
+        selected = None
+
+        def walk(parts):
+            nonlocal found, selected
+            self.whitespace()
+            if parts == target:
+                found = True
+                selected = self.decode()
+            elif parts != target[:len(parts)]:
+                self.skip_value()
+            elif self._peek() == "{":
+                self.position += 1
+                self.whitespace()
+                if self._peek() == "}":
+                    self.position += 1
+                    return
+                names = set()
+                while True:
+                    key = self.decode()
+                    if not isinstance(key, str):
+                        raise APISourceError("Invalid JSON API envelope object key.")
+                    if key in names:
+                        raise APISourceError("JSON API object contains duplicate field names.")
+                    names.add(key)
+                    self.take(":")
+                    walk(parts + [key])
+                    self.whitespace()
+                    separator = self._peek()
+                    self.position += 1
+                    if separator == "}":
+                        return
+                    if separator != ",":
+                        raise APISourceError("Invalid JSON API envelope object separator.")
+            elif self._peek() == "[":
+                self.position += 1
+                self.whitespace()
+                if self._peek() == "]":
+                    self.position += 1
+                    return
+                index = 0
+                while True:
+                    walk(parts + [str(index)])
+                    index += 1
+                    self.whitespace()
+                    separator = self._peek()
+                    self.position += 1
+                    if separator == "]":
+                        return
+                    if separator != ",":
+                        raise APISourceError("Invalid JSON API array separator.")
+            else:
+                self.skip_value()
+
+        walk([])
+        if not found:
+            raise APISourceError("Configured API response path does not exist.")
+        self.whitespace()
+        if self._peek():
+            raise APISourceError("Unexpected content after the JSON API response.")
+        return selected
 
 
 class APISourceAdapter:

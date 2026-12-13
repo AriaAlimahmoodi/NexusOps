@@ -43,9 +43,14 @@ class _CountingRegistry:
         records = self._registry.iter_records(format_name, source)
 
         def counted():
-            for record in records:
-                self.records_seen += 1
-                yield record
+            try:
+                for record in records:
+                    self.records_seen += 1
+                    yield record
+            finally:
+                close = getattr(records, "close", None)
+                if callable(close):
+                    close()
 
         return counted()
 

@@ -79,7 +79,7 @@ def test_file_acquisition_enforces_byte_limit_before_parser(tmp_path):
     with pytest.raises(ValueError, match="configured .* limit"):
         list(create_default_adapter_registry().iter_records("json", source))
 
-    assert source.receipt.bytes_processed == 0
+    assert source.receipt.bytes_processed == path.stat().st_size
     assert source.receipt.status == "failed"
 
 
@@ -206,7 +206,9 @@ def test_untrusted_destination_requires_allowlisted_https_standard_port(url):
 
 @pytest.mark.parametrize("address", [
     "127.0.0.1", "10.1.2.3", "169.254.169.254", "192.168.1.20",
-    "::1", "fe80::1", "fc00::1", "::ffff:127.0.0.1",
+    "::1", "fe80::1", "fc00::1", "::ffff:127.0.0.1", "100.64.0.1",
+    "0.0.0.0", "255.255.255.255", "224.0.0.1", "240.0.0.1",
+    "2001:db8::1", "ff02::1", "::",
 ])
 def test_untrusted_destination_blocks_private_reserved_and_mapped_addresses(address):
     policy = DestinationPolicy(trust="untrusted", allowed_hosts=("api.example.test",), resolver=_resolver(address))

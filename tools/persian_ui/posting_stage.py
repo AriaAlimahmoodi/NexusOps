@@ -11,6 +11,7 @@ from weakref import finalize
 from tools.adapters.base import MAX_SOURCE_BYTES
 from tools.dataset_registry import canonical_mapping
 from tools.persian_ui.synthetic_postings import IRAN_CE_POSTINGS_ID, SCHEMA, validated_postings
+from tools.persian_ui.temporary_storage import reserve as reserve_temporary, release as release_temporary
 
 MAX_BYTES = MAX_SOURCE_BYTES
 _SLOTS = BoundedSemaphore(4)
@@ -25,7 +26,8 @@ class PostingStage:
         except BaseException:
             _SLOTS.release()
             raise
-        self._cleanup = finalize(self, self._close, self._file)
+        self._budget_state = {"bytes": 0}
+        self._cleanup = finalize(self, self._close, self._file, self._budget_state)
         self._lock = Lock()
         self.sample = []
         self.years = Counter()
@@ -33,10 +35,12 @@ class PostingStage:
         self.count = 0
 
     @staticmethod
-    def _close(file):
+    def _close(file, budget_state):
         try:
             file.close()
         finally:
+            release_temporary(budget_state["bytes"])
+            budget_state["bytes"] = 0
             _SLOTS.release()
 
     @classmethod
@@ -60,14 +64,14 @@ class PostingStage:
             self._spool(validated_postings(reader, fields))
 
     @classmethod
-    def from_records(cls, records, source):
+    def from_records(cls, records, source, *, columns=None):
         stage = cls()
         try:
             fields = set(canonical_mapping(IRAN_CE_POSTINGS_ID)["properties"])
-            columns = set(getattr(records, "columns", ()))
-            if not columns and hasattr(records, "sample") and records.sample:
-                columns = set(records.sample[0])
-            if columns != fields:
+            observed_columns = set(columns or getattr(records, "columns", ()))
+            if not observed_columns and hasattr(records, "sample") and records.sample:
+                observed_columns = set(records.sample[0])
+            if observed_columns != fields:
                 raise ValueError("Expected the registered 18-field synthetic posting contract.")
             stage.columns = sorted(fields)
             stage.source = source
@@ -86,7 +90,13 @@ class PostingStage:
         for row in rows:
             self.count += 1
             line = (json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n").encode()
-            self._file.write(line)
+            reserve_temporary(len(line))
+            try:
+                self._file.write(line)
+            except BaseException:
+                release_temporary(len(line))
+                raise
+            self._budget_state["bytes"] += len(line)
             digest.update(line)
             self.years[row["published_at"][:4]] += 1
             self.job_fields[row["job_field"]] += 1

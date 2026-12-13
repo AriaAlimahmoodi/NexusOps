@@ -8,7 +8,6 @@ from datetime import datetime
 from urllib.parse import urlsplit
 from pathlib import Path
 from threading import BoundedSemaphore, Lock, Timer
-from tempfile import TemporaryFile
 from collections import OrderedDict
 import csv
 import hashlib
@@ -100,9 +99,9 @@ class ChatQuestion(BaseModel):
     session_id: str = Field(default="", max_length=128)
 
 
-def get_temporary_item(store, key):
+def get_temporary_item(store, key, *, owner):
     try:
-        return store.get(key)
+        return store.get(key, owner=owner)
     except KeyError:
         raise HTTPException(404, "بازبینی موقت منقضی شده است. داده را دوباره دریافت کنید.") from None
 
@@ -121,22 +120,24 @@ class PostingItems:
         if entry:
             entry[2].cancel()
 
-    def put(self, item):
+    def put(self, item, *, owner):
         key = uuid4().hex
         timer = Timer(1800, self._expire, args=(key,))
         timer.daemon = True
         with self.lock:
-            self.items[key] = (monotonic() + 1800, item, timer)
+            self.items[key] = (monotonic() + 1800, item, timer, owner)
             while len(self.items) > 8:
                 self._remove(next(iter(self.items)))
             timer.start()
         return key
 
-    def get(self, key, *, consume=False):
+    def get(self, key, *, owner, consume=False):
         with self.lock:
-            expiry, value, _ = self.items.get(key, (0, None, None))
+            expiry, value, _, item_owner = self.items.get(key, (0, None, None, None))
             if expiry <= monotonic():
                 self._remove(key)
+                raise HTTPException(404, "بازبینی موقت منقضی شده است. داده را دوباره دریافت کنید.")
+            if item_owner != owner:
                 raise HTTPException(404, "بازبینی موقت منقضی شده است. داده را دوباره دریافت کنید.")
             if consume:
                 self._remove(key)
@@ -225,7 +226,8 @@ def ask_n8n(url, question, dataset_id="", session_id=""):
     }}
 
 
-def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=None, v1_n8n_relay=None):
+def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=None, v1_n8n_relay=None,
+               state_file=None):
     n8n_url = os.getenv("NEXUSOPS_N8N_CHAT_URL", "").strip()
     if n8n_url:
         endpoint = urlsplit(n8n_url)
@@ -269,7 +271,7 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
         )
         return response
     app.mount("/assets", StaticFiles(directory=STATIC), name="assets")
-    state_file = Path(os.getenv("NEXUSOPS_UI_STATE_FILE") or (
+    state_file = Path(state_file or os.getenv("NEXUSOPS_UI_STATE_FILE") or (
         Path.home() / ".nexusops" / "persian-ui-state.sqlite3"
     )).expanduser().resolve()
     drafts = TemporaryItems(state_file, "draft")
@@ -277,6 +279,20 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
     api_hosts = ApiHostRegistry(
         state_file, bootstrap_hosts=os.getenv("NEXUSOPS_INGEST_API_HOSTS", "")
     )
+    from tools.conversation_memory import ConversationOwners
+    intake_owners = v1_conversation_service.owners if v1_conversation_service is not None else ConversationOwners(state_file)
+    app.state.ui_state_file = state_file
+    app.state.intake_owners = intake_owners
+
+    def intake_owner(request: Request):
+        scheme, _, credential = request.headers.get("Authorization", "").partition(" ")
+        if scheme.casefold() != "bearer" or not credential:
+            raise HTTPException(401, "Authentication required.")
+        try:
+            memory = intake_owners.authenticate(credential)
+            return memory.authenticated_owner
+        except PermissionError:
+            raise HTTPException(401, "Authentication required.") from None
 
     posting_drafts = PostingItems()
     posting_reviews = PostingItems()
@@ -322,11 +338,17 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
             raise HTTPException(422, str(exc)) from None
         return {"host": normalized, "removed": removed, "hosts": api_hosts.list()}
 
-    def save_draft(data, kind, records_path, source, schema_id):
+    def save_draft(source_spec, kind, source, schema_id, owner):
         try:
-            draft = datasets.intake(data, kind, records_path=records_path, source=source)
-            if not draft["rows"]:
+            from tools.adapters.registry import create_default_adapter_registry
+            registry = create_default_adapter_registry()
+            rows = [dict(row) for row in registry.iter_records(kind, source_spec)]
+            if not rows:
                 raise ValueError("ورودی رکورد قابل انتشار ندارد.")
+            receipt = source_spec.receipt
+            draft = {"rows": rows, "columns": sorted({key for row in rows for key in row}),
+                     "source": {"kind": source_spec.source_kind, "name": source,
+                                "sha256": receipt.sha256}}
             draft["schema_id"] = schema_id
             if schema_id == synthetic_postings.SCHEMA:
                 reviewed = synthetic_postings.review_postings(
@@ -335,55 +357,93 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                 draft["rows"] = reviewed["data"]["records"]
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from None
-        return {"draft_id": drafts.put(draft), "columns": draft["columns"], "row_count": len(draft["rows"]),
+        return {"draft_id": drafts.put(draft, owner=owner), "columns": draft["columns"], "row_count": len(draft["rows"]),
                 "sample": draft["rows"][:3], "source": draft["source"]}
 
     @app.post("/api/intake/file")
     async def intake_file(request: Request, kind: Literal["csv", "json"], records_path: str = "", filename: str = "",
                           schema_id: IntakeSchema = datasets.SCHEMA):
+        owner = intake_owner(request)
         if request.headers.get("content-type") != "application/octet-stream":
             raise HTTPException(415, "فایل را از بخش دریافت داده انتخاب کنید.")
         if schema_id == synthetic_postings.SCHEMA and kind == "csv":
             if not POSTING_UPLOADS.acquire(blocking=False):
                 raise HTTPException(429, "Posting upload capacity is busy.")
             try:
-                with TemporaryFile(mode="w+b") as raw:
+                with tempfile.TemporaryDirectory(prefix="nexusops-ui-posting-upload-") as temp_dir:
+                    path = Path(temp_dir) / "source.csv"
                     total = 0
                     digest = hashlib.sha256()
-                    async for chunk in request.stream():
-                        total += len(chunk)
-                        if total > posting_stage.MAX_BYTES:
-                            raise HTTPException(413, "حداکثر اندازهٔ فایل ۵۰۰ مگابایت (۵۲۴٬۲۸۸٬۰۰۰ بایت) است.")
-                        raw.write(chunk)
-                        digest.update(chunk)
-                    raw.seek(0)
-                    source = {"kind": "csv", "name": filename.replace(chr(92), "/").rsplit("/", 1)[-1][:200],
-                              "sha256": digest.hexdigest()}
-                    stage = await run_in_threadpool(posting_stage.PostingStage.parse, raw, source)
+                    with path.open("wb") as raw:
+                        async for chunk in request.stream():
+                            total += len(chunk)
+                            if total > posting_stage.MAX_BYTES:
+                                raise HTTPException(413, "حداکثر اندازهٔ فایل ۵۰۰ مگابایت (۵۲۴٬۲۸۸٬۰۰۰ بایت) است.")
+                            raw.write(chunk)
+                            digest.update(chunk)
+                    from tools.adapters.base import SourceSpec
+                    from tools.adapters.registry import create_default_adapter_registry
+                    safe_name = filename.replace(chr(92), "/").rsplit("/", 1)[-1][:200]
+                    source_spec = SourceSpec(str(path), source_name=safe_name)
+                    raw_rows = create_default_adapter_registry().iter_records("csv", source_spec)
+                    try:
+                        first = next(raw_rows)
+                    except StopIteration:
+                        raise ValueError("Input contains no publishable records.") from None
+                    source = {"kind": "csv", "name": safe_name, "sha256": source_spec.receipt.sha256}
+                    from itertools import chain
+                    stage = await run_in_threadpool(
+                        posting_stage.PostingStage.from_records,
+                        chain((first,), raw_rows), source, columns=first.keys(),
+                    )
+                    if source_spec.receipt.sha256 != digest.hexdigest():
+                        raise ValueError("File content changed during acquisition.")
             except (ValueError, csv.Error) as exc:
                 raise HTTPException(422, str(exc)) from None
             finally:
                 POSTING_UPLOADS.release()
             draft = {"schema_id": schema_id, "stage": stage}
-            return {"draft_id": posting_drafts.put(draft), "columns": stage.columns, "row_count": stage.count,
+            return {"draft_id": posting_drafts.put(draft, owner=owner), "columns": stage.columns, "row_count": stage.count,
                     "sample": stage.sample[:3], "source": stage.source, **stage.totals()}
-        payload = bytearray()
-        async for chunk in request.stream():
-            payload.extend(chunk)
-            if len(payload) > datasets.MAX_BYTES:
-                raise HTTPException(413, "حداکثر اندازهٔ فایل ۵۰۰ مگابایت (۵۲۴٬۲۸۸٬۰۰۰ بایت) است.")
-        return save_draft(payload, kind, records_path[:200], filename.replace("\\", "/").rsplit("/", 1)[-1][:200], schema_id)
+        safe_name = filename.replace("\\", "/").rsplit("/", 1)[-1][:200]
+        try:
+            with tempfile.TemporaryDirectory(prefix="nexusops-ui-legacy-intake-") as temp_dir:
+                path = Path(temp_dir) / ("source." + kind)
+                total = 0
+                with path.open("wb") as raw:
+                    async for chunk in request.stream():
+                        total += len(chunk)
+                        if total > datasets.MAX_BYTES:
+                            raise HTTPException(413, "حداکثر اندازهٔ فایل ۵۰۰ مگابایت (۵۲۴٬۲۸۸٬۰۰۰ بایت) است.")
+                        raw.write(chunk)
+                from tools.adapters.base import SourceSpec
+                options = {"mode": "array", "records_path": records_path[:200]} if kind == "json" else {}
+                source_spec = SourceSpec(str(path), options=options, source_name=safe_name)
+                return save_draft(source_spec, kind, safe_name, schema_id, owner)
+        except HTTPException:
+            raise
+        except (ValueError, KeyError, csv.Error, OSError) as exc:
+            raise HTTPException(422, str(exc)) from None
 
     @app.post("/api/intake/source")
-    def intake_source(request: ApiSource):
+    def intake_source(request: ApiSource, http_request: Request):
+        owner = intake_owner(http_request)
         try:
-            payload, host = datasets.fetch_api(request.url, allowed_hosts=api_hosts.list())
+            host = datasets.validate_api_url(request.url, allowed_hosts=api_hosts.list())
+            from tools.adapters.base import SourceSpec
+            source_spec = SourceSpec(
+                request.url,
+                options={"mode": "array", **({"records_path": request.records_path} if request.records_path else {})},
+                source_kind="api", source_name=host,
+                allowed_hosts=tuple(api_hosts.list()),
+            )
+            return save_draft(source_spec, "api", host, request.schema_id, owner)
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from None
-        return save_draft(payload, "api", request.records_path, host, request.schema_id)
 
     @app.post("/api/gateway/intake")
     async def gateway_intake(request: Request, kind: Literal["csv", "json", "xlsx", "pdf"], filename: str = ""):
+        owner = intake_owner(request)
         if request.headers.get("content-type") != "application/octet-stream":
             raise HTTPException(415, "فایل را از بخش دریافت داده انتخاب کنید.")
         safe_name = filename.replace("\\", "/").rsplit("/", 1)[-1][:200]
@@ -439,7 +499,7 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                 draft = {"gateway": True, "rows": rows, "columns": columns, "source": source,
                          "actual_format": kind, "inference": inference, "mapping": mapping,
                          "extraction_errors": extraction_errors, "posting_stage": synthetic_stage}
-                draft_id = gateway_drafts.put(draft)
+                draft_id = gateway_drafts.put(draft, owner=owner)
         except HTTPException:
             raise
         except (ValueError, KeyError, csv.Error, OSError) as exc:
@@ -456,7 +516,8 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                 "extraction_errors": extraction_errors}
 
     @app.post("/api/gateway/source")
-    def gateway_source(request: GatewayApiSource):
+    def gateway_source(request: GatewayApiSource, http_request: Request):
+        owner = intake_owner(http_request)
         try:
             host = datasets.validate_api_url(request.url, allowed_hosts=api_hosts.list())
             from tools.adapters.base import SourceSpec
@@ -487,7 +548,7 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                      "extraction_errors": [], "posting_stage": None}
             if dataset_id == "job_postings_synthetic_iran_ce":
                 draft["posting_stage"] = posting_stage.PostingStage.from_records(rows, source)
-            draft_id = gateway_drafts.put(draft)
+            draft_id = gateway_drafts.put(draft, owner=owner)
         except (ValueError, KeyError) as exc:
             if "byte limit" in str(exc).casefold():
                 raise HTTPException(413, "پاسخ API از سقف مشترک ۵۰۰ مگابایت (۵۲۴٬۲۸۸٬۰۰۰ بایت) بیشتر است.") from None
@@ -503,8 +564,9 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                 "diagnostics": inference.get("diagnostics", []), "extraction_errors": []}
 
     @app.post("/api/gateway/review")
-    def gateway_review(request: GatewayReviewRequest):
-        draft = gateway_drafts.get(request.draft_id)
+    def gateway_review(request: GatewayReviewRequest, http_request: Request):
+        owner = intake_owner(http_request)
+        draft = gateway_drafts.get(request.draft_id, owner=owner)
         if not draft.get("gateway"):
             raise HTTPException(422, "این ورودی از مسیر دریافت قراردادمحور نیامده است.")
         inference = draft["inference"]
@@ -584,12 +646,13 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                 result["backing_index"] = data_gateway.resolve_backing_index(client, result["destination_alias"])
         except Exception:
             result["backing_index"] = None
-        review_id = gateway_reviews.put((dataset_id, result))
+        review_id = gateway_reviews.put((dataset_id, result), owner=owner)
         return {"review_id": review_id, **{key: value for key, value in result.items() if key not in {"records", "posting_document"}}}
 
     @app.post("/api/gateway/publish")
-    def gateway_publish(request: GatewayApproval):
-        dataset_id, review = gateway_reviews.get(request.review_id)
+    def gateway_publish(request: GatewayApproval, http_request: Request):
+        owner = intake_owner(http_request)
+        dataset_id, review = gateway_reviews.get(request.review_id, owner=owner)
         signature = (dataset_id, review["source"].get("sha256"), review["collection_batch"])
         with gateway_submission_lock:
             if signature in gateway_submissions:
@@ -636,11 +699,12 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                 raise HTTPException(502, f"انتشار تأیید نشد: {str(exc)[:240]}") from None
 
     @app.post("/api/review")
-    def review_mapping(request: MappingReview):
+    def review_mapping(request: MappingReview, http_request: Request):
+        owner = intake_owner(http_request)
         try:
-            draft = posting_drafts.get(request.draft_id)
+            draft = posting_drafts.get(request.draft_id, owner=owner)
         except HTTPException:
-            draft = get_temporary_item(drafts, request.draft_id)
+            draft = get_temporary_item(drafts, request.draft_id, owner=owner)
         try:
             if "stage" in draft:
                 document = draft["stage"].review(request.dataset_id, request.title)
@@ -655,27 +719,28 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
         if document["schema"] == synthetic_postings.SCHEMA:
             with PUBLICATION_LOCK:
                 document["approval_generation"] = posting_generation
-                review_id = posting_reviews.put((request.dataset_id, document))
+                review_id = posting_reviews.put((request.dataset_id, document), owner=owner)
         else:
-            review_id = reviews.put((request.dataset_id, document))
+            review_id = reviews.put((request.dataset_id, document), owner=owner)
         return {"review_id": review_id, "row_count": document["row_count"],
                 "mapping": document["data"]["mapping"],
                 "sample": stage.sample if stage else document["data"]["records"][:5],
                 **(stage.totals() if stage else {})}
 
     @app.post("/api/publish")
-    def publish_dataset(request: Approval):
+    def publish_dataset(request: Approval, http_request: Request):
         nonlocal posting_generation
+        owner = intake_owner(http_request)
         try:
-            dataset_id, document = posting_reviews.get(request.review_id)
+            dataset_id, document = posting_reviews.get(request.review_id, owner=owner)
         except HTTPException:
-            dataset_id, document = get_temporary_item(reviews, request.review_id)
+            dataset_id, document = get_temporary_item(reviews, request.review_id, owner=owner)
         try:
             with client_factory() as client, PUBLICATION_LOCK:
                 if document["schema"] == synthetic_postings.SCHEMA:
                     if document["approval_generation"] != posting_generation:
                         raise HTTPException(409, "A newer publication attempt superseded this review.")
-                    posting_reviews.get(request.review_id, consume=True)
+                    posting_reviews.get(request.review_id, owner=owner, consume=True)
                     posting_generation += 1
                     synthetic_postings.publish_postings(client, dataset_id, document)
                     return {"dataset_id": dataset_id, "row_count": document["row_count"]}

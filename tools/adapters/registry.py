@@ -9,6 +9,7 @@ import hashlib
 import json
 import re
 import threading
+import tempfile
 from collections.abc import Iterator
 from datetime import datetime, timezone
 from pathlib import Path
@@ -84,14 +85,25 @@ def _record_shape(record: RawRecord, *, max_depth: int, max_bytes: int) -> None:
         raise ValueError(f"Source record exceeds the {max_bytes}-byte record-size limit.")
 
 
-def _prepare_file_receipt(format_name: str, source: SourceSpec) -> None:
+def _snapshot_file(format_name: str, source: SourceSpec, directory: str) -> SourceSpec:
     path = Path(source.uri)
     if not path.is_file():
         raise FileNotFoundError("Source file does not exist or is not a regular file.")
-    size = path.stat().st_size
-    if size > source.max_bytes:
-        raise ValueError(f"Source file exceeds the configured {source.max_bytes}-byte limit.")
-    detected = _detect_file_format(path)
+    suffix = path.suffix.lower()
+    if not suffix or len(suffix) > 16 or not re.fullmatch(r"\.[a-z0-9]{1,15}", suffix):
+        suffix = {"csv": ".csv", "json": ".json", "xlsx": ".xlsx", "pdf": ".pdf"}.get(format_name, ".dat")
+    snapshot = Path(directory) / f"source{suffix}"
+    digest = hashlib.sha256()
+    processed = 0
+    with path.open("rb") as original, snapshot.open("wb") as frozen:
+        for block in iter(lambda: original.read(1024 * 1024), b""):
+            processed += len(block)
+            if processed > source.max_bytes:
+                source.receipt.bytes_processed = processed
+                raise ValueError(f"Source file exceeds the configured {source.max_bytes}-byte limit.")
+            digest.update(block)
+            frozen.write(block)
+    detected = _detect_file_format(snapshot)
     accepted = {
         "csv": {"csv"},
         "json": {"json", "jsonl", "json_array"},
@@ -102,19 +114,36 @@ def _prepare_file_receipt(format_name: str, source: SourceSpec) -> None:
         raise ValueError("File acquisition requires a registered file format.")
     if detected not in accepted[format_name]:
         raise ValueError(f"Declared format '{format_name}' does not match detected content '{detected}'.")
-    digest = hashlib.sha256()
-    processed = 0
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            processed += len(block)
-            if processed > source.max_bytes:
-                raise ValueError(f"Source file exceeds the configured {source.max_bytes}-byte limit.")
-            digest.update(block)
     receipt = source.receipt
     receipt.declared_format = format_name
     receipt.detected_format = detected
     receipt.bytes_processed = processed
     receipt.sha256 = digest.hexdigest()
+    return SourceSpec(
+        str(snapshot), options=source.options, source_id=source.source_id,
+        source_kind=source.source_kind, source_name=source.source_name,
+        trust_policy=source.trust_policy, allowed_hosts=source.allowed_hosts,
+        max_bytes=source.max_bytes, receipt=receipt,
+    )
+
+
+def _reset_receipt(source: SourceSpec) -> None:
+    receipt = source.receipt
+    receipt.declared_format = None
+    receipt.detected_format = None
+    receipt.started_at = datetime.now(timezone.utc).isoformat()
+    receipt.completed_at = None
+    receipt.bytes_processed = 0
+    receipt.sha256 = None
+    receipt.record_count = 0
+    receipt.page_count = None
+    receipt.checkpoint_status = None
+    receipt.status = "running"
+    receipt.complete = False
+    receipt.diagnostics.clear()
+    options_receipt = source.options.get("source_receipt")
+    if isinstance(options_receipt, dict):
+        options_receipt.clear()
 
 
 def _sanitize_diagnostic(error: Exception) -> str:
@@ -176,23 +205,42 @@ class SourceAdapterRegistry:
     @staticmethod
     def _acquire(format_name: str, source: SourceSpec, adapter: SourceAdapter):
         receipt = source.receipt
+        _reset_receipt(source)
         receipt.source_kind = ("configured_api" if format_name == "api_config" else
                                "api" if format_name == "api" else source.source_kind)
         receipt.trust_policy = ("operator_configured" if format_name == "api_config"
                                 else source.trust_policy)
         receipt.declared_format = format_name
-        receipt.started_at = datetime.now(timezone.utc).isoformat()
-        receipt.status = "running"
         try:
             with _ACQUISITION_SLOTS:
                 if format_name in _FILE_FORMATS:
-                    _prepare_file_receipt(format_name, source)
-                record_count = 0
-                for record in adapter.iter_records(source):
-                    _record_shape(record, max_depth=MAX_JSON_NESTING, max_bytes=MAX_RECORD_BYTES)
-                    record_count += 1
-                    receipt.record_count = record_count
-                    yield record
+                    with tempfile.TemporaryDirectory(prefix="nexusops-source-snapshot-") as temp_dir:
+                        parser_source = _snapshot_file(format_name, source, temp_dir)
+                        record_count = 0
+                        records = iter(adapter.iter_records(parser_source))
+                        try:
+                            for record in records:
+                                _record_shape(record, max_depth=MAX_JSON_NESTING, max_bytes=MAX_RECORD_BYTES)
+                                record_count += 1
+                                receipt.record_count = record_count
+                                yield record
+                        finally:
+                            close = getattr(records, "close", None)
+                            if callable(close):
+                                close()
+                else:
+                    record_count = 0
+                    records = iter(adapter.iter_records(source))
+                    try:
+                        for record in records:
+                            _record_shape(record, max_depth=MAX_JSON_NESTING, max_bytes=MAX_RECORD_BYTES)
+                            record_count += 1
+                            receipt.record_count = record_count
+                            yield record
+                    finally:
+                        close = getattr(records, "close", None)
+                        if callable(close):
+                            close()
             if format_name in _API_FORMATS:
                 options_receipt = source.options.get("source_receipt")
                 if isinstance(options_receipt, dict):
@@ -223,7 +271,9 @@ class SourceAdapterRegistry:
             receipt.complete = False
             raise
         except Exception as error:
-            receipt.status = "failed"
+            source_receipt = source.options.get("source_receipt")
+            underlying_status = source_receipt.get("status") if isinstance(source_receipt, dict) else receipt.status
+            receipt.status = "partial" if underlying_status == "partial" else "failed"
             receipt.complete = False
             receipt.add_diagnostic(_sanitize_diagnostic(error))
             raise

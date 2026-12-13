@@ -14,6 +14,7 @@ from typing import Any
 from zipfile import ZipFile, BadZipFile
 
 from tools.adapters.base import MAX_SOURCE_BYTES
+from tools.persian_ui.temporary_storage import reserve as reserve_temporary, release as release_temporary
 from tools.data_normalization import normalize_real_record
 from tools.dataset_registry import (
     canonical_mapping,
@@ -54,6 +55,8 @@ class RecordSpool:
         self._file = TemporaryFile(mode="w+b")
         self._lock = RLock()
         self.count = 0
+        self._spooled_bytes = 0
+        self._closed = False
         self.columns: set[str] = set()
         self.sample: list[dict[str, Any]] = []
 
@@ -61,7 +64,15 @@ class RecordSpool:
         body = json.dumps(dict(row), ensure_ascii=False, sort_keys=True,
                           separators=(",", ":"), default=_json_value).encode("utf-8") + b"\n"
         with self._lock:
-            self._file.write(body)
+            if self._closed:
+                raise ValueError("Record spool is closed.")
+            reserve_temporary(len(body))
+            try:
+                self._file.write(body)
+            except BaseException:
+                release_temporary(len(body))
+                raise
+            self._spooled_bytes += len(body)
             self.count += 1
             self.columns.update(row)
             if len(self.sample) < 5:
@@ -88,7 +99,15 @@ class RecordSpool:
         raise IndexError(index)
 
     def close(self) -> None:
-        self._file.close()
+        with self._lock:
+            if self._closed:
+                return
+            self._closed = True
+            try:
+                self._file.close()
+            finally:
+                release_temporary(self._spooled_bytes)
+                self._spooled_bytes = 0
 
     def __del__(self):
         try:

@@ -4,7 +4,22 @@ import io
 from types import SimpleNamespace
 
 import pytest
+
+import os
+import tempfile
+from pathlib import Path
+
+_TEST_STATE_DIR = tempfile.TemporaryDirectory(prefix="nexusops-ui-test-", dir=Path.cwd())
+os.environ["NEXUSOPS_UI_STATE_FILE"] = str(Path(_TEST_STATE_DIR.name) / "state.sqlite3")
+
 from fastapi.testclient import TestClient
+
+
+def authenticated_client(app):
+    token = app.state.intake_owners.provision()
+    client = TestClient(app)
+    client.headers.update({"Authorization": f"Bearer {token}"})
+    return client
 
 from tools.dataset_registry import canonical_mapping, get_dataset_index
 from tools.persian_ui import datasets, synthetic_postings as postings
@@ -41,7 +56,7 @@ def test_preview_and_review_keep_postings_and_legacy_compatible(monkeypatch):
     from tools.persian_ui.app import create_app
 
     monkeypatch.delenv("NEXUSOPS_N8N_CHAT_URL", raising=False)
-    client = TestClient(create_app())
+    client = authenticated_client(create_app())
     schema = {"schema_id": postings.SCHEMA}
     response = preview(client, POSTING, schema)
     assert response.status_code == 200
@@ -207,7 +222,7 @@ def test_expired_superseded_and_repeated_reviews_cannot_publish(monkeypatch):
     from tools.persian_ui import app as ui
 
     monkeypatch.delenv("NEXUSOPS_N8N_CHAT_URL", raising=False)
-    client = TestClient(ui.create_app(client_factory=lambda: nullcontext(object())))
+    client = authenticated_client(ui.create_app(client_factory=lambda: nullcontext(object())))
     called = []
     monkeypatch.setattr(postings, "publish_postings", lambda *args: called.append(args))
     draft = preview(client, POSTING, {"schema_id": postings.SCHEMA}).json()

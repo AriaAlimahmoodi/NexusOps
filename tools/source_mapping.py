@@ -121,10 +121,15 @@ def iter_mapped_records(
     if not isinstance(mapping_spec, SourceMappingSpec):
         raise TypeError("mapping_spec must be a SourceMappingSpec instance.")
 
-    for position, record in enumerate(records):
-        try:
-            yield map_source_record(record, mapping_spec)
-        except TypeError as exc:
-            raise TypeError(
-                f"Invalid source record at position {position}: {exc}"
-            ) from exc
+    try:
+        for position, record in enumerate(records):
+            try:
+                yield map_source_record(record, mapping_spec)
+            except TypeError as exc:
+                raise TypeError(
+                    f"Invalid source record at position {position}: {exc}"
+                ) from exc
+    finally:
+        close = getattr(records, "close", None)
+        if callable(close):
+            close()

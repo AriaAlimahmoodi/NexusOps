@@ -139,9 +139,14 @@ def ingest_real_records_atomically(
     if dataset_id in {"curriculum_catalog", "course_skill_evidence", "university_courses",
                       "university_graduates", "course_graduate_records"}:
         def validated_stream(source):
-            for record in source:
-                validate_record(record)
-                yield record
+            try:
+                for record in source:
+                    validate_record(record)
+                    yield record
+            finally:
+                close = getattr(source, "close", None)
+                if callable(close):
+                    close()
         records = validated_stream(records)
 
     manifest_issues = _manifest_issues(manifest)
@@ -340,6 +345,9 @@ def ingest_real_records_atomically(
                 "previous_version_retained": previous_index is not None,
             }
         finally:
+            close = getattr(records, "close", None)
+            if callable(close):
+                close()
             keys_db.close()
             if not published:
                 # The alias API may have completed even if its response was lost.

@@ -37,6 +37,7 @@ class ConfiguredAPISourceAdapter:
             output_root=source.options.get("output_root", "data/raw/api_sources"),
             resume=source.options.get("resume", True),
             max_pages=source.options.get("max_pages"),
+            max_bytes=source.max_bytes,
         )
         if result["status"] != "completed" and not source.options.get("allow_partial", False):
             raise APISourceError("Configured API acquisition is partial; canonical ingestion is blocked.")
@@ -66,4 +67,5 @@ class ConfiguredAPISourceAdapter:
             config,
             allow_partial=source.options.get("allow_partial", False),
             verify_hashes=True,
+            max_bytes=source.max_bytes,
         )

@@ -1,13 +1,13 @@
 """Generic configuration-driven HTTP JSON acquisition with safe checkpointing."""
 from __future__ import annotations
-import hashlib, json, time
+import hashlib, json, time, io, tempfile
 from datetime import datetime,timezone
 from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError,URLError
 from urllib.parse import urlencode,urljoin,urlsplit,urlunsplit,parse_qsl
 from urllib.request import Request
-from tools.source_engine.checkpoint import read_checkpoint,write_bytes_atomic,write_json_atomic
+from tools.source_engine.checkpoint import read_checkpoint,write_bytes_atomic,write_stream_atomic,write_json_atomic
 from tools.source_engine.safe_http import DestinationPolicy, DestinationPolicyError, _SameOriginRedirectHandler as _RedirectHandler, safe_urlopen
 from tools.adapters.base import MAX_SOURCE_BYTES
 from tools.adapters.json_adapter import _unique_object
@@ -93,9 +93,28 @@ def _request(config,url,*,max_bytes=MAX_SOURCE_BYTES,response_evidence=None):
         req=Request(url,data=data,headers=headers,method=method)
         try:
             with _open_url(req,timeout=float(q.get("timeout",30))) as response:
+                if response_evidence is not None:
+                    sink = tempfile.SpooledTemporaryFile(max_size=8 * 1024 * 1024, mode="w+b")
+                    digest = hashlib.sha256()
+                    total = 0
+                    while True:
+                        block = response.read(min(64 * 1024, max_bytes - total + 1))
+                        if not block:
+                            break
+                        total += len(block)
+                        if total > max_bytes:
+                            sink.close()
+                            raise APIAcquisitionError(
+                                f"API response exceeds the configured {max_bytes}-byte limit."
+                            )
+                        sink.write(block)
+                        digest.update(block)
+                    sink.seek(0)
+                    response_evidence.update({"stream": sink, "sha256": digest.hexdigest(), "bytes": total})
+                    return None
                 payload=response.read(max_bytes+1)
                 if len(payload)>max_bytes:
-                    raise APIAcquisitionError(f"API acquisition exceeds the shared {MAX_SOURCE_BYTES}-byte source limit.")
+                    raise APIAcquisitionError(f"API acquisition exceeds the configured {max_bytes}-byte source limit.")
                 try:
                     document=json.loads(payload,object_pairs_hook=_unique_object)
                 except (json.JSONDecodeError,UnicodeDecodeError,RecursionError):
@@ -115,6 +134,26 @@ def _request(config,url,*,max_bytes=MAX_SOURCE_BYTES,response_evidence=None):
             wait=min(backoff*(2**attempt),maximum)
         if wait: time.sleep(wait)
     raise APIAcquisitionError("API request exhausted retry attempts.")
+
+
+def _stream_records(stream, path, *, object_values=False):
+    from tools.adapters.api_adapter import _JSONCursor
+    stream.seek(0)
+    text = io.TextIOWrapper(stream, encoding="utf-8-sig", newline="")
+    try:
+        yield from _JSONCursor(text).records(path, object_values=object_values)
+    finally:
+        text.detach()
+
+
+def _stream_value(stream, path):
+    from tools.adapters.api_adapter import _JSONCursor
+    stream.seek(0)
+    text = io.TextIOWrapper(stream, encoding="utf-8-sig", newline="")
+    try:
+        return _JSONCursor(text).value_at(path)
+    finally:
+        text.detach()
 
 def _initial(config):
     p=config["pagination"]
@@ -141,10 +180,13 @@ def _content_sha256(directory,page_count):
             for block in iter(lambda:stream.read(1024*1024),b""): digest.update(block)
     return digest.hexdigest()
 
-def acquire_api_source(config: dict[str,Any], *, output_root="data/raw/api_sources", resume=True, max_pages=None):
+def acquire_api_source(config: dict[str,Any], *, output_root="data/raw/api_sources", resume=True, max_pages=None,
+                       max_bytes=MAX_SOURCE_BYTES):
     """Save original API response pages; no mapping, normalization or Elasticsearch writes."""
     from tools.source_engine.config import validate_source_config
     validate_source_config(config)
+    if isinstance(max_bytes, bool) or not isinstance(max_bytes, int) or not 1 <= max_bytes <= MAX_SOURCE_BYTES:
+        raise ValueError(f"max_bytes must be between 1 and {MAX_SOURCE_BYTES}.")
     sid=config["id"]; storage=config.get("storage",{}); directory=Path(storage.get("root",output_root))/sid
     pages=directory/"pages"; pages.mkdir(parents=True,exist_ok=True)
     checkpoint=directory/"checkpoint.json"; manifest_path=directory/"manifest.json"
@@ -157,8 +199,20 @@ def acquire_api_source(config: dict[str,Any], *, output_root="data/raw/api_sourc
     elif "bytes_saved" not in state:
         state["bytes_saved"] = sum(path.stat().st_size for path in pages.glob("page_*.json"))
     state.setdefault("page_response_sha256",_page_hashes(directory))
-    if type(state.get("bytes_saved")) is not int or state["bytes_saved"] < 0 or state["bytes_saved"] > MAX_SOURCE_BYTES:
+    if type(state.get("bytes_saved")) is not int or state["bytes_saved"] < 0 or state["bytes_saved"] > max_bytes:
         raise APIAcquisitionError("Checkpoint has an invalid source-byte total.")
+    if storage.get("preserve_raw_pages", True):
+        retained = _page_hashes(directory)
+        expected_names = {f"page_{index:08d}.json" for index in range(state["pages_completed"])}
+        if set(retained) != expected_names:
+            raise APIAcquisitionError("Preserved raw pages do not match the checkpoint page count.")
+        retained_bytes = sum((pages / name).stat().st_size for name in retained)
+        if retained_bytes != state["bytes_saved"] or retained_bytes > max_bytes:
+            raise APIAcquisitionError("Preserved raw page bytes do not match the checkpoint source-byte total.")
+        declared_hashes = state.get("page_response_sha256", {})
+        if declared_hashes and declared_hashes != retained:
+            raise APIAcquisitionError("Preserved raw page hashes do not match the checkpoint.")
+        state["page_response_sha256"] = retained
     p=config["pagination"]; response=config["response"]; strategy=p["strategy"]
     fingerprint=hashlib.sha256(json.dumps(config,sort_keys=True,separators=(",",":")).encode("utf-8")).hexdigest()
     if state.get("config_fingerprint")!=fingerprint: raise APIAcquisitionError("Source configuration differs from the saved checkpoint; use a new source id or archive the old checkpoint.")
@@ -181,41 +235,59 @@ def acquire_api_source(config: dict[str,Any], *, output_root="data/raw/api_sourc
             elif strategy=="next_url" and state["next_url"]:
                 url=state["next_url"]; params={}
             request_url=_add_params(url,params)
-            remaining_bytes=MAX_SOURCE_BYTES-state["bytes_saved"]
+            remaining_bytes=max_bytes-state["bytes_saved"]
             if remaining_bytes <= 0:
-                raise APIAcquisitionError(f"API acquisition reached the shared {MAX_SOURCE_BYTES}-byte source limit.")
+                raise APIAcquisitionError(f"API acquisition reached the configured {max_bytes}-byte source limit.")
             response_evidence={}
             document=_request(config,request_url,max_bytes=remaining_bytes,response_evidence=response_evidence)
             # Keep compatibility with integrations that replace _request in
             # tests or downstream code while retaining exact bytes in production.
+            raw_stream=response_evidence.get("stream")
             page_payload=response_evidence.get("payload")
-            if page_payload is None:
+            if raw_stream is None and page_payload is None:
                 page_payload=json.dumps(document,separators=(",",":"),ensure_ascii=False).encode("utf-8")
             page_sha256=response_evidence.get("sha256") or hashlib.sha256(page_payload).hexdigest()
-            page_bytes=len(page_payload)
-            records=_extract(document,response)
+            page_bytes=response_evidence.get("bytes", len(page_payload) if page_payload is not None else 0)
+            if raw_stream is not None:
+                key_mode=response.get("record_key_mode", "array")
+                record_count=sum(1 for _ in _stream_records(
+                    raw_stream, response["records_path"], object_values=key_mode == "object_values"
+                ))
+                total_value = (_stream_value(raw_stream, p["total_path"]) if
+                               strategy == "offset" and p.get("total_path") else None)
+                cursor_value = (_stream_value(raw_stream, response["next_cursor_path"]) if
+                                strategy == "cursor" else None)
+                next_url_value = (_stream_value(raw_stream, response["next_url_path"]) if
+                                  strategy == "next_url" else None)
+                records=None
+            else:
+                records=_extract(document,response)
+                record_count=len(records)
+                total_value = _path(document, p["total_path"]) if strategy == "offset" and p.get("total_path") else None
+                cursor_value = _path(document,response["next_cursor_path"]) if strategy == "cursor" else None
+                next_url_value = _path(document,response["next_url_path"]) if strategy == "next_url" else None
             if strategy=="none": complete=True
             elif strategy=="page":
-                complete=len(records)<p["page_size"]; state["page"]+=1
+                complete=record_count<p["page_size"]; state["page"]+=1
             elif strategy=="offset":
-                state["offset"] += len(records)
+                state["offset"] += record_count
                 if p.get("total_path"):
-                    total = _path(document, p["total_path"])
+                    total = total_value
                     if type(total) is not int or total < 0:
                         raise APIAcquisitionError("Offset pagination requires a non-negative integer total.")
-                    if not records and state["offset"] < total:
+                    if record_count == 0 and state["offset"] < total:
                         raise APIAcquisitionError("Empty offset page before the reported total.")
                     complete = state["offset"] >= total
                 else:
-                    complete = not records
+                    complete = record_count == 0
             elif strategy=="cursor":
-                cursor=_path(document,response["next_cursor_path"])
+                cursor=cursor_value
                 if cursor is None or cursor=="": complete=True
                 elif isinstance(cursor,bool) or not isinstance(cursor,(str,int,float)): raise APIAcquisitionError("Next cursor must be a string or number.")
                 elif cursor in state["seen_cursors"]: raise APIAcquisitionError("Cursor pagination returned a repeated cursor.")
                 else: state["seen_cursors"].append(cursor); state["cursor"]=cursor
             elif strategy=="next_url":
-                nxt=_path(document,response["next_url_path"])
+                nxt=next_url_value
                 if not nxt: complete=True
                 elif not isinstance(nxt,str): raise APIAcquisitionError("next_url_path must resolve to a URL string or null.")
                 else:
@@ -223,14 +295,20 @@ def acquire_api_source(config: dict[str,Any], *, output_root="data/raw/api_sourc
                     if not _same_origin(config["request"]["url"],resolved): raise APIAcquisitionError("Pagination next URL must remain on the original API origin.")
                     state["next_url"]=resolved
             page_file=pages/f"page_{state['pages_completed']:08d}.json"
-            if storage.get("preserve_raw_pages",True): write_bytes_atomic(page_file,page_payload)
+            if storage.get("preserve_raw_pages",True):
+                if raw_stream is not None:
+                    write_stream_atomic(page_file,raw_stream)
+                else:
+                    write_bytes_atomic(page_file,page_payload)
             state["bytes_saved"] += page_bytes
             # The digest covers the exact response bytes, including formatting.
             page_digests=state.setdefault("page_response_sha256",{})
             page_digests[page_file.name]=page_sha256
-            state["pages_completed"]+=1; state["records_saved"]+=len(records)
+            state["pages_completed"]+=1; state["records_saved"]+=record_count
             state["status"]="completed" if complete else "running"
             if storage.get("checkpoint",True): write_json_atomic(checkpoint,state)
+            if raw_stream is not None:
+                raw_stream.close()
             delay=config.get("reliability",{}).get("request_interval_seconds",0)
             if delay and not complete: time.sleep(delay)
             if complete: break
@@ -238,6 +316,9 @@ def acquire_api_source(config: dict[str,Any], *, output_root="data/raw/api_sourc
             state["status"]="partial"
             if storage.get("checkpoint",True): write_json_atomic(checkpoint,state)
     except Exception as exc:
+        evidence_stream = locals().get("response_evidence", {}).get("stream")
+        if evidence_stream is not None:
+            evidence_stream.close()
         # Roll back in-memory pagination state to the last committed page.
         state=before_page
         state["status"]="failed"

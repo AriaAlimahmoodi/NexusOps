@@ -57,7 +57,18 @@ def _global_address(value: str) -> bool:
     address = ipaddress.ip_address(value.split("%", 1)[0])
     if isinstance(address, ipaddress.IPv6Address) and address.ipv4_mapped is not None:
         address = address.ipv4_mapped
-    return address.is_global
+    # ``is_global`` is necessary but keep the destination contract explicit:
+    # only globally routable unicast addresses are valid for untrusted sources.
+    return bool(
+        address.is_global
+        and not address.is_private
+        and not address.is_loopback
+        and not address.is_link_local
+        and not address.is_multicast
+        and not address.is_unspecified
+        and not address.is_reserved
+        and not getattr(address, "is_site_local", False)
+    )
 
 
 class DestinationPolicy:

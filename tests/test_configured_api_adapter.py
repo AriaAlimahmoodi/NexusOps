@@ -55,3 +55,43 @@ def test_configured_api_adapter_blocks_partial_acquisition_by_default(tmp_path,m
     source=SourceSpec(str(config),options={"output_root":str(tmp_path/"raw"),"max_pages":1})
     with pytest.raises(ValueError,match="partial"):
         list(ConfiguredAPISourceAdapter().iter_records(source))
+
+
+@pytest.mark.parametrize("delta,accepted", [(-1, False), (0, True), (1, True)])
+def test_configured_api_custom_source_budget_is_inclusive(tmp_path, monkeypatch, delta, accepted):
+    payload = b'{"data":{"items":[{"id":1}],"total":1}}'
+    monkeypatch.setattr(runner, "_open_url", lambda request, timeout: Response(payload))
+    config = make_config(tmp_path / "source.json")
+    source = SourceSpec(
+        str(config), max_bytes=len(payload) + delta,
+        options={"output_root": str(tmp_path / f"raw-{delta}")},
+    )
+    if accepted:
+        assert list(ConfiguredAPISourceAdapter().iter_records(source)) == [{"id": 1}]
+        assert source.receipt.bytes_processed == len(payload)
+    else:
+        with pytest.raises(runner.APIAcquisitionError, match="configured .* limit"):
+            list(ConfiguredAPISourceAdapter().iter_records(source))
+
+
+def test_configured_api_page_and_raw_reader_stream_records_with_bounded_peak(tmp_path, monkeypatch):
+    import tracemalloc
+
+    page_size = 20_000
+    payload = json.dumps({"data": {
+        "items": [{"id": index, "value": "x" * 32} for index in range(page_size)],
+        "total": page_size,
+    }}, separators=(",", ":")).encode()
+    monkeypatch.setattr(runner, "_open_url", lambda request, timeout: Response(payload))
+    config = make_config(tmp_path / "source.json")
+    source = SourceSpec(str(config), options={"output_root": str(tmp_path / "raw")})
+
+    tracemalloc.start()
+    try:
+        count = sum(1 for _ in ConfiguredAPISourceAdapter().iter_records(source))
+        _, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+
+    assert count == page_size
+    assert peak < 16 * 1024 * 1024

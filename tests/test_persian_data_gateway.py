@@ -1,6 +1,81 @@
 from datetime import datetime, timezone
+from fastapi.testclient import TestClient
+import os
+import tempfile
+from pathlib import Path
 
 import pytest
+
+_TEST_STATE_DIR = tempfile.TemporaryDirectory(prefix="nexusops-ui-test-", dir=Path.cwd())
+os.environ["NEXUSOPS_UI_STATE_FILE"] = str(Path(_TEST_STATE_DIR.name) / "state.sqlite3")
+
+
+def authenticated_client(app):
+    token = app.state.intake_owners.provision()
+    client = TestClient(app)
+    client.headers.update({"Authorization": f"Bearer {token}"})
+    return client
+
+
+def test_intake_requires_authentication_and_drafts_are_owner_bound():
+    from fastapi.testclient import TestClient
+    from tools.persian_ui.app import create_app
+
+    app = create_app()
+    anonymous = TestClient(app)
+    payload = b"program_id,course_id,term_status,skill_id,source_phrase\np1,c1,not_stated,python,Python\n"
+    denied = anonymous.post("/api/gateway/intake?kind=csv", content=payload,
+                            headers={"content-type": "application/octet-stream"})
+    assert denied.status_code == 401
+
+    owner_a = app.state.intake_owners.provision()
+    owner_b = app.state.intake_owners.provision()
+    client_a = TestClient(app, headers={"Authorization": f"Bearer {owner_a}"})
+    client_b = TestClient(app, headers={"Authorization": f"Bearer {owner_b}"})
+    accepted = client_a.post("/api/gateway/intake?kind=csv", content=payload,
+                             headers={"content-type": "application/octet-stream"})
+    assert accepted.status_code == 200
+    body = {"draft_id": accepted.json()["draft_id"], "dataset_id": "course_skill_evidence",
+            "title": "test", "skill_field": "skill_id", "course_field": "course_id"}
+    assert client_b.post("/api/review", json=body).status_code == 404
+
+
+def test_legacy_api_intake_uses_shared_adapter_and_preserves_receipt(monkeypatch):
+    import hashlib
+    from io import BytesIO
+    from tools.adapters import api_adapter
+    from tools.persian_ui.app import create_app
+
+    payload = b'{"data":{"items":[{"skill":"Python","course":"Intro"}]}}'
+    monkeypatch.setenv("NEXUSOPS_INGEST_API_ADMIN_TOKEN", "test-admin")
+    monkeypatch.setattr(api_adapter, "urlopen", lambda request, timeout, **kwargs: BytesIO(payload))
+    client = authenticated_client(create_app())
+    added = client.post("/api/gateway/api-hosts", json={"host": "api.example.test"},
+                        headers={"X-NexusOps-Admin-Token": "test-admin"})
+    assert added.status_code == 200
+    response = client.post("/api/intake/source", json={
+        "url": "https://api.example.test/records", "records_path": "data.items",
+    })
+
+    assert response.status_code == 200, response.text
+    assert response.json()["columns"] == ["course", "skill"]
+    assert response.json()["row_count"] == 1
+    assert response.json()["source"]["sha256"] == hashlib.sha256(payload).hexdigest()
+
+
+def test_record_spool_charges_actual_bytes_and_releases_on_close(monkeypatch):
+    from tools.persian_ui import temporary_storage
+
+    spool = gateway.RecordSpool()
+    before = temporary_storage.usage()
+    spool.append({"small": "value"})
+    charged = temporary_storage.usage()
+    assert charged > before
+    monkeypatch.setattr(temporary_storage, "MAX_TEMPORARY_BYTES", charged)
+    with pytest.raises(ValueError, match="Temporary staging storage"):
+        spool.append({"larger": "value" * 100})
+    spool.close()
+    assert temporary_storage.usage() == before
 
 from tools.persian_ui import data_gateway as gateway
 
@@ -195,7 +270,7 @@ def test_intake_and_duplicate_approval_are_idempotently_rejected(monkeypatch):
         "backing_index": "course_skill_evidence_real__v_test",
         "verified_record_count": review["row_count"],
     })
-    client = TestClient(ui.create_app(client_factory=ClientContext))
+    client = authenticated_client(ui.create_app(client_factory=ClientContext))
     payload = ("program_id,course_id,term_status,skill_id,source_phrase\n"
                "p1,c1,not_stated,python,Python programming\n").encode()
     intake = client.post("/api/gateway/intake?kind=csv&filename=evidence.csv",
@@ -246,7 +321,7 @@ def test_gateway_file_adapters_dispatch_and_infer(kind, payload):
     from fastapi.testclient import TestClient
     from tools.persian_ui.app import create_app
 
-    response = TestClient(create_app()).post(
+    response = authenticated_client(create_app()).post(
         f"/api/gateway/intake?kind={kind}&filename=source.{kind}", content=payload,
         headers={"content-type": "application/octet-stream"},
     )
@@ -270,7 +345,7 @@ def test_gateway_xlsx_and_pdf_existing_adapters_and_extraction():
     sheet.append(["p1", "c1", "not_stated", "python", "Python"])
     xlsx = BytesIO()
     workbook.save(xlsx)
-    client = TestClient(create_app())
+    client = authenticated_client(create_app())
     excel = client.post("/api/gateway/intake?kind=xlsx&filename=source.xlsx", content=xlsx.getvalue(),
                         headers={"content-type": "application/octet-stream"})
     assert excel.status_code == 200 and excel.json()["actual_format"] == "xlsx"
@@ -299,7 +374,7 @@ def test_gateway_exact_shared_byte_limit_and_one_byte_over(monkeypatch):
     from tools.persian_ui import app as ui
 
     monkeypatch.setattr(gateway, "MAX_UPLOAD_BYTES", 10)
-    client = TestClient(ui.create_app())
+    client = authenticated_client(ui.create_app())
     exact = client.post("/api/gateway/intake?kind=csv&filename=exact.csv", content=b"a\n12345678",
                         headers={"content-type": "application/octet-stream"})
     over = client.post("/api/gateway/intake?kind=csv&filename=over.csv", content=b"a\n123456789",
@@ -316,7 +391,7 @@ def test_empty_file_is_in_range_but_has_no_publishable_records():
     from fastapi.testclient import TestClient
     from tools.persian_ui.app import create_app
 
-    response = TestClient(create_app()).post("/api/gateway/intake?kind=csv&filename=empty.csv", content=b"",
+    response = authenticated_client(create_app()).post("/api/gateway/intake?kind=csv&filename=empty.csv", content=b"",
                                              headers={"content-type": "application/octet-stream"})
     assert response.status_code == 422
     assert "رکورد قابل انتشار ندارد" in response.json()["detail"]
@@ -326,7 +401,7 @@ def test_gateway_ambiguous_route_keeps_exact_contract_gaps_blocked():
     from fastapi.testclient import TestClient
     from tools.persian_ui.app import create_app
 
-    client = TestClient(create_app())
+    client = authenticated_client(create_app())
     upload = client.post("/api/gateway/intake?kind=csv&filename=partial.csv", content=b"program_id\np1\n",
                          headers={"content-type": "application/octet-stream"})
     assert upload.status_code == 200
@@ -361,7 +436,7 @@ def test_student_outcome_gateway_uses_active_academic2_mapping_and_blocks_generi
         "observed_on": "2026-01-01",
     }
     payload = __import__("json").dumps([row]).encode()
-    client = TestClient(create_app(client_factory=ClientContext))
+    client = authenticated_client(create_app(client_factory=ClientContext))
     upload = client.post("/api/gateway/intake?kind=json&filename=outcomes.json", content=payload,
                          headers={"content-type": "application/octet-stream"})
     assert upload.status_code == 200, upload.text
@@ -390,7 +465,7 @@ def test_gateway_api_adapter_detects_json_and_enforces_shared_response_budget(mo
     monkeypatch.setattr(api_adapter, "MAX_SOURCE_BYTES", 9)
     payload = b'[{"a":1}]'
     monkeypatch.setattr(api_adapter, "urlopen", lambda *args, **kwargs: Response(payload))
-    client = TestClient(create_app())
+    client = authenticated_client(create_app())
     exact = client.post("/api/gateway/source", json={"url": "https://api.example.test/items?token=hidden"})
     assert exact.status_code == 200, exact.text
     assert exact.json()["actual_format"] == "json"
@@ -422,7 +497,7 @@ def test_gateway_api_envelope_streams_more_than_10000_records(monkeypatch, tmp_p
     ) + b"]}}")
     monkeypatch.setattr(api_adapter, "urlopen", lambda *args, **kwargs: Response(body))
     monkeypatch.setattr(api_adapter, "MAX_SOURCE_BYTES", 524288000)
-    response = TestClient(create_app()).post(
+    response = authenticated_client(create_app()).post(
         "/api/gateway/source", json={"url": "https://api.example.test/items", "records_path": "data.items"}
     )
     assert response.status_code == 200, response.text
@@ -444,7 +519,7 @@ def test_api_hosts_are_registered_in_ui_and_persist_without_compose_changes(tmp_
     monkeypatch.delenv("NEXUSOPS_INGEST_API_HOSTS", raising=False)
     monkeypatch.setattr(api_adapter, "urlopen", lambda *args, **kwargs: Response(b'[{"id":1}]'))
 
-    client = TestClient(create_app())
+    client = authenticated_client(create_app())
     url = "https://api.new-source.example/items"
     assert client.post("/api/gateway/source", json={"url": url}).status_code == 422
 
@@ -456,7 +531,7 @@ def test_api_hosts_are_registered_in_ui_and_persist_without_compose_changes(tmp_
     assert added.json()["host"] == "api.new-source.example"
     assert client.post("/api/gateway/source", json={"url": url}).status_code == 200
 
-    restarted_client = TestClient(create_app())
+    restarted_client = authenticated_client(create_app())
     assert restarted_client.get("/api/gateway/api-hosts").json()["hosts"] == ["api.new-source.example"]
     removed = restarted_client.delete("/api/gateway/api-hosts/api.new-source.example",
                                       headers={"X-NexusOps-Admin-Token": "test-admin-secret"})
@@ -523,7 +598,7 @@ def test_gateway_100k_synthetic_market_upload_reviews_and_publishes_to_fake_targ
             stored[_document_id(row)] = row
 
     monkeypatch.setattr(ui.synthetic_postings, "publish_postings", fake_publish)
-    client = TestClient(ui.create_app(client_factory=ClientContext))
+    client = authenticated_client(ui.create_app(client_factory=ClientContext))
     intake = client.post("/api/gateway/intake?kind=csv&filename=market.csv",
                          content=text.getvalue().encode(),
                          headers={"content-type": "application/octet-stream"})

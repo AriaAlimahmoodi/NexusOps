@@ -2,16 +2,38 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 from collections.abc import Iterator, Mapping
 from pathlib import Path
 from typing import Any
-
-from tools.adapters.json_adapter import _unique_object
+from tools.adapters.api_adapter import _JSONCursor, _unique_object
+from tools.adapters.base import MAX_SOURCE_BYTES
 
 
 class RawSourceIntegrityError(ValueError):
     """Raw acquisition evidence is incomplete, unsafe, or altered."""
+
+
+class _HashingRawReader(io.RawIOBase):
+    def __init__(self, stream, digest, aggregate_digest, on_bytes):
+        self.stream = stream
+        self.digest = digest
+        self.aggregate_digest = aggregate_digest
+        self.on_bytes = on_bytes
+
+    def readable(self):
+        return True
+
+    def readinto(self, buffer):
+        block = self.stream.read(len(buffer))
+        if not block:
+            return 0
+        self.on_bytes(len(block))
+        self.digest.update(block)
+        self.aggregate_digest.update(block)
+        buffer[:len(block)] = block
+        return len(block)
 
 
 def _read_json(path: Path) -> Any:
@@ -72,10 +94,13 @@ def iter_raw_api_records(
     *,
     allow_partial: bool = False,
     verify_hashes: bool = True,
+    max_bytes: int = MAX_SOURCE_BYTES,
 ) -> Iterator[dict[str, Any]]:
     """Yield records from saved pages only; this function performs no HTTP calls."""
     if not isinstance(source_config, Mapping):
         raise TypeError("source_config must be a mapping.")
+    if isinstance(max_bytes, bool) or not isinstance(max_bytes, int) or not 1 <= max_bytes <= MAX_SOURCE_BYTES:
+        raise ValueError(f"max_bytes must be between 1 and {MAX_SOURCE_BYTES}.")
     source_id = source_config.get("id")
     if not isinstance(source_id, str) or not source_id.strip():
         raise ValueError("source_config.id must be a non-empty string.")
@@ -142,35 +167,51 @@ def iter_raw_api_records(
         raise RawSourceIntegrityError("Manifest and checkpoint record counts differ.")
 
     records_read = 0
+    bytes_read = 0
+    content_digest = hashlib.sha256()
     for index in range(count):
         name = f"page_{index:08d}.json"
         expected = hashes.get(name)
         if not isinstance(expected, str) or len(expected) != 64:
             raise RawSourceIntegrityError(f"Missing SHA-256 for {name}.")
         page_path = _contained_file(pages, pages / name)
-        if verify_hashes:
-            digest = hashlib.sha256()
-            with page_path.open("rb") as stream:
-                for block in iter(lambda: stream.read(1024 * 1024), b""):
-                    digest.update(block)
-            actual = digest.hexdigest()
-            if actual != expected:
-                raise RawSourceIntegrityError(f"SHA-256 mismatch for {name}.")
-        document = _read_json(page_path)
-        records = _resolve_path(document, response.get("records_path"))
-        if key_mode == "object_values":
-            if not isinstance(records, Mapping):
-                raise RawSourceIntegrityError("object_values requires an object.")
-            records = list(records.values())
-        if not isinstance(records, list):
-            raise RawSourceIntegrityError("records_path must resolve to an array.")
-        records_read += len(records)
-        for position, record in enumerate(records):
-            if not isinstance(record, dict):
+        digest = hashlib.sha256()
+        def count_page_bytes(size):
+            nonlocal bytes_read
+            bytes_read += size
+            if bytes_read > max_bytes:
                 raise RawSourceIntegrityError(
-                    f"Record {position} in {name} is not a JSON object."
+                    f"Raw API pages exceed the configured {max_bytes}-byte source limit."
                 )
-            yield record
+
+        try:
+            with page_path.open("rb") as binary:
+                hashing = _HashingRawReader(binary, digest, content_digest, count_page_bytes)
+                buffered = io.BufferedReader(hashing)
+                raw = io.TextIOWrapper(buffered, encoding="utf-8-sig", newline="")
+                cursor = _JSONCursor(raw)
+                for record in cursor.records(
+                    response.get("records_path"), object_values=key_mode == "object_values"
+                ):
+                    records_read += 1
+                    yield record
+                raw.detach()
+            actual = digest.hexdigest()
+            if verify_hashes and actual != expected:
+                raise RawSourceIntegrityError(f"SHA-256 mismatch for {name}.")
+        except RawSourceIntegrityError:
+            raise
+        except (OSError, UnicodeError, ValueError, RecursionError) as exc:
+            raise RawSourceIntegrityError(
+                f"Cannot stream {name} ({type(exc).__name__})."
+            ) from None
+
+    declared_bytes = manifest.get("bytes_saved_total")
+    if declared_bytes is not None and declared_bytes != bytes_read:
+        raise RawSourceIntegrityError("Manifest byte total does not match preserved raw pages.")
+    declared_content_hash = manifest.get("content_sha256")
+    if declared_content_hash is not None and declared_content_hash != content_digest.hexdigest():
+        raise RawSourceIntegrityError("Manifest content SHA-256 does not match preserved raw pages.")
 
     if declared_totals and records_read != declared_totals[0]:
         raise RawSourceIntegrityError("Raw pages disagree with the saved record count.")

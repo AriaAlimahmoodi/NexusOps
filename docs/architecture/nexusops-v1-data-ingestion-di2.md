@@ -1,6 +1,6 @@
 # NexusOps V1 Data Intake and Dynamic Dataset Engine — DI.2
 
-**Status: PARTIAL — independent review and coordinated route migration remain.** DI.2 adds a common acquisition receipt and registry boundary, bounded parsing controls, and a DNS-pinned HTTP transport. The direct adapters and Persian UI Data Gateway use these controls. The legacy Persian intake paths and some configured-source evidence handling still retain separate buffering/parsing behavior, so this is not a full intake consolidation or operational acceptance.
+**Status: PARTIAL — DI.2-C implementation is in the shared branch; exact committed-tree CI and remote publication remain blocked.** This addendum records the DI.2-C corrections and supersedes prior statements below where they conflict. DI.2 remains separate from DI.3.
 
 **Implementation baseline:** `94798d4eef78a5981cbf9e36d43d7fba158dc21c` (`Record compact Phase 4 tool interface assessment`). The local `nexusops-v1` branch and GitHub branch pointed to this same revision at the start of DI.2; DI.2 changes were uncommitted on top of it. DI.1 reference: `ebf8d8d7967e925347d9fbfed6fbcebd85fab4c8`.
 
@@ -90,3 +90,40 @@ DI.2 remains **PARTIAL**. Remaining material work is:
 5. Run the final focused suite after the last correction, inspect/stage only DI.2 paths, commit, and fast-forward publish if the remote remains at the reviewed parent.
 
 Next package remains **DI.2 completion and review**. Do not start DI.3 until the owner accepts this package and its remaining coordination work is resolved.
+
+## 9. DI.2-C completion addendum — 2026-12-13
+
+The DI.2-C work started from local `nexusops-v1` commit `2079c4a63438e8575930b0e339c90cbf6b464637`; that commit already included Phase 4 changes after DI.2 commit `1c70d38465be607c8effdec96efb71ef92b0dd84`. No branch, worktree, container, or service was created. Active Phase 4/6/7 working-tree files were left outside the DI.2 staging selection.
+
+### Completion matrix
+
+| Package | Result | Remaining acceptance gap |
+|---|---|---|
+| A — legacy intake | `/api/intake/file` and `/api/intake/source` now dispatch through `SourceAdapterRegistry`; the legacy response shape and review/publish handlers remain. Specialized posting CSV intake also enters through the shared registry before posting-specific validation. File uploads stream to temporary files before registry parsing. | Legacy review drafts still materialize row lists and SQLite JSON payloads; the HTTP temporary file is bounded by the source ceiling but is not charged to the process spool ledger. Legacy API response parity has focused regression coverage but no independent consumer inventory. |
+| B — budgets | `SourceSpec.max_bytes` reaches configured API acquisition; the runner applies the remaining cumulative budget across pagination, retries do not reset accepted bytes, and checkpoint totals are checked against the caller's bound. On resume, retained contiguous raw pages, their byte total, and their hashes must match the checkpoint. Direct API and file paths use the same source ceiling. | If `preserve_raw_pages` is explicitly disabled, there are no retained raw files to independently reconstruct the checkpoint's byte total. |
+| C — configured API streaming | Runner responses spool to a bounded in-memory threshold then disk; record counting, pagination fields, and raw-page writing avoid a full decoded page object. The raw reader streams preserved pages and verifies page hashes, total bytes, content digest, and record counts. | `SpooledTemporaryFile` spill bytes and persistent raw-page directory bytes do not use the UI aggregate temporary-storage ledger. The 8 MiB spool threshold bounds that buffer's in-memory staging only; this is not a process-wide memory bound. |
+| D — immutable evidence | File adapters parse a temporary snapshot whose bytes are hashed during the same copy; receipt state resets before each acquisition, and cancellation/failure/completion remain distinct. | The snapshot copy adds temporary I/O and does not provide a cross-process disk quota. |
+| E — aggregate resources | `RecordSpool` and `PostingStage` account actual serialized bytes against a shared process-local 1,000 MiB staging ceiling, release reservations on close/finalization, and retain existing acquisition/posting semaphores and draft expiry. | The ledger is process-local and covers these two spools only. It does not cover upload snapshots, Python parser objects, SQLite temporary drafts, or configured API raw directories; host-wide disk and hard memory/CPU/time guarantees are not established. |
+| F — destination policy | Shared DNS-pinned transport remains in use; the untrusted-address predicate explicitly requires public unicast and rejects special-use classes including mapped IPv4, shared, documentation, multicast, and reserved addresses. | Verification uses controlled address fixtures; no operational hosts were contacted. |
+| G — principal ownership | The existing `ConversationOwners` bearer-token store authenticates acquisition, review, and publish routes. Posting and gateway drafts/reviews carry the opaque owner; SQLite draft/review reads are owner-filtered. Missing or invalid credentials fail closed. | Operator-specific policy for broader administrative actions remains the separate existing API-host admin token boundary. Legacy client inventory and rollout of bearer credentials require deployment coordination. |
+| H — committed-tree baseline | Local tests ran on the shared dirty checkout. The GitHub CLI is installed but its configured token is invalid; outbound GitHub access is blocked in this environment. | No exact committed-tree GitHub Actions run, remote push, or remote acceptance result is available. |
+
+### Resource contract
+
+The general source interval remains inclusive: `0 <= source_bytes <= 524288000`. Empty files are accepted by the byte policy and may fail later format/content validation. The parser/source maximum is not a minimum. Configured API acquisition applies `min(SourceSpec.max_bytes, MAX_SOURCE_BYTES)` to the cumulative response bytes for a run or resume; each HTTP response is limited by the remaining budget. Individual records remain bounded separately at 16 MiB. The UI staging ceiling is `2 * MAX_SOURCE_BYTES` actual serialized spool bytes per process. These are separate accounting dimensions: raw source bytes, per-response bytes, cumulative API bytes, parsed-record bytes, and UI staging bytes.
+
+### Verification for this addendum
+
+The focused ingestion and UI set was run after the streaming, ownership, snapshot, and resource-ledger changes:
+
+```powershell
+pytest -q -p no:cacheprovider --basetemp=.pytest-di2c-20261213 tests/test_configured_api_adapter.py tests/test_source_engine_compatibility.py tests/test_source_acquisition_contract.py tests/test_api_adapter.py tests/test_adapter_registry.py tests/test_persian_data_gateway.py tests/test_synthetic_postings_intake.py
+```
+
+Result: 157 passed, 0 failed, 0 skipped. The 20,000-record configured API page was 1,108,924 response bytes and measured a 2,595,997-byte `tracemalloc` peak while iterating and discarding records. This is one representative API JSON fixture, not a hard process-memory bound or evidence for XLSX/PDF. The recorded 18-file DI.1 selection passed 206 tests, 0 failed, 0 skipped, with no cleanup warnings. These selections overlap and are not additive. The earlier 161 focused and 200 DI.1 counts above remain historical shared-checkout evidence, not clean-commit CI evidence. The test command used a writable in-repository pytest base because the sandbox denied pytest's default system temp directory. No live API, Elasticsearch, credential, service, workflow, index, alias, or model-policy operation was performed.
+
+The final full repository run on the shared checkout collected 1,513 tests: 1,483 passed, 25 failed, and 5 were skipped for an unavailable reviewed main outcomes fixture. The failures are in active Phase 4/7 workflow and patcher contracts plus one existing `test_ui_observability` mock-signature mismatch; none were in the 157-test DI.2 focus or the 18-file DI.1 selection. The Phase 4/7 files were already dirty before DI.2-C and were not staged. This is not a full-suite pass and is not committed-tree evidence.
+
+### Acceptance state
+
+**DI.2-C implementation: substantially completed, acceptance PARTIAL.** The new authorization, legacy-route consolidation, immutable file evidence, configured API streaming, and process-local spool quota have focused regression coverage. Independent full-suite verification on the exact committed tree, a verified remote push, and remote CI evidence remain outstanding because the configured GitHub credential is invalid and outbound access is blocked. Aggregate storage outside the two instrumented UI spools and host/process memory, CPU, and wall-clock isolation remain explicit limitations. Do not begin DI.3.
