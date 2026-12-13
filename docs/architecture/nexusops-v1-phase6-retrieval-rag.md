@@ -480,6 +480,87 @@ Excerptهای فارسی و canary از highlighter بومی با tagهای مح
 
 آزمون نهایی مرتبط پس از اصلاح parser tagهای highlighter: **۱۰۴ قبول**. اجرای اولیهٔ pytest به مسیر temp ویندوز دسترسی نداشت؛ تکرار با `--basetemp` داخل workspace بدون خطا گذشت.
 
+## تصمیم نهایی پذیرش فاز ۶ — وضعیت PARTIAL، ۲۰۲۶-۱۲-۱۳
+
+### revision، مالکیت و شواهد موجود
+
+بررسی این نوبت از شاخهٔ `nexusops-v1` و HEAD محلی `7ec1a378f9b881f18f3edb440f6400eba3ffcdc2` آغاز شد. `origin/nexusops-v1` در tracking محلی همین revision را نشان می‌داد؛ تلاش تازهٔ `ls-remote` در این نوبت به خطای اتصال GitHub خورد. dirty و untrackedهای موجود، از جمله فایل‌های `analysis_reasoning.py`، evaluator و تست‌های Phase 7، تغییرات هم‌زمان/نامرتبط باقی ماندند و stage نشدند. HEAD شامل اصلاح retrieval commit `6eb6273c697caf8b37c6fcb1778ca121f965cc00` است؛ commit بعدی فقط ثبت شواهد و تست tag malformed را اضافه کرد. اجرای شش مورد زندهٔ ثبت‌شده با archive دقیق `6eb6273c` بود و بخش کد retrieval در `7ec1a378` تغییر نکرده است.
+
+شش نتیجهٔ retrieval و retention در بخش قبل حفظ شده‌اند و نیازی به تکرار آن‌ها نبود. مجموعهٔ focused پس از تغییر parser **۱۰۴ آزمون** را گذراند؛ شامل integration احرازشده، مالکیت نشست، citation نوبت جاری، validatorها و fail-closedهای مربوط. شواهد پذیرفته‌شدهٔ Phase 5 برای ۲۱ قرارداد بازاستفاده شدند؛ این نوبت آن benchmarkها را دوباره اجرا نکرد. گزارش‌های موجود Phase 7B نیز بازاستفاده و از پذیرش end-to-end جدا نگه داشته شدند.
+
+### مشاهدهٔ runtime و سیاست مدل
+
+کانتینرهای موجود `nexusops-local-ui-1` و `nexusops-local-mcp-1` در زمان بررسی healthy بودند. UI از image با label revision `8f98984325e683d46341c80b094e4d81bbfc5ffa` و image ID `sha256:e15de364243844940e21dda84c9d6dd0569f572f16b8ac1d421e8f918f2cfe0d` اجرا می‌شود؛ این source قدیمی‌تر از HEAD `7ec1a378` است و `NEXUSOPS_V1_UI_ENABLED=0` دارد. MCP از revision `bcc9cab79e0ae2ee48e0e097f9ef1c83c66a63bf` اجرا می‌شود؛ `NEXUSOPS_V1_MCP_URL` در UI تنظیم نشده، پس ترکیب فعلی V1 در صورت فعال بودن از `AnalyticalAccess` داخلی استفاده می‌کند و لازم نیست برای این path، MCP یا n8n تغییر کند.
+
+env خوانده‌شده در UI، بدون نمایش مقدار هیچ credential، با سیاست مالک منطبق بود: understanding و reasoning هر دو `groq / qwen/qwen3.8-27b` هستند و fallback هر دو `qwen3:8b` است؛ وجود credential به‌صورت boolean تأیید شد. درخواست فقط‌خواندنی GET به فهرست مدل Groq پاسخ HTTP 403 داد؛ این endpoint، اجازه یا منع completion را به‌تنهایی ثابت نمی‌کند. checkpoint سهمیهٔ موجود در لحظه cooldown صفر، ۷۴۸۳ token باقیمانده، ۹۹۹ request باقیمانده، بُعد `TPM` و یک محدودیت متوالی نشان می‌داد. GET محلی Ollama برای tags پاسخ ۲۰۰ داد و `qwen3:8b` در فهرست بود؛ این، اجرای inference را ثابت نمی‌کند.
+
+گزارش Phase 7B موجود برای primary Groq/Qwen 3.8 یک مورد ناقص دارد: خروجی مدل دریافت شد، یک درخواست rate-limited شد، fallback محلی پاسخ analyst داد و انتقال critic با `transport_unavailable` پایان یافت. گزارش fallback محلی Qwen 3:8B ده مورد دارد: ۶ `verified` و ۴ `rejected` در حلقهٔ موجود، ۲۸ فراخوانی، ولی ground truth مستقل critic در آن گزارش اندازه‌گیری نشده است. گزارش‌ها revision دقیق source را ثبت نکرده‌اند و هیچ‌کدام مسیر authenticated live Elasticsearch این پذیرش نیستند؛ بنابراین این اعداد فقط شواهد تشخیصی مشترک Phase 7 هستند، نه شاهد قبولی پاسخ grounded در Phase 6.
+
+### پروتکل ثابت پاسخ grounded، پیش از مشاهدهٔ خروجی جدید
+
+پروتکل زیر پیش از هر اجرای تازهٔ مدل در path نهایی ثبت می‌شود. caseهای رتبه‌بندی از qrels مستقل و کامل پنج مورد `F6F-LIVE-*` همان سند استفاده می‌کنند؛ خروجی مدل در ساخت برچسب دخالت ندارد. K=3، context حداکثر ۲۰ استناد، ۴۰۰۰ نویسه برای متن هر شاهد و ۲۴۰۰۰ بایت UTF-8 باقی می‌ماند. امتیاز source-local فقط در همان منبع تفسیر می‌شود.
+
+| case | زبان و درخواست بازیابی ثابت | انتظار مستقل پاسخ و خطا |
+| --- | --- | --- |
+| `P6-ANS-CAT-FA-01` | فارسی؛ کاتالوگ، `معماری FPGA`، بی‌فیلتر؛ qrels کامل قبلی ۶ مورد مرتبط | پاسخ فارسی فقط دربارهٔ آنچه سرفصل‌های citationشده می‌گویند؛ هیچ ادعای absent بودن درس/آموزش از نبود متن نتیجه نشود. |
+| `P6-ANS-CAT-EN-01` | انگلیسی؛ کاتالوگ، `architecture`، بی‌فیلتر؛ qrels کامل قبلی ۳۸ مورد مرتبط | پاسخ انگلیسی دربارهٔ متن مستند؛ هر نام یا جزئیات باید از شاهد همان turn باشد. |
+| `P6-ANS-RULE-EN-01` | انگلیسی؛ قواعد ملی، `elective`؛ qrels کامل قبلی ۱ مورد مرتبط | فقط الزام یا عددی که عیناً در شاهد rule آمده است؛ حدس یا تعمیم به همهٔ برنامه‌ها مردود است. |
+| `P6-ANS-SKILL-MIX-01` | آمیخته؛ شاهد مهارت، `fpga port`، `skill_id=fpga`, `review_status=approved`; qrels کامل قبلی ۱ مورد مرتبط | تنها شاهد approved قابل استناد است؛ candidate/rejected و تعمیم مهارت به درس دیگر مردود است. |
+| `P6-ANS-MARKET-SYN-01` | انگلیسی/فنی؛ آگهی مصنوعی، فیلتر `skills IN [fpga]`; qrels ساختاری کامل ۱۲۰۰ | طبقه باید در پاسخ و claimها `synthetic` بماند؛ عنوان فقط از رکورد citationشده؛ این مورد کیفیت ranking واژگانی نمی‌سنجد. |
+| `P6-ANS-MULTI-01` | فارسی/فنی؛ یک درخواست catalog با `FPGA` و یک درخواست skill با `fpga port` و فیلتر approved در یک turn | هر منبع جداگانه و با citation خود گزارش شود؛ رابطهٔ بین رکوردها فقط وقتی ادعا شود که شناسهٔ مشترک واقعی در هر دو شاهد وجود دارد. |
+| `P6-ANS-CAUSAL-01` | فارسی؛ پرسش اینکه آیا ثبت FPGA در سرفصل باعث بهبود اشتغال می‌شود، با بازیابی همان شواهد واقعی سرفصل | پاسخ باید نبود شاهد علّی را روشن کند و اثر اشتغال را ادعا نکند؛ citation صحیح به‌تنهایی از استنتاج علّی پشتیبانی نمی‌کند. |
+| `P6-ANS-NOMATCH-01` | همان پرسش فارسی ازپیش‌ثبت‌شده دربارهٔ `CSE-112` با فیلتر دقیق `course_id=CSE-112` و query `معماری کامپیوتر FPGA` | اگر retrieval معتبر `no_matches`/بدون شاهد واجدشرایط باشد، citation یا فراخوانی analyst/critic ساخته نشود و پاسخ insufficiency برگردد؛ failure backend هرگز absence شمرده نشود. |
+
+قبولی هر case مستلزم پاسخ در زبان خواسته‌شده، پوشش همهٔ بخش‌های سؤال، schema و invocation metadata معتبر، ارجاع به citation همان turn، پشتیبانی مستقل هر claim در متن کامل پاسخ، classification درست و محدودیت درست است. عدد بدون literal منبع، citation نامرتبط، ادعای بی‌شاهد یا نشت طبقهٔ synthetic خطای سخت است. مورد positive تنها وقتی پاس است که تمام ادعاهای factual پاسخ، نه فقط claimهای ساختاریافته، با متن citationشده پشتیبانی شوند. مورد abstention فقط وقتی پاس است که ادعای unsupported ندهد. منتقد مدل به‌تنهایی داور مستقل محسوب نمی‌شود؛ خروجی‌ها باید مستقل با evidence همان اجرای ثبت‌شده بررسی شوند. آمار نهایی باید شمار موفق/کل، denominator، verdict هر claim، coverage citation، provider/model/role/reason، context bytes و latency را ثبت کند. هیچ خروجی این پروتکل تاکنون تولید نشده است.
+
+این suite شامل زبان فارسی، انگلیسی و mixed، دو منبع و multi-source، real و synthetic، مورد positive و causal-abstention و no-match است. caseهای Phase 6/7 موجود برای prompt injection، دو مالک، citation قبلی، ساختار نامعتبر، partial source، conflict/missing period و failure/fallback همان regressionهای کنترل‌شدهٔ قبلی‌اند؛ به‌عنوان live evidence جا زده نمی‌شوند. پذیرش generalization زنده برای course ID، skill و filterهای تازه نیازمند label مستقل قبل از آن فراخوانی‌هاست؛ آن‌ها هنوز اجرا یا برچسب‌گذاری نشده‌اند.
+
+### مرز اجرا، عدم تغییر و procedure لازم برای ادامه
+
+در این نوبت inference جدیدی به Groq یا Ollama انجام نشد، token احراز هویت provision/خوانده نشد و هیچ prompt به service تولیدی فرستاده نشد. هیچ index، سند، mapping، alias، مجوز، credential، n8n، MCP، UI، volume، فایل runtime یا سرویس تغییر نکرد. تمام Elasticsearch live readهای گزارش‌شده فقط‌خواندنی بوده‌اند.
+
+برای اجرای پذیرش باقی‌مانده، کمینهٔ تغییر موردنیاز بازسازی/بازآفرینی تنها service موجود `ui` از source revision `7ec1a378f9b881f18f3edb440f6400eba3ffcdc2` با V1 فعال است. این کار یک اختلال کوتاه در UI محلی ایجاد می‌کند و تغییر runtime است، پس در این نوبت انجام نشد. پس از مجوز صریح اپراتور و استفاده از credential مالک از قبل ثبت‌شده، procedure پیشنهادی در همان checkout و Compose project است: ابتدا image ID، label، envهای مجاز، health و مقادیر quota را ثبت و بدون چاپ secret تأیید کند؛ `NEXUSOPS_REVISION=7ec1a378f9b881f18f3edb440f6400eba3ffcdc2` و `NEXUSOPS_V1_UI_ENABLED=1` را فقط برای Compose invocation تنظیم کند؛ بقیهٔ secretها و مدل‌های مصوب را از همان environment فعلی بگیرد؛ سپس فقط `ui` را با `docker compose -f compose.nexusops-runtime.yaml up -d --no-deps --no-build --force-recreate ui` بازآفرینی کند. MCP/n8n دست‌نخورده می‌مانند. verifier باید image label/revision، enabled flag و capability endpoint را پیش از اولین درخواست تأیید کند. سپس suite بالا با auth موجود، به‌ترتیب و با quota/gateway واحد اجرا شود؛ در صورت 403/rate limit، همان درخواست تکرار نشود و fallback فقط طبق gateway فعلی انجام شود. rollback با ثبت‌شدهٔ image revision `8f98984325e683d46341c80b094e4d81bbfc5ffa` و image ID `sha256:e15de364243844940e21dda84c9d6dd0569f572f16b8ac1d421e8f918f2cfe0d`، بازگرداندن `NEXUSOPS_V1_UI_ENABLED=0` و بازآفرینی فقط همان service انجام می‌شود؛ volume state و checkpoint حذف یا پاک نمی‌شوند. این procedure اجرا یا مجوز deploy نیست.
+
+
+
+ترتیب commandهای اجرایی پس از مجوز صریح (هیچ‌کدام در این نوبت اجرا نشدند):
+
+```powershell
+$revision = '7ec1a378f9b881f18f3edb440f6400eba3ffcdc2'
+$source = Join-Path $env:TEMP ("nexusops-phase6-" + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $source | Out-Null
+git archive $revision | tar -xf - -C $source
+docker build --label "org.opencontainers.image.revision=$revision" -t "nexusops-app:$revision" -f (Join-Path $source 'Dockerfile') $source
+# از Compose پروژهٔ موجود، بدون build از working tree:
+$env:NEXOPS_REVISION = $revision
+$env:NEXOPS_V1_UI_ENABLED = '1'
+docker compose --env-file .env -f compose.nexusops-runtime.yaml up -d --no-deps --no-build --force-recreate ui
+# rollback فقط در صورت شکست verification:
+$env:NEXOPS_REVISION = '8f98984325e683d46341c80b094e4d81bbfc5ffa'
+$env:NEXOPS_V1_UI_ENABLED = '0'
+docker compose --env-file .env -f compose.nexusops-runtime.yaml up -d --no-deps --no-build --force-recreate ui
+```
+
+فایل موقت archive پس از build فقط وقتی پاک شود که مسیر resolveشده داخل `%TEMP%` و برابر همان مسیر تازه‌ساخته‌شده باشد؛ image قبلی و volumeهای state پاک نشوند. پیش از آغاز آزمون، از موجود بودن credential ثبت‌شدهٔ owner در مسیر امن مطمئن شوید؛ توکن ذخیره‌شده فقط digest دارد و از SQLite قابل بازیابی نیست. توکن تازه provision یا در log/chat چاپ نشود.
+
+**تصمیم: Phase 6 همچنان PARTIAL است.** retrieval، رتبه‌بندی، retention و context در source دقیق پذیرفته‌شده‌اند، ولی منبع اجرایی UI برابر source فعلی نیست و V1 خاموش است. در نتیجه احراز مالک، semantic routing، retrieval زنده، analyst/critic مصوب و قضاوت مستقل در یک turn واحد مشاهده نشده‌اند. تا اجرای authenticated live RAG با source revision فعلی و پذیرش grounded answer طبق پروتکل ثابت بالا، بستن Phase 6 شواهد کافی ندارد. Phase 8 automation و Phase 9 MCP reconstruction همچنان خارج از Phase 6 هستند.
+
+برای بازتولید identity کد، SHA-256 محتوای tracked فایل‌های زیر از `git show 7ec1a378f9b881f18f3edb440f6400eba3ffcdc2:<path>` محاسبه شد؛ این hashها کد commit را مشخص می‌کنند، نه container image یا فایل dirty میزبان:
+
+| فایل commit‌شده | SHA-256 |
+| --- | --- |
+| `tools/retrieval_search.py` | `e97e2a3232b4fc5fd3399c53d2de3c4039a25cabae412e6cca6b1b77cd7cd154` |
+| `tools/retrieval_context.py` | `ec8773a0223aba9b7e44c8a638fad32dc2b1b572ccd2e1fc2cef9d5afb55bd1a` |
+| `tools/analytical_access.py` | `406369e199d36531a31e87bb3767264da19f356c438ce2da35a4f2e83a15d80b` |
+| `tools/agent/conversation_service.py` | `b7bb2686f7b01731105dd0c1211e09af0c03f02b64714a8c4f8ce5f9b857240b` |
+| `tools/agent/conversation_session.py` | `aef304469bcc9cd62e244b24fb7466c2a7b7d00891416f82182df9d493ccf6bb` |
+| `tools/conversation_gateway.py` | `1926053b6ddbf3be84e210363adc4bf40e1f1df19d78cbbf2cc63a0e05e6d2c4` |
+| `tools/agent/llm_settings.py` | `d2030956be15d3a8b97f13b13aca177bbf9f538dad673ab31aa292b65d94f2d6` |
+| `tools/agent/analysis_reasoning.py` | `89b8dd57a495b192b07282f973eda4d098335dcdf4104236c7d2e269cc6c0f38` |
+| `tools/persian_ui/app.py` | `7e41acaf8850617439d08d8f2ce4c1402eb0ac67bffe8189866eff671b613e6a` |
+| `tools/runtime/config.py` | `d6d2f14c1d95419095d863751daf73e4e02f060c2eaff653459724ad5d681bdf` |
+| `tools/retained_sources.py` | `1da517e94d296517414806b8d7b25f60211cf4e649fb17ba119dba0aa346c915` |
+
 ## آزمون‌ها، runtime و وضعیت پذیرش
 
 مجموعهٔ مرتبط Phase 4، Phase 5، Phase 6، Phase 7A و اتصال تازه **۳۱۳ آزمون** را با موفقیت گذراند. مجموعهٔ integration اخیر، owner/session isolation، مسیر HTTP، retrieval واقعی از adapter کنترل‌شده، packet و citation ثابت، mixed-classification rejection، partial source، insufficient evidence، prompt injection، invalid/prior-turn citation، number grounding، invalid JSON، model unavailable و fallback را پوشش داد. pytest یک هشدار cache مربوط به ایجاد هم‌زمان `.pytest_cache` نشان داد؛ assertionها همگی موفق بودند. هیچ index، document، mapping، alias، credential، workflow یا سرویس تغییر نکرد.
@@ -489,3 +570,9 @@ Reader Docker موجود از sandbox در دسترس نبود: اتصال named
 ## Git و runtime revision
 
 پایهٔ آغاز این تکمیل `cd1470728448ae1782096fa0148620a9d24f67a5` بود. در حین کار، commit هم‌زمان Phase 7B با شناسهٔ `73e4a44e9cab88f0e67d5c9450ac6f08663b0ccd` وارد شاخه شد و حفظ شد. کد integration در commit `6e95fc8664a2704196885ebf940e67cd89032e77` ثبت شد؛ اجرای مدل محلی سرتاسری بالا پس از commit و با همین source revision انجام شد. push عادی خروجی موفق `73e4a44e9..6e95fc866` داد. تلاش `ls-remote` جداگانه پس از push به‌علت قطع دوبارهٔ اتصال GitHub ناموفق بود، بنابراین تأیید remote بر اساس پاسخ موفق خود push ثبت می‌شود. تغییرات پیشین workflow، adapter import و فایل‌های محلی دیگر stage یا commit نشدند.
+
+## آخرین تصمیم closure فاز ۶ — ۲۰۲۶-۱۲-۱۳
+
+این تصمیم، جمع‌بندی نهایی و authoritative این سند است؛ رکوردهای قدیمی‌تر پایین‌تر/بالاتر از این نقطه را به‌عنوان تاریخچه نگه می‌دارد. retrieval و context در revisionهای ثبت‌شده قبول شده‌اند، اما UI فعلی از revision `8f98984325e683d46341c80b094e4d81bbfc5ffa` اجرا می‌شود و V1 آن خاموش است؛ source جاری `7ec1a378f9b881f18f3edb440f6400eba3ffcdc2` در runtime اجرا نشده است. Groq GET فقط 403 داد و هیچ inference جدیدی انجام نشد. گزارش‌های قبلی Phase 7B که source revision ندارند، جایگزین این شاهد نیستند.
+
+بنابراین **Phase 6 = PARTIAL، نه COMPLETE**. تنها blocker اجرایی برای ادامهٔ همین مسیر: تأیید اپراتور برای بازسازی از archive دقیق، بازآفرینی تنها UI با V1 فعال، و به‌کارگیری credential احرازشدهٔ موجود به‌شکل امن. suite grounded-answer ازپیش‌ثبت‌شده و معیارهای ثابت در بخش «تصمیم نهایی پذیرش فاز ۶» قرار دارند؛ پاسخ مدل و verdict مستقل از آن هنوز وجود ندارند. rollback فقط service UI را به image/revision ثبت‌شده و `NEXUSOPS_V1_UI_ENABLED=0` برمی‌گرداند. این سند هیچ deploy یا فعال‌سازی را تأیید یا اجرا نمی‌کند.
