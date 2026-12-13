@@ -22,7 +22,7 @@ _HIT_STATUSES = {"success_bounded", "partial_retrieval"}
 _DISPLAY_TEXT = {"course_name_fa", "course_name_en", "program_name_fa", "posting_title"}
 _ERROR_CODES = {
     "authorization", "backend", "budget", "invalid_response", "missing_evidence", "partial",
-    "timeout", "unavailable",
+    "timeout", "unavailable", "alias_binding", "ranking_unavailable",
 }
 
 

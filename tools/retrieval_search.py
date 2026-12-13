@@ -64,6 +64,40 @@ def retrieval_search_args(
     }
 
 
+def verify_retrieval_backings(
+    request: PreparedRetrieval, before: Mapping, after: Mapping,
+) -> frozenset[str]:
+    """Compare exact alias snapshots captured by the trusted transport.
+
+    This detects observed membership or policy drift. Snapshot equality does
+    not provide atomicity across the search and metadata requests.
+    """
+    def bindings(snapshot):
+        if not isinstance(snapshot, Mapping) or not snapshot:
+            raise ValueError("Missing alias snapshot.")
+        policies = {}
+        for index, metadata in snapshot.items():
+            if (not isinstance(index, str) or not index or index == request.alias
+                    or any(char.isspace() or char in "*,?" for char in index)
+                    or not isinstance(metadata, Mapping)):
+                raise ValueError("Invalid backing index.")
+            aliases = metadata.get("aliases")
+            if (not isinstance(aliases, Mapping) or not isinstance(aliases.get(request.alias), Mapping)):
+                raise ValueError("Metadata does not resolve the requested alias.")
+            policies[index] = dict(aliases[request.alias])
+        return policies
+
+    try:
+        expected = bindings(before)
+        if expected != bindings(after):
+            raise ValueError("Alias membership or policy changed.")
+    except ValueError as exc:
+        raise ElasticsearchAdapterError(
+            "The alias could not be verified for this retrieval.", details={"code": "alias_binding"},
+        ) from exc
+    return frozenset(expected)
+
+
 def _hits(response: Mapping, limit: int) -> tuple[list, bool]:
     if not isinstance(response, Mapping) or "error" in response:
         raise ValueError("Invalid search response.")
@@ -93,7 +127,7 @@ def _hits(response: Mapping, limit: int) -> tuple[list, bool]:
 
 def normalize_retrieval_result(
     request: PreparedRetrieval, response: Mapping | ElasticsearchAdapterError, *,
-    trace_id: str, duration_ms: float, requests: int,
+    trace_id: str, duration_ms: float, requests: int, verified_backings: frozenset[str] | None = None,
 ) -> ReadResult:
     """Validate one source reply and keep native ranking within that source."""
     selection = request.selection
@@ -113,6 +147,7 @@ def normalize_retrieval_result(
             hits, partial = _hits(response, selection.limit)
             seen = set()
             missing_evidence = False
+            positive_score = False
             contract = _contract(selection)
             text_fields = tuple(
                 field for field in selection.fields if contract["fields"][field]["type"] == "text"
@@ -123,11 +158,14 @@ def normalize_retrieval_result(
                         or not isinstance(index, str) or not index.strip()
                         or not isinstance(source, Mapping) or (index, identifier) in seen):
                     raise ValueError("Invalid hit identity or source.")
+                if verified_backings is not None and index not in verified_backings:
+                    raise ValueError("Unexpected physical index in search result.")
                 score = hit.get("_score")
                 if ((score is None and request.text_query is not None)
                         or (score is not None and
                             (type(score) not in (int, float) or not isfinite(score) or score < 0))):
                     raise ValueError("Invalid relevance score.")
+                positive_score |= score is not None and score > 0
                 seen.add((index, identifier))
                 projected = {field: source[field] for field in selection.fields if field in source}
                 if "data_classification" in source and source["data_classification"] != request.classification:
@@ -140,7 +178,12 @@ def normalize_retrieval_result(
                     missing_evidence = True
                     continue
                 records.append({"id": identifier, "index": index, "score": score, "data": projected})
-            if partial or missing_evidence:
+            unscored = request.text_query is not None and bool(hits) and not positive_score
+            if unscored:
+                records.clear()
+                status = "partial_retrieval"
+                error = {"code": "ranking_unavailable", "message": "Text search returned no positive relevance scores."}
+            elif partial or missing_evidence:
                 status = "partial_retrieval"
                 code = "missing_evidence" if missing_evidence else "partial"
                 error = {"code": code, "message": "The source did not return a complete evidence window."}

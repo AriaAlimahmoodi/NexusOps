@@ -211,3 +211,54 @@ python -m pytest -q -p no:cacheprovider --tb=short --basetemp $phase6Temp tests/
 ### تحویل و مرز پذیرش
 
 تحویل نسخهٔ ۶D شامل fixture نسخه‌دار، آزمون pytest و این سند است. SHA نهایی از Git و گزارش انتشار به‌دست می‌آید. هیچ مدل یا Elasticsearch فراخوانی نشد و داده، زیرساخت و گردش‌کار عملیاتی تغییر نکردند. پذیرش مخزن و ارزیابی کنترل‌شده تکمیل شد. اتصال مجاز عملیات رتبه‌دار به آداپتور مشترک، ثبت backing معتبر، احراز مالکیت trace و اتصال زمینه به مدل در ۶E باقی می‌ماند. ۶F باید سنجه‌ها را روی مجموعهٔ مستقل عملیاتی با qrel کامل، خوانش محدود، بررسی دو زبان و بررسی انسانی پاسخ و استناد تکرار کند.
+
+## فاز ۶E — مرز ادغام مشترک
+
+خط مبنای آغاز در شاخهٔ محلی و دوردست `nexusops-v1` برابر `e3ef3c4112fb2f354d1a8c3490cd07ad30fa7565` و HEAD پیش‌فرض دوردست `40e5b3f80f5244214af10b9aa1fdbaadcb786e2c` بود. این والد پذیرش `total_frequency` و `record_count` را در دامنهٔ مرجع محاسباتی فاز ۵ ثبت کرده است. چنین پذیرشی مجوز بازیابی RAG از دامنهٔ مرجع یا آزادسازی مالکیت فایل مشترک نیست. تغییر محلی آداپتور و گردش‌کار و آزمون‌های مشترک مشاهده شد. مجوز صریح آزادسازی فایل‌های محافظت‌شده وجود نداشت.
+
+| مؤلفه | وضعیت و مالکیت | تغییر لازم و آزمون |
+|---|---|---|
+| رجیستری، آماده‌سازی رتبه‌دار و فیلتر | پیاده‌شده، قرارداد ۶A و DSL ۶B | نقطهٔ ورود داخلی دوباره `RetrievalRequest` را اعتبارسنجی کند. ورودی `PreparedRetrieval` از بیرون پذیرفته نشود. آزمون ورودی غیرمجاز پیش از حمل‌ونقل. |
+| `AnalyticalAccess` و آداپتور | مسدود در مرز فاز ۵ | عملیات خوانش دسته‌ای تایپ‌شده، مالکیت بودجه و trace در سرویس فعلی؛ اجرای همان `retrieval_search_args` و نرمال‌سازی از طریق کامپایلر و transport موجود. آزمون رتبه، فیلتر، retry، سقف و هیچ تماس برای درخواست نامعتبر. |
+| خوانش چندمنبعی | آماده‌سازی پیاده‌شده؛ اجرا در مرز مشترک مسدود | یک `ReadBudget` مشترک و یک نتیجهٔ مرتب برای هر alias، شامل منبع نخوانده‌شده به علت اتمام بودجه. از ادغام امتیازها پرهیز شود. آزمون توقف بودجه و خطای جزئی. |
+| نگاشت alias به backing | بررسی خالص snapshot مستقل از فاز ۵؛ اخذ snapshot در transport مشترک مسدود | بررسی سیاست alias قبل و بعد، رد تغییر از تشخیص تا اجرا و رد hit شاخص خارج از فهرست. آزمون mapping معتبر، تغییر routing/filter و backing نامنتظر. |
+| زمینه و استناد | ساخت بسته و کنترل استناد پیاده‌شده؛ اتصال مالک نوبت مسدود | نشست احرازشده مالک trace و نتیجهٔ کنونی باشد. حمل داده فقط از مسیر داخلی؛ آزمون عدم دسترسی بین دو مالک، طبقه‌بندی و شواهد تأییدشده. |
+| `conversation_semantics` و کنترل‌گر | مالکیت مشترک آزاد نشده | برنامه‌ریزی تایپ‌شده برای سند و شاهد، جدا از رابطه و عدد؛ ارسال به عملیات بازیابی و منع fallback نامرتبط. رگرسیون شاخص‌های فاز ۵ الزامی است. |
+| gateway، analyst و critic | API طبقه‌بندی و سازوکار بررسی موجود؛ مسیر تولید RAG تأیید یا آزاد نشده است | قرارداد فراخوانی ساختاریافته با quota/failover مشترک، سه بخش پیام مورد اعتماد، درخواست کاربر و دادهٔ شاهد؛ کنترل استناد و بررسی متن پاسخ آزاد پیش از وضعیت verified. خطای مدل از پاسخ فاقد شاهد جدا بماند. |
+| n8n و MCP | به‌ترتیب معوق فاز ۸ و ۹ | تنها قرارداد برنامه‌ای مشترک تحویل مراحل بعد شود. آزمون مسیر واقعی و پذیرش workflow در مراحل مربوط. |
+
+### اتصال خواندنی و مشاهدهٔ عملیاتی
+
+`verify_nexusops_v1_phase5_controller` از `_reader` داخل `scripts/verify_nexusops_v1_phase3.py` استفاده می‌کند. این reader یک فرایند stdin/stdout با `docker exec -i` در کانتینر موجود باز می‌کند و از `get_serving_elasticsearch_client` همراه با هویت و TLS سرویس استفاده می‌کند. `docker ps --filter name=nexusops-local-mcp-1` سلامت کانتینر را نشان داد. تلاش نخست به علت فقدان `operational_dataset_ids` در رجیستری نسخهٔ مستقر متوقف شد. سپس فهرست V1 و قرارداد فیلد از رجیستری checkout با JSON روی stdin به یک فرایند موقت در همان کانتینر فرستاده شد. فایل، listener یا سرویس تازه‌ای ساخته نشد.
+
+با همان هویت محدود، `indices.get_alias(name=alias)`، `indices.get_mapping(index=alias)` و `field_caps(index=alias, fields=list(contract["fields"]))` برای هر پنج alias موفق شدند. نگاشت نوع همهٔ فیلدهای ثبت‌شده با رجیستری تطابق داشت. بازگشت `get_settings` برای `index.analysis.*` و `index.similarity.*` تنظیم سفارشی نشان نداد. `info()` و دو درخواست `indices.analyze(index=alias, field="syllabus_text_fa", text=query)` با HTTP 403 رد شدند. نسخهٔ سرور، توکن‌های مؤثر و پیش‌فرض similarity تأیید نشدند. هیچ هویت دیگری استفاده نشد.
+
+| alias عملیاتی | شاخص مشاهده‌شده | فیلد جست‌وجوپذیر text / keyword |
+|---|---|---:|
+| `curriculum_catalog_national_real` | `nexusops_migration_c444b86baf04_a94a5a7f__idx__curriculum_catalog_national_real` | ۱ / ۲۴ |
+| `curriculum_program_rules_national_real` | `nexusops_migration_c444b86baf04_a94a5a7f__idx__curriculum_program_rules_national_real` | ۳ / ۱۳ |
+| `course_skill_evidence_real` | `course_skill_evidence_real__v_39d6d9e3f24d4589` | ۱ / ۲۱ |
+| `job_postings_synthetic_iran_ce` | `job_postings_synthetic_iran_ce__v_bde694fcf05847c4` | ۰ / ۱۳ |
+| `student_outcomes_synthetic_iran_ce` | `student_outcomes_synthetic_iran_ce__v_academic2_5ea3b438fc0a1fc8` | ۰ / ۴۵ |
+
+جست‌وجوی کاتالوگ با `_reader("nexusops-local-mcp-1")`، `ElasticsearchAdapter._v1_request`، `retrieval_search_args` و سقف سه سند برای هر query اجرا شد. هر نه hit از backing مشاهده‌شده آمدند؛ سند و هش منبع در هر نه موجود بودند و `syllabus_source_pages` در هیچ‌یک موجود نبود. تطبیق لفظی سنجهٔ پذیرش ربط نیست.
+
+| عبارت | نمونهٔ مشاهده‌شده | امتیاز | Elasticsearch / رفت‌وبرگشت، میلی‌ثانیه |
+|---|---|---|---:|
+| `FPGA` | `CSE-113` و دو درس معماری ارشد؛ هر سه متن شامل FPGA بودند | سه صفر | ۲۵۹ / ۸۶۶٫۶۷ |
+| `computer architecture` | `CSE-101`، `CSE-102`، `CSE-107`؛ عبارت کامل در هیچ متن نبود | سه صفر | ۹ / ۲۴٫۴۲ |
+| معماری کامپیوتر | `SCI-101`، `SCI-102`، `SCI-103`؛ عبارت کامل در هیچ متن نبود | سه صفر | ۱۷ / ۱۰۶٫۶۰ |
+
+ریشهٔ حذف امتیاز در `ServingElasticsearch.search` و `tools.retained_sources.retained_query` قابل مشاهده است. query متنی در `bool.filter` بیرونی قرار می‌گیرد و وزن ربط محاسبه نمی‌شود. اتصال آینده برای عملیات رتبه‌دار باید query را در `bool.must` نگه دارد و همان قیود نگهداری و حذف را حفظ کند. رفتار قبلی سایر خوانش‌ها باید در رگرسیون ثابت بماند. اصلاح wrapper مشترک به پنجرهٔ مالکیت مجاز موکول شد.
+
+### کار مستقل و راستی‌آزمایی
+
+- `verify_retrieval_backings` در `retrieval_search.py` دو پاسخ معتبر `get_alias` را از دید عضویت و سیاست همان alias مقایسه می‌کند. تغییر فیلتر، routing یا شاخص و پاسخ ناقص رد می‌شوند. نرمال‌ساز با `verified_backings` هویت فیزیکی خارج از snapshot را رد می‌کند؛ context نیز همان محدودیت را اعمال می‌کند. برابری دو مشاهده مانع تغییر و بازگشت بین دو درخواست نیست. اجرای مشترک باید هویت snapshot را در اجرای search تضمین کند یا محدودیت را با نسخهٔ فراداده یا PIT بومی مجاز حل کند و هزینه را در بودجه بگنجاند.
+- پنجرهٔ متنی غیرتهی با امتیازهای همگی صفر اکنون به `partial_retrieval` با کد `ranking_unavailable` تبدیل می‌شود و ردیف قابل استناد تولید نمی‌کند. جست‌وجوی بدون متن از این قید مستثنا است. `retrieval_context.py` کد تشخیصی رتبه و alias را در خلاصهٔ منبع حفظ می‌کند. در آزمایش دوم `FPGA` با `get_alias → search → get_alias`، backing ثابت مشاهده شد، سه hit با امتیاز صفر برگشت، Elasticsearch زمان ۴۹ میلی‌ثانیه گزارش کرد و نرمال‌ساز صفر ردیف با وضعیت `ranking_unavailable` ساخت.
+- آزمون `tests/test_phase6_shared_integration.py` کامپایلر و transport موجود را با کلاینت کنترل‌شده اجرا می‌کند. آرگومان تا `ReadResult` و context با ترتیب بومی، فیلتر دقیق، بودجه، شکست منبع دوم، binding نامعتبر، کد شکست و استناد turn-local بررسی شدند. اتصال احراز مالکیت نشست و خطای مدل RAG هنوز آزمون اجرایی ندارد؛ رگرسیون failover موجود اجرا شد.
+
+```powershell
+python -m pytest -q -p no:cacheprovider --tb=short --basetemp $phase6Temp tests/test_phase6_shared_integration.py tests/test_phase6_retrieval_contract.py tests/test_phase6_retrieval_search.py tests/test_phase6_retrieval_context.py tests/test_phase6_quality_benchmark.py tests/test_phase3_analytical_access.py tests/test_phase4_identity_policy.py tests/test_phase4_evidence_memory.py tests/test_phase4_model_failover.py tests/test_analysis_reasoning_agent.py tests/test_phase5_remaining_metrics.py tests/test_phase5_reference_metrics.py tests/test_semantic_execution.py
+```
+
+`$phase6Temp` مسیر یکتای قابل نوشتن بود. ۲۲۱ آزمون در ۲ ثانیه عبور کردند و شکست یا skip ثبت نشد. رگرسیون ۶D به علت تغییر مسیر نرمال‌سازی مرتبط اجرا شد. فقط عملیات خواندنی انجام شد. داده، شاخص، alias، تنظیمات، workflow و فایل‌های محافظت‌شده تغییر نکردند. نتیجهٔ ۶E **ناقص** است. دسترسی عملیاتی خواندنی و نقص رتبه تأیید شدند و guardها در سطح مخزن و خوانش محدود راستی‌آزمایی شدند. ورود مشترک، اجرای امتیازدار در runtime، تضمین اتمیک backing، اتصال trace به نشست احرازشده، gateway، ممیزی ادعا و پذیرش ۶F باز می‌مانند.
