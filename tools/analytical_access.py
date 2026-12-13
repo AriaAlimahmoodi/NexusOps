@@ -413,6 +413,22 @@ class AnalyticalAccess:
             results.append(self.retrieve(request, budget=shared_budget, trace_id=trace))
         return tuple(results)
 
+    def retrieve_context(self, question, requests, *, limit, budget: ReadBudget | None = None, trace_id=None):
+        """Prepare turn-local evidence only from results produced in this call."""
+        from tools.retrieval_context import prepare_retrieval_context
+
+        trace = trace_id or uuid4().hex
+        results = self.retrieve_many(requests, limit=limit, budget=budget, trace_id=trace)
+        backings = {}
+        for result in results:
+            if result.trace_id != trace:
+                raise ValueError("Retrieval result belongs to another execution trace.")
+            if result.source and result.provenance.get("verified_backings"):
+                backings[result.source] = frozenset(result.provenance["verified_backings"])
+        return prepare_retrieval_context(
+            question, requests, results, trace_id=trace, alias_backings=backings, result_limit=limit,
+        )
+
     @staticmethod
     def _retrieval_failure(status, request, trace, budget, error, code=None, *, started=None,
                            prepared_request=None):
