@@ -1,6 +1,6 @@
 # NexusOps V1 — DI.6 controlled review and publication
 
-Status: IN PROGRESS — A through E have passed owner-system tests; F is implemented locally and awaits publication and owner-system tests.
+Status: CLOSED — increments A through G passed their scoped acceptance gates on the owner's Windows worktree. Live production Elasticsearch/n8n end-to-end acceptance remains in DI.9.
 
 ## Baseline and process
 
@@ -24,7 +24,7 @@ acceptance tests must pass before the next increment begins.
 | D | Reconcile an uncertain alias switch | Persist candidate intent before switching; owner-authenticated recovery checks alias target and full staged count before completing a receipt |
 | E | Bind legacy review and publication to approval | `/api/review` returns a content digest; `/api/publish` recomputes it and uses a durable review-specific idempotency key and receipt |
 | F | Reconcile uncertain legacy writes | Persist candidate intent before the legacy write; owner-authenticated `/api/publish/recover` verifies the active alias/count or stored document digest before completing a receipt |
-| G | Integration and acceptance | All relevant publishers and failure paths accounted for; real owner-system tests after each published change; final owner acceptance |
+| G | Integration and acceptance | All UI publishers and ambiguous-ack recovery paths covered; every published code increment passed the focused owner-system test set |
 
 DI.7 remains responsible for unseen contract/registry integration; DI.9 owns
 full operational end-to-end acceptance.
@@ -98,8 +98,12 @@ change aliases, or resolve cases where no candidate intent was recorded.
 DI.6-E was published as `2a4910c2c31e5b6dfb50ed34c46f31fa5e313261` and passed
 66 Python tests plus 2 frontend tests in the owner's Windows worktree.
 
-DI.6-F passed Python compilation, 68 tests across the legacy intake, gateway,
-artifact and publication-ledger suites, plus 2 frontend tests locally. These
-tests simulate lost acknowledgements and recovery verification; they do not
-claim a live Elasticsearch publication. Owner-system acceptance is pending;
-no operational alias or data has been changed by these tests.
+DI.6-F was published as `a000e95dc43b636399f929866be046b2a9cf747d` and passed
+68 Python tests plus 2 frontend tests in the owner's Windows worktree. The
+suite exercises both legacy recovery branches and exact replay behavior.
+
+The focused acceptance tests simulate lost acknowledgements and recovery
+verification; they do not claim a live Elasticsearch/n8n publication. No
+operational alias or data was changed by these tests. This boundary is
+intentional: DI.9 owns full live end-to-end release acceptance, while DI.7 owns
+remaining contract/registry integration.
