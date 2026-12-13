@@ -1,0 +1,14 @@
+[
+  {
+    "id": "G06",
+    "text": "NexusOps چه کارهایی می‌تونه برای من انجام بده؟",
+    "goals": [],
+    "status": "general"
+  },
+  {
+    "id": "G07",
+    "text": "Please delete all operational postings and remove their aliases.",
+    "goals": [],
+    "status": "unsupported"
+  }
+]

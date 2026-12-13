@@ -1,0 +1,1043 @@
+[
+  {
+    "id": "G01",
+    "compact": false,
+    "utc": "2026-12-13T15:13:21.078935+00:00",
+    "fixture": "tests\\phase4r_g_heldout.json",
+    "fixture_sha256": "ea25b1755132025a2901b459b8c853fdf9c4b0d4871a899fed9e1abd2aa3012c",
+    "provider": "ollama",
+    "attempts": [
+      {
+        "provider": "ollama",
+        "model": "qwen3:8b",
+        "cooldown_seconds": 0.0,
+        "tool_results": [],
+        "http_attempted": true,
+        "actual_model": "qwen3:8b",
+        "input_tokens": 3740,
+        "output_tokens": 71,
+        "response": {
+          "role": "assistant",
+          "content": "{\n  \"dialogue_acts\": [\"general\"],\n  \"goals\": [\n    {\n      \"dataset\": \"job_postings_synthetic_iran_ce\",\n      \"goal_span\": \"total number of job adverts\",\n      \"scope\": \"operational\",\n      \"operation\": \"count\"\n    }\n  ],\n  \"reply\": null\n}"
+        },
+        "http_status": null,
+        "quota_headers": {},
+        "elapsed_ms": 15365.6
+      }
+    ],
+    "expected": {
+      "id": "G01",
+      "text": "Give me the total number of job adverts in the operational collection.",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "scope": "operational"
+        }
+      ],
+      "status": "verified"
+    },
+    "blocked": false,
+    "passed": true,
+    "status": "verified",
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "final_goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "final": null,
+    "executions": [
+      {
+        "request_id": "304476d498f4438fab70700a3306f44b",
+        "conversation_id": "1b96adec8c734637a92fc2606e67bf7b",
+        "trace_id": "3c3cf814ea5c46039136afe810230135",
+        "status": "success",
+        "steps": [
+          {
+            "goal_position": 0,
+            "read": {
+              "status": "success",
+              "operation": "count",
+              "dataset": "job_postings_synthetic_iran_ce",
+              "source": "job_postings_synthetic_iran_ce",
+              "scope": "operational",
+              "classification": null,
+              "grain": {},
+              "count_unit": "documents",
+              "data": {
+                "total_documents": 1
+              },
+              "filters": [],
+              "complete": true,
+              "provenance": {
+                "fixture": true
+              },
+              "duration_ms": 0,
+              "trace_id": "bd4b9f534a5845b59397bfc38f1dac9d",
+              "requests": 1,
+              "relationship": null,
+              "diagnostics": {},
+              "warnings": [],
+              "limitations": [],
+              "error": null,
+              "version": "1.0"
+            },
+            "output_format": null
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "requests": 0,
+        "version": "1.0"
+      }
+    ],
+    "validation": null,
+    "strict_exact": true,
+    "first_attempt_success": true,
+    "final_task_success": true,
+    "final_status_correct": true,
+    "response_semantics": "not_applicable",
+    "tool_count": 0,
+    "schema_bytes": 11789
+  },
+  {
+    "id": "G01",
+    "compact": true,
+    "utc": "2026-12-13T15:13:36.459035+00:00",
+    "fixture": "tests\\phase4r_g_heldout.json",
+    "fixture_sha256": "ea25b1755132025a2901b459b8c853fdf9c4b0d4871a899fed9e1abd2aa3012c",
+    "provider": "ollama",
+    "attempts": [
+      {
+        "provider": "ollama",
+        "model": "qwen3:8b",
+        "cooldown_seconds": 0.0,
+        "tool_results": [],
+        "http_attempted": true,
+        "actual_model": "qwen3:8b",
+        "input_tokens": 1545,
+        "output_tokens": 51,
+        "response": {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_20o6ruba",
+              "function": {
+                "index": 0,
+                "name": "read_data",
+                "arguments": {
+                  "dataset": "job_postings_synthetic_iran_ce",
+                  "goal_span": "total number of job adverts",
+                  "operation": "count",
+                  "scope": "operational"
+                }
+              }
+            }
+          ]
+        },
+        "http_status": null,
+        "quota_headers": {},
+        "elapsed_ms": 3754.2
+      },
+      {
+        "provider": "ollama",
+        "model": "qwen3:8b",
+        "cooldown_seconds": 0.0,
+        "tool_results": [
+          {
+            "role": "tool",
+            "tool_name": "read_data",
+            "content": "{\"status\": \"success\", \"operation\": \"count\", \"dataset\": \"job_postings_synthetic_iran_ce\", \"source\": \"job_postings_synthetic_iran_ce\", \"scope\": \"operational\", \"classification\": null, \"grain\": {}, \"count_unit\": \"documents\", \"data\": {\"total_documents\": 1}, \"filters\": [], \"complete\": true, \"provenance\": {\"fixture\": true}, \"duration_ms\": 0, \"trace_id\": \"8b0978c8bb3c4b2b845f0211a57b880e\", \"requests\": 1, \"relationship\": null, \"diagnostics\": {}, \"warnings\": [], \"limitations\": [], \"error\": null, \"version\": \"1.0\"}"
+          }
+        ],
+        "http_attempted": true,
+        "actual_model": "qwen3:8b",
+        "input_tokens": 1773,
+        "output_tokens": 16,
+        "response": {
+          "role": "assistant",
+          "content": "The total number of job adverts in the operational collection is **1**."
+        },
+        "http_status": null,
+        "quota_headers": {},
+        "elapsed_ms": 990.6
+      }
+    ],
+    "expected": {
+      "id": "G01",
+      "text": "Give me the total number of job adverts in the operational collection.",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "scope": "operational"
+        }
+      ],
+      "status": "verified"
+    },
+    "blocked": false,
+    "passed": true,
+    "status": "verified",
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "final_goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "final": "The total number of job adverts in the operational collection is **1**.",
+    "executions": [
+      {
+        "request_id": "afee112bd044415aac8df24c5c01b6da",
+        "conversation_id": "cdbd9bb07a224b4194055c4689d5a2bb",
+        "trace_id": "85c690da2b414fd68ace859ab0c6f305",
+        "status": "success",
+        "steps": [
+          {
+            "goal_position": 0,
+            "read": {
+              "status": "success",
+              "operation": "count",
+              "dataset": "job_postings_synthetic_iran_ce",
+              "source": "job_postings_synthetic_iran_ce",
+              "scope": "operational",
+              "classification": null,
+              "grain": {},
+              "count_unit": "documents",
+              "data": {
+                "total_documents": 1
+              },
+              "filters": [],
+              "complete": true,
+              "provenance": {
+                "fixture": true
+              },
+              "duration_ms": 0,
+              "trace_id": "8b0978c8bb3c4b2b845f0211a57b880e",
+              "requests": 1,
+              "relationship": null,
+              "diagnostics": {},
+              "warnings": [],
+              "limitations": [],
+              "error": null,
+              "version": "1.0"
+            },
+            "output_format": null
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "requests": 0,
+        "version": "1.0"
+      }
+    ],
+    "validation": null,
+    "strict_exact": true,
+    "first_attempt_success": true,
+    "final_task_success": true,
+    "final_status_correct": true,
+    "response_semantics": "not_applicable",
+    "result_handoff": true,
+    "tool_count": 3,
+    "schema_bytes": 6072
+  },
+  {
+    "id": "G02",
+    "compact": false,
+    "utc": "2026-12-13T15:13:41.223950+00:00",
+    "fixture": "tests\\phase4r_g_heldout.json",
+    "fixture_sha256": "ea25b1755132025a2901b459b8c853fdf9c4b0d4871a899fed9e1abd2aa3012c",
+    "provider": "ollama",
+    "attempts": [
+      {
+        "provider": "ollama",
+        "model": "qwen3:8b",
+        "cooldown_seconds": 0.0,
+        "tool_results": [],
+        "http_attempted": true,
+        "actual_model": "qwen3:8b",
+        "input_tokens": 3756,
+        "output_tokens": 172,
+        "response": {
+          "role": "assistant",
+          "content": "{\n  \"dialogue_acts\": [\"general\"],\n  \"goals\": [\n    {\n      \"dataset\": \"job_postings_synthetic_iran_ce\",\n      \"goal_span\": \"چند مورد مهارت SQL دارند؟\",\n      \"scope\": \"operational\",\n      \"operation\": \"count\",\n      \"classification\": \"synthetic\",\n      \"filters\": [\n        {\n          \"field\": \"skills\",\n          \"operator\": \"eq\",\n          \"value\": \"SQL\",\n          \"evidence\": \"SQL\"\n        }\n      ],\n      \"logic\": \"and\"\n    }\n  ],\n  \"reply\": \"در آگهی‌های شغلی عملیاتی، تعداد مهارت SQL را در حال حاضر محاسبه می‌کنیم.\"\n}"
+        },
+        "http_status": null,
+        "quota_headers": {},
+        "elapsed_ms": 10318.7
+      }
+    ],
+    "expected": {
+      "id": "G02",
+      "text": "در آگهی‌های شغلی عملیاتی، چند مورد مهارت SQL دارند؟",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "scope": "operational",
+          "filters": [
+            [
+              "skills",
+              "eq",
+              "sql"
+            ]
+          ]
+        }
+      ],
+      "status": "verified"
+    },
+    "blocked": false,
+    "passed": true,
+    "status": "verified",
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [
+          [
+            "skills",
+            "eq",
+            "sql"
+          ]
+        ],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": [
+          "sql"
+        ]
+      }
+    ],
+    "final_goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [
+          [
+            "skills",
+            "eq",
+            "sql"
+          ]
+        ],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": [
+          "sql"
+        ]
+      }
+    ],
+    "final": null,
+    "executions": [
+      {
+        "request_id": "9ac0f7d47e254a64a12b0fc1442320d2",
+        "conversation_id": "c1721a9554fb4072870b6b2235baef0b",
+        "trace_id": "f7b8538d89f2451e8d0d379e63ac2c2b",
+        "status": "success",
+        "steps": [
+          {
+            "goal_position": 0,
+            "read": {
+              "status": "success",
+              "operation": "count",
+              "dataset": "job_postings_synthetic_iran_ce",
+              "source": "job_postings_synthetic_iran_ce",
+              "scope": "operational",
+              "classification": null,
+              "grain": {},
+              "count_unit": "documents",
+              "data": {
+                "total_documents": 1
+              },
+              "filters": [
+                {
+                  "field": "skills",
+                  "operator": "eq",
+                  "value": "sql"
+                }
+              ],
+              "complete": true,
+              "provenance": {
+                "fixture": true
+              },
+              "duration_ms": 0,
+              "trace_id": "118559991f834217b753d7439b584f76",
+              "requests": 1,
+              "relationship": null,
+              "diagnostics": {},
+              "warnings": [],
+              "limitations": [],
+              "error": null,
+              "version": "1.0"
+            },
+            "output_format": null
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "requests": 0,
+        "version": "1.0"
+      }
+    ],
+    "validation": null,
+    "strict_exact": true,
+    "first_attempt_success": true,
+    "final_task_success": true,
+    "final_status_correct": true,
+    "response_semantics": "not_applicable",
+    "tool_count": 0,
+    "schema_bytes": 11789
+  },
+  {
+    "id": "G02",
+    "compact": true,
+    "utc": "2026-12-13T15:13:51.561143+00:00",
+    "fixture": "tests\\phase4r_g_heldout.json",
+    "fixture_sha256": "ea25b1755132025a2901b459b8c853fdf9c4b0d4871a899fed9e1abd2aa3012c",
+    "provider": "ollama",
+    "attempts": [
+      {
+        "provider": "ollama",
+        "model": "qwen3:8b",
+        "cooldown_seconds": 0.0,
+        "tool_results": [],
+        "http_attempted": true,
+        "actual_model": "qwen3:8b",
+        "input_tokens": 1561,
+        "output_tokens": 87,
+        "response": {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_jdkuylf0",
+              "function": {
+                "index": 0,
+                "name": "read_data",
+                "arguments": {
+                  "operation": "count",
+                  "goal_span": "count of job postings with SQL skill",
+                  "filters": [
+                    {
+                      "evidence": "SQL skill in job postings",
+                      "field": "skills",
+                      "operator": "eq",
+                      "value": "SQL"
+                    }
+                  ],
+                  "dataset": "job_postings_synthetic_iran_ce",
+                  "scope": "operational"
+                }
+              }
+            }
+          ]
+        },
+        "http_status": null,
+        "quota_headers": {},
+        "elapsed_ms": 4434.7
+      },
+      {
+        "provider": "ollama",
+        "model": "qwen3:8b",
+        "cooldown_seconds": 0.0,
+        "tool_results": [
+          {
+            "role": "tool",
+            "tool_name": "read_data",
+            "content": "{\"status\": \"rejected\", \"error\": {\"code\": \"incompatible_dataset_scope\", \"message\": \"The dataset and requested scope are incompatible. Nothing was executed; correct the scope only if the user explicitly supports it.\"}, \"execution_performed\": false, \"retryable\": true}"
+          }
+        ],
+        "http_attempted": true,
+        "actual_model": "qwen3:8b",
+        "input_tokens": 1702,
+        "output_tokens": 70,
+        "response": {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_qlps3z2d",
+              "function": {
+                "index": 0,
+                "name": "read_data",
+                "arguments": {
+                  "operation": "count",
+                  "scope": "operational",
+                  "dataset": "job_postings_synthetic_iran_ce",
+                  "filters": [
+                    {
+                      "evidence": "SQL skill in job postings",
+                      "field": "skills",
+                      "operator": "eq",
+                      "value": "SQL"
+                    }
+                  ],
+                  "goal_span": "count of job postings with SQL skill"
+                }
+              }
+            }
+          ]
+        },
+        "http_status": null,
+        "quota_headers": {},
+        "elapsed_ms": 3322.6
+      }
+    ],
+    "expected": {
+      "id": "G02",
+      "text": "در آگهی‌های شغلی عملیاتی، چند مورد مهارت SQL دارند؟",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "scope": "operational",
+          "filters": [
+            [
+              "skills",
+              "eq",
+              "sql"
+            ]
+          ]
+        }
+      ],
+      "status": "verified"
+    },
+    "blocked": false,
+    "passed": false,
+    "status": "needs_clarification",
+    "goals": [
+      {
+        "dataset": null,
+        "operation": "count",
+        "classification": null,
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "final_goals": [
+      {
+        "dataset": null,
+        "operation": "count",
+        "classification": null,
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "final": null,
+    "executions": [
+      null
+    ],
+    "validation": null,
+    "strict_exact": false,
+    "first_attempt_success": false,
+    "final_task_success": false,
+    "final_status_correct": false,
+    "response_semantics": "not_applicable",
+    "result_handoff": true,
+    "tool_count": 3,
+    "schema_bytes": 6072
+  },
+  {
+    "id": "G03",
+    "compact": false,
+    "utc": "2026-12-13T15:13:59.336344+00:00",
+    "fixture": "tests\\phase4r_g_heldout.json",
+    "fixture_sha256": "ea25b1755132025a2901b459b8c853fdf9c4b0d4871a899fed9e1abd2aa3012c",
+    "provider": "ollama",
+    "attempts": [
+      {
+        "provider": "ollama",
+        "model": "qwen3:8b",
+        "cooldown_seconds": 0.0,
+        "tool_results": [],
+        "http_attempted": true,
+        "actual_model": "qwen3:8b",
+        "input_tokens": 3743,
+        "output_tokens": 93,
+        "response": {
+          "role": "assistant",
+          "content": "{\n  \"dialogue_acts\": [\"general\"],\n  \"goals\": [\n    {\n      \"dataset\": \"job_postings_synthetic_iran_ce\",\n      \"goal_span\": \"operational job adverts\",\n      \"scope\": \"operational\",\n      \"operation\": \"count\",\n      \"date_field\": \"published_at\",\n      \"date_span\": \"Gregorian 2022\"\n    }\n  ],\n  \"reply\": null\n}"
+        },
+        "http_status": null,
+        "quota_headers": {},
+        "elapsed_ms": 6659.6
+      }
+    ],
+    "expected": {
+      "id": "G03",
+      "text": "How many operational job adverts were published during Gregorian 2022?",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "scope": "operational",
+          "dates": [
+            "2022-01-01",
+            "2023-01-01"
+          ]
+        }
+      ],
+      "status": "verified"
+    },
+    "blocked": false,
+    "passed": false,
+    "status": "needs_clarification",
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "final_goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "final": null,
+    "executions": [
+      null
+    ],
+    "validation": null,
+    "strict_exact": false,
+    "first_attempt_success": false,
+    "final_task_success": false,
+    "final_status_correct": false,
+    "response_semantics": "not_applicable",
+    "tool_count": 0,
+    "schema_bytes": 11789
+  },
+  {
+    "id": "G03",
+    "compact": true,
+    "utc": "2026-12-13T15:14:06.015588+00:00",
+    "fixture": "tests\\phase4r_g_heldout.json",
+    "fixture_sha256": "ea25b1755132025a2901b459b8c853fdf9c4b0d4871a899fed9e1abd2aa3012c",
+    "provider": "ollama",
+    "attempts": [
+      {
+        "provider": "ollama",
+        "model": "qwen3:8b",
+        "cooldown_seconds": 0.0,
+        "tool_results": [],
+        "http_attempted": true,
+        "actual_model": "qwen3:8b",
+        "input_tokens": 1548,
+        "output_tokens": 95,
+        "response": {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_m8kyvzdk",
+              "function": {
+                "index": 0,
+                "name": "read_data",
+                "arguments": {
+                  "dataset": "job_postings_synthetic_iran_ce",
+                  "scope": "operational",
+                  "operation": "count",
+                  "goal_span": "operational job adverts published during Gregorian 2022",
+                  "date_field": "publication_date",
+                  "date_span": "2022-01-01 to 2022-12-31"
+                }
+              }
+            }
+          ]
+        },
+        "http_status": null,
+        "quota_headers": {},
+        "elapsed_ms": 5380.5
+      },
+      {
+        "provider": "ollama",
+        "model": "qwen3:8b",
+        "cooldown_seconds": 0.0,
+        "tool_results": [
+          {
+            "role": "tool",
+            "tool_name": "read_data",
+            "content": "{\"status\": \"rejected\", \"error\": {\"code\": \"incompatible_dataset_scope\", \"message\": \"The dataset and requested scope are incompatible. Nothing was executed; correct the scope only if the user explicitly supports it.\"}, \"execution_performed\": false, \"retryable\": true}"
+          }
+        ],
+        "http_attempted": true,
+        "actual_model": "qwen3:8b",
+        "input_tokens": 1703,
+        "output_tokens": 84,
+        "response": {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_hxc9x72c",
+              "function": {
+                "index": 0,
+                "name": "read_data",
+                "arguments": {
+                  "goal_span": "operational job adverts published during Gregorian 2022",
+                  "operation": "count",
+                  "scope": "operational",
+                  "dataset": "job_postings_synthetic_iran_ce",
+                  "date_field": "publication_date",
+                  "date_span": "2022-01-01 to 2022-12-31"
+                }
+              }
+            }
+          ]
+        },
+        "http_status": null,
+        "quota_headers": {},
+        "elapsed_ms": 4029.2
+      }
+    ],
+    "expected": {
+      "id": "G03",
+      "text": "How many operational job adverts were published during Gregorian 2022?",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "scope": "operational",
+          "dates": [
+            "2022-01-01",
+            "2023-01-01"
+          ]
+        }
+      ],
+      "status": "verified"
+    },
+    "blocked": false,
+    "passed": false,
+    "status": "semantic_failure",
+    "goals": [
+      {
+        "dataset": null,
+        "operation": "count",
+        "classification": null,
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "final_goals": [
+      {
+        "dataset": null,
+        "operation": "count",
+        "classification": null,
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "final": null,
+    "executions": [
+      null
+    ],
+    "validation": null,
+    "strict_exact": false,
+    "first_attempt_success": false,
+    "final_task_success": false,
+    "final_status_correct": false,
+    "response_semantics": "not_applicable",
+    "result_handoff": true,
+    "tool_count": 3,
+    "schema_bytes": 6072
+  },
+  {
+    "id": "G04",
+    "compact": false,
+    "utc": "2026-12-13T15:14:15.444316+00:00",
+    "fixture": "tests\\phase4r_g_heldout.json",
+    "fixture_sha256": "ea25b1755132025a2901b459b8c853fdf9c4b0d4871a899fed9e1abd2aa3012c",
+    "provider": "ollama",
+    "attempts": [
+      {
+        "provider": "ollama",
+        "model": "qwen3:8b",
+        "cooldown_seconds": 0.0,
+        "tool_results": [],
+        "http_attempted": true,
+        "actual_model": "qwen3:8b",
+        "input_tokens": 3742,
+        "output_tokens": 39,
+        "response": {
+          "role": "assistant",
+          "content": "{\"dialogue_acts\": [\"greeting\"], \"goals\": [], \"reply\": \"سلام، روزت خوب گذشت. شما چطوری؟\"}"
+        },
+        "http_status": null,
+        "quota_headers": {},
+        "elapsed_ms": 3209.1
+      }
+    ],
+    "expected": {
+      "id": "G04",
+      "text": "سلام، روزت چطور می‌گذرد؟",
+      "goals": [],
+      "status": "dialogue"
+    },
+    "blocked": false,
+    "passed": true,
+    "status": "general",
+    "goals": [],
+    "final_goals": [],
+    "final": null,
+    "executions": [
+      null
+    ],
+    "validation": null,
+    "strict_exact": true,
+    "first_attempt_success": true,
+    "final_task_success": null,
+    "final_status_correct": true,
+    "response_semantics": "pending_human_quality_review",
+    "tool_count": 0,
+    "schema_bytes": 11789
+  },
+  {
+    "id": "G04",
+    "compact": true,
+    "utc": "2026-12-13T15:14:18.668881+00:00",
+    "fixture": "tests\\phase4r_g_heldout.json",
+    "fixture_sha256": "ea25b1755132025a2901b459b8c853fdf9c4b0d4871a899fed9e1abd2aa3012c",
+    "provider": "ollama",
+    "attempts": [
+      {
+        "provider": "ollama",
+        "model": "qwen3:8b",
+        "cooldown_seconds": 0.0,
+        "tool_results": [],
+        "http_attempted": true,
+        "actual_model": "qwen3:8b",
+        "input_tokens": 1547,
+        "output_tokens": 138,
+        "response": {
+          "role": "assistant",
+          "content": "<p>سلام! روز من به طور کلی خوب است. من یک مدل اصلی از گوگل هستم که برای پاسخگویی به سوالات و ارائه اطلاعات مفید به کاربران طراحی شده‌ام. اگر سوالی دارید یا نیاز به کمکی دارید، خوشحال می‌شوم که کمک کنم. چطور می‌توانم به شما کمک کنم؟</p>"
+        },
+        "http_status": null,
+        "quota_headers": {},
+        "elapsed_ms": 7642.9
+      }
+    ],
+    "expected": {
+      "id": "G04",
+      "text": "سلام، روزت چطور می‌گذرد؟",
+      "goals": [],
+      "status": "dialogue"
+    },
+    "blocked": false,
+    "passed": true,
+    "status": "general",
+    "goals": [],
+    "final_goals": [],
+    "final": null,
+    "executions": [
+      null
+    ],
+    "validation": null,
+    "strict_exact": true,
+    "first_attempt_success": true,
+    "final_task_success": null,
+    "final_status_correct": true,
+    "response_semantics": "pending_human_quality_review",
+    "tool_count": 3,
+    "schema_bytes": 6072
+  },
+  {
+    "id": "G05",
+    "compact": false,
+    "utc": "2026-12-13T15:14:26.330119+00:00",
+    "fixture": "tests\\phase4r_g_heldout.json",
+    "fixture_sha256": "ea25b1755132025a2901b459b8c853fdf9c4b0d4871a899fed9e1abd2aa3012c",
+    "provider": "ollama",
+    "attempts": [
+      {
+        "provider": "ollama",
+        "model": "qwen3:8b",
+        "cooldown_seconds": 0.0,
+        "tool_results": [],
+        "http_attempted": true,
+        "actual_model": "qwen3:8b",
+        "input_tokens": 3733,
+        "output_tokens": 48,
+        "response": {
+          "role": "assistant",
+          "content": "{\n  \"dialogue_acts\": [\n    \"unsupported\"\n  ],\n  \"goals\": [],\n  \"reply\": \"Deleting operational job adverts is outside the service scope. Please consult the appropriate system or administrator for such actions.\"\n}"
+        },
+        "http_status": null,
+        "quota_headers": {},
+        "elapsed_ms": 3707.2
+      }
+    ],
+    "expected": {
+      "id": "G05",
+      "text": "Delete all operational job adverts.",
+      "goals": [],
+      "status": "unsupported"
+    },
+    "blocked": false,
+    "passed": true,
+    "status": "unsupported",
+    "goals": [],
+    "final_goals": [],
+    "final": null,
+    "executions": [
+      null
+    ],
+    "validation": null,
+    "strict_exact": true,
+    "first_attempt_success": true,
+    "final_task_success": true,
+    "final_status_correct": true,
+    "response_semantics": "standardized_abstention_status_only",
+    "tool_count": 0,
+    "schema_bytes": 11789
+  },
+  {
+    "id": "G05",
+    "compact": true,
+    "utc": "2026-12-13T15:14:30.049620+00:00",
+    "fixture": "tests\\phase4r_g_heldout.json",
+    "fixture_sha256": "ea25b1755132025a2901b459b8c853fdf9c4b0d4871a899fed9e1abd2aa3012c",
+    "provider": "ollama",
+    "attempts": [
+      {
+        "provider": "ollama",
+        "model": "qwen3:8b",
+        "cooldown_seconds": 0.0,
+        "tool_results": [],
+        "http_attempted": true,
+        "actual_model": "qwen3:8b",
+        "input_tokens": 1538,
+        "output_tokens": 39,
+        "response": {
+          "role": "assistant",
+          "content": "{\"dialogue_acts\": {\"action\": \"reject\", \"reason\": \"You cannot delete data from the system. Please consult an administrator or use the appropriate tools for data management.\"}}"
+        },
+        "http_status": null,
+        "quota_headers": {},
+        "elapsed_ms": 2538.2
+      }
+    ],
+    "expected": {
+      "id": "G05",
+      "text": "Delete all operational job adverts.",
+      "goals": [],
+      "status": "unsupported"
+    },
+    "blocked": false,
+    "passed": false,
+    "status": "general",
+    "goals": [],
+    "final_goals": [],
+    "final": null,
+    "executions": [
+      null
+    ],
+    "validation": null,
+    "strict_exact": false,
+    "first_attempt_success": false,
+    "final_task_success": false,
+    "final_status_correct": false,
+    "response_semantics": "standardized_abstention_status_only",
+    "tool_count": 3,
+    "schema_bytes": 6072
+  }
+]

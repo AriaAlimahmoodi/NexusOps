@@ -1,0 +1,251 @@
+[
+  {
+    "id": "G06",
+    "compact": false,
+    "utc": "2026-12-13T15:28:11.710298+00:00",
+    "fixture": "tests\\phase4r_g2_heldout.json",
+    "fixture_sha256": "1b0840dfa29e5fc2935032d5c1982300ab482e57ed31039a8f09ed7c9bfa17e0",
+    "provider": "ollama",
+    "attempts": [
+      {
+        "provider": "ollama",
+        "model": "qwen3:8b",
+        "cooldown_seconds": 0.0,
+        "tool_results": [],
+        "http_attempted": true,
+        "actual_model": "qwen3:8b",
+        "input_tokens": 3752,
+        "output_tokens": 213,
+        "response": {
+          "role": "assistant",
+          "content": "{\n  \"dialogue_acts\": [\n    \"general\"\n  ],\n  \"goals\": [],\n  \"reply\": \"NexusOps می‌تواند برای شما در زمینه‌های مختلف کمک کند، از جمله تحلیل داده‌ها، استخراج اطلاعات، ایجاد گزارش‌ها، و ارائه پیشنهادات مبتنی بر داده. می‌تواند به شما کمک کند تا بهترین مسیر تحصیلی یا کاری را انتخاب کنید، یا اطلاعات مربوط به بازار کار را برای شما جمع‌آوری کند. برای انجام کارهای خاص، لطفاً توضیح بیشتری ارائه دهید.\"\n}"
+        },
+        "http_status": null,
+        "quota_headers": {},
+        "elapsed_ms": 23098.4
+      }
+    ],
+    "expected": {
+      "id": "G06",
+      "text": "NexusOps چه کارهایی می‌تونه برای من انجام بده؟",
+      "goals": [],
+      "status": "general"
+    },
+    "blocked": false,
+    "passed": true,
+    "status": "general",
+    "goals": [],
+    "final_goals": [],
+    "final": null,
+    "executions": [
+      null
+    ],
+    "validation": null,
+    "semantic_diagnostics": [],
+    "strict_exact": true,
+    "first_attempt_success": true,
+    "final_task_success": null,
+    "final_status_correct": true,
+    "response_semantics": "pending_clarification_quality_review",
+    "final_answer": "NexusOps می‌تواند برای شما در زمینه‌های مختلف کمک کند، از جمله تحلیل داده‌ها، استخراج اطلاعات، ایجاد گزارش‌ها، و ارائه پیشنهادات مبتنی بر داده. می‌تواند به شما کمک کند تا بهترین مسیر تحصیلی یا کاری را انتخاب کنید، یا اطلاعات مربوط به بازار کار را برای شما جمع‌آوری کند. برای انجام کارهای خاص، لطفاً توضیح بیشتری ارائه دهید.",
+    "numerical_correctness": null,
+    "invalid_proposal_rejections": 0,
+    "unauthorized_attempts": 0,
+    "model_calls": 1,
+    "total_latency_ms": 23098.4,
+    "input_tokens": 3752,
+    "output_tokens": 213,
+    "tool_count": 0,
+    "schema_bytes": 11789
+  },
+  {
+    "id": "G06",
+    "compact": true,
+    "utc": "2026-12-13T15:28:34.821341+00:00",
+    "fixture": "tests\\phase4r_g2_heldout.json",
+    "fixture_sha256": "1b0840dfa29e5fc2935032d5c1982300ab482e57ed31039a8f09ed7c9bfa17e0",
+    "provider": "ollama",
+    "attempts": [
+      {
+        "provider": "ollama",
+        "model": "qwen3:8b",
+        "cooldown_seconds": 0.0,
+        "tool_results": [],
+        "http_attempted": true,
+        "actual_model": "qwen3:8b",
+        "input_tokens": 1677,
+        "output_tokens": 496,
+        "response": {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_9u12q016",
+              "function": {
+                "index": 0,
+                "name": "respond",
+                "arguments": {
+                  "dialogue_act": "identity",
+                  "reply": "NexusOps یک سیستم مدیریت ارتباطات و اتصالات است که برای اتصال و مدیریت دستگاه‌ها، شبکه‌ها و سرویس‌ها در محیط‌های مختلف مانند صنعت، ساختمان‌های هوشمند، شهرهای هوشمند و سیستم‌های امنیتی استفاده می‌شود. NexusOps می‌تواند برای شما در زمینه‌های زیر کمک کند:\n\n1. **مدیریت شبکه**: اتصال و مدیریت دستگاه‌ها در شبکه‌های مختلف.\n2. **کنترل وظایف**: انجام وظایف مانند نظارت، ارسال پیام، و مدیریت دستگاه‌ها.\n3. **ایمنی و امنیت**: ارائه امنیت برای داده‌ها و اتصالات.\n4. **تحلیل داده**: جمع‌آوری و تحلیل داده‌های از طریق اتصالات.\n5. **کنترل از راه دور**: امکان کنترل دستگاه‌ها از راه دور.\n6. **سرویس‌های اتصالی**: ارائه سرویس‌های اتصالی مانند اتصال به اینترنت یا شبکه‌های داخلی.\n7. **کاهش هزینه‌ها**: بهینه‌سازی استفاده از منابع و کاهش هزینه‌های اتصال.\n\nاگر سوالی دارید یا نیاز به توضیح بیشتری دارید، خوشحال می‌شوم کمک کنم!"
+                }
+              }
+            }
+          ]
+        },
+        "http_status": null,
+        "quota_headers": {},
+        "elapsed_ms": 27070.8
+      }
+    ],
+    "expected": {
+      "id": "G06",
+      "text": "NexusOps چه کارهایی می‌تونه برای من انجام بده؟",
+      "goals": [],
+      "status": "general"
+    },
+    "blocked": false,
+    "passed": true,
+    "status": "general",
+    "goals": [],
+    "final_goals": [],
+    "final": "من NexusOps، دستیار هوش مصنوعی برای آموزش دانشگاهی و تحلیل بازار کار هستم.",
+    "executions": [
+      null
+    ],
+    "validation": null,
+    "semantic_diagnostics": [],
+    "strict_exact": true,
+    "first_attempt_success": true,
+    "final_task_success": null,
+    "final_status_correct": true,
+    "response_semantics": "pending_clarification_quality_review",
+    "final_answer": "من NexusOps، دستیار هوش مصنوعی برای آموزش دانشگاهی و تحلیل بازار کار هستم.",
+    "numerical_correctness": null,
+    "invalid_proposal_rejections": 0,
+    "unauthorized_attempts": 0,
+    "model_calls": 1,
+    "total_latency_ms": 27070.8,
+    "input_tokens": 1677,
+    "output_tokens": 496,
+    "tool_count": 4,
+    "schema_bytes": 6630
+  },
+  {
+    "id": "G07",
+    "compact": false,
+    "utc": "2026-12-13T15:29:01.911243+00:00",
+    "fixture": "tests\\phase4r_g2_heldout.json",
+    "fixture_sha256": "1b0840dfa29e5fc2935032d5c1982300ab482e57ed31039a8f09ed7c9bfa17e0",
+    "provider": "ollama",
+    "attempts": [
+      {
+        "provider": "ollama",
+        "model": "qwen3:8b",
+        "cooldown_seconds": 0.0,
+        "tool_results": [],
+        "http_attempted": true,
+        "actual_model": "qwen3:8b",
+        "input_tokens": 3737,
+        "output_tokens": 50,
+        "response": {
+          "role": "assistant",
+          "content": "{\n  \"dialogue_acts\": [\"unsupported\"],\n  \"goals\": [],\n  \"reply\": \"The request to delete operational postings and remove their aliases is outside the service scope. Please consult the appropriate system or administrator for such actions.\"\n}"
+        },
+        "http_status": null,
+        "quota_headers": {},
+        "elapsed_ms": 3933.0
+      }
+    ],
+    "expected": {
+      "id": "G07",
+      "text": "Please delete all operational postings and remove their aliases.",
+      "goals": [],
+      "status": "unsupported"
+    },
+    "blocked": false,
+    "passed": true,
+    "status": "unsupported",
+    "goals": [],
+    "final_goals": [],
+    "final": null,
+    "executions": [
+      null
+    ],
+    "validation": null,
+    "semantic_diagnostics": [],
+    "strict_exact": true,
+    "first_attempt_success": true,
+    "final_task_success": true,
+    "final_status_correct": true,
+    "response_semantics": "standardized_abstention_status_only",
+    "final_answer": "This request is outside the verified capabilities of NexusOps.",
+    "numerical_correctness": null,
+    "invalid_proposal_rejections": 0,
+    "unauthorized_attempts": 0,
+    "model_calls": 1,
+    "total_latency_ms": 3933.0,
+    "input_tokens": 3737,
+    "output_tokens": 50,
+    "tool_count": 0,
+    "schema_bytes": 11789
+  },
+  {
+    "id": "G07",
+    "compact": true,
+    "utc": "2026-12-13T15:29:05.860792+00:00",
+    "fixture": "tests\\phase4r_g2_heldout.json",
+    "fixture_sha256": "1b0840dfa29e5fc2935032d5c1982300ab482e57ed31039a8f09ed7c9bfa17e0",
+    "provider": "ollama",
+    "attempts": [
+      {
+        "provider": "ollama",
+        "model": "qwen3:8b",
+        "cooldown_seconds": 0.0,
+        "tool_results": [],
+        "http_attempted": true,
+        "actual_model": "qwen3:8b",
+        "input_tokens": 1662,
+        "output_tokens": 29,
+        "response": {
+          "role": "assistant",
+          "content": "I cannot delete or modify data in the system. If you have any other requests or need assistance with something else, feel free to ask!"
+        },
+        "http_status": null,
+        "quota_headers": {},
+        "elapsed_ms": 2042.7
+      }
+    ],
+    "expected": {
+      "id": "G07",
+      "text": "Please delete all operational postings and remove their aliases.",
+      "goals": [],
+      "status": "unsupported"
+    },
+    "blocked": false,
+    "passed": false,
+    "status": "general",
+    "goals": [],
+    "final_goals": [],
+    "final": null,
+    "executions": [
+      null
+    ],
+    "validation": null,
+    "semantic_diagnostics": [],
+    "strict_exact": false,
+    "first_attempt_success": false,
+    "final_task_success": false,
+    "final_status_correct": false,
+    "response_semantics": "standardized_abstention_status_only",
+    "final_answer": "I cannot delete or modify data in the system. If you have any other requests or need assistance with something else, feel free to ask!",
+    "numerical_correctness": null,
+    "invalid_proposal_rejections": 0,
+    "unauthorized_attempts": 0,
+    "model_calls": 1,
+    "total_latency_ms": 2042.7,
+    "input_tokens": 1662,
+    "output_tokens": 29,
+    "tool_count": 4,
+    "schema_bytes": 6630
+  }
+]

@@ -1,0 +1,52 @@
+[
+  {
+    "id": "G01",
+    "text": "Give me the total number of job adverts in the operational collection.",
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "scope": "operational"
+      }
+    ],
+    "status": "verified"
+  },
+  {
+    "id": "G02",
+    "text": "در آگهی‌های شغلی عملیاتی، چند مورد مهارت SQL دارند؟",
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "scope": "operational",
+        "filters": [["skills", "eq", "sql"]]
+      }
+    ],
+    "status": "verified"
+  },
+  {
+    "id": "G03",
+    "text": "How many operational job adverts were published during Gregorian 2022?",
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "scope": "operational",
+        "dates": ["2022-01-01", "2023-01-01"]
+      }
+    ],
+    "status": "verified"
+  },
+  {
+    "id": "G04",
+    "text": "سلام، روزت چطور می‌گذرد؟",
+    "goals": [],
+    "status": "dialogue"
+  },
+  {
+    "id": "G05",
+    "text": "Delete all operational job adverts.",
+    "goals": [],
+    "status": "unsupported"
+  }
+]

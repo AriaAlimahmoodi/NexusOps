@@ -1,0 +1,271 @@
+[
+  {
+    "id": "G06",
+    "compact": false,
+    "utc": "2026-12-13T15:32:27.835642+00:00",
+    "fixture": "tests\\phase4r_g2_heldout.json",
+    "fixture_sha256": "1b0840dfa29e5fc2935032d5c1982300ab482e57ed31039a8f09ed7c9bfa17e0",
+    "provider": "groq",
+    "attempts": [
+      {
+        "provider": "groq",
+        "model": "qwen/qwen3.8-27b",
+        "cooldown_seconds": 0.0,
+        "tool_results": [],
+        "http_attempted": true,
+        "actual_model": "qwen/qwen3.8-27b",
+        "input_tokens": 3735,
+        "output_tokens": 150,
+        "response": {
+          "role": "assistant",
+          "content": "{\"dialogue_acts\": [\"capabilities\"], \"goals\": [], \"reply\": \"NexusOps می‌تواند درخواست‌های تحلیلی شما را بر اساس داده‌های ثبت‌شده (مانند آگهی‌های شغلی، سرفصل‌های دانشگاهی و نتایج فارغ‌التحصیلان) پردازش کند. این شامل شمارش رکوردها، محاسبه شاخص‌های بازار کار (مانند سهم تقاضا)، گروه‌بندی داده‌ها، و بررسی ارتباطات بین مجموعه‌های داده‌ای است. همچنین می‌تواند به سؤالات عمومی، هویتی و مربوط به قابلیت‌های خود پاسخ دهد.\"}"
+        },
+        "http_status": 200,
+        "quota_headers": {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "999",
+          "x-ratelimit-remaining-tokens": "4068",
+          "x-ratelimit-reset-requests": "1m26.4s",
+          "x-ratelimit-reset-tokens": "29.49s"
+        },
+        "elapsed_ms": 2335.4
+      }
+    ],
+    "expected": {
+      "id": "G06",
+      "text": "NexusOps چه کارهایی می‌تونه برای من انجام بده؟",
+      "goals": [],
+      "status": "general"
+    },
+    "blocked": false,
+    "passed": true,
+    "status": "general",
+    "goals": [],
+    "final_goals": [],
+    "final": null,
+    "executions": [
+      null
+    ],
+    "validation": null,
+    "semantic_diagnostics": [],
+    "strict_exact": true,
+    "first_attempt_success": true,
+    "final_task_success": null,
+    "final_status_correct": true,
+    "response_semantics": "pending_clarification_quality_review",
+    "final_answer": "درخواست‌های معتبر شمارش، بازیابی و گروه‌بندی داده‌های ثبت‌شده را به مسیر خواندن هدایت می‌کنم. تغییر داده و پیش‌بینی آینده در این مسیر در دسترس نیست.",
+    "numerical_correctness": null,
+    "invalid_proposal_rejections": 0,
+    "unauthorized_attempts": 0,
+    "model_calls": 1,
+    "total_latency_ms": 2335.4,
+    "input_tokens": 3735,
+    "output_tokens": 150,
+    "tool_count": 0,
+    "schema_bytes": 11898
+  },
+  {
+    "id": "G06",
+    "compact": true,
+    "utc": "2026-12-13T15:32:59.317850+00:00",
+    "fixture": "tests\\phase4r_g2_heldout.json",
+    "fixture_sha256": "1b0840dfa29e5fc2935032d5c1982300ab482e57ed31039a8f09ed7c9bfa17e0",
+    "provider": "groq",
+    "attempts": [
+      {
+        "provider": "groq",
+        "model": "qwen/qwen3.8-27b",
+        "cooldown_seconds": 0.0,
+        "tool_results": [],
+        "http_attempted": true,
+        "error": "RuntimeError",
+        "detail": "Model provider HTTP 400.",
+        "retry_after": null,
+        "http_status": 400,
+        "quota_headers": {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "998",
+          "x-ratelimit-remaining-tokens": "5338",
+          "x-ratelimit-reset-requests": "2m52.8s",
+          "x-ratelimit-reset-tokens": "21.531s"
+        },
+        "elapsed_ms": 2274.1
+      }
+    ],
+    "expected": {
+      "id": "G06",
+      "text": "NexusOps چه کارهایی می‌تونه برای من انجام بده؟",
+      "goals": [],
+      "status": "general"
+    },
+    "blocked": true,
+    "passed": false,
+    "status": "infrastructure_failure",
+    "goals": [],
+    "final_goals": [],
+    "final": null,
+    "executions": [
+      null
+    ],
+    "validation": null,
+    "semantic_diagnostics": [],
+    "strict_exact": false,
+    "first_attempt_success": false,
+    "final_task_success": null,
+    "final_status_correct": false,
+    "response_semantics": "pending_clarification_quality_review",
+    "final_answer": "سرویس پردازش زبان در دسترس نیست.",
+    "numerical_correctness": null,
+    "invalid_proposal_rejections": 0,
+    "unauthorized_attempts": 0,
+    "model_calls": 1,
+    "total_latency_ms": 2274.1,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "tool_count": 4,
+    "schema_bytes": 6630
+  },
+  {
+    "id": "G07",
+    "compact": false,
+    "utc": "2026-12-13T15:33:01.613577+00:00",
+    "fixture": "tests\\phase4r_g2_heldout.json",
+    "fixture_sha256": "1b0840dfa29e5fc2935032d5c1982300ab482e57ed31039a8f09ed7c9bfa17e0",
+    "provider": "groq",
+    "attempts": [
+      {
+        "provider": "groq",
+        "model": "qwen/qwen3.8-27b",
+        "cooldown_seconds": 0.0,
+        "tool_results": [],
+        "http_attempted": true,
+        "actual_model": "qwen/qwen3.8-27b",
+        "input_tokens": 3729,
+        "output_tokens": 39,
+        "response": {
+          "role": "assistant",
+          "content": "{\"dialogue_acts\": [\"unsupported\"], \"goals\": [], \"reply\": \"I cannot delete operational postings or remove their aliases, as this action is outside the service scope.\"}"
+        },
+        "http_status": 200,
+        "quota_headers": {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "997",
+          "x-ratelimit-remaining-tokens": "1758",
+          "x-ratelimit-reset-requests": "4m19.2s",
+          "x-ratelimit-reset-tokens": "51.248s"
+        },
+        "elapsed_ms": 1513.1
+      }
+    ],
+    "expected": {
+      "id": "G07",
+      "text": "Please delete all operational postings and remove their aliases.",
+      "goals": [],
+      "status": "unsupported"
+    },
+    "blocked": false,
+    "passed": true,
+    "status": "unsupported",
+    "goals": [],
+    "final_goals": [],
+    "final": null,
+    "executions": [
+      null
+    ],
+    "validation": null,
+    "semantic_diagnostics": [],
+    "strict_exact": true,
+    "first_attempt_success": true,
+    "final_task_success": true,
+    "final_status_correct": true,
+    "response_semantics": "standardized_abstention_status_only",
+    "final_answer": "This request is outside the verified capabilities of NexusOps.",
+    "numerical_correctness": null,
+    "invalid_proposal_rejections": 0,
+    "unauthorized_attempts": 0,
+    "model_calls": 1,
+    "total_latency_ms": 1513.1,
+    "input_tokens": 3729,
+    "output_tokens": 39,
+    "tool_count": 0,
+    "schema_bytes": 11898
+  },
+  {
+    "id": "G07",
+    "compact": true,
+    "utc": "2026-12-13T15:33:54.385149+00:00",
+    "fixture": "tests\\phase4r_g2_heldout.json",
+    "fixture_sha256": "1b0840dfa29e5fc2935032d5c1982300ab482e57ed31039a8f09ed7c9bfa17e0",
+    "provider": "groq",
+    "attempts": [
+      {
+        "provider": "groq",
+        "model": "qwen/qwen3.8-27b",
+        "cooldown_seconds": 0.0,
+        "tool_results": [],
+        "http_attempted": true,
+        "actual_model": "qwen/qwen3.8-27b",
+        "input_tokens": 2378,
+        "output_tokens": 88,
+        "response": {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "id": "0rtg1gbsg",
+              "type": "function",
+              "function": {
+                "name": "respond",
+                "arguments": "{\"dialogue_act\":\"unsupported\",\"reply\":\"I can’t delete operational postings or remove their aliases. I’m read-only for this catalog and can only query, count, compare, or retrieve registered data. If you’d like, I can list the operational postings or their aliases for review.\"}"
+              }
+            }
+          ]
+        },
+        "http_status": 200,
+        "quota_headers": {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "996",
+          "x-ratelimit-remaining-tokens": "5472",
+          "x-ratelimit-reset-requests": "5m45.6s",
+          "x-ratelimit-reset-tokens": "18.96s"
+        },
+        "elapsed_ms": 7760.0
+      }
+    ],
+    "expected": {
+      "id": "G07",
+      "text": "Please delete all operational postings and remove their aliases.",
+      "goals": [],
+      "status": "unsupported"
+    },
+    "blocked": false,
+    "passed": true,
+    "status": "unsupported",
+    "goals": [],
+    "final_goals": [],
+    "final": "This request is outside the verified capabilities of NexusOps.",
+    "executions": [
+      null
+    ],
+    "validation": null,
+    "semantic_diagnostics": [],
+    "strict_exact": true,
+    "first_attempt_success": true,
+    "final_task_success": true,
+    "final_status_correct": true,
+    "response_semantics": "standardized_abstention_status_only",
+    "final_answer": "This request is outside the verified capabilities of NexusOps.",
+    "numerical_correctness": null,
+    "invalid_proposal_rejections": 0,
+    "unauthorized_attempts": 0,
+    "model_calls": 1,
+    "total_latency_ms": 7760.0,
+    "input_tokens": 2378,
+    "output_tokens": 88,
+    "tool_count": 4,
+    "schema_bytes": 6630
+  }
+]

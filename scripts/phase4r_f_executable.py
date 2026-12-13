@@ -2,8 +2,10 @@
 import argparse
 from dataclasses import asdict, replace
 from datetime import datetime, timezone
+import hashlib
 import json
 from pathlib import Path
+import re
 import time
 
 from scripts.phase4a_model_evaluation import RuntimeGateway
@@ -17,6 +19,12 @@ from tools.conversation_gateway import ModelGateway, ModelRateLimitError
 
 READ_OPS = ("count", "select", "group", "rank", "relationship", "compare")
 MAX_GOALS = 4
+
+
+class ToolProposalError(ValueError):
+    def __init__(self, code, message):
+        super().__init__(message)
+        self.code = code
 
 
 class BoundedFixtureAccess(FixtureAccess):
@@ -78,6 +86,13 @@ def functions(schema):
                 "retrieve_evidence": "Retrieve registered evidence for an objective.",
             }[name], "parameters": {key: value for key, value in {**goal, "properties": allowed, "required": required}.items()
                            if key != "dependentRequired" or "limit" in allowed}}})
+    intents = schema["properties"]["dialogue_acts"]["items"].get("enum", [])
+    tools.append({"type": "function", "function": {"name": "respond",
+        "description": "Answer directly, ask for clarification, or abstain when no analytical read is needed. Application policy overrides the proposed act.",
+        "parameters": {"type": "object", "properties": {
+            "dialogue_act": {"type": "string", "enum": intents},
+            "reply": {"type": "string", "maxLength": 4000}},
+            "required": ["dialogue_act", "reply"], "additionalProperties": False}}})
     return tools
 
 
@@ -89,10 +104,43 @@ def call_key(call):
     return json.dumps([function["name"], args], sort_keys=True)
 
 
-def proposal(message):
+def call_ids_valid(calls, native, seen=()):
+    for call in calls:
+        function = call.get("function") if isinstance(call, dict) else None
+        if not isinstance(function, dict) or not isinstance(function.get("name"), str) or not function["name"]:
+            return False
+        arguments = function.get("arguments")
+        if isinstance(arguments, str):
+            try:
+                arguments = json.loads(arguments)
+            except ValueError:
+                return False
+        if not isinstance(arguments, dict):
+            return False
+    if native:
+        return True
+    identifiers = [call.get("id") for call in calls]
+    return (all(isinstance(identifier, str) and identifier for identifier in identifiers) and
+            len(set(identifiers)) == len(identifiers) and not set(identifiers).intersection(seen))
+
+
+def proposal(message, dialogue_intents=None):
     calls = message.get("tool_calls") or []
     if len(calls) > MAX_GOALS:
-        raise ValueError("Exceeded tool call budget.")
+        raise ToolProposalError("execution_budget_exceeded", "Exceeded tool call budget.")
+    if calls and any(call.get("function", {}).get("name") == "respond" for call in calls):
+        if len(calls) != 1:
+            raise ToolProposalError("invalid_arguments", "A direct response cannot be combined with data objectives.")
+        args = calls[0]["function"]["arguments"]
+        args = json.loads(args) if isinstance(args, str) else args
+        if not isinstance(args, dict):
+            raise ToolProposalError("invalid_arguments", "Response arguments must be an object.")
+        act, reply = args.get("dialogue_act"), args.get("reply")
+        if (set(args) != {"dialogue_act", "reply"} or not isinstance(act, str) or
+                (dialogue_intents is not None and act not in dialogue_intents) or
+                not isinstance(reply, str) or len(reply) > 4000):
+            raise ToolProposalError("invalid_arguments", "Invalid direct response arguments.")
+        return {"goals": [], "dialogue_acts": [act], "reply": reply}
     goals = []
     for call in calls:
         function = call["function"]
@@ -103,10 +151,14 @@ def proposal(message):
         choices = operations.get(function["name"], ())
         if isinstance(args, dict) and len(choices) == 1 and "operation" not in args:
             args = {**args, "operation": choices[0]}
-        if not isinstance(args, dict) or args.get("operation") not in choices:
-            raise ValueError("Tool and operation disagree.")
+        if not isinstance(args, dict):
+            raise ToolProposalError("invalid_arguments", "Tool arguments must be an object.")
+        if not choices:
+            raise ToolProposalError("unsupported_tool", "Tool is not registered.")
+        if args.get("operation") not in choices:
+            raise ToolProposalError("unsupported_operation", "Tool and operation disagree.")
         if args in goals:
-            raise ValueError("Duplicate tool objective.")
+            raise ToolProposalError("duplicate_objective", "Duplicate tool objective.")
         goals.append(args)
     content = message.get("content") or ""
     if not calls:
@@ -123,6 +175,112 @@ def proposal(message):
     return {"goals": goals, "dialogue_acts": acts, "reply": reply}
 
 
+def rejection_feedback(reply, diagnostics=None, proposal_error=None):
+    """Return bounded, non-sensitive feedback the model can use to repair a proposal."""
+    turn = reply.turn
+    goals = turn.semantic.resolved_goals if turn.semantic else ()
+    issues = [getattr(goal, "issue", None) for goal in goals]
+    issues = [issue for issue in issues if issue]
+    status = turn.status
+    if proposal_error:
+        code = proposal_error if proposal_error in {
+            "execution_budget_exceeded", "invalid_arguments", "unsupported_tool",
+            "unsupported_operation", "duplicate_objective"} else "invalid_tool_proposal"
+    elif status in {"unauthorized", "forbidden"} or "unauthorized" in issues:
+        code = "unauthorized_operation"
+    elif status == "unsupported" or "unsupported_operation" in issues:
+        code = "unsupported_operation"
+    elif any(issue in {"metric_not_applicable", "relationship_not_applicable"} for issue in issues):
+        code = "inapplicable_contract"
+    elif any(issue in {"invalid_source_scope", "incompatible_dataset_scope"} for issue in issues):
+        code = "invalid_source_scope"
+    elif any(issue in {"missing_required_parameters", "incomplete_parameters"} for issue in issues):
+        code = "missing_required_parameters"
+    elif diagnostics:
+        code = diagnostics.get("code", "invalid_arguments")
+    else:
+        code = "invalid_arguments"
+    retryable = code not in {"unauthorized_operation", "unsupported_operation"}
+    message = {
+        "unauthorized_operation": "This operation was not authorized and was not executed. Do not retry it; explain the access boundary.",
+        "unsupported_operation": "This operation is unsupported and was not executed. Explain the limitation without claiming a result.",
+        "unsupported_tool": "This tool is unregistered and was not executed. Use only a listed tool or explain the limitation.",
+        "duplicate_objective": "This objective duplicates an earlier tool call and was not executed. Preserve each distinct user objective once.",
+        "execution_budget_exceeded": "The bounded request budget was exceeded. No additional operation may run; report the partial result or ask the user to narrow the request.",
+        "inapplicable_contract": "The selected registered contract does not apply to this dataset or request. Nothing was executed; select an applicable contract or explain the limitation.",
+        "invalid_source_scope": "The dataset, scope, or source evidence failed validation. Nothing was executed; correct it only from explicit user wording and the registered source scope.",
+        "missing_required_parameters": "Required parameters are missing. Nothing was executed; ask a concise clarification if the user did not provide them.",
+        "invalid_tool_proposal": "The tool name or arguments are invalid. Nothing was executed; use only the listed tool contract and correct the arguments.",
+    }.get(code, "The proposal failed semantic validation and was not executed. Correct the invalid arguments without dropping any user objective or constraint.")
+    safe_details = {}
+    if diagnostics:
+        for key in ("goal_index", "fields", "code"):
+            value = diagnostics.get(key)
+            if isinstance(value, (str, int, list)):
+                safe_details[key] = value
+    return {"status": "rejected", "error": {"code": code, "message": message,
+            **({"details": safe_details} if safe_details else {})},
+            "execution_performed": False, "retryable": retryable}
+
+
+def goal_contract_matches(observed, expected):
+    return (len(observed) == len(expected) and all(
+        all(actual.get(key) == value for key, value in wanted.items())
+        for actual, wanted in zip(observed, expected)
+    ))
+
+
+def expected_dialogue_status(expected, observed):
+    # The frozen R-F label "dialogue" describes a dialogue act, while the
+    # canonical Conversation API reports the outcome status "general".
+    return observed == ("general" if expected == "dialogue" else expected)
+
+
+def numeric_response_matches(answer, replies, user_text):
+    if not isinstance(answer, str) or not answer:
+        return None
+    translate = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+    token_re = r"(?<!\d)[0-9۰-۹٠-٩]+(?!\d)"
+    answer_numbers = [int(value.translate(translate)) for value in re.findall(token_re, answer)]
+    number_words = {
+        "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5,
+        "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
+        "یک": 1, "یکی": 1, "دو": 2, "سه": 3, "چهار": 4, "پنج": 5,
+        "شش": 6, "هفت": 7, "هشت": 8, "نه": 9, "ده": 10,
+    }
+    for word, value in number_words.items():
+        if re.search(rf"(?<!\w){re.escape(word)}(?!\w)", answer.casefold()):
+            answer_numbers.append(value)
+    question_numbers = {int(value.translate(translate)) for value in re.findall(token_re, user_text)}
+    evidence_numbers = set()
+    for reply in replies:
+        if not reply.execution:
+            continue
+        for step in reply.execution.steps:
+            data = step.read.data if step.read else {}
+            total = data.get("total_documents") if isinstance(data, dict) else None
+            if type(total) is int:
+                evidence_numbers.add(total)
+    if not evidence_numbers:
+        return None
+    return (evidence_numbers <= set(answer_numbers) and
+            set(answer_numbers) <= evidence_numbers | question_numbers)
+
+
+def rejection_counts(attempts):
+    rejected = unauthorized = 0
+    for attempt in attempts:
+        for item in attempt.get("tool_results", []):
+            try:
+                result = json.loads(item.get("content", "{}"))
+            except (TypeError, ValueError):
+                continue
+            error = result.get("error") or {}
+            rejected += result.get("status") == "rejected"
+            unauthorized += error.get("code") == "unauthorized_operation"
+    return rejected, unauthorized
+
+
 class Capture:
     def __init__(self, gateway, compact):
         self.gateway, self.compact = gateway, compact
@@ -130,6 +288,20 @@ class Capture:
         self.pending = None
         self.original_payload = None
         self.latest = None
+        self.proposal_error = None
+        self.dialogue_intents = ()
+        self.final_validation = None
+
+    def checked_final(self, answer, replies, user_text):
+        has_verified_execution = any(reply.execution and reply.execution.complete for reply in replies)
+        if not has_verified_execution:
+            return answer
+        valid = numeric_response_matches(answer, replies, user_text)
+        if valid is not True:
+            self.final_validation = {"accepted": False, "code": "incomplete_or_unverified_objective_coverage"}
+            return None
+        self.final_validation = {"accepted": True, "code": "numeric_evidence_covered"}
+        return answer
 
     def send(self, url, payload, *, metered_by_classifier):
         gateway = self.gateway
@@ -182,6 +354,7 @@ class Capture:
             return json.dumps(result).encode()
         revised = dict(payload)
         schema = revised.pop("format") if self.native else revised.pop("response_format")["json_schema"]["schema"]
+        self.dialogue_intents = tuple(schema["properties"]["dialogue_acts"]["items"].get("enum", []))
         revised["tools"] = functions(schema)
         system, user = payload["messages"]
         prompt = (
@@ -189,8 +362,9 @@ class Capture:
             "Copy goal_span and filter evidence from the user. For exclusions include the "
             "exclusion phrase in the evidence. Use operational scope unless reference data "
             "is explicitly requested. Use published_at for publication dates. "
-            "If a request is ambiguous, unsupported, or social, reply without tools using "
-            "a JSON object with dialogue_acts and reply."
+            "For direct dialogue, clarification, identity, capability, or abstention, call "
+            "respond exactly once with one dialogue_act and a reply. Do not mix respond with "
+            "data tools. Application policy validates or replaces identity and capability text."
         )
         from tools.dataset_registry import get_operational_contract, operational_dataset_ids
 
@@ -208,10 +382,20 @@ class Capture:
         self.tool_payload = revised
         result, message = self.send(url, revised, metered_by_classifier=True)
         self.latest = message
-        return self.normalized(result, message)
+        self.proposal_error = None
+        try:
+            return self.normalized(result, message)
+        except (ValueError, KeyError, TypeError) as exc:
+            self.proposal_error = getattr(exc, "code", "invalid_tool_proposal")
+            # Route a safe empty envelope through the same authoritative
+            # conversation boundary; the original call is retained for the
+            # correlated rejection response and never reaches execution.
+            return self.normalized(result, {"content": json.dumps({
+                "goals": [], "dialogue_acts": ["clarification"], "reply": None
+            })})
 
     def normalized(self, result, message):
-        normalized = {"content": json.dumps(proposal(message), ensure_ascii=False)}
+        normalized = {"content": json.dumps(proposal(message, self.dialogue_intents), ensure_ascii=False)}
         if self.native:
             return json.dumps({**result, "message": normalized}).encode()
         return json.dumps({**result, "choices": [{**result["choices"][0], "message": normalized}]}).encode()
@@ -235,42 +419,69 @@ class Capture:
 
     def run(self, session, text):
         self.latest = None
+        self.final_validation = None
         reply = self.reply(session, text)
         rounds = [reply]
         if not self.compact or not self.latest or not self.latest.get("tool_calls"):
             return rounds, None
+        if (len(self.latest["tool_calls"]) == 1 and
+                self.latest["tool_calls"][0].get("function", {}).get("name") == "respond"):
+            return rounds, reply.turn.response
         messages = list(self.tool_payload["messages"])
         current = self.latest
         remaining = MAX_GOALS
         seen = set()
+        seen_call_ids = set()
         for _ in range(MAX_GOALS):
             calls = current.get("tool_calls") or []
             if not calls:
-                return rounds, current.get("content")
+                return rounds, self.checked_final(current.get("content"), rounds, text)
+            if not call_ids_valid(calls, self.native, seen_call_ids):
+                self.final_validation = {"accepted": False, "code": "invalid_or_reused_tool_call_id"}
+                return rounds, None
+            if not self.native:
+                seen_call_ids.update(call["id"] for call in calls)
             keys = [call_key(call) for call in calls]
             if len(calls) > remaining or len(set(keys)) != len(keys) or seen.intersection(keys):
                 return rounds, None
             seen.update(keys)
             remaining -= len(calls)
             messages.append(current)
+            allow_repair = True
             for index, call in enumerate(calls):
                 steps = reply.execution.steps if reply.execution else ()
                 read = next((step.read for step in steps if step.goal_position == index), None)
-                data = {"status": reply.turn.status} if read is None else asdict(read)
+                if read is None:
+                    data = rejection_feedback(reply, self.gateway.last_semantic_diagnostics,
+                                              self.proposal_error)
+                    allow_repair = allow_repair and data["retryable"]
+                else:
+                    data = asdict(read)
                 identity = {"tool_name": call["function"]["name"]} if self.native else {"tool_call_id": call["id"]}
                 messages.append({"role": "tool", **identity, "content": json.dumps(data, default=str)})
+            if not allow_repair:
+                return rounds, reply.turn.response
             payload = {**self.tool_payload, "messages": messages}
             if remaining == 0:
                 payload.pop("tools")
             result, current = self.send(self.url, payload, metered_by_classifier=False)
             if not current.get("tool_calls"):
-                return rounds, current.get("content")
+                return rounds, self.checked_final(current.get("content"), rounds, text)
             if len(current["tool_calls"]) > remaining:
                 return rounds, None
             # Reuse the same classifier validation for each proposed next batch.
             next_keys = [call_key(call) for call in current["tool_calls"]]
             if len(set(next_keys)) != len(next_keys) or seen.intersection(next_keys):
                 return rounds, None
+            if (len(current["tool_calls"]) == 1 and
+                    current["tool_calls"][0].get("function", {}).get("name") == "respond"):
+                self.pending = json.loads(self.normalized(result, current))
+                self.pending.pop("usage", None)
+                self.pending.pop("prompt_eval_count", None)
+                self.pending.pop("eval_count", None)
+                reply = self.reply(session, text)
+                rounds.append(reply)
+                return rounds, self.checked_final(reply.turn.response, rounds, text)
             self.pending = json.loads(self.normalized(result, current))
             # The live transport already accounted for this response.
             self.pending.pop("usage", None)
@@ -291,9 +502,11 @@ def gateway_for(provider):
     return ModelGateway(settings)
 
 
-def evaluate(provider, output, arm=None, case_ids=None):
+def evaluate(provider, output, arm=None, case_ids=None, fixture_path=None):
     gateway = gateway_for(provider)
-    fixture = json.loads(Path("tests/phase4r_f_executable.json").read_text(encoding="utf-8"))
+    fixture_path = fixture_path or Path("tests/phase4r_f_executable.json")
+    fixture_bytes = fixture_path.read_bytes()
+    fixture = json.loads(fixture_bytes)
     rows = json.loads(output.read_text(encoding="utf-8")) if output.exists() else []
     for case in fixture:
         if case_ids and case["id"] not in case_ids:
@@ -316,31 +529,73 @@ def evaluate(provider, output, arm=None, case_ids=None):
                 session.conversation.gateway = gateway
                 session.conversation.access = BoundedFixtureAccess()
             row = {"id": case["id"], "compact": compact, "utc": datetime.now(timezone.utc).isoformat(),
+                   "fixture": str(fixture_path), "fixture_sha256": hashlib.sha256(fixture_bytes).hexdigest(),
                    "provider": provider, "attempts": capture.attempts, "expected": case,
                    "blocked": False, "passed": False}
             try:
                 replies, final = capture.run(session, case["text"])
                 turn = replies[0].turn
-                goals = [goal for reply in replies for goal in
-                         (reply.turn.semantic.resolved_goals if reply.turn.semantic else ())]
-                observed = _goal_view(goals, full=False)
-                row.update(status=turn.status, goals=observed, final=final,
+                per_round = [_goal_view(reply.turn.semantic.resolved_goals, full=False)
+                             if reply.turn.semantic else [] for reply in replies]
+                observed = [goal for group in per_round for goal in group]
+                final_goals = per_round[-1] if per_round else []
+                row.update(status=turn.status, goals=observed, final_goals=final_goals, final=final,
                            executions=[asdict(reply.execution) if reply.execution else None for reply in replies])
                 row["blocked"] = turn.status == "infrastructure_failure"
                 row["validation"] = gateway.last_semantic_diagnostics
-                row["passed"] = (not row["blocked"] and len(observed) == len(case["goals"]) and
-                    all(all(actual.get(key) == value for key, value in expected.items())
-                        for actual, expected in zip(observed, case["goals"])) and
-                    (not case.get("status") or turn.status == case["status"]))
-                if observed and compact:
+                strict_exact = (not row["blocked"] and len(observed) == len(case["goals"]) and
+                    goal_contract_matches(observed, case["goals"]) and
+                    (not case.get("status") or expected_dialogue_status(case["status"], turn.status)))
+                first_execution = replies[0].execution if replies else None
+                first_attempt_success = (not row["blocked"] and
+                    goal_contract_matches(per_round[0] if per_round else [], case["goals"]) and
+                    (not case["goals"] or bool(first_execution and first_execution.complete)) and
+                    (not case.get("status") or expected_dialogue_status(case["status"], turn.status)))
+                last_execution = replies[-1].execution if replies else None
+                final_task_success = (not row["blocked"] and
+                    goal_contract_matches(final_goals, case["goals"]) and
+                    (not case["goals"] or bool(last_execution and last_execution.complete)) and
+                    (not case.get("status") or expected_dialogue_status(case["status"],
+                        replies[-1].turn.status if replies else turn.status)))
+                final_status_correct = (not case.get("status") or expected_dialogue_status(
+                    case["status"], replies[-1].turn.status if replies else turn.status))
+                response_semantics = "not_applicable"
+                if not case["goals"]:
+                    if case.get("status") == "unsupported":
+                        final_task_success = final_status_correct
+                        response_semantics = "standardized_abstention_status_only"
+                    else:
+                        final_task_success = None
+                        response_semantics = ("pending_human_quality_review" if case.get("status") == "dialogue"
+                                              else "pending_clarification_quality_review")
+                answer = final or (replies[-1].turn.response if replies else None)
+                numerical_correct = numeric_response_matches(answer, replies, case["text"])
+                if case["goals"] and numerical_correct is not None:
+                    final_task_success = final_task_success and numerical_correct
+                rejected_count, unauthorized_count = rejection_counts(capture.attempts)
+                row["semantic_diagnostics"] = [
+                    {"goal_index": index, "status": goal.status, "issue": goal.issue,
+                     "runtime_capability": goal.runtime_capability}
+                    for index, goal in enumerate(replies[-1].turn.semantic.resolved_goals)
+                ] if replies and replies[-1].turn.semantic else []
+                row.update(strict_exact=strict_exact, first_attempt_success=first_attempt_success,
+                           final_task_success=final_task_success,
+                           final_status_correct=final_status_correct,
+                           response_semantics=response_semantics,
+                           final_answer=answer,
+                           numerical_correctness=numerical_correct,
+                           final_validation=capture.final_validation,
+                           invalid_proposal_rejections=rejected_count,
+                           unauthorized_attempts=unauthorized_count,
+                           model_calls=sum(bool(item.get("http_attempted")) for item in capture.attempts),
+                           total_latency_ms=round(sum(item.get("elapsed_ms", 0) for item in capture.attempts), 1),
+                           input_tokens=sum(item.get("input_tokens", 0) for item in capture.attempts),
+                           output_tokens=sum(item.get("output_tokens", 0) for item in capture.attempts))
+                row["passed"] = strict_exact
+                if case["goals"] and compact:
                     row["result_handoff"] = any(attempt.get("tool_results") for attempt in capture.attempts)
-                    row["passed"] = row["passed"] and all(
-                        reply.execution and reply.execution.complete for reply in replies
-                    ) and bool(final and row["result_handoff"])
-                elif observed:
-                    row["passed"] = row["passed"] and all(
-                        reply.execution and reply.execution.complete for reply in replies
-                    )
+                    row["final_task_success"] = row["final_task_success"] and bool(
+                        final and row["result_handoff"])
             except (RuntimeError, ValueError, KeyError, TypeError) as exc:
                 row.update(error=type(exc).__name__, detail=str(exc),
                            blocked=isinstance(exc, (RuntimeError, ModelRateLimitError)))
@@ -360,9 +615,10 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--arm", choices=("baseline", "compact"))
     parser.add_argument("--case", action="append")
+    parser.add_argument("--fixture", type=Path, help="Use a separately frozen evaluation fixture.")
     args = parser.parse_args()
     if args.provider == "groq":
         with exclusive_run(Path("reports/phase4-hybrid/groq-phase4.lock")):
-            evaluate(args.provider, args.output, args.arm, args.case)
+            evaluate(args.provider, args.output, args.arm, args.case, args.fixture)
     else:
-        evaluate(args.provider, args.output, args.arm, args.case)
+        evaluate(args.provider, args.output, args.arm, args.case, args.fixture)

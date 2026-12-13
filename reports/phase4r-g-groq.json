@@ -1,0 +1,624 @@
+[
+  {
+    "id": "G01",
+    "compact": false,
+    "utc": "2026-12-13T15:36:35.659830+00:00",
+    "fixture": "tests\\phase4r_g_heldout.json",
+    "fixture_sha256": "ea25b1755132025a2901b459b8c853fdf9c4b0d4871a899fed9e1abd2aa3012c",
+    "provider": "groq",
+    "attempts": [
+      {
+        "provider": "groq",
+        "model": "qwen/qwen3.8-27b",
+        "cooldown_seconds": 0.0,
+        "tool_results": [],
+        "http_attempted": true,
+        "actual_model": "qwen/qwen3.8-27b",
+        "input_tokens": 3732,
+        "output_tokens": 59,
+        "response": {
+          "role": "assistant",
+          "content": "{\"dialogue_acts\": [], \"goals\": [{\"dataset\": \"job_postings_synthetic_iran_ce\", \"goal_span\": \"total number of job adverts in the operational collection\", \"operation\": \"count\", \"scope\": \"operational\"}], \"reply\": null}"
+        },
+        "http_status": 200,
+        "quota_headers": {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "996",
+          "x-ratelimit-remaining-tokens": "4118",
+          "x-ratelimit-reset-requests": "5m45.6s",
+          "x-ratelimit-reset-tokens": "29.115s"
+        },
+        "elapsed_ms": 4954.7
+      }
+    ],
+    "expected": {
+      "id": "G01",
+      "text": "Give me the total number of job adverts in the operational collection.",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "scope": "operational"
+        }
+      ],
+      "status": "verified"
+    },
+    "blocked": false,
+    "passed": true,
+    "status": "verified",
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "final_goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "final": null,
+    "executions": [
+      {
+        "request_id": "eb10383402b147dfa6a68d3c57409516",
+        "conversation_id": "32eefe33f36d489c923138085a6f78ac",
+        "trace_id": "78c5db690b6842e5b6a3db3836931613",
+        "status": "success",
+        "steps": [
+          {
+            "goal_position": 0,
+            "read": {
+              "status": "success",
+              "operation": "count",
+              "dataset": "job_postings_synthetic_iran_ce",
+              "source": "job_postings_synthetic_iran_ce",
+              "scope": "operational",
+              "classification": null,
+              "grain": {},
+              "count_unit": "documents",
+              "data": {
+                "total_documents": 1
+              },
+              "filters": [],
+              "complete": true,
+              "provenance": {
+                "fixture": true
+              },
+              "duration_ms": 0,
+              "trace_id": "35b8b9affc9f4e6d950805f70db1709a",
+              "requests": 1,
+              "relationship": null,
+              "diagnostics": {},
+              "warnings": [],
+              "limitations": [],
+              "error": null,
+              "version": "1.0"
+            },
+            "output_format": null
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "requests": 0,
+        "version": "1.0"
+      }
+    ],
+    "validation": null,
+    "semantic_diagnostics": [
+      {
+        "goal_index": 0,
+        "status": "ready",
+        "issue": null,
+        "runtime_capability": "phase3_read"
+      }
+    ],
+    "strict_exact": true,
+    "first_attempt_success": true,
+    "final_task_success": true,
+    "final_status_correct": true,
+    "response_semantics": "not_applicable",
+    "final_answer": "Verified result:\n1. job_postings_synthetic_iran_ce [operational; None]: 1 documents.",
+    "numerical_correctness": true,
+    "invalid_proposal_rejections": 0,
+    "unauthorized_attempts": 0,
+    "model_calls": 1,
+    "total_latency_ms": 4954.7,
+    "input_tokens": 3732,
+    "output_tokens": 59,
+    "tool_count": 0,
+    "schema_bytes": 11898
+  },
+  {
+    "id": "G01",
+    "compact": true,
+    "utc": "2026-12-13T15:37:09.055544+00:00",
+    "fixture": "tests\\phase4r_g_heldout.json",
+    "fixture_sha256": "ea25b1755132025a2901b459b8c853fdf9c4b0d4871a899fed9e1abd2aa3012c",
+    "provider": "groq",
+    "attempts": [
+      {
+        "provider": "groq",
+        "model": "qwen/qwen3.8-27b",
+        "cooldown_seconds": 0.0,
+        "tool_results": [],
+        "http_attempted": true,
+        "actual_model": "qwen/qwen3.8-27b",
+        "input_tokens": 2381,
+        "output_tokens": 81,
+        "response": {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "id": "y1v4fhvpd",
+              "type": "function",
+              "function": {
+                "name": "read_data",
+                "arguments": "{\"dataset\":\"job_postings_synthetic_iran_ce\",\"goal_span\":\"total number of job adverts in the operational collection\",\"operation\":\"count\",\"scope\":\"operational\"}"
+              }
+            }
+          ]
+        },
+        "http_status": 200,
+        "quota_headers": {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "995",
+          "x-ratelimit-remaining-tokens": "5373",
+          "x-ratelimit-reset-requests": "7m12s",
+          "x-ratelimit-reset-tokens": "21.454s"
+        },
+        "elapsed_ms": 2419.8
+      },
+      {
+        "provider": "groq",
+        "model": "qwen/qwen3.8-27b",
+        "cooldown_seconds": 18.461320400238037,
+        "tool_results": [
+          {
+            "role": "tool",
+            "tool_call_id": "y1v4fhvpd",
+            "content": "{\"status\": \"success\", \"operation\": \"count\", \"dataset\": \"job_postings_synthetic_iran_ce\", \"source\": \"job_postings_synthetic_iran_ce\", \"scope\": \"operational\", \"classification\": null, \"grain\": {}, \"count_unit\": \"documents\", \"data\": {\"total_documents\": 1}, \"filters\": [], \"complete\": true, \"provenance\": {\"fixture\": true}, \"duration_ms\": 0, \"trace_id\": \"c47d4777091f47ccb7641ccc9c4130ec\", \"requests\": 1, \"relationship\": null, \"diagnostics\": {}, \"warnings\": [], \"limitations\": [], \"error\": null, \"version\": \"1.0\"}"
+          }
+        ],
+        "http_attempted": true,
+        "actual_model": "qwen/qwen3.8-27b",
+        "input_tokens": 2645,
+        "output_tokens": 50,
+        "response": {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "id": "zsrbqqj1g",
+              "type": "function",
+              "function": {
+                "name": "respond",
+                "arguments": "{\"dialogue_act\":\"general\",\"reply\":\"total number of job adverts in the operational collection\"}"
+              }
+            }
+          ]
+        },
+        "http_status": 200,
+        "quota_headers": {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "994",
+          "x-ratelimit-remaining-tokens": "5066",
+          "x-ratelimit-reset-requests": "8m38.4s",
+          "x-ratelimit-reset-tokens": "23.862s"
+        },
+        "elapsed_ms": 20218.2
+      }
+    ],
+    "expected": {
+      "id": "G01",
+      "text": "Give me the total number of job adverts in the operational collection.",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "scope": "operational"
+        }
+      ],
+      "status": "verified"
+    },
+    "blocked": false,
+    "passed": true,
+    "status": "verified",
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "final_goals": [],
+    "final": "total number of job adverts in the operational collection",
+    "executions": [
+      {
+        "request_id": "a7821d6e535f4f8bb813f1ec66823ee8",
+        "conversation_id": "99c9d7033e7049efba2313feecf8469e",
+        "trace_id": "94aba47702ea447cb7b16e3a90f170b2",
+        "status": "success",
+        "steps": [
+          {
+            "goal_position": 0,
+            "read": {
+              "status": "success",
+              "operation": "count",
+              "dataset": "job_postings_synthetic_iran_ce",
+              "source": "job_postings_synthetic_iran_ce",
+              "scope": "operational",
+              "classification": null,
+              "grain": {},
+              "count_unit": "documents",
+              "data": {
+                "total_documents": 1
+              },
+              "filters": [],
+              "complete": true,
+              "provenance": {
+                "fixture": true
+              },
+              "duration_ms": 0,
+              "trace_id": "c47d4777091f47ccb7641ccc9c4130ec",
+              "requests": 1,
+              "relationship": null,
+              "diagnostics": {},
+              "warnings": [],
+              "limitations": [],
+              "error": null,
+              "version": "1.0"
+            },
+            "output_format": null
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "requests": 0,
+        "version": "1.0"
+      },
+      null
+    ],
+    "validation": null,
+    "semantic_diagnostics": [],
+    "strict_exact": true,
+    "first_attempt_success": true,
+    "final_task_success": false,
+    "final_status_correct": false,
+    "response_semantics": "not_applicable",
+    "final_answer": "total number of job adverts in the operational collection",
+    "numerical_correctness": false,
+    "invalid_proposal_rejections": 0,
+    "unauthorized_attempts": 0,
+    "model_calls": 2,
+    "total_latency_ms": 22638.0,
+    "input_tokens": 5026,
+    "output_tokens": 131,
+    "result_handoff": true,
+    "tool_count": 4,
+    "schema_bytes": 6630
+  },
+  {
+    "id": "G02",
+    "compact": false,
+    "utc": "2026-12-13T15:37:51.923981+00:00",
+    "fixture": "tests\\phase4r_g_heldout.json",
+    "fixture_sha256": "ea25b1755132025a2901b459b8c853fdf9c4b0d4871a899fed9e1abd2aa3012c",
+    "provider": "groq",
+    "attempts": [
+      {
+        "provider": "groq",
+        "model": "qwen/qwen3.8-27b",
+        "cooldown_seconds": 0.0,
+        "tool_results": [],
+        "http_attempted": true,
+        "actual_model": "qwen/qwen3.8-27b",
+        "input_tokens": 3739,
+        "output_tokens": 90,
+        "response": {
+          "role": "assistant",
+          "content": "{\"dialogue_acts\": [], \"goals\": [{\"dataset\": \"job_postings_synthetic_iran_ce\", \"goal_span\": \"چند مورد مهارت SQL دارند\", \"operation\": \"count\", \"scope\": \"operational\", \"scope_span\": \"آگهی‌های شغلی عملیاتی\", \"source\": \"آگهی‌های شغلی عملیاتی\"}], \"reply\": null}"
+        },
+        "http_status": 200,
+        "quota_headers": {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "993",
+          "x-ratelimit-remaining-tokens": "3905",
+          "x-ratelimit-reset-requests": "10m4.8s",
+          "x-ratelimit-reset-tokens": "33.814s"
+        },
+        "elapsed_ms": 1855.5
+      }
+    ],
+    "expected": {
+      "id": "G02",
+      "text": "در آگهی‌های شغلی عملیاتی، چند مورد مهارت SQL دارند؟",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "scope": "operational",
+          "filters": [
+            [
+              "skills",
+              "eq",
+              "sql"
+            ]
+          ]
+        }
+      ],
+      "status": "verified"
+    },
+    "blocked": false,
+    "passed": false,
+    "status": "verified",
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "final_goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "final": null,
+    "executions": [
+      {
+        "request_id": "202dfa379c004bf4a45db3254014fa7a",
+        "conversation_id": "ba8de3fec7284ac4853f31569510dd2d",
+        "trace_id": "950dfb90878648969486b6d5b3602f70",
+        "status": "success",
+        "steps": [
+          {
+            "goal_position": 0,
+            "read": {
+              "status": "success",
+              "operation": "count",
+              "dataset": "job_postings_synthetic_iran_ce",
+              "source": "job_postings_synthetic_iran_ce",
+              "scope": "operational",
+              "classification": null,
+              "grain": {},
+              "count_unit": "documents",
+              "data": {
+                "total_documents": 1
+              },
+              "filters": [],
+              "complete": true,
+              "provenance": {
+                "fixture": true
+              },
+              "duration_ms": 0,
+              "trace_id": "0a1c576c1a0c4530ac9ae8842935d6ff",
+              "requests": 1,
+              "relationship": null,
+              "diagnostics": {},
+              "warnings": [],
+              "limitations": [],
+              "error": null,
+              "version": "1.0"
+            },
+            "output_format": null
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "requests": 0,
+        "version": "1.0"
+      }
+    ],
+    "validation": null,
+    "semantic_diagnostics": [
+      {
+        "goal_index": 0,
+        "status": "ready",
+        "issue": null,
+        "runtime_capability": "phase3_read"
+      }
+    ],
+    "strict_exact": false,
+    "first_attempt_success": false,
+    "final_task_success": false,
+    "final_status_correct": true,
+    "response_semantics": "not_applicable",
+    "final_answer": "نتیجهٔ تأییدشده:\n1. job_postings_synthetic_iran_ce [operational; None]: 1 سند.",
+    "numerical_correctness": true,
+    "invalid_proposal_rejections": 0,
+    "unauthorized_attempts": 0,
+    "model_calls": 1,
+    "total_latency_ms": 1855.5,
+    "input_tokens": 3739,
+    "output_tokens": 90,
+    "tool_count": 0,
+    "schema_bytes": 11898
+  },
+  {
+    "id": "G02",
+    "compact": true,
+    "utc": "2026-12-13T15:38:22.506227+00:00",
+    "fixture": "tests\\phase4r_g_heldout.json",
+    "fixture_sha256": "ea25b1755132025a2901b459b8c853fdf9c4b0d4871a899fed9e1abd2aa3012c",
+    "provider": "groq",
+    "attempts": [
+      {
+        "provider": "groq",
+        "model": "qwen/qwen3.8-27b",
+        "cooldown_seconds": 0.0,
+        "tool_results": [],
+        "http_attempted": true,
+        "actual_model": "qwen/qwen3.8-27b",
+        "input_tokens": 2388,
+        "output_tokens": 123,
+        "response": {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "id": "w5vahmbjf",
+              "type": "function",
+              "function": {
+                "name": "compute_metric",
+                "arguments": "{\"dataset\":\"job_postings_synthetic_iran_ce\",\"filters\":[{\"evidence\":\"مهارت SQL\",\"field\":\"skills\",\"operator\":\"eq\",\"value\":\"SQL\"}],\"goal_span\":\"چند مورد مهارت SQL دارند؟\",\"metric\":\"demand_count\",\"scope\":\"operational\"}"
+              }
+            }
+          ]
+        },
+        "http_status": 200,
+        "quota_headers": {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "992",
+          "x-ratelimit-remaining-tokens": "5059",
+          "x-ratelimit-reset-requests": "11m31.2s",
+          "x-ratelimit-reset-tokens": "23.922s"
+        },
+        "elapsed_ms": 1794.0
+      },
+      {
+        "provider": "groq",
+        "model": "qwen/qwen3.8-27b",
+        "cooldown_seconds": 18.82952570915222,
+        "tool_results": [
+          {
+            "role": "tool",
+            "tool_call_id": "w5vahmbjf",
+            "content": "{\"status\": \"unavailable\", \"operation\": \"metric\", \"dataset\": \"job_postings_synthetic_iran_ce\", \"source\": \"job_postings_synthetic_iran_ce\", \"scope\": \"operational\", \"classification\": \"synthetic\", \"grain\": {}, \"count_unit\": \"postings\", \"data\": {\"computation_id\": \"demand_count\", \"metric_version\": \"1.0.0\", \"formula\": \"count scoped postings containing skill\", \"unit\": \"postings\", \"scope_limitation\": \"Synthetic scenario; results cannot estimate the observed national market.\", \"skill_id\": \"sql\", \"denominator_scope\": null, \"limitation\": \"Synthetic scenario; results cannot estimate the observed national market.\", \"evidence\": {\"status\": \"success\", \"operation\": \"counts\", \"dataset\": \"job_postings_synthetic_iran_ce\", \"source\": \"job_postings_synthetic_iran_ce\", \"scope\": \"operational\", \"classification\": null, \"grain\": {}, \"count_unit\": \"documents\", \"data\": {\"total_documents\": 1, \"counts\": {\"matching\": 1, \"recorded\": 1}}, \"filters\": [], \"complete\": true, \"provenance\": {\"fixture\": true}, \"duration_ms\": 0, \"trace_id\": \"15108ca56b024eceb9d3bbc30e3ad423\", \"requests\": 1, \"relationship\": null, \"diagnostics\": {}, \"warnings\": [], \"limitations\": [], \"error\": null, \"version\": \"1.0\"}, \"status\": \"unavailable\", \"result\": null, \"reason\": \"unverified_read\"}, \"filters\": [], \"complete\": false, \"provenance\": {\"aliases\": [\"job_postings_synthetic_iran_ce\"]}, \"duration_ms\": 0.2652000403031707, \"trace_id\": \"0533454dc42b49febd2f769c3362de55\", \"requests\": 0, \"relationship\": null, \"diagnostics\": {}, \"warnings\": [], \"limitations\": [\"Synthetic scenario; results cannot estimate the observed national market.\"], \"error\": null, \"version\": \"1.0\"}"
+          }
+        ],
+        "http_attempted": true,
+        "actual_model": "qwen/qwen3.8-27b",
+        "input_tokens": 3024,
+        "output_tokens": 121,
+        "response": {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "id": "tkz7zajwb",
+              "type": "function",
+              "function": {
+                "name": "read_data",
+                "arguments": "{\"dataset\":\"job_postings_synthetic_iran_ce\",\"filters\":[{\"evidence\":\"مهارت SQL\",\"field\":\"skills\",\"operator\":\"eq\",\"value\":\"SQL\"}],\"goal_span\":\"چند مورد مهارت SQL دارند؟\",\"operation\":\"count\",\"scope\":\"operational\"}"
+              }
+            }
+          ]
+        },
+        "http_status": 200,
+        "quota_headers": {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "991",
+          "x-ratelimit-remaining-tokens": "4437",
+          "x-ratelimit-reset-requests": "12m57.599s",
+          "x-ratelimit-reset-tokens": "29.314s"
+        },
+        "elapsed_ms": 20397.1
+      },
+      {
+        "provider": "groq",
+        "model": "qwen/qwen3.8-27b",
+        "cooldown_seconds": 23.577575206756592,
+        "tool_results": [
+          {
+            "role": "tool",
+            "tool_call_id": "w5vahmbjf",
+            "content": "{\"status\": \"unavailable\", \"operation\": \"metric\", \"dataset\": \"job_postings_synthetic_iran_ce\", \"source\": \"job_postings_synthetic_iran_ce\", \"scope\": \"operational\", \"classification\": \"synthetic\", \"grain\": {}, \"count_unit\": \"postings\", \"data\": {\"computation_id\": \"demand_count\", \"metric_version\": \"1.0.0\", \"formula\": \"count scoped postings containing skill\", \"unit\": \"postings\", \"scope_limitation\": \"Synthetic scenario; results cannot estimate the observed national market.\", \"skill_id\": \"sql\", \"denominator_scope\": null, \"limitation\": \"Synthetic scenario; results cannot estimate the observed national market.\", \"evidence\": {\"status\": \"success\", \"operation\": \"counts\", \"dataset\": \"job_postings_synthetic_iran_ce\", \"source\": \"job_postings_synthetic_iran_ce\", \"scope\": \"operational\", \"classification\": null, \"grain\": {}, \"count_unit\": \"documents\", \"data\": {\"total_documents\": 1, \"counts\": {\"matching\": 1, \"recorded\": 1}}, \"filters\": [], \"complete\": true, \"provenance\": {\"fixture\": true}, \"duration_ms\": 0, \"trace_id\": \"15108ca56b024eceb9d3bbc30e3ad423\", \"requests\": 1, \"relationship\": null, \"diagnostics\": {}, \"warnings\": [], \"limitations\": [], \"error\": null, \"version\": \"1.0\"}, \"status\": \"unavailable\", \"result\": null, \"reason\": \"unverified_read\"}, \"filters\": [], \"complete\": false, \"provenance\": {\"aliases\": [\"job_postings_synthetic_iran_ce\"]}, \"duration_ms\": 0.2652000403031707, \"trace_id\": \"0533454dc42b49febd2f769c3362de55\", \"requests\": 0, \"relationship\": null, \"diagnostics\": {}, \"warnings\": [], \"limitations\": [\"Synthetic scenario; results cannot estimate the observed national market.\"], \"error\": null, \"version\": \"1.0\"}"
+          },
+          {
+            "role": "tool",
+            "tool_call_id": "tkz7zajwb",
+            "content": "{\"status\": \"success\", \"operation\": \"count\", \"dataset\": \"job_postings_synthetic_iran_ce\", \"source\": \"job_postings_synthetic_iran_ce\", \"scope\": \"operational\", \"classification\": null, \"grain\": {}, \"count_unit\": \"documents\", \"data\": {\"total_documents\": 1}, \"filters\": [{\"field\": \"skills\", \"operator\": \"eq\", \"value\": \"sql\"}], \"complete\": true, \"provenance\": {\"fixture\": true}, \"duration_ms\": 0, \"trace_id\": \"7af250c49b0941caaf17b64a5284c3b7\", \"requests\": 1, \"relationship\": null, \"diagnostics\": {}, \"warnings\": [], \"limitations\": [], \"error\": null, \"version\": \"1.0\"}"
+          }
+        ],
+        "http_attempted": true,
+        "error": "ModelRateLimitError",
+        "detail": "Model rate limited. Retry after 844 seconds.",
+        "retry_after": 844.0,
+        "http_status": 429,
+        "quota_headers": {
+          "retry-after": "844",
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "991",
+          "x-ratelimit-remaining-tokens": "7519",
+          "x-ratelimit-reset-requests": "12m57.599s",
+          "x-ratelimit-reset-tokens": "4.122s"
+        },
+        "elapsed_ms": 24561.7
+      }
+    ],
+    "expected": {
+      "id": "G02",
+      "text": "در آگهی‌های شغلی عملیاتی، چند مورد مهارت SQL دارند؟",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "scope": "operational",
+          "filters": [
+            [
+              "skills",
+              "eq",
+              "sql"
+            ]
+          ]
+        }
+      ],
+      "status": "verified"
+    },
+    "blocked": true,
+    "passed": false,
+    "error": "ModelRateLimitError",
+    "detail": "Model rate limited. Retry after 844 seconds.",
+    "tool_count": 4,
+    "schema_bytes": 6630
+  }
+]
