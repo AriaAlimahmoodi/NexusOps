@@ -56,3 +56,24 @@ tests passed in 24.06 seconds across `test_di6_artifact.py` and
 `test_persian_data_gateway.py`; both frontend tests passed.
 `git diff --check` passed. Owner Windows acceptance and remote publication
 of this increment are pending.
+
+## Increment B — durable replay guard
+
+Publication idempotency is now stored in the shared UI SQLite state database
+with WAL and FULL synchronous commits. A transaction using `BEGIN IMMEDIATE`
+reserves an owner/artifact pair across worker processes. The ledger persists only
+a SHA-256 owner key and artifact digest, publication state and receipt.
+
+- A successfully verified publication stores its receipt; an exact retry returns
+  that receipt without opening Elasticsearch or calling a publisher again.
+- A competing request, or a request after process interruption while state is
+  `publishing`, receives conflict and cannot start another write. The state is
+  deliberately held for the recovery increment; it is not automatically reset.
+- Tests cover process-style ledger restart, owner scoping, exact replay and
+  concurrent claims.
+
+Controlled tests after A+B: 52 Python tests passed across the artifact, durable
+ledger and Persian gateway suites. Frontend and broader regression verification
+remain pending for this increment. Current implementation does not yet expose
+an operator recovery/reconciliation action; an interrupted publication needs
+the DI.6-D recovery workflow before replay can be enabled safely.

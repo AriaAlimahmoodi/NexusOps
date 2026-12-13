@@ -83,6 +83,7 @@ class GatewaySemanticMappingRequest(BaseModel):
 
 class GatewayApproval(BaseModel):
     review_id: str = Field(max_length=32)
+    artifact_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
     approved: Literal[True]
 
 
@@ -319,8 +320,8 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
     posting_generation = 0
     gateway_drafts = PostingItems()
     gateway_reviews = PostingItems()
-    gateway_submissions = set()
-    gateway_submission_lock = Lock()
+    from tools.persian_ui.publication_ledger import PublicationLedger, PublicationInProgress
+    publication_ledger = PublicationLedger(state_file)
 
     @app.get("/")
     def home():
@@ -717,6 +718,7 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                 result["backing_index"] = data_gateway.resolve_backing_index(client, result["destination_alias"])
         except Exception:
             result["backing_index"] = None
+        result["artifact_digest"] = data_gateway.review_artifact_digest(result)
         review_id = gateway_reviews.put((dataset_id, result), owner=owner)
         return {"review_id": review_id, **{key: value for key, value in result.items() if key not in {"records", "posting_document"}}}
 
@@ -724,54 +726,64 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
     def gateway_publish(request: GatewayApproval, http_request: Request):
         owner = intake_owner(http_request)
         dataset_id, review = gateway_reviews.get(request.review_id, owner=owner)
-        signature = (dataset_id, review["source"].get("sha256"), review["collection_batch"])
-        with gateway_submission_lock:
-            if signature in gateway_submissions:
-                raise HTTPException(409, "این فایل با همین دسته قبلاً ارسال شده است.")
-            try:
-                with client_factory() as client:
-                    if review.get("posting_document"):
-                        document = review["posting_document"]
-                        synthetic_postings.publish_postings(client, dataset_id, document)
-                        alias = dataset_id
-                        targets = client.indices.get_alias(name=alias)
-                        targets = getattr(targets, "body", targets)
-                        if len(targets) != 1:
-                            raise RuntimeError("Synthetic market alias must resolve to one backing index.")
-                        backing = next(iter(targets))
-                        count_result = client.count(index=alias)
-                        count_result = getattr(count_result, "body", count_result)
-                        if int(count_result.get("count", -1)) != review["row_count"]:
-                            raise RuntimeError("Synthetic market alias readback count failed.")
-                        from itertools import islice
-                        stage = document["data"]["stage"]
-                        iterator = iter(stage.records())
-                        while batch := list(islice(iterator, 200)):
-                            expected = {synthetic_postings._document_id(row): row for row in batch}
-                            response = client.mget(index=alias, ids=list(expected))
-                            response = getattr(response, "body", response)
-                            docs = response.get("docs", [])
-                            if (len(docs) != len(expected) or any(
-                                not doc.get("found") or doc.get("_index") != backing
-                                or doc.get("_source") != expected.get(doc.get("_id"))
-                                for doc in docs
-                            )):
-                                raise RuntimeError("Synthetic market alias record readback failed.")
-                        receipt = {"status": "published", "source_file": review["source"].get("name"),
-                                   "source_sha256": review["source"].get("sha256"),
-                                   "dataset_type": dataset_id, "classification": "synthetic",
-                                   "alias": alias, "backing_index": backing,
-                                   "verified_record_count": review["row_count"]}
-                    else:
-                        if dataset_id == "course_skill_evidence":
-                            reference_report = data_gateway.reference_report(client, review)
-                            if reference_report["error_count"]:
-                                raise HTTPException(409, "کلیدهای مرجع تغییر کرده‌اند؛ بازبینی دوباره لازم است.")
-                        receipt = data_gateway.publish_review(client, review)
-                gateway_submissions.add(signature)
-                return receipt
-            except (ApiError, TransportError, RuntimeError, OSError, ValueError) as exc:
-                raise HTTPException(502, f"انتشار تأیید نشد: {str(exc)[:240]}") from None
+        try:
+            current_digest = data_gateway.review_artifact_digest(review)
+        except (ValueError, RuntimeError, OSError, TypeError) as exc:
+            raise HTTPException(409, "Reviewed artifact is no longer valid; review again.") from exc
+        if not (hmac.compare_digest(request.artifact_digest, review["artifact_digest"])
+                and hmac.compare_digest(current_digest, review["artifact_digest"])):
+            raise HTTPException(409, "Approval artifact does not match the reviewed content.")
+        from tools.persian_ui.publication_ledger import PublicationInProgress
+        try:
+            prior_receipt = publication_ledger.claim(owner, current_digest)
+        except PublicationInProgress:
+            raise HTTPException(409, "این انتشار در حال انجام یا نیازمند بازیابی است.") from None
+        if prior_receipt is not None:
+            return prior_receipt
+        try:
+            with client_factory() as client:
+                if review.get("posting_document"):
+                    document = review["posting_document"]
+                    synthetic_postings.publish_postings(client, dataset_id, document)
+                    alias = dataset_id
+                    targets = client.indices.get_alias(name=alias)
+                    targets = getattr(targets, "body", targets)
+                    if len(targets) != 1:
+                        raise RuntimeError("Synthetic market alias must resolve to one backing index.")
+                    backing = next(iter(targets))
+                    count_result = client.count(index=alias)
+                    count_result = getattr(count_result, "body", count_result)
+                    if int(count_result.get("count", -1)) != review["row_count"]:
+                        raise RuntimeError("Synthetic market alias readback count failed.")
+                    from itertools import islice
+                    iterator = iter(document["data"]["stage"].records())
+                    while batch := list(islice(iterator, 200)):
+                        expected = {synthetic_postings._document_id(row): row for row in batch}
+                        response = client.mget(index=alias, ids=list(expected))
+                        response = getattr(response, "body", response)
+                        docs = response.get("docs", [])
+                        if (len(docs) != len(expected) or any(
+                            not doc.get("found") or doc.get("_index") != backing
+                            or doc.get("_source") != expected.get(doc.get("_id"))
+                            for doc in docs
+                        )):
+                            raise RuntimeError("Synthetic market alias record readback failed.")
+                    receipt = {"status": "published", "source_file": review["source"].get("name"),
+                               "source_sha256": review["source"].get("sha256"),
+                               "dataset_type": dataset_id, "classification": "synthetic",
+                               "alias": alias, "backing_index": backing,
+                               "verified_record_count": review["row_count"]}
+                else:
+                    if dataset_id == "course_skill_evidence":
+                        reference_report = data_gateway.reference_report(client, review)
+                        if reference_report["error_count"]:
+                            raise HTTPException(409, "کلیدهای مرجع تغییر کرده‌اند؛ بازبینی دوباره لازم است.")
+                    receipt = data_gateway.publish_review(client, review)
+            receipt["artifact_digest"] = current_digest
+            publication_ledger.complete(owner, current_digest, receipt)
+            return receipt
+        except (ApiError, TransportError, RuntimeError, OSError, ValueError) as exc:
+            raise HTTPException(502, f"انتشار تأیید نشد: {str(exc)[:240]}") from None
 
     @app.post("/api/review")
     def review_mapping(request: MappingReview, http_request: Request):
