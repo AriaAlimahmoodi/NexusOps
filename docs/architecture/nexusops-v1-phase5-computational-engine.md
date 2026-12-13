@@ -57,19 +57,53 @@ publication date and both paths returned 2020: 12,000; 2021: 14,500; 2022:
 identical before and after the verifier. No data, index, mapping, alias, or
 template mutation was performed.
 
+## Third delivered slice: skill frequency ranking
+
+The registered `skill_frequency_ranking` contract was not connected to the
+Phase 3 typed read boundary. The older Persian market-chat path scans posting
+records and ranks in Python; that path remains untouched. The new
+`read_skill_frequency_ranking` uses one typed composite `group` read over the
+canonical `skills` keyword array. Elasticsearch counts a posting once per
+bucket even if its array repeats that skill. The complete bounded bucket set
+is then sorted deterministically by descending posting count and ascending
+skill ID before applying the requested top-N (1–50).
+
+The exact result is limited to one complete composite page of at most 500
+skill buckets. A continuation key, incomplete read, shard/timeout failure,
+missing indexed skill values (including empty arrays, which are not
+distinguishable from absent values in the index), noncanonical indexed IDs,
+source/classification mismatch, or approximation/omission diagnostic returns
+`unavailable` with no ranked result. This avoids returning a plausible but
+truncated ranking. The contract still describes the synthetic operational
+scenario and its registered limitations.
+
+Live read-only inspection confirmed `skills` is mapped as `keyword` and
+supports typed grouping. For 100,000 synthetic postings the typed composite
+read returned all 80 skill buckets and no missing values. An independent terms
+aggregation returned `sum_other_doc_count=0`,
+`doc_count_error_upper_bound=0`, and zero per-bucket count error. Its top ten
+exactly matched the typed ranking, including tie order. The mapping response
+was identical before and after verification; no Elasticsearch mutation was
+performed.
+
 ## Verification record
 
 - Focused run of publication-year, skill metric, and Phase 3 read tests:
-  81 passed.
+  101 passed with the skill-ranking cases included.
+- Focused skill-ranking tests cover duplicate values in one posting, stable
+  count ties, empty populations, invalid limits, incomplete reads, bucket
+  caps, approximate/omitted evidence, missing indexed values, and source and
+  classification rejection.
 - Combined Phase 2–5 regression run covered Phase 2 semantic contracts,
   Phase 3 typed access, Phase 4 regression files, semantic execution, and both
-  Phase 5 metric suites: 219 passed, 0 failed, 0 skipped.
+  Phase 5 metric suites: 239 passed, 0 failed, 0 skipped.
 - One initial broad test invocation could not create pytest temporary paths
   under the host Temp directory (25 setup errors, 193 passed). Re-running the
   then-current 218-test suite with a temporary directory inside the existing
   checkout passed all 218 tests. After adding calendar-read incompleteness
-  coverage, the expanded suite passed all 219 tests. Generated temporary
-  directories were removed after the runs.
+  coverage, that suite passed 219 tests; after adding skill-ranking coverage,
+  the final expanded suite passed 239 tests. Generated temporary directories
+  were removed after the runs.
 - Live verifier: all eight comparisons passed, including mapping type,
   missing-date coverage, independent year counts, population counts, window
   counts and stable mapping response. This verifies only the explicit window
@@ -77,8 +111,8 @@ template mutation was performed.
 
 ## Next slices
 
-1. Reuse typed grouping/date aggregation for rankings and monthly scores;
-   verify complete buckets, zero periods and tie rules.
+1. Reuse typed grouping/date aggregation for monthly scores; verify complete
+   buckets, zero periods and tie rules.
 2. Reuse the approved relationships and existing computation functions for
    documented course coverage, curriculum gap and alignment; enforce distinct
    membership keys and real/synthetic provenance.
@@ -97,6 +131,8 @@ template mutation was performed.
 
     python -m pytest tests/test_phase5_publication_years.py tests/test_phase5_skill_metric.py tests/test_phase3_analytical_access.py -q
     python -m scripts.verify_nexusops_v1_phase5_years --docker-reader nexusops-local-mcp-1 --start 2020-01-01 --end 2026-01-01
+    python -m pytest tests/test_phase5_skill_ranking.py -q
+    python -m scripts.verify_nexusops_v1_phase5_skill_ranking --docker-reader nexusops-local-mcp-1 --limit 10
 
 Both live verifiers perform only read requests. Local fixtures are in-memory
 test doubles, not project data. The year metric requires an explicit date

@@ -324,3 +324,91 @@ def read_publication_years(access, start, end, *, budget=None):
     return {**base, "status": "computed", "result": dict(sorted(years.items())),
             "window_documents": ranged_total, "population_documents": total,
             "missing_publication_date_documents": 0}
+
+
+def read_skill_frequency_ranking(access, *, limit=10, budget=None):
+    """Return an exact bounded ranking from the typed composite grouping read.
+
+    A single composite page is intentionally required. More than 500 distinct
+    skills, incomplete reads, missing indexed skill values, or any evidence of
+    a terms approximation makes the ranking unavailable; no partial top-N is
+    presented as exact.
+    """
+    from tools.analytical_access import ReadBudget, ReadRequest, validate_read_request
+    from tools.computational_engine.skill_ids import canonical
+    from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID as MARKET
+    from tools.metric_registry import get_metric
+
+    if type(limit) is not int or not 1 <= limit <= 50:
+        raise ValueError("Ranking limit must be an integer from 1 through 50.")
+    contract = get_metric("skill_frequency_ranking", V1)
+    request = ReadRequest(
+        MARKET, "group", record_type="posting", keys=("skills",), limit=500,
+    )
+    validate_read_request(request)
+    result = access.execute(request, budget=budget if budget is not None else ReadBudget())
+    base = {
+        "computation_id": "skill_frequency_ranking", "metric_version": contract.definition.version,
+        "formula": contract.definition.formula, "unit": contract.definition.unit,
+        "scope": contract.scope, "classification": "synthetic",
+        "source": contract.source_aliases[0], "limitation": contract.limitation,
+        "evidence": result,
+    }
+
+    def unavailable(reason, **details):
+        return {**base, "status": "unavailable", "result": None,
+                "reason": reason, **details}
+
+    expected = (MARKET, "operational", "synthetic", contract.source_aliases[0])
+    if result.status != "success" or result.operation != "group":
+        return unavailable("incomplete_or_unavailable_aggregation")
+    if ((result.dataset, result.scope, result.classification, result.source) != expected or
+            not isinstance(result.data, dict)):
+        return unavailable("source_or_scope_mismatch")
+    if result.data.get("next") is not None:
+        return unavailable("skill_bucket_limit_exceeded", maximum_skill_buckets=500)
+    if result.complete is not True:
+        return unavailable("incomplete_or_unavailable_aggregation")
+    diagnostics = result.diagnostics if isinstance(result.diagnostics, dict) else {}
+    if (result.warnings or diagnostics.get("approximate") is True or
+            diagnostics.get("doc_count_error_upper_bound", 0) not in (0, None) or
+            diagnostics.get("sum_other_doc_count", 0) not in (0, None) or
+            result.data.get("doc_count_error_upper_bound", 0) not in (0, None) or
+            result.data.get("sum_other_doc_count", 0) not in (0, None)):
+        return unavailable("approximate_or_omitted_aggregation_evidence")
+    total = result.data.get("total_documents")
+    buckets = result.data.get("buckets")
+    if type(total) is not int or total < 0 or not isinstance(buckets, list):
+        return unavailable("malformed_aggregation_evidence")
+    if len(buckets) > 500:
+        return unavailable("skill_bucket_limit_exceeded", population_documents=total,
+                           returned_skill_buckets=len(buckets), maximum_skill_buckets=500)
+
+    counts = {}
+    missing_documents = 0
+    for bucket in buckets:
+        key = bucket.get("key") if isinstance(bucket, dict) else None
+        count = bucket.get("documents") if isinstance(bucket, dict) else None
+        if (not isinstance(key, tuple) or len(key) != 1 or type(count) is not int or
+                count < 0 or count > total):
+            return unavailable("malformed_skill_bucket")
+        skill = key[0]
+        if skill is None:
+            missing_documents = count
+            continue
+        if not isinstance(skill, str) or not skill or len(skill) > 160:
+            return unavailable("invalid_skill_identifier")
+        if canonical(skill) != skill:
+            return unavailable("noncanonical_indexed_skill_identifier")
+        if skill in counts:
+            return unavailable("duplicate_skill_bucket")
+        counts[skill] = count
+    if missing_documents:
+        return unavailable("missing_indexed_skill_values", population_documents=total,
+                           missing_skill_documents=missing_documents)
+    ranked = sorted(counts.items(), key=lambda item: (-item[1], item[0]))[:limit]
+    rows = [{"rank": position, "skill_id": skill, "posting_count": count}
+            for position, (skill, count) in enumerate(ranked, start=1)]
+    return {**base, "status": "computed", "result": rows,
+            "population_documents": total, "skill_buckets": len(counts),
+            "missing_skill_documents": 0, "trace_id": result.trace_id}
