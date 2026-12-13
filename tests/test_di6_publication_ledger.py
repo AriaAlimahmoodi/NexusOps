@@ -35,3 +35,22 @@ def test_concurrent_claims_only_reserve_once(tmp_path):
         results = list(pool.map(claim, range(8)))
     assert results.count(None) == 1
     assert results.count("blocked") == 7
+
+
+
+def test_candidate_intent_survives_restart_for_reconciliation(tmp_path):
+    path = tmp_path / "state.sqlite3"
+    first = PublicationLedger(path)
+    first.claim("owner", "d" * 64)
+    first.record_candidate("owner", "d" * 64, {
+        "dataset_id": "labor_market", "alias": "labor_market_real",
+        "previous_index": "labor_market_real__old",
+        "candidate_index": "labor_market_real__v_candidate",
+        "expected_count": 17, "incoming_count": 12,
+    })
+    pending = PublicationLedger(path).pending("owner", "d" * 64)
+    assert pending == {
+        "state": "publishing", "dataset_id": "labor_market",
+        "alias": "labor_market_real", "previous_index": "labor_market_real__old",
+        "candidate_index": "labor_market_real__v_candidate", "expected_count": 17, "incoming_count": 12,
+    }

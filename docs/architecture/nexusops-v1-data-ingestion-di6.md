@@ -1,32 +1,18 @@
 # NexusOps V1 — DI.6 controlled review and publication
 
-Status: IN PROGRESS — increments A through C implemented; owner-system acceptance is required after each published increment.
+Status: IN PROGRESS — increments A through D implemented; owner-system acceptance is required after each published increment.
 
 ## Baseline and process
 
 DI.5 owner acceptance passed on the isolated Windows worktree at
 `fcaf6b896e6a762bc9e0d1ff3c87b289615f93fa`: 352 backend, 25 runtime and
 2 frontend tests. DI.6 development follows the latest `nexusops-v1` history,
-including the Phase 4 diagnostics and analytical-constraint correction commits.
-The owner's original dirty checkout remains untouched.
+including Phase 4 diagnostics and analytical-constraint corrections. The
+owner's original dirty checkout remains untouched.
 
 Each DI.6 change is delivered as a small revision. Local regression runs first;
 the revision is then made available in a clean owner worktree, where its
 acceptance tests must pass before the next increment begins.
-
-## Current audit
-
-- The registered real publisher stages a versioned index and retains old
-  versions, but its lock is process-local.
-- The authenticated UI gateway required explicit approval but originally bound
-  approval only to a review token; DI.6-A binds it to the full artifact digest.
-- The gateway's prior idempotency set was process-local; DI.6-B introduced a
-  durable SQLite ledger with serialized claims and receipts.
-- DI.6-C verifies incoming documents against readback from the staging index
-  before the stable alias can move.
-- Recovery/reconciliation for a process interrupted after alias switch remains
-  outstanding. Specialized publishers and all publication entry points need
-  coverage before final phase acceptance.
 
 ## Increments and acceptance gates
 
@@ -34,8 +20,8 @@ acceptance tests must pass before the next increment begins.
 |---|---|---|
 | A | Bind gateway approval to exact reviewed artifact | Streaming digest over complete ordered records and publication metadata; digest required and recomputed before publication |
 | B | Durable idempotency and receipt | SQLite transactional claim across workers; exact replay returns stored receipt; pending/ambiguous state blocks replay |
-| C | Verify candidate before alias switch | Staged incoming records are read back in bounded pages and compared exactly; injected mismatch leaves prior alias untouched |
-| D | Recovery and retention | Reconcile ambiguous alias switch, verify exact target and receipt, safe rollback/retention with auditable ownership |
+| C | Verify candidate before alias switch | Staged incoming records read back in bounded pages and compared exactly; injected mismatch leaves prior alias untouched |
+| D | Reconcile an uncertain alias switch | Persist candidate intent before switching; owner-authenticated recovery checks alias target and full staged count before completing a receipt |
 | E | Integration and acceptance | All relevant publishers and failure paths accounted for; real owner-system tests after each published change; final owner acceptance |
 
 DI.7 remains responsible for unseen contract/registry integration; DI.9 owns
@@ -57,8 +43,7 @@ FULL synchronous commits. A transaction using `BEGIN IMMEDIATE` reserves an
 owner/artifact pair across worker processes. The ledger persists only a hashed
 owner key, artifact digest, publication state and receipt. Exact retries after
 successful verification return the original receipt without another publisher
-call. In-progress states remain blocked until the recovery increment can
-reconcile them safely.
+call. In-progress states remain blocked until recovery reconciles them safely.
 
 ## DI.6-C — staging readback gate
 
@@ -68,18 +53,28 @@ the publisher retrieves every incoming document in bounded pages and verifies
 identity, backing index and exact source against the approved normalized record.
 Only after successful readback and alias-base recheck does it atomically update
 the alias. A readback mismatch fails closed and leaves the prior alias in place.
-The disk-backed expected record table is closed with the publisher operation.
 
-Controlled local verification on the current revision, without Elasticsearch
-credentials: 58 Python tests passed across atomic publisher, artifact,
-publication ledger and Persian gateway suites. The changed publisher test
-injects corrupted staged content and confirms the existing alias is preserved.
-Owner Windows acceptance is pending. No operational data or alias was changed.
+## DI.6-D — uncertain-switch recovery
 
-## Remaining boundaries
+Immediately before the alias operation, the publisher records the dataset,
+alias, prior backing index, candidate backing index, total staged count and
+incoming record count in the durable publication ledger. If the process loses
+the alias response, the owner-authenticated `/api/gateway/recover` operation
+reads the stored intent and checks that the alias points to the exact candidate
+and that its count matches the recorded staged total. Only then does it mark
+the ledger published and store a recovery receipt. Other observed states remain
+blocked for manual reconciliation; the recovery route never changes aliases or
+deletes indices.
 
-The SQLite ledger currently blocks interrupted publications; it does not yet
-reconcile a lost acknowledgement after a completed alias switch. Cross-host
-SQLite sharing is not a distributed database guarantee. Recovery, retention and
-specialized publisher coverage remain DI.6-D/E gates. Production E2E remains
-DI.9.
+This recovers the ambiguous acknowledgement case when the alias switch and
+pre-switch exact readback completed. It does not repair out-of-band edits to the
+candidate, recover a process stopped before a candidate intent was recorded, or
+provide cross-host coordination through SQLite. Those limits stay explicit.
+
+## Controlled verification
+
+The current local revision passed Python compilation and 59 tests across the
+publication ledger, atomic publisher, Persian gateway and artifact suites, with
+no Elasticsearch credentials. Tests cover ledger intent persistence across
+restart and staged corruption blocking the alias switch. Owner-system acceptance
+is pending for this revision; no operational alias or data was changed.

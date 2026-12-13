@@ -39,21 +39,19 @@ def prepare_real_records(dataset_id, records, manifest):
 
 
 def ingest_real_records(
-    client, dataset_id, records, manifest, *, batch_size=500
+    client, dataset_id, records, manifest, *, batch_size=500, on_candidate_ready=None
 ):
     """Publish a validated real-data batch through the atomic Registry alias."""
     # Lazy import avoids a module cycle: the publisher reuses this module's
     # manifest validation contract.
     from tools.atomic_data_publisher import ingest_real_records_atomically
 
-    if batch_size == 500:
-        # Preserve compatibility with existing publisher wrappers and mocks.
-        return ingest_real_records_atomically(
-            client, dataset_id, records, manifest
-        )
-    return ingest_real_records_atomically(
-        client, dataset_id, records, manifest, batch_size=batch_size
-    )
+    options = {}
+    if batch_size != 500:
+        options["batch_size"] = batch_size
+    if on_candidate_ready is not None:
+        options["on_candidate_ready"] = on_candidate_ready
+    return ingest_real_records_atomically(client, dataset_id, records, manifest, **options)
 
 
 def ingest_source(
