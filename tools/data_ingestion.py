@@ -15,77 +15,25 @@ from tools.dataset_registry import get_dataset_index, get_dataset_profile
 
 def prepare_real_records(dataset_id, records, manifest):
     """Validate and normalize the whole batch before returning documents."""
-    profile = get_dataset_profile(dataset_id)
     if not isinstance(manifest, Mapping):
         raise ValueError("Collection manifest must be a JSON object.")
     if not isinstance(records, Sequence) or isinstance(records, (str, bytes)) or not records:
         raise ValueError("At least one record is required for ingestion.")
 
-    issues = validate_collection_manifest(manifest, records)
-    id_fields = profile.get("document_id_fields") or (
-        [profile["primary_key"]] if profile.get("primary_key") else []
-    )
-    seen_ids = set()
+    from tools.ingestion_preflight import audit_canonical_record_stream
+
     prepared = []
-
-    for position, record in enumerate(records):
-        if not isinstance(record, Mapping):
-            issues.append({
-                "code": "INVALID_RECORD",
-                "record_id": str(position),
-                "message": "Each record must be a JSON object.",
-            })
-            continue
-
-        identity_values = [record.get(field) for field in id_fields]
-        record_id = (
-            "::".join(
-                str(value).strip()
-                for value in identity_values
-                if value is not None and str(value).strip()
-            )
-            or str(position)
-        )
-
-        normalized, record_issues = normalize_real_record(
-            dataset_id, record, record_id=record_id
-        )
-        issues.extend(record_issues)
-
-        if id_fields:
-            key_values = [normalized.get(field) for field in id_fields]
-            if any(
-                not isinstance(value, (str, int))
-                or isinstance(value, bool)
-                or not str(value).strip()
-                for value in key_values
-            ):
-                issues.append({
-                    "code": "MISSING_PRIMARY_KEY",
-                    "field": ",".join(id_fields),
-                    "record_id": record_id,
-                    "message": f"Document identity fields {id_fields} are required.",
-                })
-            else:
-                normalized_id = "::".join(
-                    str(value).strip() for value in key_values
-                )
-                if normalized_id in seen_ids:
-                    issues.append({
-                        "code": "DUPLICATE_PRIMARY_KEY",
-                        "field": ",".join(id_fields),
-                        "record_id": normalized_id,
-                        "message": "Duplicate document identity in the collection batch.",
-                    })
-                seen_ids.add(normalized_id)
-
-        prepared.append(normalized)
-
-    if issues:
+    report = audit_canonical_record_stream(
+        dataset_id, records, manifest, _collect_normalized=prepared.append,
+    )
+    if report["decision"] != "preflight_passed":
         error = ValueError(
-            f"Real-data batch rejected with {len(issues)} validation issue(s)."
+            f"Real-data batch rejected with {report['issue_count']} validation issue(s)."
         )
-        error.issues = issues
+        error.issues = report["issue_samples"]
+        error.issue_count = report["issue_count"]
+        error.issue_counts_by_code = report["issue_counts_by_code"]
+        error.issues_truncated = report["issue_samples_truncated"]
         raise error
     return prepared
 

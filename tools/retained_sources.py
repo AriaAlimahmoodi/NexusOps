@@ -12,8 +12,17 @@ EXCLUDED_PROGRAMS = {
 }
 
 
+RETAINED_SOURCE_DATASETS = frozenset({
+    "curriculum_catalog", "course_skill_evidence", "university_courses",
+    "university_graduates", "course_graduate_records",
+})
+
+
 def validate_record(record):
-    if record.get("program_id") in EXCLUDED_PROGRAMS:
+    program_id = record.get("program_id")
+    if program_id is not None and not isinstance(program_id, str):
+        raise ValueError("Publication program_id must be a scalar string.")
+    if isinstance(program_id, str) and program_id.strip() in EXCLUDED_PROGRAMS:
         raise ValueError("Publication includes an excluded university program.")
 
 

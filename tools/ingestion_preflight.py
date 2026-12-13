@@ -13,7 +13,7 @@ from typing import Any
 
 from tools.data_governance import validate_collection_manifest
 from tools.data_normalization import normalize_real_record
-from tools.dataset_registry import get_dataset_profile
+from tools.dataset_registry import get_dataset_index, get_dataset_profile
 
 
 def audit_canonical_record_stream(
@@ -22,6 +22,7 @@ def audit_canonical_record_stream(
     manifest: Mapping[str, Any],
     *,
     max_issue_samples: int = 100,
+    _collect_normalized=None,
 ) -> dict[str, Any]:
     """Audit a one-pass stream of source-mapped canonical records.
 
@@ -38,6 +39,7 @@ def audit_canonical_record_stream(
         raise ValueError("max_issue_samples must be a non-negative integer.")
 
     profile = get_dataset_profile(dataset_id)
+    get_dataset_index(dataset_id, "real")
     if not isinstance(manifest, Mapping):
         raise TypeError("manifest must be a mapping.")
 
@@ -46,6 +48,9 @@ def audit_canonical_record_stream(
     id_fields = profile.get("document_id_fields") or (
         [profile["primary_key"]] if profile.get("primary_key") else []
     )
+
+    if not id_fields:
+        raise ValueError(f"Dataset '{dataset_id}' has no registered document identity.")
 
     issue_counts: Counter[str] = Counter()
     issue_samples: list[dict[str, str]] = []
@@ -135,6 +140,8 @@ def audit_canonical_record_stream(
                     record_issue(issue)
             else:
                 valid_records += 1
+                if _collect_normalized is not None:
+                    _collect_normalized(normalized)
 
     issue_total = sum(issue_counts.values())
     return {

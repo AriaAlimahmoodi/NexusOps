@@ -134,14 +134,14 @@ def ingest_real_records_atomically(
     if not isinstance(batch_size, int) or isinstance(batch_size, bool) or batch_size < 1:
         raise ValueError("batch_size must be a positive integer.")
 
-    from tools.retained_sources import validate_record
+    from tools.retained_sources import RETAINED_SOURCE_DATASETS, validate_record
 
-    if dataset_id in {"curriculum_catalog", "course_skill_evidence", "university_courses",
-                      "university_graduates", "course_graduate_records"}:
+    if dataset_id in RETAINED_SOURCE_DATASETS:
         def validated_stream(source):
             try:
                 for record in source:
-                    validate_record(record)
+                    if isinstance(record, Mapping):
+                        validate_record(record)
                     yield record
             finally:
                 close = getattr(source, "close", None)

@@ -1,6 +1,6 @@
 # NexusOps V1 — DI.5 validation, quality and provenance
 
-Status: IN PROGRESS — DI.5-A through C scoped owner regression passed; DI.5-D implementation pending project verification.
+Status: IN PROGRESS — DI.5-A through D scoped owner regression passed; DI.5-E acceptance pending.
 
 DI.4 live primary-provider evidence is recorded at 3adbfeba5de1527189561358ca21e3edfa92260a. The scope for DI.5 is existing registered contracts, with no new registry or operational mutation.
 
@@ -69,3 +69,21 @@ At `f2e1c2efc1bea0e762be4151eabee15add1ea639` the owner reported 117 passed in 2
 - This is the existing national curriculum intake scope only: generic CLI ingestion has historically supported other curricula and is not silently forced onto the national catalog. Wider relationship rules, catalog change atomicity and unseen schemas remain for DI.6/DI.7 or their designated owners. No operational data change or model call.
 
 Controlled local verification: all three reference test functions passed by direct execution with the actual Registry and dataset modules; five changed Python files compiled. The authenticated stale-reference ASGI test and full scoped regression require Pytest in the owner environment.
+
+
+## DI.5-D owner evidence
+
+At `3d062aae005684132b796f7a3b308a23927b3b08` the owner reported 121 passed in 26.08 seconds across the eight requested files, including the authenticated stale-reference check. This is scoped evidence; the owner did not report clean worktree status.
+
+## DI.5-E — shared deterministic real preflight and acceptance candidate
+
+- The existing sequence-based prepare helper now uses the streaming audit's manifest, normalization, identity and duplicate checks in one pass. It retains normalized rows only for its existing list-returning interface. Rejections expose at most 100 issue samples and the full counts; valid results remain compatible.
+- Preflight checks that the requested target supports real data and has a registered identity before consuming the stream. Synthetic-only destinations retain their specialized existing validators.
+- Shared normalization applies the existing retained-source exclusion policy in the same five registered dataset scopes as the atomic publisher, so UI review, sequence preparation and preflight reject excluded programs before release. Whitespace-trimmed excluded program identities are also rejected; no exclusion list changes. The publisher retains its defensive raw check.
+- Controlled tests exercise the synthetic-only destination, policy rejection agreement and bounded preparation diagnostics. No operational data or model call.
+
+### Acceptance scope and outstanding boundaries
+
+For the existing registered-contract workflow, DI.5 is an engineering acceptance candidate after the exact-revision ingestion regression. A collision-free future persisted identity migration, broader cross-dataset relational rules, provenance authenticity beyond declared metadata, process-wide resource quotas, and artifact digest/alias publication coordination are not established by these tests. Existing synthetic specialized publishers and national-catalog reference scope remain unchanged; arbitrary unseen contracts require DI.7. Full release and operational E2E acceptance remain at DI.9.
+
+Controlled verification in the development executor: all six changed Python files compiled, all 14 existing/new normalization test functions executed directly with the actual registry modules and mapping fixture, and five controlled preflight/prepare assertions passed. Pytest is unavailable here. The broader acceptance command should run from a temporary `git archive` extraction at the exact implementation SHA, preserving the owner's dirty worktree and test modifications.

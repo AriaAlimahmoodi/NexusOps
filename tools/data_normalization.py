@@ -14,6 +14,7 @@ from typing import Any
 
 from tools.data_governance import validate_record_provenance
 from tools.dataset_registry import get_dataset_profile
+from tools.retained_sources import RETAINED_SOURCE_DATASETS, validate_record
 
 
 def _issue(code: str, message: str, *, field: str | None = None,
@@ -248,6 +249,14 @@ def normalize_real_record(
             record_id=record_id,
         ))
 
+    if dataset_id in RETAINED_SOURCE_DATASETS:
+        try:
+            validate_record(normalized)
+        except ValueError as exc:
+            issues.append(_issue(
+                "INVALID_PROGRAM_ID" if not isinstance(normalized.get("program_id"), str) else "EXCLUDED_PROGRAM",
+                str(exc), field="program_id", record_id=record_id,
+            ))
     issues.extend(validate_record_provenance(normalized, record_id=record_id))
     normalized["data_classification"] = "real"
     return normalized, issues

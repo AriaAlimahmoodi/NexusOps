@@ -147,3 +147,36 @@ def test_di5_preflight_reports_nonadjacent_duplicate():
     assert report["decision"] == "rejected"
     assert report["total_records"] == 1002
     assert report["issue_counts_by_code"]["DUPLICATE_PRIMARY_KEY"] == 1
+
+
+def test_di5_preflight_rejects_synthetic_only_destination_before_read():
+    def records():
+        raise AssertionError("Ineligible source was consumed.")
+        yield {}
+    with pytest.raises(ValueError, match="does not support real"):
+        audit_canonical_record_stream("student_outcomes_synthetic_iran_ce", records(), valid_manifest())
+
+
+def test_di5_shared_preflight_and_prepare_reject_excluded_program():
+    from tools.data_ingestion import prepare_real_records
+    from tools.retained_sources import SHARIF_SOFTWARE
+
+    record = valid_record(program_id=" " + SHARIF_SOFTWARE + " ", course_id="c1",
+                          term_status="not_stated", skill_id="python", source_phrase="Python")
+    report = audit_canonical_record_stream("course_skill_evidence", [record], valid_manifest())
+    assert report["decision"] == "rejected"
+    assert report["issue_counts_by_code"]["EXCLUDED_PROGRAM"] == 1
+    with pytest.raises(ValueError) as exc:
+        prepare_real_records("course_skill_evidence", [record], valid_manifest())
+    assert any(issue["code"] == "EXCLUDED_PROGRAM" for issue in exc.value.issues)
+
+
+def test_di5_prepare_preserves_bounded_diagnostics():
+    from tools.data_ingestion import prepare_real_records
+
+    rows = [valid_record(f"LM-{i}", demand_score="bad") for i in range(125)]
+    with pytest.raises(ValueError) as exc:
+        prepare_real_records("labor_market", rows, valid_manifest())
+    assert exc.value.issue_counts_by_code["INVALID_FIELD_TYPE"] == 125
+    assert exc.value.issue_count >= 125
+    assert len(exc.value.issues) == 100 and exc.value.issues_truncated
