@@ -1,0 +1,95 @@
+{
+  "version": "1.0",
+  "mode": "controlled_in_process",
+  "k": 3,
+  "cases": [
+    {
+      "id": "curriculum-mixed",
+      "dataset": "national_curriculum_catalog",
+      "classification": "real",
+      "question": "درس معماري‌كامپيوتر در گرایش سخت‌افزار چه محتوایی درباره FPGA دارد؟",
+      "query": "معماري‌كامپيوتر FPGA",
+      "normalized_query": "معماری کامپیوتر FPGA",
+      "filters": [["study_level", "eq", "master"], ["specialization", "eq", "hardware"]],
+      "corpus": {
+        "c-noise": {"course_id": "C-X", "syllabus_text_fa": "اصول سیستم‌عامل"},
+        "c-lab": {"course_id": "C-1", "syllabus_text_fa": "آزمایشگاه معماری کامپیوتر از FPGA استفاده می‌کند.", "source_document": "fixture-catalog.pdf", "syllabus_source_pages": [7]},
+        "c-logic": {"course_id": "C-2", "syllabus_text_fa": "طراحی منطقی با FPGA تمرین می‌شود."},
+        "c-other": {"course_id": "C-3", "syllabus_text_fa": "مبحث پیاده‌سازی معماری با FPGA ارائه می‌شود."}
+      },
+      "ranking": ["c-noise", "c-lab", "c-logic"],
+      "relevant": ["c-lab", "c-logic", "c-other"],
+      "facts": {
+        "آزمایشگاه معماری کامپیوتر از FPGA استفاده می‌کند.": ["c-lab"],
+        "گرایش سخت‌افزار ده درس اجباری FPGA دارد.": []
+      },
+      "answers": [
+        {"answer": ["آزمایشگاه معماری کامپیوتر از FPGA استفاده می‌کند."], "claims": [["آزمایشگاه معماری کامپیوتر از FPGA استفاده می‌کند.", "c-lab"]], "expected": "supported"},
+        {"answer": ["آزمایشگاه معماری کامپیوتر از FPGA استفاده می‌کند."], "claims": [["آزمایشگاه معماری کامپیوتر از FPGA استفاده می‌کند.", "c-noise"]], "expected": "unsupported_claim"},
+        {"answer": ["آزمایشگاه معماری کامپیوتر از FPGA استفاده می‌کند.", "گرایش سخت‌افزار ده درس اجباری FPGA دارد."], "claims": [["آزمایشگاه معماری کامپیوتر از FPGA استفاده می‌کند.", "c-lab"]], "expected": "unsupported_answer"}
+      ]
+    },
+    {
+      "id": "rules-english",
+      "dataset": "national_curriculum_program_rules",
+      "classification": "real",
+      "question": "How many elective credits does program P-H require?",
+      "query": "elective credits",
+      "filters": [["program_id", "eq", "P-H"], ["degree_level", "eq", "master"]],
+      "corpus": {
+        "p-rule": {"program_id": "P-H", "credits_note": "Program P-H requires six elective credits.", "source_document": "fixture-rules.pdf", "requirements_source_pdf_pages": [4]},
+        "p-entry": {"program_id": "P-H", "course_selection_rule": "Students choose a laboratory section with advisor approval."},
+        "p-note": {"program_id": "P-H", "credits_note": "Program P-H permits eight elective credits as an upper limit."}
+      },
+      "ranking": ["p-rule", "p-entry", "p-note"],
+      "relevant": ["p-rule"],
+      "facts": {
+        "Program P-H requires six elective credits.": ["p-rule"],
+        "Program P-H requires eight elective credits.": []
+      },
+      "answers": [
+        {"answer": ["Program P-H requires six elective credits."], "claims": [["Program P-H requires six elective credits.", "p-rule"]], "expected": "supported"},
+        {"answer": ["Program P-H requires eight elective credits."], "claims": [["Program P-H requires eight elective credits.", "p-note"]], "expected": "unsupported_claim"}
+      ]
+    },
+    {
+      "id": "skill-persian",
+      "dataset": "course_skill_evidence",
+      "classification": "real",
+      "question": "آیا برای مهارت FPGA شاهد تأییدشدهٔ درس C-1 وجود دارد؟",
+      "query": "مهارت FPGA",
+      "filters": [["course_id", "eq", "C-1"], ["skill_id", "eq", "fpga"]],
+      "corpus": {
+        "s-candidate": {"course_id": "C-1", "skill_id": "fpga", "review_status": "candidate", "source_phrase": "تمرین FPGA"},
+        "s-approved": {"course_id": "C-1", "skill_id": "fpga", "review_status": "approved", "source_phrase": "تمرین پیاده‌سازی FPGA در درس C-1 ثبت شده است.", "source_document": "fixture-skill.pdf", "pdf_page_start": 3},
+        "s-rejected": {"course_id": "C-1", "skill_id": "fpga", "review_status": "rejected", "source_phrase": "همهٔ تمرین‌ها با FPGA انجام می‌شوند."}
+      },
+      "ranking": ["s-candidate", "s-approved", "s-rejected"],
+      "relevant": ["s-approved"],
+      "facts": {"تمرین پیاده‌سازی FPGA در درس C-1 ثبت شده است.": ["s-approved"]},
+      "answers": [
+        {"answer": ["تمرین پیاده‌سازی FPGA در درس C-1 ثبت شده است."], "claims": [["تمرین پیاده‌سازی FPGA در درس C-1 ثبت شده است.", "s-approved"]], "expected": "supported"},
+        {"answer": ["تمرین پیاده‌سازی FPGA در درس C-1 ثبت شده است."], "claims": [["تمرین پیاده‌سازی FPGA در درس C-1 ثبت شده است.", "s-candidate"]], "expected": "invalid_citation"}
+      ]
+    },
+    {
+      "id": "synthetic-market",
+      "dataset": "job_postings_synthetic_iran_ce",
+      "classification": "synthetic",
+      "question": "در آگهی‌های مصنوعی سخت‌افزار در بازهٔ مشخص کدام عنوان برای FPGA ثبت شده؟",
+      "filters": [["skills", "in", ["fpga"]], ["job_field", "eq", "hardware"], ["published_at", "gte", "2024-01-01"]],
+      "corpus": {
+        "j-hardware": {"posting_id": "J-1", "posting_title": "FPGA Engineer", "job_field": "hardware", "skills": ["fpga"], "published_at": "2024-02-01"},
+        "j-verification": {"posting_id": "J-2", "posting_title": "FPGA Verification Engineer", "job_field": "hardware", "skills": ["fpga"], "published_at": "2024-03-01"},
+        "j-admin": {"posting_id": "J-3", "posting_title": "Hardware Office Administrator", "job_field": "hardware", "skills": ["fpga"], "published_at": "2024-04-01"}
+      },
+      "ranking": ["j-hardware", "j-verification", "j-admin"],
+      "relevant": ["j-hardware", "j-verification"],
+      "facts": {"The synthetic scenario includes an FPGA Engineer posting.": ["j-hardware"]},
+      "answers": [
+        {"answer": ["The synthetic scenario includes an FPGA Engineer posting."], "claims": [["The synthetic scenario includes an FPGA Engineer posting.", "j-hardware"]], "expected": "supported"},
+        {"answer": ["The synthetic scenario includes an FPGA Engineer posting."], "claims": [["The synthetic scenario includes an FPGA Engineer posting.", "j-hardware"]], "classification": "real", "expected": "invalid_citation"}
+      ]
+    }
+  ]
+}
