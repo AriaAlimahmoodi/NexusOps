@@ -600,7 +600,7 @@ def review_artifact_digest(review: Mapping[str, Any]) -> str:
     return digest.hexdigest()
 
 
-def publish_review(client: Any, review: Mapping[str, Any]) -> dict[str, Any]:
+def publish_review(client: Any, review: Mapping[str, Any], *, on_candidate_ready=None) -> dict[str, Any]:
     """Publish an approved review and verify its records and alias before receipt."""
     if review.get("status") != "ready_for_review" or not review.get("records"):
         raise ValueError("Only a validated review can be published.")
@@ -623,7 +623,13 @@ def publish_review(client: Any, review: Mapping[str, Any]) -> dict[str, Any]:
         "collection_method": str(source.get("collection_method") or "user_upload"),
         "limitations": str(source.get("limitations") or "Source supplied through the Persian UI."),
     }
-    result = ingest_real_records(client, dataset_id, review["records"], manifest)
+    if on_candidate_ready is None:
+        result = ingest_real_records(client, dataset_id, review["records"], manifest)
+    else:
+        result = ingest_real_records(
+            client, dataset_id, review["records"], manifest,
+            on_candidate_ready=on_candidate_ready,
+        )
     alias = get_dataset_index(dataset_id, "real")
     targets = _body(client.indices.get_alias(name=alias))
     if len(targets) != 1:

@@ -315,7 +315,7 @@ def test_intake_and_duplicate_approval_are_idempotently_rejected(monkeypatch):
         def __enter__(self): return self.Fake()
         def __exit__(self, *_): return False
 
-    monkeypatch.setattr(gateway, "publish_review", lambda client, review: {
+    monkeypatch.setattr(gateway, "publish_review", lambda client, review, **kwargs: {
         "status": "published", "source_file": review["source"]["name"],
         "dataset_type": review["dataset_type"], "alias": review["destination_alias"],
         "backing_index": "course_skill_evidence_real__v_test",
@@ -877,7 +877,7 @@ def test_di5_gateway_rechecks_references_before_publication(monkeypatch):
         def __enter__(self): return self.Fake()
         def __exit__(self, *_): return False
 
-    monkeypatch.setattr(gateway, "publish_review", lambda *args: published.append(args))
+    monkeypatch.setattr(gateway, "publish_review", lambda *args, **kwargs: published.append(args))
     client = authenticated_client(ui.create_app(client_factory=ClientContext))
     payload = b"program_id,course_id,term_status,skill_id,source_phrase\np1,c1,not_stated,python,Python\n"
     intake = client.post("/api/gateway/intake?kind=csv&filename=fixture.csv", content=payload,

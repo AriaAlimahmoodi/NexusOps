@@ -84,6 +84,10 @@ class GatewaySemanticMappingRequest(BaseModel):
 class GatewayApproval(BaseModel):
     review_id: str = Field(max_length=32)
     artifact_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
+class GatewayRecoveryRequest(BaseModel):
+    artifact_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
     approved: Literal[True]
 
 
@@ -778,12 +782,48 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                         reference_report = data_gateway.reference_report(client, review)
                         if reference_report["error_count"]:
                             raise HTTPException(409, "کلیدهای مرجع تغییر کرده‌اند؛ بازبینی دوباره لازم است.")
-                    receipt = data_gateway.publish_review(client, review)
+                    def persist_candidate(intent):
+                        publication_ledger.record_candidate(owner, current_digest, {
+                            **intent, "dataset_id": dataset_id,
+                        })
+                    receipt = data_gateway.publish_review(
+                        client, review, on_candidate_ready=persist_candidate
+                    )
             receipt["artifact_digest"] = current_digest
             publication_ledger.complete(owner, current_digest, receipt)
             return receipt
         except (ApiError, TransportError, RuntimeError, OSError, ValueError) as exc:
             raise HTTPException(502, f"انتشار تأیید نشد: {str(exc)[:240]}") from None
+
+    @app.post("/api/gateway/recover")
+    def gateway_recover(request: GatewayRecoveryRequest, http_request: Request):
+        owner = intake_owner(http_request)
+        intent = publication_ledger.pending(owner, request.artifact_digest)
+        if intent is None or intent["state"] != "publishing":
+            raise HTTPException(404, "Pending publication intent was not found.")
+        if not intent["alias"] or not intent["candidate_index"] or intent["expected_count"] is None:
+            raise HTTPException(409, "Publication stopped before a recoverable candidate was recorded.")
+        try:
+            with client_factory() as client:
+                targets = client.indices.get_alias(name=intent["alias"])
+                targets = getattr(targets, "body", targets)
+                if len(targets) != 1 or next(iter(targets)) != intent["candidate_index"]:
+                    raise HTTPException(409, "Alias does not point to the recorded candidate; manual reconciliation is required.")
+                backing = next(iter(targets))
+                count = client.count(index=backing)
+                count = getattr(count, "body", count)
+                if int(count.get("count", -1)) != intent["expected_count"]:
+                    raise HTTPException(409, "Candidate count differs from the recorded publication intent.")
+        except (ApiError, TransportError, OSError, ValueError) as exc:
+            raise HTTPException(502, f"Recovery verification failed: {str(exc)[:200]}") from None
+        receipt = {
+            "status": "published", "dataset_type": intent["dataset_id"],
+            "alias": intent["alias"], "backing_index": backing,
+            "verified_record_count": intent["incoming_count"],
+            "artifact_digest": request.artifact_digest, "recovered": True,
+        }
+        publication_ledger.complete(owner, request.artifact_digest, receipt)
+        return receipt
 
     @app.post("/api/review")
     def review_mapping(request: MappingReview, http_request: Request):

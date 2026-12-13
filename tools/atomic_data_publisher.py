@@ -121,6 +121,7 @@ def ingest_real_records_atomically(
     manifest: Mapping[str, Any],
     *,
     batch_size: int = 500,
+    on_candidate_ready=None,
 ) -> dict[str, Any]:
     """Validate, stage, and atomically publish a real-data snapshot.
 
@@ -134,6 +135,8 @@ def ingest_real_records_atomically(
     """
     if not isinstance(batch_size, int) or isinstance(batch_size, bool) or batch_size < 1:
         raise ValueError("batch_size must be a positive integer.")
+    if on_candidate_ready is not None and not callable(on_candidate_ready):
+        raise TypeError("on_candidate_ready must be callable.")
 
     from tools.retained_sources import RETAINED_SOURCE_DATASETS, validate_record
 
@@ -346,6 +349,13 @@ def ingest_real_records_atomically(
                     f"Alias '{target_alias}' changed during ingestion; "
                     "candidate snapshot was not published."
                 )
+
+            if on_candidate_ready is not None:
+                on_candidate_ready({
+                    "dataset_id": dataset_id, "alias": target_alias,
+                    "previous_index": previous_index, "candidate_index": staging_index,
+                    "expected_count": staged_count, "incoming_count": processed,
+                })
 
             alias_actions = []
             if previous_index:
