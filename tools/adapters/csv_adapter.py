@@ -10,11 +10,13 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
-from tools.adapters.base import SourceSpec
+from tools.adapters.base import MAX_RECORD_BYTES, SourceSpec
 
 
 _EXTRA_COLUMNS_KEY = "__nexusops_extra_columns__"
 _DEFAULT_DELIMITERS = (",", ";", "\t", "|")
+MAX_CSV_COLUMNS = 16_384  # Excel/CSV interoperability bound; raw file size is also capped.
+MAX_CSV_FIELD_BYTES = MAX_RECORD_BYTES
 
 
 class CSVSourceError(ValueError):
@@ -63,6 +65,10 @@ def iter_csv_records(
     detected_delimiter = _detect_delimiter(source_path, encoding, delimiter)
 
     with source_path.open("r", encoding=encoding, newline="") as stream:
+        # csv's parser otherwise accepts a single field far larger than the
+        # shared record budget before yielding a row. This is a process-wide
+        # stdlib setting, so set the same fixed ceiling at every entry point.
+        csv.field_size_limit(MAX_CSV_FIELD_BYTES)
         reader = csv.DictReader(
             stream,
             delimiter=detected_delimiter,
@@ -70,9 +76,14 @@ def iter_csv_records(
             restval=None,
             strict=True,
         )
-        headers = reader.fieldnames
+        try:
+            headers = reader.fieldnames
+        except csv.Error as exc:
+            raise CSVSourceError(f"Malformed CSV header: {exc}") from exc
         if not headers:
             raise CSVSourceError("CSV source is empty or has no header row.")
+        if len(headers) > MAX_CSV_COLUMNS:
+            raise CSVSourceError(f"CSV contains more than {MAX_CSV_COLUMNS} columns.")
         if any(not isinstance(name, str) or not name.strip() for name in headers):
             raise CSVSourceError("CSV contains an empty column name.")
         if len(set(headers)) != len(headers):

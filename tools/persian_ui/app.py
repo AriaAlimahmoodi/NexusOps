@@ -468,12 +468,16 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                 options["records_path"] = request.records_path
             rows = data_gateway.RecordSpool()
             for row in create_default_adapter_registry().iter_records(
-                "api", SourceSpec(request.url, options=options)
+                "api", SourceSpec(request.url, options=options,
+                                  source_kind="api", source_name=host,
+                                  allowed_hosts=tuple(api_hosts.list()))
             ):
                 rows.append(dict(row))
             if not len(rows):
                 raise ValueError("API response contains no publishable records.")
-            source = {"kind": "api", "name": host, "url": request.url, **receipt}
+            source = {"kind": "api", "name": host,
+                      "url": SourceSpec(request.url, source_kind="api").receipt.source_location,
+                      **receipt}
             columns = sorted(rows.columns)
             inference = data_gateway.infer_dataset_type(columns, rows)
             dataset_id = inference.get("dataset_type")

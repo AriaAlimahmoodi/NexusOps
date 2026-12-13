@@ -4,6 +4,12 @@
 
 **Audit date:** 2026-12-13 (client date, Asia/Tehran)
 
+## DI.2 baseline follow-up (2026-12-13)
+
+The DI.2 start-of-work check found local `nexusops-v1` at `94798d4eef78a5981cbf9e36d43d7fba158dc21c`; GitHub's branch API reported the same tip. The user-specified DI.1 reference `ebf8d8d7967e925347d9fbfed6fbcebd85fab4c8` is in the current branch history. GitHub Actions returned no `push` workflow run for that exact commit. The repository's existing Python test workflow supports manual dispatch, but the available GitHub connection has no workflow-dispatch action, and `nexusops-v1` is absent from its push branch filter. The shared worktree could not be made pristine under the no-checkout/no-worktree restriction. The clean committed-tree baseline is still unavailable; DI.1 remains PARTIAL. No checkout, reset, stash, rebase, or test workflow was introduced to manufacture the baseline.
+
+The recorded 18-file DI.1 regression command was also run during DI.2 on the shared checkout after implementation changes: **200 passed, 0 failed, 0 skipped**. This verifies current regression compatibility but does not replace the required exact committed-tree baseline.
+
 **Repository:** `AriaAlimahmoodi/NexusOps`
 
 **Branch:** `nexusops-v1`

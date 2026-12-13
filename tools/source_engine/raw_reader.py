@@ -7,6 +7,8 @@ from collections.abc import Iterator, Mapping
 from pathlib import Path
 from typing import Any
 
+from tools.adapters.json_adapter import _unique_object
+
 
 class RawSourceIntegrityError(ValueError):
     """Raw acquisition evidence is incomplete, unsafe, or altered."""
@@ -15,7 +17,7 @@ class RawSourceIntegrityError(ValueError):
 def _read_json(path: Path) -> Any:
     try:
         with path.open("r", encoding="utf-8") as stream:
-            return json.load(stream)
+            return json.load(stream, object_pairs_hook=_unique_object)
     except (OSError, json.JSONDecodeError) as exc:
         raise RawSourceIntegrityError(
             f"Cannot read {path.name} ({type(exc).__name__})."
@@ -147,7 +149,11 @@ def iter_raw_api_records(
             raise RawSourceIntegrityError(f"Missing SHA-256 for {name}.")
         page_path = _contained_file(pages, pages / name)
         if verify_hashes:
-            actual = hashlib.sha256(page_path.read_bytes()).hexdigest()
+            digest = hashlib.sha256()
+            with page_path.open("rb") as stream:
+                for block in iter(lambda: stream.read(1024 * 1024), b""):
+                    digest.update(block)
+            actual = digest.hexdigest()
             if actual != expected:
                 raise RawSourceIntegrityError(f"SHA-256 mismatch for {name}.")
         document = _read_json(page_path)

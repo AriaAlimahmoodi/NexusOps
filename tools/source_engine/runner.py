@@ -6,11 +6,22 @@ from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError,URLError
 from urllib.parse import urlencode,urljoin,urlsplit,urlunsplit,parse_qsl
-from urllib.request import HTTPRedirectHandler,Request,build_opener
-from tools.source_engine.checkpoint import read_checkpoint,write_json_atomic
+from urllib.request import Request
+from tools.source_engine.checkpoint import read_checkpoint,write_bytes_atomic,write_json_atomic
+from tools.source_engine.safe_http import DestinationPolicy, DestinationPolicyError, _SameOriginRedirectHandler as _RedirectHandler, safe_urlopen
+from tools.adapters.base import MAX_SOURCE_BYTES
+from tools.adapters.json_adapter import _unique_object
 
 class APIAcquisitionError(RuntimeError):
     """A configured API could not be acquired safely."""
+
+class _SameOriginRedirectHandler(_RedirectHandler):
+    """Compatibility name that translates policy failures to the engine API."""
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        try:
+            return super().redirect_request(req, fp, code, msg, headers, newurl)
+        except DestinationPolicyError:
+            raise APIAcquisitionError("API cross-origin redirects are blocked by source policy.") from None
 
 def _now(): return datetime.now(timezone.utc).isoformat()
 
@@ -39,7 +50,8 @@ def _origin(url):
         if scheme not in {"http","https"} or not host or parsed.username is not None or parsed.password is not None:
             return None
         normalized_host=host.lower() if ":" in host else host.encode("idna").decode("ascii").lower()
-        port=parsed.port or (443 if scheme=="https" else 80)
+        explicit_port=parsed.port
+        port=explicit_port if explicit_port is not None else (443 if scheme=="https" else 80)
         return scheme,normalized_host,port
     except (UnicodeError,ValueError):
         return None
@@ -48,17 +60,20 @@ def _same_origin(a,b):
     origin_a,origin_b=_origin(a),_origin(b)
     return origin_a is not None and origin_a==origin_b
 
-class _SameOriginRedirectHandler(HTTPRedirectHandler):
-    """Allow redirects only when scheme, host and effective port stay unchanged."""
-    def redirect_request(self,req,fp,code,msg,headers,newurl):
-        if not _same_origin(req.full_url,newurl):
-            raise APIAcquisitionError("API redirect must remain on the original HTTP(S) origin; cross-origin redirects and HTTPS downgrades are blocked.")
-        return super().redirect_request(req,fp,code,msg,headers,newurl)
-
 def _open_url(request,timeout):
-    # A custom opener replaces urllib's default redirect handler without
-    # mutating process-global opener state.
-    return build_opener(_SameOriginRedirectHandler()).open(request,timeout=timeout)
+    # Source definitions are operator-controlled. The safe transport pins the
+    # validated DNS answer and preserves TLS verification; redirects stay on
+    # the configured origin and are resolved and checked again.
+    try:
+        return safe_urlopen(
+            request,
+            timeout=timeout,
+            policy=DestinationPolicy(trust="operator_configured"),
+        )
+    except DestinationPolicyError as exc:
+        if "redirect" in str(exc).lower():
+            raise APIAcquisitionError("API cross-origin redirects are blocked by source policy.") from None
+        raise APIAcquisitionError("API destination was blocked by source policy.") from None
 
 def _add_params(url,params):
     p=urlsplit(url); query=parse_qsl(p.query,keep_blank_values=True)
@@ -67,7 +82,7 @@ def _add_params(url,params):
         if value is not None: query.append((key,str(value)))
     return urlunsplit((p.scheme,p.netloc,p.path,urlencode(query),p.fragment))
 
-def _request(config,url):
+def _request(config,url,*,max_bytes=MAX_SOURCE_BYTES,response_evidence=None):
     q=config["request"]; rel=config.get("reliability",{}); method=q.get("method","GET")
     headers={"Accept":"application/json","User-Agent":"NexusOps-API-Engine/1.0"}; headers.update(q.get("headers",{}))
     data=json.dumps(q["body"]).encode("utf-8") if method=="POST" else None
@@ -78,8 +93,17 @@ def _request(config,url):
         req=Request(url,data=data,headers=headers,method=method)
         try:
             with _open_url(req,timeout=float(q.get("timeout",30))) as response:
-                try: return json.load(response)
-                except json.JSONDecodeError: raise APIAcquisitionError("API response is not valid JSON.") from None
+                payload=response.read(max_bytes+1)
+                if len(payload)>max_bytes:
+                    raise APIAcquisitionError(f"API acquisition exceeds the shared {MAX_SOURCE_BYTES}-byte source limit.")
+                try:
+                    document=json.loads(payload,object_pairs_hook=_unique_object)
+                except (json.JSONDecodeError,UnicodeDecodeError,RecursionError):
+                    raise APIAcquisitionError("API response is not valid bounded JSON.") from None
+                if response_evidence is not None:
+                    response_evidence["payload"] = payload
+                    response_evidence["sha256"] = hashlib.sha256(payload).hexdigest()
+                return document
         except HTTPError as exc:
             status=exc.code; retry_after=exc.headers.get("Retry-After") if exc.headers else None
             if exc.fp is not None: exc.close()
@@ -95,7 +119,7 @@ def _request(config,url):
 def _initial(config):
     p=config["pagination"]
     fingerprint=hashlib.sha256(json.dumps(config,sort_keys=True,separators=(",",":")).encode("utf-8")).hexdigest()
-    return {"source_id":config["id"],"config_fingerprint":fingerprint,"strategy":p["strategy"],"pages_completed":0,"records_saved":0,
+    return {"source_id":config["id"],"config_fingerprint":fingerprint,"strategy":p["strategy"],"pages_completed":0,"records_saved":0,"bytes_saved":0,
             "offset":p.get("initial_offset",0),"page":p.get("start_page",1),"cursor":p.get("initial_cursor"),
             "next_url":None,"seen_cursors":[],"status":"running"}
 
@@ -107,6 +131,15 @@ def _page_hashes(directory):
             for chunk in iter(lambda:stream.read(1024*1024),b""): digest.update(chunk)
         result[path.name]=digest.hexdigest()
     return result
+
+def _content_sha256(directory,page_count):
+    digest=hashlib.sha256()
+    pages=directory/"pages"
+    for index in range(page_count):
+        path=pages/f"page_{index:08d}.json"
+        with path.open("rb") as stream:
+            for block in iter(lambda:stream.read(1024*1024),b""): digest.update(block)
+    return digest.hexdigest()
 
 def acquire_api_source(config: dict[str,Any], *, output_root="data/raw/api_sources", resume=True, max_pages=None):
     """Save original API response pages; no mapping, normalization or Elasticsearch writes."""
@@ -121,6 +154,11 @@ def acquire_api_source(config: dict[str,Any], *, output_root="data/raw/api_sourc
     if state is None and any(pages.glob("page_*.json")):
         raise APIAcquisitionError("Raw pages exist without a usable checkpoint; use the matching checkpoint or a new source id/output directory.")
     if state is None: state=_initial(config)
+    elif "bytes_saved" not in state:
+        state["bytes_saved"] = sum(path.stat().st_size for path in pages.glob("page_*.json"))
+    state.setdefault("page_response_sha256",_page_hashes(directory))
+    if type(state.get("bytes_saved")) is not int or state["bytes_saved"] < 0 or state["bytes_saved"] > MAX_SOURCE_BYTES:
+        raise APIAcquisitionError("Checkpoint has an invalid source-byte total.")
     p=config["pagination"]; response=config["response"]; strategy=p["strategy"]
     fingerprint=hashlib.sha256(json.dumps(config,sort_keys=True,separators=(",",":")).encode("utf-8")).hexdigest()
     if state.get("config_fingerprint")!=fingerprint: raise APIAcquisitionError("Source configuration differs from the saved checkpoint; use a new source id or archive the old checkpoint.")
@@ -143,7 +181,19 @@ def acquire_api_source(config: dict[str,Any], *, output_root="data/raw/api_sourc
             elif strategy=="next_url" and state["next_url"]:
                 url=state["next_url"]; params={}
             request_url=_add_params(url,params)
-            document=_request(config,request_url); records=_extract(document,response)
+            remaining_bytes=MAX_SOURCE_BYTES-state["bytes_saved"]
+            if remaining_bytes <= 0:
+                raise APIAcquisitionError(f"API acquisition reached the shared {MAX_SOURCE_BYTES}-byte source limit.")
+            response_evidence={}
+            document=_request(config,request_url,max_bytes=remaining_bytes,response_evidence=response_evidence)
+            # Keep compatibility with integrations that replace _request in
+            # tests or downstream code while retaining exact bytes in production.
+            page_payload=response_evidence.get("payload")
+            if page_payload is None:
+                page_payload=json.dumps(document,separators=(",",":"),ensure_ascii=False).encode("utf-8")
+            page_sha256=response_evidence.get("sha256") or hashlib.sha256(page_payload).hexdigest()
+            page_bytes=len(page_payload)
+            records=_extract(document,response)
             if strategy=="none": complete=True
             elif strategy=="page":
                 complete=len(records)<p["page_size"]; state["page"]+=1
@@ -173,7 +223,11 @@ def acquire_api_source(config: dict[str,Any], *, output_root="data/raw/api_sourc
                     if not _same_origin(config["request"]["url"],resolved): raise APIAcquisitionError("Pagination next URL must remain on the original API origin.")
                     state["next_url"]=resolved
             page_file=pages/f"page_{state['pages_completed']:08d}.json"
-            if storage.get("preserve_raw_pages",True): write_json_atomic(page_file,document)
+            if storage.get("preserve_raw_pages",True): write_bytes_atomic(page_file,page_payload)
+            state["bytes_saved"] += page_bytes
+            # The digest covers the exact response bytes, including formatting.
+            page_digests=state.setdefault("page_response_sha256",{})
+            page_digests[page_file.name]=page_sha256
             state["pages_completed"]+=1; state["records_saved"]+=len(records)
             state["status"]="completed" if complete else "running"
             if storage.get("checkpoint",True): write_json_atomic(checkpoint,state)
@@ -197,9 +251,10 @@ def acquire_api_source(config: dict[str,Any], *, output_root="data/raw/api_sourc
         raise APIAcquisitionError(f"API acquisition failed ({type(exc).__name__}).") from None
     result={"source_id":sid,"source_name":config.get("name",sid),"status":"completed" if complete else "partial",
             "started_at":started,"finished_at":_now(),"pages_completed_this_run":state["pages_completed"]-initial_pages,
-            "pages_completed_total":state["pages_completed"],"records_saved_total":state["records_saved"],
+            "pages_completed_total":state["pages_completed"],"records_saved_total":state["records_saved"],"bytes_saved_total":state["bytes_saved"],
             "pagination_strategy":strategy,"raw_directory":str(directory),
-            "page_sha256":_page_hashes(directory) if storage.get("preserve_raw_pages",True) else {},
+            "page_sha256":state.get("page_response_sha256",_page_hashes(directory)) if storage.get("preserve_raw_pages",True) else {},
+            "content_sha256":_content_sha256(directory,state["pages_completed"]) if storage.get("preserve_raw_pages",True) and state["pages_completed"] else None,
             "resume_available":bool(storage.get("checkpoint",True)),"raw_pages_preserved":bool(storage.get("preserve_raw_pages",True))}
     if storage.get("manifest",True): write_json_atomic(manifest_path,result)
     return result

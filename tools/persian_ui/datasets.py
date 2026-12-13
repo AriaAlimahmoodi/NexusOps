@@ -8,11 +8,13 @@ import re
 from collections import Counter
 from urllib.parse import urlsplit
 
-import httpx
 from elasticsearch import BadRequestError
+from urllib.error import HTTPError, URLError
+from urllib.request import Request
 
 from tools.computational_engine.skill_ids import canonical
 from tools.adapters.base import MAX_SOURCE_BYTES
+from tools.source_engine.safe_http import DestinationPolicy, safe_urlopen
 
 INDEX = "nexusops_real_dynamic_datasets_v1"
 MAX_BYTES = MAX_SOURCE_BYTES
@@ -44,17 +46,29 @@ def validate_api_url(url, allowed_hosts=None):
 
 def fetch_api(url, allowed_hosts=None):
     host = validate_api_url(url, allowed_hosts=allowed_hosts)
+    configured_hosts = allowed_hosts
+    if configured_hosts is None:
+        configured_hosts = tuple(
+            item.strip() for item in os.getenv("NEXUSOPS_INGEST_API_HOSTS", "").split(",")
+            if item.strip()
+        )
     try:
-        with httpx.Client(timeout=12, follow_redirects=False, trust_env=False) as client:
-            with client.stream("GET", url, headers={"Accept": "application/json"}) as response:
-                response.raise_for_status()
-                data = bytearray()
-                for block in response.iter_bytes(chunk_size=64 * 1024):
-                    data.extend(block)
-                    if len(data) > MAX_BYTES:
-                        raise ValueError("پاسخ API از سقف مشترک ۵۰۰ مگابایت بیشتر است.")
-    except httpx.HTTPError as exc:
-        detail = f"HTTP {exc.response.status_code}" if isinstance(exc, httpx.HTTPStatusError) else type(exc).__name__
+        request = Request(url, headers={"Accept": "application/json"}, method="GET")
+        policy = DestinationPolicy(trust="untrusted", allowed_hosts=configured_hosts or ())
+        with safe_urlopen(request, timeout=12, policy=policy) as response:
+            data = bytearray()
+            while block := response.read(64 * 1024):
+                data.extend(block)
+                if len(data) > MAX_BYTES:
+                    raise ValueError("پاسخ API از سقف مشترک ۵۰۰ مگابایت بیشتر است.")
+    except HTTPError as exc:
+        detail = f"HTTP {exc.code}"
+        exc.close()
+        raise ValueError(f"دریافت API ناموفق بود ({detail}).") from None
+    except (URLError, OSError, TimeoutError, ValueError) as exc:
+        if isinstance(exc, ValueError) and "سقف مشترک" in str(exc):
+            raise
+        detail = type(exc).__name__
         raise ValueError(f"دریافت API ناموفق بود ({detail}).") from None
     return bytes(data), host
 

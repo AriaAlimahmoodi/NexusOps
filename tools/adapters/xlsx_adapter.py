@@ -4,10 +4,46 @@ from __future__ import annotations
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
+from zipfile import BadZipFile, ZipFile
 
 from openpyxl import load_workbook
 
-from tools.adapters.base import SourceSpec
+from tools.adapters.base import MAX_SOURCE_BYTES, SourceSpec
+
+
+MAX_XLSX_EXPANDED_BYTES = 2 * MAX_SOURCE_BYTES
+MAX_XLSX_ARCHIVE_MEMBERS = 10_000
+MAX_XLSX_MEMBER_RATIO = 1_000
+MAX_XLSX_ROWS = 1_048_576
+MAX_XLSX_COLUMNS = 16_384
+
+
+def _validate_workbook_archive(source_path: Path) -> None:
+    try:
+        with ZipFile(source_path) as archive:
+            members = archive.infolist()
+            if len(members) > MAX_XLSX_ARCHIVE_MEMBERS:
+                raise XLSXSourceError(
+                    f"XLSX archive exceeds the {MAX_XLSX_ARCHIVE_MEMBERS}-member limit."
+                )
+            expanded = 0
+            names = set()
+            for member in members:
+                expanded += member.file_size
+                names.add(member.filename)
+                compressed = max(member.compress_size, 1)
+                if member.file_size > compressed * MAX_XLSX_MEMBER_RATIO:
+                    raise XLSXSourceError(
+                        "XLSX archive member exceeds the supported compression ratio."
+                    )
+            if expanded > MAX_XLSX_EXPANDED_BYTES:
+                raise XLSXSourceError(
+                    f"XLSX expanded content exceeds the {MAX_XLSX_EXPANDED_BYTES}-byte limit."
+                )
+            if not {"[Content_Types].xml", "xl/workbook.xml"} <= names:
+                raise XLSXSourceError("ZIP input is not a valid XLSX workbook.")
+    except BadZipFile:
+        raise XLSXSourceError("XLSX archive is corrupted or truncated.") from None
 
 
 class XLSXSourceError(ValueError):
@@ -31,6 +67,7 @@ def iter_xlsx_records(
     source_path = Path(path)
     if not source_path.is_file():
         raise FileNotFoundError(f"XLSX source does not exist: {source_path}")
+    _validate_workbook_archive(source_path)
     if sheet_name is not None and (
         not isinstance(sheet_name, str) or not sheet_name.strip()
     ):
@@ -85,6 +122,8 @@ def iter_xlsx_records(
             raise XLSXSourceError(
                 "XLSX header row contains an empty or non-text column name."
             )
+        if len(headers) > MAX_XLSX_COLUMNS:
+            raise XLSXSourceError(f"XLSX sheet exceeds the {MAX_XLSX_COLUMNS}-column format limit.")
         if len(set(headers)) != len(headers):
             duplicates = sorted(
                 {header for header in headers if headers.count(header) > 1}
@@ -104,6 +143,8 @@ def iter_xlsx_records(
             ),
             start=header_row + 1,
         ):
+            if row_number > MAX_XLSX_ROWS:
+                raise XLSXSourceError(f"XLSX sheet exceeds the {MAX_XLSX_ROWS}-row format limit.")
             if all(value is None for value in values):
                 continue
             if any(value is not None for value in values[len(headers):]):
@@ -124,9 +165,7 @@ class XLSXSourceAdapter:
     """XLSX implementation of the universal source adapter contract."""
 
     format_name = "xlsx"
-    _SUPPORTED_OPTIONS = frozenset({
-        "sheet_name", "sheet_index", "header_row", "data_only"
-    })
+    _SUPPORTED_OPTIONS = frozenset({"sheet_name", "sheet_index", "header_row", "data_only"})
 
     def iter_records(self, source: SourceSpec) -> Iterator[dict[str, Any]]:
         if not isinstance(source, SourceSpec):

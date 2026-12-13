@@ -15,7 +15,7 @@ class FakeResponse(BytesIO):
 def install_response(monkeypatch, payload):
     calls = []
 
-    def fake_urlopen(request, timeout):
+    def fake_urlopen(request, timeout, **kwargs):
         calls.append((request, timeout))
         return FakeResponse(payload)
 
@@ -154,7 +154,7 @@ def test_api_adapter_validates_options_before_request(monkeypatch, options, mess
 def test_api_adapter_converts_http_errors_without_exposing_url(monkeypatch):
     secret_url = "https://example.test/jobs?token=do-not-leak"
 
-    def failed_request(request, timeout):
+    def failed_request(request, timeout, **kwargs):
         raise HTTPError(request.full_url, 401, "Unauthorized", {}, None)
 
     monkeypatch.setattr(api_module, "urlopen", failed_request)
@@ -166,7 +166,7 @@ def test_api_adapter_converts_http_errors_without_exposing_url(monkeypatch):
 
 
 def test_api_adapter_sanitizes_transport_errors(monkeypatch):
-    def failed_request(request, timeout):
+    def failed_request(request, timeout, **kwargs):
         raise URLError("failed for https://example.test/?token=secret")
 
     monkeypatch.setattr(api_module, "urlopen", failed_request)
@@ -206,7 +206,7 @@ def test_api_adapter_rejects_array_trailing_content(monkeypatch):
 
 def test_api_adapter_closes_response_when_iteration_finishes(monkeypatch):
     response = FakeResponse(b'{"id":1}\n')
-    monkeypatch.setattr(api_module, "urlopen", lambda request, timeout: response)
+    monkeypatch.setattr(api_module, "urlopen", lambda request, timeout, **kwargs: response)
 
     assert list(
         APISourceAdapter().iter_records(SourceSpec("https://example.test/jobs"))
@@ -251,7 +251,7 @@ def test_api_adapter_extracts_records_from_json_envelope(monkeypatch):
 def test_api_adapter_supports_page_number_pagination(monkeypatch):
     calls = []
 
-    def fake_urlopen(request, timeout):
+    def fake_urlopen(request, timeout, **kwargs):
         calls.append(request)
         if "page=4" in request.full_url:
             return FakeResponse(b'{"items":[{"id":3}]}')
@@ -284,7 +284,7 @@ def test_api_adapter_supports_page_number_pagination(monkeypatch):
 def test_api_adapter_supports_next_url_pagination(monkeypatch):
     calls = []
 
-    def fake_urlopen(request, timeout):
+    def fake_urlopen(request, timeout, **kwargs):
         calls.append(request.full_url)
         if len(calls) == 1:
             return FakeResponse(
@@ -343,7 +343,7 @@ def test_api_adapter_retries_transient_http_status(monkeypatch):
     calls = []
     sleeps = []
 
-    def fake_urlopen(request, timeout):
+    def fake_urlopen(request, timeout, **kwargs):
         calls.append(request)
         if len(calls) == 1:
             raise HTTPError(request.full_url, 503, "Unavailable", {}, None)
@@ -367,7 +367,7 @@ def test_api_adapter_retries_transient_http_status(monkeypatch):
 def test_api_adapter_does_not_retry_post_unless_explicitly_enabled(monkeypatch):
     calls = []
 
-    def failed_post(request, timeout):
+    def failed_post(request, timeout, **kwargs):
         calls.append(request)
         raise HTTPError(request.full_url, 503, "Unavailable", {}, None)
 
@@ -392,7 +392,7 @@ def test_api_adapter_does_not_retry_post_unless_explicitly_enabled(monkeypatch):
 def test_api_adapter_can_explicitly_enable_post_retries(monkeypatch):
     calls = []
 
-    def fake_urlopen(request, timeout):
+    def fake_urlopen(request, timeout, **kwargs):
         calls.append(request)
         if len(calls) == 1:
             raise HTTPError(request.full_url, 503, "Unavailable", {}, None)

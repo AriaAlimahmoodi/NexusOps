@@ -391,10 +391,13 @@ def test_gateway_api_adapter_detects_json_and_enforces_shared_response_budget(mo
     payload = b'[{"a":1}]'
     monkeypatch.setattr(api_adapter, "urlopen", lambda *args, **kwargs: Response(payload))
     client = TestClient(create_app())
-    exact = client.post("/api/gateway/source", json={"url": "https://api.example.test/items"})
+    exact = client.post("/api/gateway/source", json={"url": "https://api.example.test/items?token=hidden"})
     assert exact.status_code == 200, exact.text
     assert exact.json()["actual_format"] == "json"
     assert exact.json()["row_count"] == 1
+    assert exact.json()["source"]["detected_format"] == "json_array"
+    assert exact.json()["source"]["url"] == "https://api.example.test/items"
+    assert "hidden" not in exact.text
     monkeypatch.setattr(api_adapter, "urlopen", lambda *args, **kwargs: Response(payload + b" "))
     over = client.post("/api/gateway/source", json={"url": "https://api.example.test/items"})
     assert over.status_code == 413

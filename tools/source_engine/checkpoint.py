@@ -17,6 +17,20 @@ def write_json_atomic(path: Path, payload: dict[str, Any]) -> None:
         except OSError: pass
         raise
 
+def write_bytes_atomic(path: Path, payload: bytes) -> None:
+    """Atomically preserve exact acquired response bytes."""
+    if not isinstance(payload,bytes): raise TypeError("payload must be bytes")
+    path.parent.mkdir(parents=True,exist_ok=True)
+    fd,name=tempfile.mkstemp(prefix=f".{path.name}.",suffix=".tmp",dir=path.parent)
+    try:
+        with os.fdopen(fd,"wb") as stream:
+            stream.write(payload); stream.flush(); os.fsync(stream.fileno())
+        os.replace(name,path)
+    except Exception:
+        try: os.unlink(name)
+        except OSError: pass
+        raise
+
 def read_checkpoint(path: Path, source_id: str):
     if not path.exists(): return None
     try: data=json.loads(path.read_text(encoding="utf-8"))

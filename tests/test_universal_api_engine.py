@@ -270,7 +270,7 @@ def test_empty_offset_page_before_total_resumes_at_same_offset(tmp_path, monkeyp
     offsets = []
     batches = iter([[{"id": 1}], [], [{"id": 2}]])
 
-    def fetch(config, url):
+    def fetch(config, url, **kwargs):
         offsets.append(int(parse_qs(urlsplit(url).query)["offset"][0]))
         return {"data": {"items": next(batches), "total": 2}}
 
@@ -294,7 +294,7 @@ def test_single_request_config_reuses_completed_snapshot(tmp_path, monkeypatch):
     urls = []
     record = {"id": 17}
 
-    def fetch(config, url):
+    def fetch(config, url, **kwargs):
         urls.append(url)
         return {"data": {"items": [record]}}
 

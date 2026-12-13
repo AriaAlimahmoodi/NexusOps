@@ -13,11 +13,29 @@ from collections.abc import Iterator, Mapping
 from numbers import Real
 from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
-from urllib.request import Request, urlopen
+from urllib.request import Request
 from typing import Any
 
-from tools.adapters.base import MAX_SOURCE_BYTES, SourceSpec
-from tools.adapters.json_adapter import JSONSourceError, _iter_json_array, _iter_json_lines
+from tools.adapters.base import (
+    MAX_JSON_NESTING,
+    MAX_RECORD_BYTES,
+    MAX_SOURCE_BYTES,
+    SourceReceipt,
+    SourceSpec,
+)
+from tools.adapters.json_adapter import (
+    JSONSourceError,
+    _unique_object,
+    _iter_json_array,
+    _iter_json_lines,
+    _validate_depth,
+)
+from tools.source_engine.safe_http import DestinationPolicy, safe_urlopen
+
+
+def urlopen(request, timeout, *, policy):
+    """Compatibility seam for tests; all production calls use pinned transport."""
+    return safe_urlopen(request, timeout=timeout, policy=policy)
 
 
 class APISourceError(ValueError):
@@ -25,18 +43,36 @@ class APISourceError(ValueError):
 
 
 class _ByteBudget:
-    def __init__(self):
+    def __init__(self, limit: int = MAX_SOURCE_BYTES):
+        self.limit = limit
         self.size = 0
         self.digest = hashlib.sha256()
 
     def consume(self, block: bytes) -> None:
         self.size += len(block)
-        if self.size > MAX_SOURCE_BYTES:
-            raise APISourceError("API response exceeds the shared 500 MiB byte limit.")
+        if self.size > self.limit:
+            raise APISourceError(f"API response exceeds the configured {self.limit}-byte limit.")
         self.digest.update(block)
 
     def receipt(self) -> dict[str, Any]:
         return {"bytes": self.size, "sha256": self.digest.hexdigest()}
+
+
+def _update_receipt(receipt: dict[str, Any] | SourceReceipt, budget: _ByteBudget,
+                    *, complete: bool, page_count: int | None = None) -> None:
+    values = budget.receipt()
+    status = "completed" if complete else "partial"
+    if isinstance(receipt, dict):
+        receipt.update(values)
+        receipt.update({"status": status})
+        if page_count is not None:
+            receipt["pages_completed_total"] = page_count
+        return
+    receipt.bytes_processed = values["bytes"]
+    receipt.sha256 = values["sha256"]
+    receipt.status = status
+    receipt.complete = complete
+    receipt.page_count = page_count
 
 
 class _BoundedRawReader(io.RawIOBase):
@@ -49,7 +85,7 @@ class _BoundedRawReader(io.RawIOBase):
         return True
 
     def readinto(self, buffer: Any) -> int:
-        remaining = MAX_SOURCE_BYTES - self.budget.size
+        remaining = self.budget.limit - self.budget.size
         block = self.response.read(min(len(buffer), max(1, remaining + 1)))
         if not block:
             return 0
@@ -63,10 +99,12 @@ class _JSONCursor:
     def __init__(self, stream: Any, chunk_size: int = 65536):
         self.stream = stream
         self.chunk_size = chunk_size
+        self.max_record_bytes = MAX_RECORD_BYTES
+        self.max_nesting = MAX_JSON_NESTING
         self.buffer = ""
         self.position = 0
         self.eof = False
-        self.decoder = json.JSONDecoder()
+        self.decoder = json.JSONDecoder(object_pairs_hook=_unique_object)
 
     def _fill(self) -> None:
         if self.position:
@@ -97,13 +135,26 @@ class _JSONCursor:
         self.whitespace()
         while True:
             try:
+                _validate_depth(self.buffer[self.position:], self.max_nesting)
                 value, end = self.decoder.raw_decode(self.buffer, self.position)
+                if len(self.buffer[self.position:end].encode("utf-8")) > self.max_record_bytes:
+                    raise APISourceError(
+                        f"API JSON value exceeds the {self.max_record_bytes}-byte record limit."
+                    )
                 self.position = end
                 return value
             except json.JSONDecodeError as exc:
                 if self.eof:
                     raise APISourceError(f"Invalid JSON API envelope: {exc.msg}.") from exc
+                if len(self.buffer[self.position:].encode("utf-8")) > self.max_record_bytes:
+                    raise APISourceError(
+                        f"API JSON value exceeds the {self.max_record_bytes}-byte record limit."
+                    ) from None
                 self._fill()
+            except RecursionError:
+                raise APISourceError(
+                    f"API JSON nesting exceeds the {self.max_nesting}-level limit."
+                ) from None
 
     def skip_value(self) -> None:
         self.whitespace()
@@ -228,13 +279,16 @@ class APISourceAdapter:
 
     @staticmethod
     def _validate_url(uri: str) -> None:
-        parsed = urlsplit(uri)
-        if (
-            parsed.scheme not in {"http", "https"} or not parsed.hostname
-            or parsed.username is not None or parsed.password is not None
-        ):
+        try:
+            parsed = urlsplit(uri)
+            _ = parsed.port
+        except ValueError:
+            raise ValueError("API source URI must be a valid HTTP(S) URL.") from None
+        if (parsed.scheme.lower() not in {"http", "https"} or not parsed.hostname
+                or parsed.username is not None or parsed.password is not None
+                or parsed.fragment):
             raise ValueError(
-                "API source URI must be an HTTP(S) URL without embedded credentials."
+                "API source URI must be an HTTP(S) URL without embedded credentials or fragments."
             )
 
     @staticmethod
@@ -271,6 +325,7 @@ class APISourceAdapter:
         self, url: str, *, method: str, headers: Mapping[str, str], body: Any,
         content_type: str, timeout: float, retries: int, backoff: float,
         retry_statuses: frozenset[int], retry_allowed: bool,
+        policy: DestinationPolicy,
     ):
         payload = json.dumps(body).encode("utf-8") if method == "POST" else None
         request_headers = dict(headers)
@@ -280,7 +335,7 @@ class APISourceAdapter:
         for attempt in range(attempts):
             request = Request(url, data=payload, headers=request_headers, method=method)
             try:
-                return urlopen(request, timeout=timeout)
+                return urlopen(request, timeout=timeout, policy=policy)
             except HTTPError as exc:
                 status = exc.code
                 if exc.fp is not None:
@@ -297,7 +352,7 @@ class APISourceAdapter:
 
     def _read_stream(
         self, response: Any, *, mode: str, encoding: str, chunk_size: int,
-        budget: _ByteBudget,
+        budget: _ByteBudget, receipt: dict[str, Any] | SourceReceipt,
     ) -> Iterator[dict[str, Any]]:
         with response:
             buffered = io.BufferedReader(_BoundedRawReader(response, budget))
@@ -306,6 +361,11 @@ class APISourceAdapter:
                 if probe.startswith(b"\xef\xbb\xbf"):
                     probe = probe[3:].lstrip()
                 mode = "array" if probe.startswith(b"[") else "jsonl"
+            detected = "json_array" if mode == "array" else "jsonl"
+            if isinstance(receipt, SourceReceipt):
+                receipt.detected_format = detected
+            else:
+                receipt["detected_format"] = detected
             with io.TextIOWrapper(buffered, encoding=encoding, newline="") as stream:
                 try:
                     if mode == "jsonl":
@@ -326,7 +386,7 @@ class APISourceAdapter:
         with response:
             with io.TextIOWrapper(_BoundedRawReader(response, budget), encoding=encoding, newline="") as stream:
                 try:
-                    document = json.load(stream)
+                    document = json.load(stream, object_pairs_hook=_unique_object)
                 except json.JSONDecodeError as exc:
                     raise APISourceError(f"Invalid JSON API envelope: {exc.msg}.") from exc
                 except UnicodeError as exc:
@@ -353,14 +413,18 @@ class APISourceAdapter:
         if not isinstance(source, SourceSpec):
             raise TypeError("source must be a SourceSpec instance.")
         options = source.options
-        budget = _ByteBudget()
-        receipt = options.get("source_receipt")
-        if receipt is not None and not isinstance(receipt, dict):
-            raise ValueError("API source_receipt must be a dictionary.")
+        budget = _ByteBudget(min(source.max_bytes, MAX_SOURCE_BYTES))
+        receipt = options.get("source_receipt", source.receipt)
+        if not isinstance(receipt, (dict, SourceReceipt)):
+            raise ValueError("API source_receipt must be an acquisition receipt or dictionary.")
         unknown = set(options) - self._SUPPORTED_OPTIONS
         if unknown:
             raise ValueError(f"Unsupported API source option(s): {sorted(unknown)}.")
         self._validate_url(source.uri)
+        policy = DestinationPolicy(
+            trust=source.trust_policy,
+            allowed_hosts=source.allowed_hosts,
+        )
 
         headers = options.get("headers", {})
         if not isinstance(headers, Mapping):
@@ -483,6 +547,7 @@ class APISourceAdapter:
                 timeout=float(timeout), retries=retries,
                 backoff=float(backoff), retry_statuses=statuses,
                 retry_allowed=retry_allowed,
+                policy=policy,
             )
             if records_path is not None:
                 with response:
@@ -493,14 +558,14 @@ class APISourceAdapter:
             else:
                 yield from self._read_stream(
                     response, mode=mode, encoding=encoding, chunk_size=chunk_size,
-                    budget=budget,
+                    budget=budget, receipt=receipt,
                 )
-            if receipt is not None:
-                receipt.update(budget.receipt())
+            _update_receipt(receipt, budget, complete=True, page_count=1)
             return
 
         current_url = source.uri
         seen: set[str] = set()
+        pages_completed = 0
         for page_index in range(max_pages):
             if strategy == "page":
                 current_url = self._with_query_param(
@@ -517,21 +582,21 @@ class APISourceAdapter:
                 timeout=float(timeout), retries=retries,
                 backoff=float(backoff), retry_statuses=statuses,
                 retry_allowed=retry_allowed,
+                policy=policy,
             )
             records, next_url = self._read_page(
                 response, encoding=encoding, records_path=records_path,
                 next_url_path=next_path, budget=budget,
             )
+            pages_completed += 1
             yield from records
             if strategy == "page":
                 if len(records) < page_size:
-                    if receipt is not None:
-                        receipt.update(budget.receipt())
+                    _update_receipt(receipt, budget, complete=True, page_count=pages_completed)
                     return
             else:
                 if not next_url:
-                    if receipt is not None:
-                        receipt.update(budget.receipt())
+                    _update_receipt(receipt, budget, complete=True, page_count=pages_completed)
                     return
                 resolved = urljoin(current_url, next_url)
                 self._validate_url(resolved)
@@ -540,8 +605,7 @@ class APISourceAdapter:
                         "API pagination next URL must remain on the original origin."
                     )
                 current_url = resolved
-        if receipt is not None:
-            receipt.update(budget.receipt())
+        _update_receipt(receipt, budget, complete=False, page_count=pages_completed)
         raise APISourceError(
             f"API pagination exceeded the configured max_pages limit ({max_pages})."
         )

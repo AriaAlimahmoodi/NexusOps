@@ -67,7 +67,7 @@ def test_registry_dispatches_api_adapter_without_making_a_request(monkeypatch):
 
     calls = []
 
-    def fake_urlopen(request, timeout):
+    def fake_urlopen(request, timeout, **kwargs):
         calls.append((request.full_url, timeout))
         return BytesIO(b'{"id":7}\n')
 

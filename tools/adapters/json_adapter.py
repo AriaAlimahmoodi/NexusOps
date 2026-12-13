@@ -10,11 +10,20 @@ from collections.abc import Iterator, Mapping
 from pathlib import Path
 from typing import Any, TextIO
 
-from tools.adapters.base import SourceSpec
+from tools.adapters.base import MAX_JSON_NESTING, MAX_RECORD_BYTES, SourceSpec
 
 
 class JSONSourceError(ValueError):
     """Raised when a JSON source cannot be represented as raw records."""
+
+
+def _unique_object(pairs):
+    value = {}
+    for key, item in pairs:
+        if key in value:
+            raise JSONSourceError("JSON object contains duplicate field names.")
+        value[key] = item
+    return value
 
 
 def _require_object(value: Any, *, location: str) -> dict[str, Any]:
@@ -26,21 +35,61 @@ def _require_object(value: Any, *, location: str) -> dict[str, Any]:
     return dict(value)
 
 
-def _iter_json_lines(stream: TextIO) -> Iterator[dict[str, Any]]:
-    for line_number, line in enumerate(stream, start=1):
+def _validate_depth(text: str, max_nesting: int) -> None:
+    depth = 0
+    quoted = False
+    escaped = False
+    for character in text:
+        if quoted:
+            if escaped:
+                escaped = False
+            elif character == "\\":
+                escaped = True
+            elif character == '"':
+                quoted = False
+        elif character == '"':
+            quoted = True
+        elif character in "[{":
+            depth += 1
+            if depth > max_nesting:
+                raise JSONSourceError(f"JSON nesting exceeds the {max_nesting}-level limit.")
+        elif character in "]}":
+            depth = max(0, depth - 1)
+
+
+def _iter_json_lines(
+    stream: TextIO, *, max_record_bytes: int = MAX_RECORD_BYTES,
+    max_nesting: int = MAX_JSON_NESTING,
+) -> Iterator[dict[str, Any]]:
+    line_number = 0
+    while True:
+        line = stream.readline(max_record_bytes + 2)
+        if not line:
+            return
+        line_number += 1
+        record_line = line.rstrip("\r\n")
+        if len(record_line.encode("utf-8", errors="replace")) > max_record_bytes:
+            raise JSONSourceError(
+                f"JSON Lines record at line {line_number} exceeds the {max_record_bytes}-byte limit."
+            )
         if not line.strip():
             continue
+        _validate_depth(line, max_nesting)
         try:
-            value = json.loads(line)
-        except json.JSONDecodeError as exc:
+            value = json.loads(line, object_pairs_hook=_unique_object)
+        except (json.JSONDecodeError, RecursionError) as exc:
             raise JSONSourceError(
-                f"Invalid JSON Lines record at line {line_number}: {exc.msg}."
+                f"Invalid JSON Lines record at line {line_number}: "
+                f"{getattr(exc, 'msg', 'nesting is too deep')}."
             ) from exc
         yield _require_object(value, location=f"line {line_number}")
 
 
-def _iter_json_array(stream: TextIO, *, chunk_size: int) -> Iterator[dict[str, Any]]:
-    decoder = json.JSONDecoder()
+def _iter_json_array(
+    stream: TextIO, *, chunk_size: int, max_record_bytes: int = MAX_RECORD_BYTES,
+    max_nesting: int = MAX_JSON_NESTING,
+) -> Iterator[dict[str, Any]]:
+    decoder = json.JSONDecoder(object_pairs_hook=_unique_object)
     buffer = ""
     position = 0
     eof = False
@@ -67,8 +116,14 @@ def _iter_json_array(stream: TextIO, *, chunk_size: int) -> Iterator[dict[str, A
     def next_value() -> Any:
         nonlocal buffer, position
         while True:
+            _validate_depth(buffer[position:], max_nesting)
             try:
                 value, end = decoder.raw_decode(buffer, position)
+                raw_size = len(buffer[position:end].encode("utf-8"))
+                if raw_size > max_record_bytes:
+                    raise JSONSourceError(
+                        f"JSON array record exceeds the {max_record_bytes}-byte limit."
+                    )
                 position = end
                 return value
             except json.JSONDecodeError as exc:
@@ -80,7 +135,15 @@ def _iter_json_array(stream: TextIO, *, chunk_size: int) -> Iterator[dict[str, A
                 if position:
                     buffer = buffer[position:]
                     position = 0
+                if len(buffer.encode("utf-8")) > max_record_bytes:
+                    raise JSONSourceError(
+                        f"JSON array record exceeds the {max_record_bytes}-byte limit."
+                    )
                 read_more()
+            except RecursionError:
+                raise JSONSourceError(
+                    f"JSON nesting exceeds the {max_nesting}-level limit."
+                ) from None
 
     skip_whitespace()
     if position >= len(buffer):
@@ -140,6 +203,8 @@ def iter_json_records(
     encoding: str = "utf-8-sig",
     mode: str = "jsonl",
     chunk_size: int = 65536,
+    max_record_bytes: int = MAX_RECORD_BYTES,
+    max_nesting: int = MAX_JSON_NESTING,
 ) -> Iterator[dict[str, Any]]:
     """Yield JSON object records incrementally from JSON Lines or a JSON array.
 
@@ -156,19 +221,28 @@ def iter_json_records(
         raise ValueError("JSON mode must be 'jsonl' or 'array'.")
     if isinstance(chunk_size, bool) or not isinstance(chunk_size, int) or chunk_size < 1:
         raise ValueError("chunk_size must be a positive integer.")
+    if isinstance(max_record_bytes, bool) or not isinstance(max_record_bytes, int) or not 1 <= max_record_bytes <= MAX_RECORD_BYTES:
+        raise ValueError(f"max_record_bytes must be between 1 and {MAX_RECORD_BYTES}.")
+    if isinstance(max_nesting, bool) or not isinstance(max_nesting, int) or not 1 <= max_nesting <= MAX_JSON_NESTING:
+        raise ValueError(f"max_nesting must be between 1 and {MAX_JSON_NESTING}.")
 
     with source_path.open("r", encoding=encoding, newline="") as stream:
         if mode == "jsonl":
-            yield from _iter_json_lines(stream)
+            yield from _iter_json_lines(
+                stream, max_record_bytes=max_record_bytes, max_nesting=max_nesting
+            )
         else:
-            yield from _iter_json_array(stream, chunk_size=chunk_size)
+            yield from _iter_json_array(
+                stream, chunk_size=chunk_size, max_record_bytes=max_record_bytes,
+                max_nesting=max_nesting,
+            )
 
 
 class JSONSourceAdapter:
     """JSON implementation of the universal source adapter contract."""
 
     format_name = "json"
-    _SUPPORTED_OPTIONS = frozenset({"encoding", "mode", "chunk_size"})
+    _SUPPORTED_OPTIONS = frozenset({"encoding", "mode", "chunk_size", "max_record_bytes", "max_nesting"})
 
     def iter_records(self, source: SourceSpec) -> Iterator[dict[str, Any]]:
         if not isinstance(source, SourceSpec):
@@ -183,6 +257,8 @@ class JSONSourceAdapter:
         encoding = source.options.get("encoding", "utf-8-sig")
         mode = source.options.get("mode", "jsonl")
         chunk_size = source.options.get("chunk_size", 65536)
+        max_record_bytes = source.options.get("max_record_bytes", MAX_RECORD_BYTES)
+        max_nesting = source.options.get("max_nesting", MAX_JSON_NESTING)
 
         if not isinstance(encoding, str) or not encoding.strip():
             raise ValueError("JSON encoding must be a non-empty string.")
@@ -200,4 +276,6 @@ class JSONSourceAdapter:
             encoding=encoding,
             mode=mode,
             chunk_size=chunk_size,
+            max_record_bytes=max_record_bytes,
+            max_nesting=max_nesting,
         )

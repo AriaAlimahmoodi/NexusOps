@@ -1,18 +1,17 @@
 """Adapter that exposes configured API acquisitions to the existing ingestion pipeline."""
 from __future__ import annotations
-import json
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 from tools.adapters.api_adapter import APISourceError
 from tools.adapters.base import SourceSpec
 from tools.source_engine import acquire_api_source, load_source_config
-from tools.source_engine.runner import _extract
+from tools.source_engine.raw_reader import iter_raw_api_records
 
 class ConfiguredAPISourceAdapter:
     """Acquire a JSON API from a config file, then stream its preserved raw pages."""
     format_name = "api_config"
-    _OPTIONS = {"output_root", "resume", "max_pages", "allow_partial"}
+    _OPTIONS = {"output_root", "resume", "max_pages", "allow_partial", "source_receipt"}
 
     def iter_records(self, source: SourceSpec) -> Iterator[dict[str, Any]]:
         if not isinstance(source, SourceSpec):
@@ -27,6 +26,9 @@ class ConfiguredAPISourceAdapter:
             value = source.options["max_pages"]
             if isinstance(value, bool) or not isinstance(value, int) or value < 1:
                 raise ValueError("Configured API adapter max_pages must be a positive integer.")
+        receipt_target = source.options.get("source_receipt", source.receipt)
+        if not isinstance(receipt_target, (dict, type(source.receipt))):
+            raise ValueError("Configured API source_receipt must be an acquisition receipt or dictionary.")
         config = load_source_config(source.uri)
         if config.get("storage", {}).get("preserve_raw_pages", True) is not True:
             raise ValueError("Configured API ingestion requires preserve_raw_pages=true.")
@@ -39,7 +41,29 @@ class ConfiguredAPISourceAdapter:
         if result["status"] != "completed" and not source.options.get("allow_partial", False):
             raise APISourceError("Configured API acquisition is partial; canonical ingestion is blocked.")
         page_dir = Path(result["raw_directory"]) / "pages"
-        for page_file in sorted(page_dir.glob("page_*.json")):
-            with page_file.open("r", encoding="utf-8") as stream:
-                document = json.load(stream)
-            yield from _extract(document, config["response"])
+        page_hashes = result.get("page_sha256", {})
+        if isinstance(receipt_target, dict):
+            receipt_target.update({
+                "status": result["status"],
+                "bytes": result.get("bytes_saved_total", 0),
+                "sha256": result.get("content_sha256"),
+                "pages_completed_total": result.get("pages_completed_total", 0),
+                "records_saved_total": result.get("records_saved_total", 0),
+                "page_sha256": page_hashes,
+                "config_fingerprint": result.get("config_fingerprint"),
+            })
+        else:
+            receipt_target.status = result["status"]
+            receipt_target.complete = result["status"] == "completed"
+            receipt_target.bytes_processed = result.get("bytes_saved_total", 0)
+            receipt_target.page_count = result.get("pages_completed_total", 0)
+            receipt_target.record_count = result.get("records_saved_total", 0)
+            receipt_target.checkpoint_status = result["status"]
+            receipt_target.sha256 = result.get("content_sha256")
+            receipt_target.detected_format = "json"
+        yield from iter_raw_api_records(
+            page_dir.parent,
+            config,
+            allow_partial=source.options.get("allow_partial", False),
+            verify_hashes=True,
+        )
