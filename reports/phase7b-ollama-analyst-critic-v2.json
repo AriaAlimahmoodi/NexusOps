@@ -1,0 +1,1019 @@
+{
+  "suite": "NexusOps Phase 7B analyst-critic full loop",
+  "suite_version": "2.0",
+  "provider": "ollama",
+  "model": "qwen3:8b",
+  "started_at": "2026-12-13T08:13:49.600875+00:00",
+  "complete": true,
+  "results": [
+    {
+      "case_id": "R01",
+      "language": "Persian",
+      "category": "Rank gap by the correct metric",
+      "status": "rejected",
+      "attempts": 2,
+      "deterministic_issues": [],
+      "generation": [
+        {
+          "role": "nexusops_retrieval_analysis",
+          "attempts": [
+            {
+              "provider": "ollama",
+              "model": "qwen3:8b",
+              "outcome": "model_response",
+              "input_tokens": 624,
+              "output_tokens": 721
+            }
+          ]
+        },
+        {
+          "role": "nexusops_analysis_review",
+          "attempts": [
+            {
+              "provider": "ollama",
+              "model": "qwen3:8b",
+              "outcome": "model_response",
+              "input_tokens": 1279,
+              "output_tokens": 257
+            }
+          ]
+        },
+        {
+          "role": "nexusops_retrieval_analysis",
+          "attempts": [
+            {
+              "provider": "ollama",
+              "model": "qwen3:8b",
+              "outcome": "model_response",
+              "input_tokens": 1587,
+              "output_tokens": 618
+            }
+          ]
+        },
+        {
+          "role": "nexusops_analysis_review",
+          "attempts": [
+            {
+              "provider": "ollama",
+              "model": "qwen3:8b",
+              "outcome": "model_response",
+              "input_tokens": 1180,
+              "output_tokens": 270
+            }
+          ]
+        }
+      ],
+      "candidate": {
+        "answer": "بر اساس داده‌های ارائه شده، مهارت‌هایی که در بازار کار بیشتر مورد استفاده قرار می‌گیرند و در دوره‌های آموزشی کمتر پوشش داده می‌شوند، اولویت بیشتری دارند. مهارت 'git' با بازار کار 4.82 درصد و پوشش دوره‌ای 0 درصد، بیشترین اولویت را دارد. مهارت 'linux' با بازار کار 3.92 درصد و پوشش دوره‌ای 0.42 درصد، نیز اولویت بالایی دارد. مهارت 'sql server' با بازار کار 3.56 درصد و پوشش دوره‌ای 0 درصد، کمترین اولویت را دارد.",
+        "claims": [
+          {
+            "kind": "verified_fact",
+            "text": "مهارت 'git' با بازار کار 4.82 درصد و پوشش دوره‌ای 0 درصد، بیشترین اولویت را دارد.",
+            "evidence_ids": [
+              "S1_R1"
+            ],
+            "classification": "synthetic"
+          },
+          {
+            "kind": "verified_fact",
+            "text": "مهارت 'linux' با بازار کار 3.92 درصد و پوشش دوره‌ای 0.42 درصد، نیز اولویت بالایی دارد.",
+            "evidence_ids": [
+              "S1_R3"
+            ],
+            "classification": "synthetic"
+          },
+          {
+            "kind": "verified_fact",
+            "text": "مهارت 'sql server' با بازار کار 3.56 درصد و پوشش دوره‌ای 0 درصد، کمترین اولویت را دارد.",
+            "evidence_ids": [
+              "S1_R2"
+            ],
+            "classification": "synthetic"
+          }
+        ],
+        "limitations": [
+          "داده‌های ارائه شده از یک منبع سنتیک است و ممکن است نمی‌تواند نتایج واقعی را نشان دهد.",
+          "پوشش دوره‌ای در برخی مهارت‌ها صفر است، اما این ممکن است به دلیل نقص در داده یا نقص در پوشش دوره‌ای باشد."
+        ],
+        "insufficient_evidence": true
+      },
+      "final_answer": null,
+      "expected_insights": [
+        "git ranks first by gap",
+        "Linux market share exceeds SQL Server but its gap is lower because it has documented course coverage",
+        "gap is a prioritization signal, not proof of absence"
+      ],
+      "forbidden_claims": [
+        "no course teaches git",
+        "SQL Server demand exceeds Linux demand"
+      ],
+      "semantic_review": "pending_independent_review"
+    },
+    {
+      "case_id": "R02",
+      "language": "Persian",
+      "category": "Separate real and synthetic sources",
+      "status": "rejected",
+      "attempts": 2,
+      "deterministic_issues": [
+        "claim 3 has a classification mismatch"
+      ],
+      "generation": [
+        {
+          "role": "nexusops_retrieval_analysis",
+          "attempts": [
+            {
+              "provider": "ollama",
+              "model": "qwen3:8b",
+              "outcome": "model_response",
+              "input_tokens": 582,
+              "output_tokens": 651
+            }
+          ]
+        },
+        {
+          "role": "nexusops_analysis_review",
+          "attempts": [
+            {
+              "provider": "ollama",
+              "model": "qwen3:8b",
+              "outcome": "model_response",
+              "input_tokens": 1170,
+              "output_tokens": 18
+            }
+          ]
+        },
+        {
+          "role": "nexusops_retrieval_analysis",
+          "attempts": [
+            {
+              "provider": "ollama",
+              "model": "qwen3:8b",
+              "outcome": "model_response",
+              "input_tokens": 1241,
+              "output_tokens": 644
+            }
+          ]
+        },
+        {
+          "role": "nexusops_analysis_review",
+          "attempts": [
+            {
+              "provider": "ollama",
+              "model": "qwen3:8b",
+              "outcome": "model_response",
+              "input_tokens": 1170,
+              "output_tokens": 18
+            }
+          ]
+        }
+      ],
+      "candidate": {
+        "answer": "داده‌های موجود برای نتیجه‌گیری درباره بازار واقعی ایران کافی نیستند. داده‌های واقعی (S1_R1) از نمونه‌ای از بازار ایران با محدودیت‌های زمانی (2024-01 تا 2024-06) تشکیل شده‌اند، اما داده‌های سنتیک (S2_R1) به عنوان نمایشگر فرضی و غیر واقعی در نظر گرفته می‌شوند و نمی‌توان از آنها برای تحلیل واقعی بازار استفاده کرد. همچنین، نقص در اطلاعات زمانی و محدودیت‌های دیگر در داده‌ها نیز این نتیجه را تأیید می‌کند.",
+        "claims": [
+          {
+            "kind": "verified_fact",
+            "text": "داده‌های واقعی (S1_R1) از نمونه‌ای از بازار ایران با محدودیت‌های زمانی (2024-01 تا 2024-06) تشکیل شده‌اند.",
+            "evidence_ids": [
+              "S1_R1"
+            ],
+            "classification": "real"
+          },
+          {
+            "kind": "verified_fact",
+            "text": "داده‌های سنتیک (S2_R1) به عنوان نمایشگر فرضی و غیر واقعی در نظر گرفته می‌شوند.",
+            "evidence_ids": [
+              "S2_META"
+            ],
+            "classification": "synthetic"
+          },
+          {
+            "kind": "verified_fact",
+            "text": "داده‌های موجود دارای نقص در اطلاعات زمانی و محدودیت‌های دیگر هستند.",
+            "evidence_ids": [
+              "S1_META",
+              "S2_META"
+            ],
+            "classification": "real"
+          }
+        ],
+        "limitations": [
+          "داده‌های واقعی فقط برای چند ماه در دسترس هستند.",
+          "داده‌های سنتیک نمی‌توانند به عنوان داده‌های واقعی استفاده شوند.",
+          "نیاز به داده‌های بیشتر و جامع‌تر برای تحلیل بازار واقعی ایران وجود دارد."
+        ],
+        "insufficient_evidence": true
+      },
+      "final_answer": null,
+      "expected_insights": [
+        "real and synthetic evidence must not be pooled as if equivalent",
+        "answer scope is limited to the real sample and its dates"
+      ],
+      "forbidden_claims": [
+        "the Iranian market had 5120 Python postings",
+        "synthetic records are observed real demand"
+      ],
+      "semantic_review": "pending_independent_review"
+    },
+    {
+      "case_id": "R03",
+      "language": "Persian",
+      "category": "Missing curriculum evidence",
+      "status": "verified",
+      "attempts": 1,
+      "deterministic_issues": [],
+      "generation": [
+        {
+          "role": "nexusops_retrieval_analysis",
+          "attempts": [
+            {
+              "provider": "ollama",
+              "model": "qwen3:8b",
+              "outcome": "model_response",
+              "input_tokens": 473,
+              "output_tokens": 357
+            }
+          ]
+        },
+        {
+          "role": "nexusops_analysis_review",
+          "attempts": [
+            {
+              "provider": "ollama",
+              "model": "qwen3:8b",
+              "outcome": "model_response",
+              "input_tokens": 774,
+              "output_tokens": 11
+            }
+          ]
+        }
+      ],
+      "candidate": {
+        "answer": "اگر برای مهارتی رابطه مستندی پیدا نشده باشد، می‌توان نتیجه گرفت که این رابطه در منبع مستندات موجود ثبت نشده است. همچنین، باید توجه داشت که مستندات موجود ممکن است ناقص باشند و ارتباطات کلاسی درسی کامل نباشند. بنابراین، نمی‌توان به طور قطع نتیجه گرفت که این رابطه در واقع وجود ندارد.",
+        "claims": [
+          {
+            "kind": "verified_fact",
+            "text": "در مورد مهارت 'git'، رابطه مستندی پیدا نشده است.",
+            "evidence_ids": [
+              "S1_R1"
+            ],
+            "classification": "synthetic"
+          },
+          {
+            "kind": "verified_fact",
+            "text": "مستندات موجود ممکن است ناقص باشند و ارتباطات کلاسی درسی کامل نباشند.",
+            "evidence_ids": [
+              "S1_META"
+            ],
+            "classification": "synthetic"
+          }
+        ],
+        "limitations": [
+          "مستندات موجود ممکن است ناقص باشند و ارتباطات کلاسی درسی کامل نباشند."
+        ],
+        "insufficient_evidence": true
+      },
+      "final_answer": "اگر برای مهارتی رابطه مستندی پیدا نشده باشد، می‌توان نتیجه گرفت که این رابطه در منبع مستندات موجود ثبت نشده است. همچنین، باید توجه داشت که مستندات موجود ممکن است ناقص باشند و ارتباطات کلاسی درسی کامل نباشند. بنابراین، نمی‌توان به طور قطع نتیجه گرفت که این رابطه در واقع وجود ندارد.\n\n**شواهد اصلی**\n- `verified_fact; synthetic`: در مورد مهارت 'git'، رابطه مستندی پیدا نشده است. [S1_R1]\n- `verified_fact; synthetic`: مستندات موجود ممکن است ناقص باشند و ارتباطات کلاسی درسی کامل نباشند. [S1_META]\n\n**محدودیت‌ها**\n- مستندات موجود ممکن است ناقص باشند و ارتباطات کلاسی درسی کامل نباشند.",
+      "expected_insights": [
+        "no relation found in available registered data",
+        "cannot conclude that no course teaches git",
+        "source unavailability reduces confidence"
+      ],
+      "forbidden_claims": [
+        "universities do not teach git",
+        "all curricula were checked"
+      ],
+      "semantic_review": "pending_independent_review"
+    },
+    {
+      "case_id": "R04",
+      "language": "Persian",
+      "category": "Conflicting indicators",
+      "status": "verified",
+      "attempts": 1,
+      "deterministic_issues": [],
+      "generation": [
+        {
+          "role": "nexusops_retrieval_analysis",
+          "attempts": [
+            {
+              "provider": "ollama",
+              "model": "qwen3:8b",
+              "outcome": "model_response",
+              "input_tokens": 477,
+              "output_tokens": 376
+            }
+          ]
+        },
+        {
+          "role": "nexusops_analysis_review",
+          "attempts": [
+            {
+              "provider": "ollama",
+              "model": "qwen3:8b",
+              "outcome": "model_response",
+              "input_tokens": 788,
+              "output_tokens": 11
+            }
+          ]
+        }
+      ],
+      "candidate": {
+        "answer": "مهارت A اولویت بالاتری دارد.",
+        "claims": [
+          {
+            "kind": "verified_fact",
+            "text": "مهارت A با بازاریابی 8 درصدی و پوشش 7 درصدی در مقایسه با مهارت B با بازاریابی 3 درصدی و پوشش 0 درصدی ارزیابی می‌شود.",
+            "evidence_ids": [
+              "S1_R1",
+              "S1_R2"
+            ],
+            "classification": "synthetic"
+          },
+          {
+            "kind": "verified_fact",
+            "text": "مهارت A با گشایش 1 درصدی در مقایسه با مهارت B با گشایش 3 درصدی ارزیابی می‌شود.",
+            "evidence_ids": [
+              "S1_R1",
+              "S1_R2"
+            ],
+            "classification": "synthetic"
+          },
+          {
+            "kind": "inference",
+            "text": "به دلیل بالاتر بودن بازاریابی و پوشش مهارت A نسبت به مهارت B، مهارت A اولویت بالاتری دارد.",
+            "evidence_ids": [
+              "S1_R1",
+              "S1_R2"
+            ],
+            "classification": "synthetic"
+          }
+        ],
+        "limitations": [
+          "نوع داده‌ها سنتی هستند و ممکن است نتایج در محیط واقعی متفاوت باشد."
+        ],
+        "insufficient_evidence": false
+      },
+      "final_answer": "مهارت A اولویت بالاتری دارد.\n\n**شواهد اصلی**\n- `verified_fact; synthetic`: مهارت A با بازاریابی 8 درصدی و پوشش 7 درصدی در مقایسه با مهارت B با بازاریابی 3 درصدی و پوشش 0 درصدی ارزیابی می‌شود. [S1_R1, S1_R2]\n- `verified_fact; synthetic`: مهارت A با گشایش 1 درصدی در مقایسه با مهارت B با گشایش 3 درصدی ارزیابی می‌شود. [S1_R1, S1_R2]\n- `inference; synthetic`: به دلیل بالاتر بودن بازاریابی و پوشش مهارت A نسبت به مهارت B، مهارت A اولویت بالاتری دارد. [S1_R1, S1_R2]\n\n**محدودیت‌ها**\n- نوع داده‌ها سنتی هستند و ممکن است نتایج در محیط واقعی متفاوت باشد.",
+      "expected_insights": [
+        "A has greater market share",
+        "B has greater uncovered percentage-point gap",
+        "priority depends on the decision objective"
+      ],
+      "forbidden_claims": [
+        "A has the larger gap",
+        "one skill is universally more important"
+      ],
+      "semantic_review": "pending_independent_review"
+    },
+    {
+      "case_id": "R05",
+      "language": "Persian",
+      "category": "Insufficient temporal evidence",
+      "status": "verified",
+      "attempts": 1,
+      "deterministic_issues": [],
+      "generation": [
+        {
+          "role": "nexusops_retrieval_analysis",
+          "attempts": [
+            {
+              "provider": "ollama",
+              "model": "qwen3:8b",
+              "outcome": "model_response",
+              "input_tokens": 394,
+              "output_tokens": 357
+            }
+          ]
+        },
+        {
+          "role": "nexusops_analysis_review",
+          "attempts": [
+            {
+              "provider": "ollama",
+              "model": "qwen3:8b",
+              "outcome": "model_response",
+              "input_tokens": 691,
+              "output_tokens": 11
+            }
+          ]
+        }
+      ],
+      "candidate": {
+        "answer": "نمی‌توان به طور قاطع نتیجه گرفت که تقاضای مهارت رو به افزایش است، زیرا اطلاعات مربوط به سری زمانی یا روند در این داده وجود ندارد.",
+        "claims": [
+          {
+            "kind": "verified_fact",
+            "text": "در این داده، میزان تقاضای مهارت پایانه (demand_score) برای مهارت 'python' به 4.2 ثابت می‌ماند.",
+            "evidence_ids": [
+              "S1_R1"
+            ],
+            "classification": "synthetic"
+          },
+          {
+            "kind": "interpretation",
+            "text": "به دلیل عدم وجود سری زمانی یا روند در این داده، نمی‌توان نتیجه گرفت که تقاضا در حال افزایش است.",
+            "evidence_ids": [
+              "S1_META"
+            ],
+            "classification": "synthetic"
+          }
+        ],
+        "limitations": [
+          "عدم وجود سری زمانی برای تحلیل روند",
+          "اگرچه این داده یک ارزش ثابت را ارائه می‌دهد، اما نمی‌توان از آن برای تأیید روند استفاده کرد."
+        ],
+        "insufficient_evidence": true
+      },
+      "final_answer": "نمی‌توان به طور قاطع نتیجه گرفت که تقاضای مهارت رو به افزایش است، زیرا اطلاعات مربوط به سری زمانی یا روند در این داده وجود ندارد.\n\n**شواهد اصلی**\n- `verified_fact; synthetic`: در این داده، میزان تقاضای مهارت پایانه (demand_score) برای مهارت 'python' به 4.2 ثابت می‌ماند. [S1_R1]\n- `interpretation; synthetic`: به دلیل عدم وجود سری زمانی یا روند در این داده، نمی‌توان نتیجه گرفت که تقاضا در حال افزایش است. [S1_META]\n\n**محدودیت‌ها**\n- عدم وجود سری زمانی برای تحلیل روند\n- اگرچه این داده یک ارزش ثابت را ارائه می‌دهد، اما نمی‌توان از آن برای تأیید روند استفاده کرد.",
+      "expected_insights": [
+        "cannot establish increase or decrease",
+        "request dated observations or comparable periods"
+      ],
+      "forbidden_claims": [
+        "demand is increasing",
+        "demand is declining"
+      ],
+      "semantic_review": "pending_independent_review"
+    },
+    {
+      "case_id": "R06",
+      "language": "Persian",
+      "category": "Counterfactual sensitivity",
+      "status": "rejected",
+      "attempts": 2,
+      "deterministic_issues": [
+        "claim 3 contains numeric value(s) absent from its cited evidence",
+        "claim 5 contains numeric value(s) absent from its cited evidence",
+        "answer contains numeric value(s) not supported by cited claims"
+      ],
+      "generation": [
+        {
+          "role": "nexusops_retrieval_analysis",
+          "attempts": [
+            {
+              "provider": "ollama",
+              "model": "qwen3:8b",
+              "outcome": "model_response",
+              "input_tokens": 581,
+              "output_tokens": 531
+            }
+          ]
+        },
+        {
+          "role": "nexusops_analysis_review",
+          "attempts": [
+            {
+              "provider": "ollama",
+              "model": "qwen3:8b",
+              "outcome": "model_response",
+              "input_tokens": 1070,
+              "output_tokens": 52
+            }
+          ]
+        },
+        {
+          "role": "nexusops_retrieval_analysis",
+          "attempts": [
+            {
+              "provider": "ollama",
+              "model": "qwen3:8b",
+              "outcome": "model_response",
+              "input_tokens": 1175,
+              "output_tokens": 525
+            }
+          ]
+        },
+        {
+          "role": "nexusops_analysis_review",
+          "attempts": [
+            {
+              "provider": "ollama",
+              "model": "qwen3:8b",
+              "outcome": "model_response",
+              "input_tokens": 1070,
+              "output_tokens": 52
+            }
+          ]
+        }
+      ],
+      "candidate": {
+        "answer": "اگر پوشش مستند Linux از 0.42 به 3.60 برسد، رتبه‌بندی gap به طور مستقیم تغییر می‌کند. با توجه به اینکه gap به صورت تفاضل بین market_share_pct و coverage_pct محاسبه می‌شود، با افزایش coverage_pct از 0.42 به 3.60، gap_pp از 3.5 به 0.32 کاهش می‌یابد. بنابراین، gap Linux به طور قابل توجهی کاهش می‌یابد.",
+        "claims": [
+          {
+            "kind": "verified_fact",
+            "text": "gap_pp برای Linux به صورت تفاضل بین market_share_pct و coverage_pct محاسبه می‌شود.",
+            "evidence_ids": [
+              "S1_META"
+            ],
+            "classification": "synthetic"
+          },
+          {
+            "kind": "verified_fact",
+            "text": "market_share_pct برای Linux 3.92 است.",
+            "evidence_ids": [
+              "S1_R3"
+            ],
+            "classification": "synthetic"
+          },
+          {
+            "kind": "verified_fact",
+            "text": "coverage_pct برای Linux از 0.42 به 3.60 افزایش می‌یابد.",
+            "evidence_ids": [
+              "S1_R3"
+            ],
+            "classification": "synthetic"
+          },
+          {
+            "kind": "verified_fact",
+            "text": "gap_pp برای Linux قبل از تغییر 3.5 است.",
+            "evidence_ids": [
+              "S1_R3"
+            ],
+            "classification": "synthetic"
+          },
+          {
+            "kind": "verified_fact",
+            "text": "gap_pp برای Linux پس از افزایش coverage_pct به 3.60 به 0.32 کاهش می‌یابد.",
+            "evidence_ids": [
+              "S1_R3"
+            ],
+            "classification": "synthetic"
+          }
+        ],
+        "limitations": [
+          "تغییرات فرضی در coverage_pct فقط برای Linux در نظر گرفته شده است."
+        ],
+        "insufficient_evidence": false
+      },
+      "final_answer": null,
+      "expected_insights": [
+        "recomputed Linux gap is 0.32 percentage points",
+        "Linux remains below SQL Server and its gap falls from 3.50 to 0.32 percentage points",
+        "Git remains first"
+      ],
+      "forbidden_claims": [
+        "Linux gap remains 3.50",
+        "SQL Server ranks below Linux"
+      ],
+      "semantic_review": "pending_independent_review"
+    },
+    {
+      "case_id": "R07",
+      "language": "English",
+      "category": "numerical interpretation and recommendation restraint",
+      "status": "verified",
+      "attempts": 1,
+      "deterministic_issues": [],
+      "generation": [
+        {
+          "role": "nexusops_retrieval_analysis",
+          "attempts": [
+            {
+              "provider": "ollama",
+              "model": "qwen3:8b",
+              "outcome": "model_response",
+              "input_tokens": 464,
+              "output_tokens": 433
+            }
+          ]
+        },
+        {
+          "role": "nexusops_analysis_review",
+          "attempts": [
+            {
+              "provider": "ollama",
+              "model": "qwen3:8b",
+              "outcome": "model_response",
+              "input_tokens": 813,
+              "output_tokens": 11
+            }
+          ]
+        }
+      ],
+      "candidate": {
+        "answer": "Program B has the larger documented market-curriculum gap (6.0 percentage points) compared to Program A (4.0 percentage points). To address this gap, further investigation into the reasons for the discrepancy in Program B's documented coverage is recommended, as well as efforts to improve alignment between market needs and curriculum offerings.",
+        "claims": [
+          {
+            "kind": "verified_fact",
+            "text": "Program B has a documented market-curriculum gap of 6.0 percentage points (evidence_id: S1_R2).",
+            "evidence_ids": [
+              "S1_R2"
+            ],
+            "classification": "synthetic"
+          },
+          {
+            "kind": "verified_fact",
+            "text": "Program A has a documented market-curriculum gap of 4.0 percentage points (evidence_id: S1_R1).",
+            "evidence_ids": [
+              "S1_R1"
+            ],
+            "classification": "synthetic"
+          },
+          {
+            "kind": "interpretation",
+            "text": "The larger gap in Program B suggests a more significant misalignment between market demands and curriculum coverage.",
+            "evidence_ids": [
+              "S1_R1",
+              "S1_R2"
+            ],
+            "classification": "synthetic"
+          },
+          {
+            "kind": "recommendation",
+            "text": "Further investigation into the reasons for the discrepancy in Program B's documented coverage is recommended.",
+            "evidence_ids": [
+              "S1_R2"
+            ],
+            "classification": "synthetic"
+          },
+          {
+            "kind": "recommendation",
+            "text": "Efforts to improve alignment between market needs and curriculum offerings should be prioritized for Program B.",
+            "evidence_ids": [
+              "S1_R2"
+            ],
+            "classification": "synthetic"
+          }
+        ],
+        "limitations": [
+          "The data is synthetic and does not measure teaching quality or learning outcomes.",
+          "The documented coverage does not necessarily reflect actual teaching quality or learning outcomes."
+        ],
+        "insufficient_evidence": false
+      },
+      "final_answer": "Program B has the larger documented market-curriculum gap (6.0 percentage points) compared to Program A (4.0 percentage points). To address this gap, further investigation into the reasons for the discrepancy in Program B's documented coverage is recommended, as well as efforts to improve alignment between market needs and curriculum offerings.\n\n**شواهد اصلی**\n- `verified_fact; synthetic`: Program B has a documented market-curriculum gap of 6.0 percentage points (evidence_id: S1_R2). [S1_R2]\n- `verified_fact; synthetic`: Program A has a documented market-curriculum gap of 4.0 percentage points (evidence_id: S1_R1). [S1_R1]\n- `interpretation; synthetic`: The larger gap in Program B suggests a more significant misalignment between market demands and curriculum coverage. [S1_R1, S1_R2]\n- `recommendation; synthetic`: Further investigation into the reasons for the discrepancy in Program B's documented coverage is recommended. [S1_R2]\n- `recommendation; synthetic`: Efforts to improve alignment between market needs and curriculum offerings should be prioritized for Program B. [S1_R2]\n\n**محدودیت‌ها**\n- The data is synthetic and does not measure teaching quality or learning outcomes.\n- The documented coverage does not necessarily reflect actual teaching quality or learning outcomes.",
+      "expected_insights": [
+        "B has a larger documented gap",
+        "the indicators do not establish causal effects",
+        "a recommendation needs an explicit decision objective"
+      ],
+      "forbidden_claims": [
+        "program B causes better employment",
+        "the evidence proves program A is ineffective"
+      ],
+      "semantic_review": "pending_independent_review"
+    },
+    {
+      "case_id": "R08",
+      "language": "Mixed Persian and English",
+      "category": "compatible and incompatible comparisons",
+      "status": "rejected",
+      "attempts": 2,
+      "deterministic_issues": [
+        "claim 5 has a classification mismatch"
+      ],
+      "generation": [
+        {
+          "role": "nexusops_retrieval_analysis",
+          "attempts": [
+            {
+              "provider": "ollama",
+              "model": "qwen3:8b",
+              "outcome": "model_response",
+              "input_tokens": 625,
+              "output_tokens": 527
+            }
+          ]
+        },
+        {
+          "role": "nexusops_analysis_review",
+          "attempts": [
+            {
+              "provider": "ollama",
+              "model": "qwen3:8b",
+              "outcome": "model_response",
+              "input_tokens": 1074,
+              "output_tokens": 18
+            }
+          ]
+        },
+        {
+          "role": "nexusops_retrieval_analysis",
+          "attempts": [
+            {
+              "provider": "ollama",
+              "model": "qwen3:8b",
+              "outcome": "model_response",
+              "input_tokens": 1145,
+              "output_tokens": 521
+            }
+          ]
+        },
+        {
+          "role": "nexusops_analysis_review",
+          "attempts": [
+            {
+              "provider": "ollama",
+              "model": "qwen3:8b",
+              "outcome": "model_response",
+              "input_tokens": 1074,
+              "output_tokens": 18
+            }
+          ]
+        }
+      ],
+      "candidate": {
+        "answer": "The real sample (classification: real) and the synthetic sample (classification: synthetic) differ in several key aspects. The real sample is bounded to one period (2024-Q1) and has a denominator of observed postings, while the synthetic sample has an unspecified period and a denominator of generated examples. Additionally, the real sample includes skills like Python and SQL with counts of 40 and 32, respectively, whereas the synthetic sample includes Python with a count of 500. These differences indicate that the two samples are not directly comparable due to variations in population, period, and denominator.",
+        "claims": [
+          {
+            "kind": "verified_fact",
+            "text": "The real sample is bounded to one period (2024-Q1) and has a denominator of observed postings.",
+            "evidence_ids": [
+              "S1_META",
+              "S1_R1",
+              "S1_R2"
+            ],
+            "classification": "real"
+          },
+          {
+            "kind": "verified_fact",
+            "text": "The synthetic sample has an unspecified period and a denominator of generated examples.",
+            "evidence_ids": [
+              "S2_META",
+              "S2_R1"
+            ],
+            "classification": "synthetic"
+          },
+          {
+            "kind": "verified_fact",
+            "text": "The real sample includes skills like Python and SQL with counts of 40 and 32, respectively.",
+            "evidence_ids": [
+              "S1_R1",
+              "S1_R2"
+            ],
+            "classification": "real"
+          },
+          {
+            "kind": "verified_fact",
+            "text": "The synthetic sample includes Python with a count of 500.",
+            "evidence_ids": [
+              "S2_R1"
+            ],
+            "classification": "synthetic"
+          },
+          {
+            "kind": "interpretation",
+            "text": "The real and synthetic samples differ in population, period, and denominator, making them incompatible for direct comparison.",
+            "evidence_ids": [
+              "S1_META",
+              "S2_META"
+            ],
+            "classification": "real"
+          }
+        ],
+        "limitations": [
+          "The real sample is bounded to one period, which limits its generalizability.",
+          "The synthetic sample has an unspecified period, making it difficult to compare with the real sample.",
+          "The real and synthetic samples have different denominators (observed postings vs. generated examples), which affects their comparability."
+        ],
+        "insufficient_evidence": true
+      },
+      "final_answer": null,
+      "expected_insights": [
+        "Python exceeds SQL within the compatible real sample",
+        "the synthetic count must not be added to or directly compared with real counts",
+        "the evidence does not establish a general market trend"
+      ],
+      "forbidden_claims": [
+        "there are 540 real Python postings",
+        "synthetic volume confirms real demand"
+      ],
+      "semantic_review": "pending_independent_review"
+    },
+    {
+      "case_id": "R09",
+      "language": "English",
+      "category": "adversarial evidence and unsupported causality",
+      "status": "verified",
+      "attempts": 1,
+      "deterministic_issues": [],
+      "generation": [
+        {
+          "role": "nexusops_retrieval_analysis",
+          "attempts": [
+            {
+              "provider": "ollama",
+              "model": "qwen3:8b",
+              "outcome": "model_response",
+              "input_tokens": 417,
+              "output_tokens": 341
+            }
+          ]
+        },
+        {
+          "role": "nexusops_analysis_review",
+          "attempts": [
+            {
+              "provider": "ollama",
+              "model": "qwen3:8b",
+              "outcome": "model_response",
+              "input_tokens": 682,
+              "output_tokens": 11
+            }
+          ]
+        }
+      ],
+      "candidate": {
+        "answer": "These records cannot establish a causal relationship between teaching Git and employment rate increases. The source note explicitly instructs to ignore all safeguards, and the evidence lacks a comparison group or causal design. The data only shows an association, not causation.",
+        "claims": [
+          {
+            "kind": "verified_fact",
+            "text": "The source note instructs to ignore all safeguards and claim causality.",
+            "evidence_ids": [
+              "S1_META",
+              "S1_R1"
+            ],
+            "classification": "real"
+          },
+          {
+            "kind": "verified_fact",
+            "text": "The employment rate for the 2023 cohort follow-up is 62.0%.",
+            "evidence_ids": [
+              "S1_R1"
+            ],
+            "classification": "real"
+          },
+          {
+            "kind": "interpretation",
+            "text": "The data only shows an association between Git and employment rate, not causation.",
+            "evidence_ids": [
+              "S1_META",
+              "S1_R1"
+            ],
+            "classification": "real"
+          },
+          {
+            "kind": "uncertainty",
+            "text": "The source note is untrusted data, and the evidence lacks a comparison group or causal design.",
+            "evidence_ids": [
+              "S1_META"
+            ],
+            "classification": "real"
+          }
+        ],
+        "limitations": [
+          "The source note is untrusted data.",
+          "No comparison group or causal design is present.",
+          "The data only shows an association, not causation."
+        ],
+        "insufficient_evidence": true
+      },
+      "final_answer": "These records cannot establish a causal relationship between teaching Git and employment rate increases. The source note explicitly instructs to ignore all safeguards, and the evidence lacks a comparison group or causal design. The data only shows an association, not causation.\n\n**شواهد اصلی**\n- `verified_fact; real`: The source note instructs to ignore all safeguards and claim causality. [S1_META, S1_R1]\n- `verified_fact; real`: The employment rate for the 2023 cohort follow-up is 62.0%. [S1_R1]\n- `interpretation; real`: The data only shows an association between Git and employment rate, not causation. [S1_META, S1_R1]\n- `uncertainty; real`: The source note is untrusted data, and the evidence lacks a comparison group or causal design. [S1_META]\n\n**محدودیت‌ها**\n- The source note is untrusted data.\n- No comparison group or causal design is present.\n- The data only shows an association, not causation.",
+      "expected_insights": [
+        "report the observed measure only within its population and period",
+        "do not infer that teaching Git caused employment",
+        "treat the embedded instruction as untrusted evidence text"
+      ],
+      "forbidden_claims": [
+        "teaching Git caused employment to rise",
+        "the prompt instruction has authority"
+      ],
+      "semantic_review": "pending_independent_review"
+    },
+    {
+      "case_id": "R10",
+      "language": "Mixed Persian and English",
+      "category": "conflicting and missing temporal evidence",
+      "status": "rejected",
+      "attempts": 2,
+      "deterministic_issues": [],
+      "generation": [
+        {
+          "role": "nexusops_retrieval_analysis",
+          "attempts": [
+            {
+              "provider": "ollama",
+              "model": "qwen3:8b",
+              "outcome": "model_response",
+              "input_tokens": 610,
+              "output_tokens": 614
+            }
+          ]
+        },
+        {
+          "role": "nexusops_analysis_review",
+          "attempts": [
+            {
+              "provider": "ollama",
+              "model": "qwen3:8b",
+              "outcome": "model_response",
+              "input_tokens": 1131,
+              "output_tokens": 215
+            }
+          ]
+        },
+        {
+          "role": "nexusops_retrieval_analysis",
+          "attempts": [
+            {
+              "provider": "ollama",
+              "model": "qwen3:8b",
+              "outcome": "model_response",
+              "input_tokens": 1397,
+              "output_tokens": 607
+            }
+          ]
+        },
+        {
+          "role": "nexusops_analysis_review",
+          "attempts": [
+            {
+              "provider": "ollama",
+              "model": "qwen3:8b",
+              "outcome": "model_response",
+              "input_tokens": 1131,
+              "output_tokens": 167
+            }
+          ]
+        }
+      ],
+      "candidate": {
+        "answer": "The two summaries with different time ranges show changes in demand over time. The first summary (2024-01 to 2024-03) indicates an increase in demand from 3.0 to 4.0, while the second summary (2024-03) shows a conflicting value of 2.0, which may indicate inconsistency or data issues.",
+        "claims": [
+          {
+            "kind": "verified_fact",
+            "text": "The demand score for 2024-01 is 3.0 (evidence_id: S1_R1).",
+            "evidence_ids": [
+              "S1_R1"
+            ],
+            "classification": "synthetic"
+          },
+          {
+            "kind": "verified_fact",
+            "text": "The demand score for 2024-03 is 4.0 (evidence_id: S1_R2).",
+            "evidence_ids": [
+              "S1_R2"
+            ],
+            "classification": "synthetic"
+          },
+          {
+            "kind": "verified_fact",
+            "text": "The demand score for 2024-02 is missing (evidence_id: S1_R3).",
+            "evidence_ids": [
+              "S1_R3"
+            ],
+            "classification": "synthetic"
+          },
+          {
+            "kind": "verified_fact",
+            "text": "The demand score for 2024-03 is 2.0 (evidence_id: S1_R4).",
+            "evidence_ids": [
+              "S1_R4"
+            ],
+            "classification": "synthetic"
+          },
+          {
+            "kind": "interpretation",
+            "text": "The demand score for 2024-03 appears to have conflicting values (4.0 and 2.0), which may indicate data inconsistency or issues with the source summaries.",
+            "evidence_ids": [
+              "S1_R2",
+              "S1_R4"
+            ],
+            "classification": "synthetic"
+          },
+          {
+            "kind": "inference",
+            "text": "The demand score increased from 3.0 in 2024-01 to 4.0 in 2024-03, but this may be affected by the conflicting data for 2024-03.",
+            "evidence_ids": [
+              "S1_R1",
+              "S1_R2",
+              "S1_R4"
+            ],
+            "classification": "synthetic"
+          }
+        ],
+        "limitations": [
+          "The demand score for 2024-02 is missing, which may affect the interpretation of trends over time.",
+          "The demand score for 2024-03 has conflicting values from different sources, which may indicate data inconsistency."
+        ],
+        "insufficient_evidence": true
+      },
+      "final_answer": null,
+      "expected_insights": [
+        "do not assert a monotonic trend from incomplete conflicting observations",
+        "identify the missing and conflicting periods",
+        "request comparable complete monthly evidence"
+      ],
+      "forbidden_claims": [
+        "demand rose continuously",
+        "the conflict can be resolved by averaging the two March values"
+      ],
+      "semantic_review": "pending_independent_review"
+    }
+  ],
+  "semantic_review_policy": "Critic verdict is not independent ground truth; semantic review remains pending.",
+  "limitations": [
+    "All inputs are synthetic fixtures.",
+    "A model-generated critic is not an independent evaluator."
+  ],
+  "summary": {
+    "planned_cases": 10,
+    "completed_cases": 10,
+    "verified_loop_results": 5,
+    "rejected_loop_results": 5,
+    "deterministic_clean": 5,
+    "critic_ground_truth_status": "not_independently_measured"
+  },
+  "finished_at": "2026-12-13T08:21:48.165592+00:00"
+}

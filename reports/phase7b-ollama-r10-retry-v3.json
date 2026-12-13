@@ -1,0 +1,19 @@
+{
+  "suite": "NexusOps Phase 7B analyst-critic full loop",
+  "suite_version": "2.0",
+  "provider": "ollama",
+  "model": "qwen3:8b",
+  "started_at": "2026-12-13T09:01:11.244861+00:00",
+  "complete": false,
+  "results": [
+    {
+      "case_id": "R10",
+      "status": "transport_unavailable"
+    }
+  ],
+  "semantic_review_policy": "Critic verdict is not independent ground truth; semantic review remains pending.",
+  "limitations": [
+    "All inputs are synthetic fixtures.",
+    "A model-generated critic is not an independent evaluator."
+  ]
+}
