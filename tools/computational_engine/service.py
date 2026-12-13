@@ -1,5 +1,5 @@
 """Versioned computations over Iranian JobVision market data."""
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 import math
 import re
 
@@ -234,3 +234,93 @@ def read_skill_metric(access, name, skill, *, version=V1, filters=(), budget=Non
     # reason for a non-computable result (e.g. zero denominator).
     return {**base, **calculation, "scope_limitation":contract.limitation,
             "population_documents":total, "recorded_documents":recorded}
+
+
+def read_publication_years(access, start, end, *, budget=None):
+    """Count synthetic operational postings by publication year in a bounded window.
+
+    The registry's publication_years contract is evaluated with the Phase 3
+    calendar aggregation. A separate exact coverage read detects postings
+    without published_at; they are reported as incomplete rather than assigned
+    to an invented year or silently omitted.
+    """
+    from tools.analytical_access import ReadRequest, validate_read_request
+    from tools.analytics_engine.models import FilterCondition, FilterOperator
+    from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID as MARKET
+    from tools.metric_registry import get_metric
+
+    contract = get_metric("publication_years", V1)
+    window_start = date.fromisoformat(start)
+    window_end = date.fromisoformat(end)
+    coverage_request = ReadRequest(
+        MARKET, "counts", record_type="posting",
+        facets=(("missing_publication_date",
+                 FilterCondition("published_at", FilterOperator.NOT_EXISTS)),),
+    )
+    calendar_request = ReadRequest(
+        MARKET, "calendar", record_type="posting",
+        calendar=("published_at", "year", start, end), limit=500,
+    )
+    # Validate both contracts before performing either network request.
+    validate_read_request(coverage_request)
+    validate_read_request(calendar_request)
+    coverage = access.execute(coverage_request, budget=budget)
+    calendar = access.execute(calendar_request, budget=budget)
+    base = {
+        "computation_id": "publication_years", "metric_version": V1,
+        "formula": contract.definition.formula, "unit": contract.definition.unit,
+        "scope": contract.scope, "classification": "synthetic",
+        "source": contract.source_aliases[0], "window": {"start": start, "end_exclusive": end},
+        "limitation": contract.limitation, "evidence": {"coverage": coverage, "calendar": calendar},
+    }
+    if any(result.status != "success" or not result.complete for result in (coverage, calendar)):
+        return {**base, "status": "unavailable", "result": None,
+                "reason": "incomplete_read_evidence"}
+    total = coverage.data.get("total_documents")
+    missing = coverage.data.get("counts", {}).get("missing_publication_date")
+    expected_evidence = (MARKET, "operational", "synthetic", contract.source_aliases[0])
+    if (
+        (coverage.dataset, coverage.scope, coverage.classification, coverage.source) != expected_evidence
+        or type(total) is not int or total < 0
+        or type(missing) is not int or not 0 <= missing <= total
+        or (calendar.dataset, calendar.scope, calendar.classification, calendar.source) != expected_evidence
+    ):
+        return {**base, "status": "unavailable", "result": None,
+                "reason": "inconsistent_read_evidence"}
+    if missing:
+        return {**base, "status": "unavailable", "result": None,
+                "reason": "missing_publication_dates", "population_documents": total,
+                "missing_publication_date_documents": missing}
+    buckets = calendar.data.get("buckets")
+    ranged_total = calendar.data.get("total_documents")
+    if not isinstance(buckets, list) or type(ranged_total) is not int or ranged_total < 0:
+        return {**base, "status": "unavailable", "result": None,
+                "reason": "malformed_calendar_evidence"}
+    years = {}
+    for bucket in buckets:
+        key = bucket.get("key") if isinstance(bucket, dict) else None
+        count = bucket.get("documents") if isinstance(bucket, dict) else None
+        if (not isinstance(key, tuple) or len(key) != 1 or not isinstance(key[0], str) or
+                type(count) is not int or count < 0):
+            return {**base, "status": "unavailable", "result": None,
+                    "reason": "malformed_calendar_bucket"}
+        try:
+            date.fromisoformat(key[0])
+        except ValueError:
+            return {**base, "status": "unavailable", "result": None,
+                    "reason": "malformed_calendar_bucket"}
+        year = key[0][:4]
+        if (key[0] != f"{year}-01-01" or
+                not window_start.year <= int(year) <= (window_end - timedelta(days=1)).year):
+            return {**base, "status": "unavailable", "result": None,
+                    "reason": "malformed_calendar_bucket"}
+        if year in years:
+            return {**base, "status": "unavailable", "result": None,
+                    "reason": "duplicate_calendar_year"}
+        years[year] = count
+    if sum(years.values()) != ranged_total:
+        return {**base, "status": "unavailable", "result": None,
+                "reason": "inconsistent_calendar_total"}
+    return {**base, "status": "computed", "result": dict(sorted(years.items())),
+            "window_documents": ranged_total, "population_documents": total,
+            "missing_publication_date_documents": 0}
