@@ -1,5 +1,13 @@
 # NexusOps V1 Phase 4 engineering record
 
+## Official reopening decision — 2026-12-13
+
+The project owner has reopened Phase 4 within V1 and restored every original and previously V1.1-deferred Phase 4 capability to the V1 scope. The prior limited-scope closure is superseded as a scope decision; its historical tests, scores, failures, and rollout boundaries remain unchanged. Do not mark the earlier 19/6/4 revised release tally, 125/300 original A–N measurements, or any controlled test as full Phase 4 acceptance.
+
+The authoritative restored requirement matrix, complexity/reuse audit, preserved capability evidence, and recovery status are tracked in [the Phase 4 reopening baseline](nexusops-v1-phase4-reopening.md). Original acceptance thresholds and A–N fixture labels remain frozen in [the A–N protocol](nexusops-v1-phase4-an-protocol.md). The V1.1 roadmap's Phase 4 requirements are restored to V1; Phase 8 workflow and Phase 9 MCP reconstruction stay in their designated phases.
+
+At this reopening, branch `nexusops-v1` is at `1a70dd7667318f0e3c98c37b7c4d78cf888005c9`, equal to the local origin tracking ref; GitHub is unreachable. The working tree includes preserved uncommitted Phase 7 and concurrent Phase 6 changes. No runtime, data, workflow, index, mapping, alias, or deployment mutation is authorized by the owner decision.
+
 ## Requirements and decision criteria
 
 P4-1. Preserve original text and identifier spelling while deriving a bounded language matching view. Reject empty, oversized and control-character inputs before routing.
