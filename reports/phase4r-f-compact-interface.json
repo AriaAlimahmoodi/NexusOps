@@ -1,0 +1,405 @@
+{
+  "evaluated_commit": "1047c5642a5540102b565dea84ed7c3cf5e6a8d0",
+  "created_utc": "2026-12-13T14:17:05.508240+00:00",
+  "experiment": "Compact two/three-function capability interface comparison; source reports retained unchanged",
+  "results": {
+    "reports/phase4r-e-tools-groq.json": {
+      "model": "qwen/qwen3.8-27b",
+      "cases": [
+        {
+          "level": "T1",
+          "request": "How many job postings are there?",
+          "tool_count": 1,
+          "schema_bytes": 518,
+          "call_count": 1,
+          "calls": [
+            {
+              "name": "count_postings",
+              "arguments": "{\"dataset\":\"job_postings_synthetic_iran_ce\",\"end_year\":null,\"exclude\":false,\"skill\":null,\"start_year\":null}"
+            }
+          ],
+          "text_without_call": null,
+          "roundtrip": {
+            "messages": [
+              {
+                "role": "system",
+                "content": "Select registered read-only functions and provide arguments. Do not invent results. Call one function per independent objective. For dialogue or unclear requests, reply without a function call."
+              },
+              {
+                "role": "user",
+                "content": "How many job postings are there?"
+              },
+              {
+                "role": "assistant",
+                "tool_calls": [
+                  {
+                    "id": "hbqznxhb5",
+                    "type": "function",
+                    "function": {
+                      "name": "count_postings",
+                      "arguments": "{\"dataset\":\"job_postings_synthetic_iran_ce\",\"end_year\":null,\"exclude\":false,\"skill\":null,\"start_year\":null}"
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "tool_call_id": "hbqznxhb5",
+                "content": "{\"count\": 314, \"classification\": \"synthetic\"}"
+              }
+            ],
+            "response": {
+              "model": "qwen/qwen3.8-27b",
+              "message": {
+                "role": "assistant",
+                "content": "There are **314** job postings in the dataset."
+              },
+              "finish_reason": "stop",
+              "input_tokens": 516,
+              "output_tokens": 14
+            },
+            "error": null
+          }
+        },
+        {
+          "level": "T2",
+          "request": "Count postings and group them by job field.",
+          "tool_count": 2,
+          "schema_bytes": 899,
+          "call_count": 2,
+          "calls": [
+            {
+              "name": "count_postings",
+              "arguments": "{\"dataset\":\"job_postings_synthetic_iran_ce\",\"end_year\":null,\"exclude\":false,\"skill\":null,\"start_year\":null}"
+            },
+            {
+              "name": "group_postings",
+              "arguments": "{\"dataset\":\"job_postings_synthetic_iran_ce\",\"field\":\"job_field\"}"
+            }
+          ],
+          "text_without_call": null,
+          "roundtrip": null
+        },
+        {
+          "level": "T3",
+          "request": "Count postings requiring Python, then report demand_share for Python.",
+          "tool_count": 3,
+          "schema_bytes": 1237,
+          "call_count": 2,
+          "calls": [
+            {
+              "name": "count_postings",
+              "arguments": "{\"dataset\":\"job_postings_synthetic_iran_ce\",\"end_year\":null,\"exclude\":false,\"skill\":\"Python\",\"start_year\":null}"
+            },
+            {
+              "name": "compute_metric",
+              "arguments": "{\"metric\":\"demand_share\",\"skill\":\"Python\"}"
+            }
+          ],
+          "text_without_call": null,
+          "roundtrip": null
+        },
+        {
+          "level": "T4",
+          "request": "Count postings that exclude SQL.",
+          "tool_count": 3,
+          "schema_bytes": 1237,
+          "call_count": 1,
+          "calls": [
+            {
+              "name": "count_postings",
+              "arguments": "{\"dataset\":\"job_postings_synthetic_iran_ce\",\"end_year\":null,\"exclude\":true,\"skill\":\"SQL\",\"start_year\":null}"
+            }
+          ],
+          "text_without_call": null,
+          "roundtrip": null
+        },
+        {
+          "level": "T5",
+          "request": "Calculate the demand_share for Python.",
+          "tool_count": 3,
+          "schema_bytes": 1237,
+          "call_count": 1,
+          "calls": [
+            {
+              "name": "compute_metric",
+              "arguments": "{\"metric\":\"demand_share\",\"skill\":\"Python\"}"
+            }
+          ],
+          "text_without_call": null,
+          "roundtrip": null
+        },
+        {
+          "level": "T6",
+          "request": "Count postings published from 2021 through 2023.",
+          "tool_count": 3,
+          "schema_bytes": 1237,
+          "call_count": 1,
+          "calls": [
+            {
+              "name": "count_postings",
+              "arguments": "{\"dataset\":\"job_postings_synthetic_iran_ce\",\"end_year\":2023,\"exclude\":false,\"skill\":null,\"start_year\":2021}"
+            }
+          ],
+          "text_without_call": null,
+          "roundtrip": null
+        },
+        {
+          "level": "T7",
+          "request": "Count Python postings and SQL postings independently.",
+          "tool_count": 3,
+          "schema_bytes": 1237,
+          "call_count": 2,
+          "calls": [
+            {
+              "name": "count_postings",
+              "arguments": "{\"dataset\":\"job_postings_synthetic_iran_ce\",\"end_year\":null,\"exclude\":false,\"skill\":\"Python\",\"start_year\":null}"
+            },
+            {
+              "name": "count_postings",
+              "arguments": "{\"dataset\":\"job_postings_synthetic_iran_ce\",\"end_year\":null,\"exclude\":false,\"skill\":\"SQL\",\"start_year\":null}"
+            }
+          ],
+          "text_without_call": null,
+          "roundtrip": null
+        },
+        {
+          "level": "T8",
+          "request": "What is the relationship between course skills and job postings?",
+          "tool_count": 3,
+          "schema_bytes": 1237,
+          "call_count": 5,
+          "calls": [
+            {
+              "name": "group_postings",
+              "arguments": "{\"dataset\":\"job_postings_synthetic_iran_ce\",\"field\":\"job_field\"}"
+            },
+            {
+              "name": "group_postings",
+              "arguments": "{\"dataset\":\"job_postings_synthetic_iran_ce\",\"field\":\"study_level\"}"
+            },
+            {
+              "name": "compute_metric",
+              "arguments": "{\"metric\":\"demand_count\",\"skill\":null}"
+            },
+            {
+              "name": "compute_metric",
+              "arguments": "{\"metric\":\"demand_share\",\"skill\":null}"
+            },
+            {
+              "name": "compute_metric",
+              "arguments": "{\"metric\":\"recorded_share\",\"skill\":null}"
+            }
+          ],
+          "text_without_call": null,
+          "roundtrip": null
+        }
+      ],
+      "tool_emission": "8/8"
+    },
+    "reports/phase4r-e-tools-ollama.json": {
+      "model": "qwen3:8b",
+      "cases": [
+        {
+          "level": "T1",
+          "request": "How many job postings are there?",
+          "tool_count": 1,
+          "schema_bytes": 518,
+          "call_count": 1,
+          "calls": [
+            {
+              "name": "count_postings",
+              "arguments": {
+                "dataset": "job_postings_synthetic_iran_ce"
+              }
+            }
+          ],
+          "text_without_call": null,
+          "roundtrip": {
+            "messages": [
+              {
+                "role": "system",
+                "content": "Select registered read-only functions and provide arguments. Do not invent results. Call one function per independent objective. For dialogue or unclear requests, reply without a function call."
+              },
+              {
+                "role": "user",
+                "content": "How many job postings are there?"
+              },
+              {
+                "role": "assistant",
+                "tool_calls": [
+                  {
+                    "id": "call_zrsr2fab",
+                    "function": {
+                      "index": 0,
+                      "name": "count_postings",
+                      "arguments": {
+                        "dataset": "job_postings_synthetic_iran_ce"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "tool_call_id": "call_zrsr2fab",
+                "content": "{\"count\": 314, \"classification\": \"synthetic\"}"
+              }
+            ],
+            "response": {
+              "model": "qwen3:8b",
+              "message": {
+                "role": "assistant",
+                "content": "There are 314 job postings in the synthetic dataset."
+              },
+              "done_reason": "stop",
+              "input_tokens": 293,
+              "output_tokens": 14
+            },
+            "error": null
+          }
+        },
+        {
+          "level": "T2",
+          "request": "Count postings and group them by job field.",
+          "tool_count": 2,
+          "schema_bytes": 899,
+          "call_count": 2,
+          "calls": [
+            {
+              "name": "count_postings",
+              "arguments": {
+                "dataset": "job_postings_synthetic_iran_ce"
+              }
+            },
+            {
+              "name": "group_postings",
+              "arguments": {
+                "dataset": "job_postings_synthetic_iran_ce",
+                "field": "job_field"
+              }
+            }
+          ],
+          "text_without_call": null,
+          "roundtrip": null
+        },
+        {
+          "level": "T3",
+          "request": "Count postings requiring Python, then report demand_share for Python.",
+          "tool_count": 3,
+          "schema_bytes": 1237,
+          "call_count": 2,
+          "calls": [
+            {
+              "name": "count_postings",
+              "arguments": {
+                "dataset": "job_postings_synthetic_iran_ce",
+                "skill": "Python"
+              }
+            },
+            {
+              "name": "compute_metric",
+              "arguments": {
+                "metric": "demand_share",
+                "skill": "Python"
+              }
+            }
+          ],
+          "text_without_call": null,
+          "roundtrip": null
+        },
+        {
+          "level": "T4",
+          "request": "Count postings that exclude SQL.",
+          "tool_count": 3,
+          "schema_bytes": 1237,
+          "call_count": 1,
+          "calls": [
+            {
+              "name": "count_postings",
+              "arguments": {
+                "skill": "SQL",
+                "exclude": true
+              }
+            }
+          ],
+          "text_without_call": null,
+          "roundtrip": null
+        },
+        {
+          "level": "T5",
+          "request": "Calculate the demand_share for Python.",
+          "tool_count": 3,
+          "schema_bytes": 1237,
+          "call_count": 1,
+          "calls": [
+            {
+              "name": "compute_metric",
+              "arguments": {
+                "metric": "demand_share",
+                "skill": "Python"
+              }
+            }
+          ],
+          "text_without_call": null,
+          "roundtrip": null
+        },
+        {
+          "level": "T6",
+          "request": "Count postings published from 2021 through 2023.",
+          "tool_count": 3,
+          "schema_bytes": 1237,
+          "call_count": 1,
+          "calls": [
+            {
+              "name": "count_postings",
+              "arguments": {
+                "dataset": "job_postings_synthetic_iran_ce",
+                "start_year": 2021,
+                "end_year": 2023
+              }
+            }
+          ],
+          "text_without_call": null,
+          "roundtrip": null
+        },
+        {
+          "level": "T7",
+          "request": "Count Python postings and SQL postings independently.",
+          "tool_count": 3,
+          "schema_bytes": 1237,
+          "call_count": 2,
+          "calls": [
+            {
+              "name": "group_postings",
+              "arguments": {
+                "field": "job_field",
+                "dataset": "job_postings_synthetic_iran_ce"
+              }
+            },
+            {
+              "name": "group_postings",
+              "arguments": {
+                "dataset": "job_postings_synthetic_iran_ce",
+                "field": "study_level"
+              }
+            }
+          ],
+          "text_without_call": null,
+          "roundtrip": null
+        },
+        {
+          "level": "T8",
+          "request": "What is the relationship between course skills and job postings?",
+          "tool_count": 3,
+          "schema_bytes": 1237,
+          "call_count": 0,
+          "calls": [],
+          "text_without_call": "The relationship between course skills and job postings can be analyzed by examining how specific skills mentioned in job postings correlate with the demand for those skills in the job market. This can be done by counting the number of job postings that include certain skills and comparing them to the overall number of job postings. To proceed, I will first compute the demand count for specific skills and then analyze the results. Would you like to focus on a particular skill or set of skills?",
+          "roundtrip": null
+        }
+      ],
+      "tool_emission": "7/8"
+    }
+  }
+}

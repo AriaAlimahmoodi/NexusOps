@@ -213,3 +213,23 @@ The installed OpenAI-compatible client reduced transport and result-message plum
 The architecture decision remains one authoritative NexusOps path with provider Structured Outputs, resolve_goal, registry grounding, and typed execution. Native tool calls are protocol compatible but do not yet justify a competing production interpretation path. No net production code change was retained. The exclusion prompt experiment was reverted.
 
 The selected Phase 2–7 regression run passed 486 tests with zero failures or skips. Targeted diagnostic tests passed 3/3. No Elasticsearch reads were used for fixture tool results and no production tool executed. Phase 4 remains PARTIAL / NOT ACCEPTED. Full Groq evaluation, broader independent context tests, and original A–N acceptance remain unmet.
+
+## Phase 4R-F compact interface decision
+
+The production model contract remains Structured Outputs. The prompt builds a large registry-derived catalog and a flat, operation-union goal schema. The gateway exposes no production function tools. The previous R-E progressive tests used 1, 2, and 3 model-visible read/metric functions, not a full registry of 21 distinct functions. The captured report contains each serialized tool schema and argument result.
+
+New compact comparison evidence is in reports/phase4r-f-compact-interface.json and reuses the R-E model responses under the compact 1/2/3 tool configurations, so it adds no model calls. Groq emitted functions at all eight levels in R-E. Its two and three tool outputs selected plausible operations, although the full relationship prompt emitted five calls. Ollama emitted functions at seven of eight levels. At T8 it returned text. Tool emission is not full semantic success. Some Ollama tool arguments omitted required dataset/exclusion values. The R-E reports are the evidence source, and are not represented as new model runs.
+
+One generic proposal function plus one dialogue function can reuse the existing operation-union goal schema. This was already tested as Path D in R-D and emitted zero calls across the frozen analytical cases. The R-E compact functions elicited calls, but their small task prompts did not cover all Phase 4 semantics or prove a complete authorized handoff. A generic read_data function would still need to cover operation, dataset, scope, classification, filters, ranges, group keys, sorting, limits, and multi-objective requests. The registered metrics remain behind existing computational dispatch. The metrics should not become separate model tools. No tested schema has yet both fewer schema bytes and better full-contract accuracy on equivalent cases.
+
+The least complex safe selection remains the existing single structured proposal to resolve_goal, followed by typed SemanticExecution. Native functions are usable, but not selected for production because current evidence does not establish semantic superiority or safe full capability parity. No production code change is justified by these comparison results. OpenAI-compatible client support is already available in the MCP environment, while PydanticAI, LangChain, and LangGraph are absent. The SDK round trip in R-E bypassed quota controls and remains diagnostic only.
+
+| Requirement | Status before R-F | R-F result |
+|---|---|---|
+| E01 Groq evaluation | Blocked after one response and quota failures | Still blocked. No pending cases were rerun because shared quota state retained a future not_before. |
+| E09 independent follow-up | Partial controlled seed | Still partial. R-E follow-up report has one tool response, while A/B were transport blocked. Change-only date, skill, filter, multi-history, correction, and clarification coverage is incomplete. |
+| E12 general correction | No verified correction retained | No new correction. The exclusion evidence prompt was reverted because the original remained failing. No compact interface achieved complete semantic acceptance. |
+| E13 unseen verification | 2/4 on four paraphrases | Historical result preserved. No new independently sampled suite with an implemented correction was run. |
+| E14 A–N acceptance | Unexecuted | Still unexecuted. The frozen 300-case suite cannot be claimed from these diagnostics. |
+
+The previous selected regression run passed 486 tests with zero failures or skips. This milestone added no production code and therefore has no new product regression count. Phase 4 remains PARTIAL / NOT ACCEPTED. Specific remaining acceptance gaps are a completed Groq model evaluation after its quota window, controlled follow-up coverage, a verified general semantic correction, independent broad held-out evaluation, and the original A–N suite.
