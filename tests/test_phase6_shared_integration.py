@@ -152,3 +152,26 @@ def test_analytical_access_revalidates_typed_input_before_shared_transport():
     unsupported = access.retrieve(RetrievalRequest("*", "FPGA"))
     assert forged.status == "invalid_request"
     assert unsupported.status == "invalid_request"
+
+
+def test_retrieve_many_validates_all_sources_and_applies_global_allocations():
+    from tools.analytical_access import ReadBudget
+
+    access = AnalyticalAccess(adapter=object())
+    observed = []
+    access.retrieve = lambda request, **kwargs: observed.append(
+        (request.dataset, request.limit, kwargs["trace_id"], kwargs["budget"])
+    ) or request
+    requests = (RetrievalRequest(CATALOG, "FPGA", limit=1),
+                RetrievalRequest(WITNESS, "FPGA", limit=10))
+    budget = ReadBudget()
+    results = access.retrieve_many(requests, limit=4, budget=budget, trace_id="one-turn")
+    assert [row[1] for row in observed] == [1, 3]
+    assert [row[2] for row in observed] == ["one-turn", "one-turn"]
+    assert all(row[3] is budget for row in observed)
+    assert len(results) == 2
+
+    observed.clear()
+    with pytest.raises(Exception):
+        access.retrieve_many((requests[0], RetrievalRequest("*", "FPGA")), limit=2)
+    assert observed == []

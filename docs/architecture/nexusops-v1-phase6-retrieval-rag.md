@@ -299,6 +299,14 @@ Shared adapter همچنان ویرایش محلی دارد؛ اجرای typed re
 
 چندمنبعی هنوز فقط `prepare_retrieval_batch` دارد. اجرای source-local در access مشترک، با سهم‌بندی بودجه و جایگاه نتیجهٔ منبع اجرا نشده است. context builder در ۶C مصرف‌کنندهٔ نتایج و alias map است، ولی پیوند آن به مالکیت احرازشدهٔ Conversation هنوز ساخته نشده. فایل‌های `analysis_reasoning.py`، `llm_mcp_client.py`، کنترل‌گر semantic و گردش‌کار در این پیگیری تغییر نکردند. اتصال مدل به gateway به هماهنگی مالک فاز ۷ نیاز دارد و خارج از این پیاده‌سازی ماند.
 
+### اجرای دسته‌ای در AnalyticalAccess
+
+`AnalyticalAccess.retrieve_many()` به همان مسیر `retrieve()` واگذار می‌کند. ابتدا کل دسته با `prepare_retrieval_batch` اعتبارسنجی می‌شود، سپس مقدار limit تخصیص‌یافته برای هر منبع به درخواست typed همان منبع اعمال می‌شود. در نتیجه درخواست اصلی با سقف بزرگ‌تر دوباره اجرا نمی‌شود. همهٔ منابع ترتیب ورودی و یک trace و یک شیء `ReadBudget` مشترک دارند. هر منبع نتیجهٔ مستقل و score محلی دارد.
+
+اگر بودجه پیش از منبع بعدی تمام شده باشد، همان slot با `partial_retrieval` و کد `budget` بازمی‌گردد. شکست transport یا snapshot از همان `retrieve()` به وضعیت منبع می‌رسد و منبع موفق قبلی در tuple حفظ می‌شود. snapshot verified backing در provenance هر نتیجهٔ موفق قرار می‌گیرد و برای انتقال به context داخلی قابل استفاده است. context builder همچنان map alias به backing را می‌گیرد. مرز caller باید این map را فقط از provenance همین اجرای احرازشده بسازد. snapshot دوتایی atomicity نیست.
+
+آزمون جدید سهم‌بندی `1 + 3` از limit کلی ۴، trace مشترک و شیء بودجهٔ مشترک را بررسی می‌کند. همچنین منبع دوم غیرمجاز پیش از هر اجرای backend رد می‌شود. اجرای زندهٔ چندمنبعی با نسخهٔ checkout، بررسی session ownership و اتصال مدل در این نوبت انجام نشدند. آزمون نهایی مرتبط ۷۶ مورد را در ۰٫۶۳ ثانیه عبور داد.
+
 اصلاح wrapper در unit test ثابت شد، اما نتیجهٔ رتبه‌بندی واقعی پس از اصلاح هنوز اندازه‌گیری نشده است. reader Docker نسخهٔ قبلی کانتینر را اجرا می‌کند و دسترسی Docker میزبان در اجرای معمول sandbox مسدود بود. فرمان Phase 5 verifier بالا مسیر read-only مجاز را برای baseline تأیید کرد، ولی queryهای Phase 6 را اجرا نمی‌کند. ارزیابی اصلاح‌شدهٔ FPGA، computer architecture، معماری کامپیوتر، قواعد برنامه، شاهد مهارت و فیلتر آگهی مصنوعی باید پس از deploy نسخهٔ اصلاحی توسط مسیر مجاز اجرا شود. مجوزهای 403 سرور و Analyze API همچنان محدودیت باقی می‌مانند.
 
 آزمون‌های scoring-aware، retention و lineage **۴۱ از ۴۱** موفق بودند. Verifier زندهٔ Phase 5 با کد صفر و تمام سنجه‌ها و baselineهای گزارش‌شده موفق بود. wrapper زندهٔ جدید، adapter integration و native relevance score اصلاح‌شده هنوز اثبات نشده‌اند. تا اجرای بخش‌های باقیمانده، Phase 6E جزئاً تکمیل و Phase 6F آمادهٔ پذیرش نیست.

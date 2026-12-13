@@ -348,6 +348,7 @@ class AnalyticalAccess:
         trace = trace_id or uuid4().hex
         shared_budget = budget if budget is not None else ReadBudget()
         started = monotonic()
+        prepared = None
         try:
             if not isinstance(request, RetrievalRequest):
                 raise ValueError("Provide a typed retrieval request.")
@@ -371,30 +372,78 @@ class AnalyticalAccess:
                 prepared, body, trace_id=trace, duration_ms=(monotonic() - started) * 1000,
                 requests=shared_budget.requests, verified_backings=backings,
             )
+            result = replace(result, provenance={
+                **result.provenance, "verified_backings": tuple(sorted(backings)),
+            })
         except ValueError as exc:
-            return self._retrieval_failure("invalid_request", request, trace, shared_budget, exc, started)
+            return self._retrieval_failure("invalid_request", request, trace, shared_budget, exc,
+                                           "invalid_request", started=started, prepared_request=prepared)
         except ElasticsearchAdapterError as exc:
             code = exc.details.get("code", "backend")
             status = "unauthorized_scope" if code in {"authorization", "alias_binding"} else (
                 "partial_retrieval" if code in {"partial", "timeout", "budget", "ranking_unavailable"}
                 else "backend_unavailable"
             )
-            result = self._retrieval_failure(status, request, trace, shared_budget, exc, started, code=code)
+            result = self._retrieval_failure(status, request, trace, shared_budget, exc, code,
+                                             started=started, prepared_request=prepared)
         return result
 
-    @staticmethod
-    def _retrieval_failure(status, request, trace, budget, error, started, *, code=None):
+    def retrieve_many(self, requests, *, limit, budget: ReadBudget | None = None, trace_id: str | None = None):
+        """Execute a validated source batch in stable order under one shared budget."""
+        from dataclasses import replace
         from time import monotonic
 
-        from tools.analytical_access import ReadResult
+        from tools.retrieval_search import prepare_retrieval_batch
+
+        shared_budget = budget if budget is not None else ReadBudget()
+        trace = trace_id or uuid4().hex
+        try:
+            prepared = prepare_retrieval_batch(requests, limit=limit)
+        except ValueError:
+            raise
+        allocated = tuple(replace(request, limit=item.selection.limit)
+                          for request, item in zip(requests, prepared))
+        results = []
+        for request in allocated:
+            if shared_budget.requests >= MAX_REQUESTS or monotonic() >= shared_budget.deadline:
+                results.append(self._retrieval_failure("partial_retrieval", request, trace, shared_budget,
+                                                       "budget", "budget", started=monotonic(),
+                                                       prepared_request=request))
+                continue
+            results.append(self.retrieve(request, budget=shared_budget, trace_id=trace))
+        return tuple(results)
+
+    @staticmethod
+    def _retrieval_failure(status, request, trace, budget, error, code=None, *, started=None,
+                           prepared_request=None):
+        from time import monotonic
 
         dataset = getattr(request, "dataset", None)
+        source = None
+        classification = getattr(request, "classification", None)
+        filters = ()
+        projection = ()
+        limit = getattr(request, "limit", None)
+        if prepared_request is not None:
+            try:
+                from tools.retrieval_contract import prepare_retrieval
+                prepared = prepare_retrieval(request)
+                source, classification = prepared.alias, prepared.classification
+                filters = tuple(item.to_dict() for item in request.filters)
+                projection = prepared.selection.fields
+                limit = prepared.selection.limit
+            except ValueError:
+                pass
         return ReadResult(
-            status=status, operation="retrieve", dataset=dataset, source=None, scope="operational",
-            classification=None, grain={}, count_unit="documents", data={"records": []}, filters=(),
-            complete=False, provenance={}, duration_ms=(monotonic() - started) * 1000,
-            trace_id=trace, requests=budget.requests, error={"code": code or "invalid_request",
-            "message": str(error)},
+            status=status, operation="retrieve", dataset=dataset, source=source, scope="operational",
+            classification=classification, grain={}, count_unit="documents",
+            data={"records": [], "limit": limit} if limit is not None else {"records": []},
+            filters=filters, complete=False,
+            provenance={"alias": source, "projected_fields": projection,
+                        "verified_backings": ()} if source else {},
+            duration_ms=(monotonic() - (started or monotonic())) * 1000,
+            trace_id=trace, requests=budget.requests,
+            error={"code": code or "invalid_request", "message": "Retrieval source failed."},
         )
 
     def _execute(self, request, budget, trace):
