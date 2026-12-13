@@ -1,0 +1,56 @@
+{
+  "evaluated_commit": "1047c5642a5540102b565dea84ed7c3cf5e6a8d0",
+  "timestamp_utc": "2026-12-13T14:02:52.610976+00:00",
+  "model": "qwen/qwen3.8-27b",
+  "provider": "Groq",
+  "evidence_mode": "controlled synthetic tool results",
+  "single_tool_round_trip": {
+    "tool": "count_postings",
+    "call_id": "0jnp5j36z",
+    "result": {
+      "count": 42,
+      "classification": "synthetic"
+    },
+    "final": "There are 42 synthetic job postings that require Python."
+  },
+  "multiple_independent": {
+    "tools": [
+      "count_postings",
+      "compute_metric"
+    ],
+    "call_ids": [
+      "vgmstkjz2",
+      "k6t4z82c3"
+    ],
+    "final": "37 of 314 postings require Python; demand share is 11.78%."
+  },
+  "dependent_sequence": {
+    "first": {
+      "tool": "group_postings",
+      "call_id": "gahhmcfw8",
+      "field": "study_level"
+    },
+    "result": [
+      {
+        "key": "BSc",
+        "count": 180
+      },
+      {
+        "key": "MSc",
+        "count": 95
+      }
+    ],
+    "second": {
+      "tool": "compute_metric",
+      "call_id": "ke5tqtbcd",
+      "metric": "demand_count",
+      "skill": "BSc"
+    },
+    "first_call_forced": true,
+    "second_call_automatic": true
+  },
+  "openai_sdk_poc": {
+    "result": "Groq call and tool-result round trip succeeded",
+    "limitations": "Direct client bypassed NexusOps shared quota controls; no dependency or production change."
+  }
+}

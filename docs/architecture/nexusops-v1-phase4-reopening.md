@@ -184,3 +184,32 @@ The frozen run covered 13 initial turns per model route. After retrying the five
 The single-turn Ollama A prompt took 12,566 characters and D took 12,571. Both carried approximately 11 KB of argument schemas, so tool calling did not simplify the argument schema. The diagnostic runner uses one inference per attempted turn, and B-to-C replay uses zero additional inferences. Detailed per-turn latency, token telemetry, definitions, and parser diagnostics are in the evidence reports. No broad Groq or hybrid four-path evaluation was run.
 
 The original Persian exclusion proposal matched scored raw slots but quoted only the skill as evidence. Its exclusion cue was outside the quoted span, so the existing consistency check withheld execution. A narrowly worded instruction asking the model to quote the exclusion cue together with its value matched two of three targeted exclusion requests, but the original failure still failed. The held-out Persian success also passed before the change. The instruction was reverted and the targeted results were preserved. Weakening exclusion verification would allow an inverted or omitted user constraint.
+
+## Phase 4R-E outstanding obligations and closeout
+
+Evaluation commit: 1047c5642a5540102b565dea84ed7c3cf5e6a8d0. New evidence is separately labeled from 4R-D. The Groq-only run used the approved model through the existing credentialed transport and quota file. One analytical request received a Groq response. Twelve requests became infrastructure failures after shared token quota exhaustion, and one boundary case was handled locally. The quota file recorded 8,000 token/minute capacity, 4,069 tokens remaining, a 29.482-second token reset, and a future not_before timestamp. Per-request HTTP status was not retained, so the exact failure status for those twelve cases is unverified. This does not establish Groq acceptance.
+
+| ID | Status | New evidence and result |
+|---|---|---|
+| E01 | BLOCKED | reports/phase4r-e-groq-only.json. One Groq analytical response, twelve infrastructure failures, one local boundary. Shared quota state prevented full completion. |
+| E02 | COMPLETED | Groq and Ollama progressive tests. T1–T8 produced 8/8 and 7/8 tool calls. Ollama T8 chose text for the relationship question. |
+| E03 | COMPLETED | reports/phase4r-e-tool-choice.json. Auto, required, and named choices each returned one count call on both providers. Forced modes test protocol only. |
+| E04 | COMPLETED | Progressive tool sets had one, two, then three functions, with schema bytes recorded. The full catalog prompted five Groq calls and no Ollama call, showing over-selection or abstention. |
+| E05 | COMPLETED | reports/phase4r-e-tool-roundtrips.json. Groq and Ollama consumed call-ID-correlated synthetic count results and returned grounded counts. |
+| E06 | COMPLETED | T2 and T7 emitted multiple independent calls. Groq round-tripped two distinct call IDs. |
+| E07 | COMPLETED | Controlled Groq sequence returned BSc as largest study-level group, then automatically selected a metric call using BSc. The first call was forced to isolate sequential behavior. |
+| E08 | COMPLETED | Installed OpenAI-compatible Python client completed a Groq call and tool-result round trip. It adds no dependency, but the proof bypassed shared quota accounting and does not replace NexusOps authorization. PydanticAI, LangChain, and LangGraph are absent. |
+| E09 | PARTIAL | Controlled verified seed evidence is in reports/phase4r-d-followup.json. Continuation calls were blocked or did not select a tool. Fine-grained change-only follow-up and history comparison remain unexecuted. |
+| E10 | COMPLETED | Evidence separates model no-call decisions, valid multi-call protocol, argument errors, application validation, missing constraints, and quota failures. |
+| E11 | COMPLETED | Retain one typed proposal, registry validation, and SemanticExecution path. Tool calling is protocol-compatible, but no accuracy advantage was established for production replacement. |
+| E12 | FAILED | The exclusion-evidence prompt change passed 2/3 targeted requests but failed the original and was reverted. No generally verified production correction is supported. |
+| E13 | PARTIAL | Held-out paraphrases in reports/phase4r-d-unseen.json yielded 2/4 complete pipeline matches. Coverage is narrow. |
+| E14 | UNEXECUTED | Original 300-case A–N, restored memory, dialogue quality, security, and downstream acceptance remain open. |
+
+Groq called functions at each progressive level, including five over-selected calls for the full relationship request. Ollama called functions at T1–T7 and returned text at T8. Groq arguments included the SQL exclusion, registered demand share, 2021–2023 period, and two independent skill counts. Ollama omitted required dataset or exclusion arguments in some calls. These experiments measured selection and arguments, not execution through Phase 5.
+
+The installed OpenAI-compatible client reduced transport and result-message plumbing in an isolated proof. NexusOps still requires provider quota and failover, call authorization, registry grounding, typed budgets, and execution evidence. Pydantic validates shapes but cannot restore omitted constraints. No agent framework was installed.
+
+The architecture decision remains one authoritative NexusOps path with provider Structured Outputs, resolve_goal, registry grounding, and typed execution. Native tool calls are protocol compatible but do not yet justify a competing production interpretation path. No net production code change was retained. The exclusion prompt experiment was reverted.
+
+The selected Phase 2–7 regression run passed 486 tests with zero failures or skips. Targeted diagnostic tests passed 3/3. No Elasticsearch reads were used for fixture tool results and no production tool executed. Phase 4 remains PARTIAL / NOT ACCEPTED. Full Groq evaluation, broader independent context tests, and original A–N acceptance remain unmet.

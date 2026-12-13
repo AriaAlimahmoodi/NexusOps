@@ -1,0 +1,1266 @@
+{
+  "evaluated_commit": "1047c5642a5540102b565dea84ed7c3cf5e6a8d0",
+  "timestamp_utc": "2026-12-13T13:54:45.022579+00:00",
+  "provider": "ollama",
+  "model": "qwen3:8b",
+  "cases": [
+    {
+      "level": "T1",
+      "request": "How many job postings are there?",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "tool_count": 1,
+      "tool_schema_bytes": 518,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Select registered read-only functions and provide arguments. Do not invent results. Call one function per independent objective. For dialogue or unclear requests, reply without a function call."
+        },
+        {
+          "role": "user",
+          "content": "How many job postings are there?"
+        }
+      ],
+      "request_parameters": {
+        "stream": false,
+        "think": false,
+        "options": {
+          "temperature": 0,
+          "num_predict": 1024
+        }
+      },
+      "raw_tool_definitions": [
+        {
+          "type": "function",
+          "function": {
+            "name": "count_postings",
+            "description": "Count job posting documents with an optional skill inclusion or exclusion and date range.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "dataset": {
+                  "type": "string",
+                  "enum": [
+                    "job_postings_synthetic_iran_ce"
+                  ]
+                },
+                "skill": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "exclude": {
+                  "type": "boolean"
+                },
+                "start_year": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "end_year": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "dataset",
+                "skill",
+                "exclude",
+                "start_year",
+                "end_year"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      ],
+      "raw_response": {
+        "model": "qwen3:8b",
+        "message": {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_zrsr2fab",
+              "function": {
+                "index": 0,
+                "name": "count_postings",
+                "arguments": {
+                  "dataset": "job_postings_synthetic_iran_ce"
+                }
+              }
+            }
+          ]
+        },
+        "done_reason": "stop",
+        "input_tokens": 239,
+        "output_tokens": 28
+      },
+      "error": null,
+      "latency_ms": 8503.5,
+      "roundtrip": {
+        "messages": [
+          {
+            "role": "system",
+            "content": "Select registered read-only functions and provide arguments. Do not invent results. Call one function per independent objective. For dialogue or unclear requests, reply without a function call."
+          },
+          {
+            "role": "user",
+            "content": "How many job postings are there?"
+          },
+          {
+            "role": "assistant",
+            "tool_calls": [
+              {
+                "id": "call_zrsr2fab",
+                "function": {
+                  "index": 0,
+                  "name": "count_postings",
+                  "arguments": {
+                    "dataset": "job_postings_synthetic_iran_ce"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "tool_call_id": "call_zrsr2fab",
+            "content": "{\"count\": 314, \"classification\": \"synthetic\"}"
+          }
+        ],
+        "response": {
+          "model": "qwen3:8b",
+          "message": {
+            "role": "assistant",
+            "content": "There are 314 job postings in the synthetic dataset."
+          },
+          "done_reason": "stop",
+          "input_tokens": 293,
+          "output_tokens": 14
+        },
+        "error": null
+      }
+    },
+    {
+      "level": "T2",
+      "request": "Count postings and group them by job field.",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "tool_count": 2,
+      "tool_schema_bytes": 899,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Select registered read-only functions and provide arguments. Do not invent results. Call one function per independent objective. For dialogue or unclear requests, reply without a function call."
+        },
+        {
+          "role": "user",
+          "content": "Count postings and group them by job field."
+        }
+      ],
+      "request_parameters": {
+        "stream": false,
+        "think": false,
+        "options": {
+          "temperature": 0,
+          "num_predict": 1024
+        }
+      },
+      "raw_tool_definitions": [
+        {
+          "type": "function",
+          "function": {
+            "name": "count_postings",
+            "description": "Count job posting documents with an optional skill inclusion or exclusion and date range.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "dataset": {
+                  "type": "string",
+                  "enum": [
+                    "job_postings_synthetic_iran_ce"
+                  ]
+                },
+                "skill": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "exclude": {
+                  "type": "boolean"
+                },
+                "start_year": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "end_year": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "dataset",
+                "skill",
+                "exclude",
+                "start_year",
+                "end_year"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "group_postings",
+            "description": "Group job posting documents by a registered field and count documents.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "dataset": {
+                  "type": "string",
+                  "enum": [
+                    "job_postings_synthetic_iran_ce"
+                  ]
+                },
+                "field": {
+                  "type": "string",
+                  "enum": [
+                    "job_field",
+                    "study_level"
+                  ]
+                }
+              },
+              "required": [
+                "dataset",
+                "field"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      ],
+      "raw_response": {
+        "model": "qwen3:8b",
+        "message": {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_y58r05no",
+              "function": {
+                "index": 0,
+                "name": "count_postings",
+                "arguments": {
+                  "dataset": "job_postings_synthetic_iran_ce"
+                }
+              }
+            },
+            {
+              "id": "call_8x922hjd",
+              "function": {
+                "index": 1,
+                "name": "group_postings",
+                "arguments": {
+                  "dataset": "job_postings_synthetic_iran_ce",
+                  "field": "job_field"
+                }
+              }
+            }
+          ]
+        },
+        "done_reason": "stop",
+        "input_tokens": 314,
+        "output_tokens": 63
+      },
+      "error": null,
+      "latency_ms": 2692.5
+    },
+    {
+      "level": "T3",
+      "request": "Count postings requiring Python, then report demand_share for Python.",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "tool_count": 3,
+      "tool_schema_bytes": 1237,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Select registered read-only functions and provide arguments. Do not invent results. Call one function per independent objective. For dialogue or unclear requests, reply without a function call."
+        },
+        {
+          "role": "user",
+          "content": "Count postings requiring Python, then report demand_share for Python."
+        }
+      ],
+      "request_parameters": {
+        "stream": false,
+        "think": false,
+        "options": {
+          "temperature": 0,
+          "num_predict": 1024
+        }
+      },
+      "raw_tool_definitions": [
+        {
+          "type": "function",
+          "function": {
+            "name": "count_postings",
+            "description": "Count job posting documents with an optional skill inclusion or exclusion and date range.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "dataset": {
+                  "type": "string",
+                  "enum": [
+                    "job_postings_synthetic_iran_ce"
+                  ]
+                },
+                "skill": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "exclude": {
+                  "type": "boolean"
+                },
+                "start_year": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "end_year": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "dataset",
+                "skill",
+                "exclude",
+                "start_year",
+                "end_year"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "group_postings",
+            "description": "Group job posting documents by a registered field and count documents.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "dataset": {
+                  "type": "string",
+                  "enum": [
+                    "job_postings_synthetic_iran_ce"
+                  ]
+                },
+                "field": {
+                  "type": "string",
+                  "enum": [
+                    "job_field",
+                    "study_level"
+                  ]
+                }
+              },
+              "required": [
+                "dataset",
+                "field"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "compute_metric",
+            "description": "Compute one registered job demand metric.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "metric": {
+                  "type": "string",
+                  "enum": [
+                    "demand_count",
+                    "demand_share",
+                    "recorded_share"
+                  ]
+                },
+                "skill": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "metric",
+                "skill"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      ],
+      "raw_response": {
+        "model": "qwen3:8b",
+        "message": {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_p0f8qjv6",
+              "function": {
+                "index": 0,
+                "name": "count_postings",
+                "arguments": {
+                  "dataset": "job_postings_synthetic_iran_ce",
+                  "skill": "Python"
+                }
+              }
+            },
+            {
+              "id": "call_pqb4zxta",
+              "function": {
+                "index": 1,
+                "name": "compute_metric",
+                "arguments": {
+                  "metric": "demand_share",
+                  "skill": "Python"
+                }
+              }
+            }
+          ]
+        },
+        "done_reason": "stop",
+        "input_tokens": 379,
+        "output_tokens": 61
+      },
+      "error": null,
+      "latency_ms": 2577.4
+    },
+    {
+      "level": "T4",
+      "request": "Count postings that exclude SQL.",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "tool_count": 3,
+      "tool_schema_bytes": 1237,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Select registered read-only functions and provide arguments. Do not invent results. Call one function per independent objective. For dialogue or unclear requests, reply without a function call."
+        },
+        {
+          "role": "user",
+          "content": "Count postings that exclude SQL."
+        }
+      ],
+      "request_parameters": {
+        "stream": false,
+        "think": false,
+        "options": {
+          "temperature": 0,
+          "num_predict": 1024
+        }
+      },
+      "raw_tool_definitions": [
+        {
+          "type": "function",
+          "function": {
+            "name": "count_postings",
+            "description": "Count job posting documents with an optional skill inclusion or exclusion and date range.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "dataset": {
+                  "type": "string",
+                  "enum": [
+                    "job_postings_synthetic_iran_ce"
+                  ]
+                },
+                "skill": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "exclude": {
+                  "type": "boolean"
+                },
+                "start_year": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "end_year": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "dataset",
+                "skill",
+                "exclude",
+                "start_year",
+                "end_year"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "group_postings",
+            "description": "Group job posting documents by a registered field and count documents.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "dataset": {
+                  "type": "string",
+                  "enum": [
+                    "job_postings_synthetic_iran_ce"
+                  ]
+                },
+                "field": {
+                  "type": "string",
+                  "enum": [
+                    "job_field",
+                    "study_level"
+                  ]
+                }
+              },
+              "required": [
+                "dataset",
+                "field"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "compute_metric",
+            "description": "Compute one registered job demand metric.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "metric": {
+                  "type": "string",
+                  "enum": [
+                    "demand_count",
+                    "demand_share",
+                    "recorded_share"
+                  ]
+                },
+                "skill": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "metric",
+                "skill"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      ],
+      "raw_response": {
+        "model": "qwen3:8b",
+        "message": {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_mfxdsjnu",
+              "function": {
+                "index": 0,
+                "name": "count_postings",
+                "arguments": {
+                  "skill": "SQL",
+                  "exclude": true
+                }
+              }
+            }
+          ]
+        },
+        "done_reason": "stop",
+        "input_tokens": 373,
+        "output_tokens": 26
+      },
+      "error": null,
+      "latency_ms": 1237.9
+    },
+    {
+      "level": "T5",
+      "request": "Calculate the demand_share for Python.",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "tool_count": 3,
+      "tool_schema_bytes": 1237,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Select registered read-only functions and provide arguments. Do not invent results. Call one function per independent objective. For dialogue or unclear requests, reply without a function call."
+        },
+        {
+          "role": "user",
+          "content": "Calculate the demand_share for Python."
+        }
+      ],
+      "request_parameters": {
+        "stream": false,
+        "think": false,
+        "options": {
+          "temperature": 0,
+          "num_predict": 1024
+        }
+      },
+      "raw_tool_definitions": [
+        {
+          "type": "function",
+          "function": {
+            "name": "count_postings",
+            "description": "Count job posting documents with an optional skill inclusion or exclusion and date range.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "dataset": {
+                  "type": "string",
+                  "enum": [
+                    "job_postings_synthetic_iran_ce"
+                  ]
+                },
+                "skill": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "exclude": {
+                  "type": "boolean"
+                },
+                "start_year": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "end_year": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "dataset",
+                "skill",
+                "exclude",
+                "start_year",
+                "end_year"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "group_postings",
+            "description": "Group job posting documents by a registered field and count documents.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "dataset": {
+                  "type": "string",
+                  "enum": [
+                    "job_postings_synthetic_iran_ce"
+                  ]
+                },
+                "field": {
+                  "type": "string",
+                  "enum": [
+                    "job_field",
+                    "study_level"
+                  ]
+                }
+              },
+              "required": [
+                "dataset",
+                "field"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "compute_metric",
+            "description": "Compute one registered job demand metric.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "metric": {
+                  "type": "string",
+                  "enum": [
+                    "demand_count",
+                    "demand_share",
+                    "recorded_share"
+                  ]
+                },
+                "skill": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "metric",
+                "skill"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      ],
+      "raw_response": {
+        "model": "qwen3:8b",
+        "message": {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_dbz4elsg",
+              "function": {
+                "index": 0,
+                "name": "compute_metric",
+                "arguments": {
+                  "metric": "demand_share",
+                  "skill": "Python"
+                }
+              }
+            }
+          ]
+        },
+        "done_reason": "stop",
+        "input_tokens": 374,
+        "output_tokens": 27
+      },
+      "error": null,
+      "latency_ms": 1324.9
+    },
+    {
+      "level": "T6",
+      "request": "Count postings published from 2021 through 2023.",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "tool_count": 3,
+      "tool_schema_bytes": 1237,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Select registered read-only functions and provide arguments. Do not invent results. Call one function per independent objective. For dialogue or unclear requests, reply without a function call."
+        },
+        {
+          "role": "user",
+          "content": "Count postings published from 2021 through 2023."
+        }
+      ],
+      "request_parameters": {
+        "stream": false,
+        "think": false,
+        "options": {
+          "temperature": 0,
+          "num_predict": 1024
+        }
+      },
+      "raw_tool_definitions": [
+        {
+          "type": "function",
+          "function": {
+            "name": "count_postings",
+            "description": "Count job posting documents with an optional skill inclusion or exclusion and date range.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "dataset": {
+                  "type": "string",
+                  "enum": [
+                    "job_postings_synthetic_iran_ce"
+                  ]
+                },
+                "skill": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "exclude": {
+                  "type": "boolean"
+                },
+                "start_year": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "end_year": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "dataset",
+                "skill",
+                "exclude",
+                "start_year",
+                "end_year"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "group_postings",
+            "description": "Group job posting documents by a registered field and count documents.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "dataset": {
+                  "type": "string",
+                  "enum": [
+                    "job_postings_synthetic_iran_ce"
+                  ]
+                },
+                "field": {
+                  "type": "string",
+                  "enum": [
+                    "job_field",
+                    "study_level"
+                  ]
+                }
+              },
+              "required": [
+                "dataset",
+                "field"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "compute_metric",
+            "description": "Compute one registered job demand metric.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "metric": {
+                  "type": "string",
+                  "enum": [
+                    "demand_count",
+                    "demand_share",
+                    "recorded_share"
+                  ]
+                },
+                "skill": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "metric",
+                "skill"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      ],
+      "raw_response": {
+        "model": "qwen3:8b",
+        "message": {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_y3jpxkoj",
+              "function": {
+                "index": 0,
+                "name": "count_postings",
+                "arguments": {
+                  "dataset": "job_postings_synthetic_iran_ce",
+                  "start_year": 2021,
+                  "end_year": 2023
+                }
+              }
+            }
+          ]
+        },
+        "done_reason": "stop",
+        "input_tokens": 383,
+        "output_tokens": 48
+      },
+      "error": null,
+      "latency_ms": 2354.2
+    },
+    {
+      "level": "T7",
+      "request": "Count Python postings and SQL postings independently.",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "tool_count": 3,
+      "tool_schema_bytes": 1237,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Select registered read-only functions and provide arguments. Do not invent results. Call one function per independent objective. For dialogue or unclear requests, reply without a function call."
+        },
+        {
+          "role": "user",
+          "content": "Count Python postings and SQL postings independently."
+        }
+      ],
+      "request_parameters": {
+        "stream": false,
+        "think": false,
+        "options": {
+          "temperature": 0,
+          "num_predict": 1024
+        }
+      },
+      "raw_tool_definitions": [
+        {
+          "type": "function",
+          "function": {
+            "name": "count_postings",
+            "description": "Count job posting documents with an optional skill inclusion or exclusion and date range.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "dataset": {
+                  "type": "string",
+                  "enum": [
+                    "job_postings_synthetic_iran_ce"
+                  ]
+                },
+                "skill": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "exclude": {
+                  "type": "boolean"
+                },
+                "start_year": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "end_year": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "dataset",
+                "skill",
+                "exclude",
+                "start_year",
+                "end_year"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "group_postings",
+            "description": "Group job posting documents by a registered field and count documents.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "dataset": {
+                  "type": "string",
+                  "enum": [
+                    "job_postings_synthetic_iran_ce"
+                  ]
+                },
+                "field": {
+                  "type": "string",
+                  "enum": [
+                    "job_field",
+                    "study_level"
+                  ]
+                }
+              },
+              "required": [
+                "dataset",
+                "field"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "compute_metric",
+            "description": "Compute one registered job demand metric.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "metric": {
+                  "type": "string",
+                  "enum": [
+                    "demand_count",
+                    "demand_share",
+                    "recorded_share"
+                  ]
+                },
+                "skill": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "metric",
+                "skill"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      ],
+      "raw_response": {
+        "model": "qwen3:8b",
+        "message": {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_tfi3s7le",
+              "function": {
+                "index": 0,
+                "name": "group_postings",
+                "arguments": {
+                  "field": "job_field",
+                  "dataset": "job_postings_synthetic_iran_ce"
+                }
+              }
+            },
+            {
+              "id": "call_rx4c7cmj",
+              "function": {
+                "index": 1,
+                "name": "group_postings",
+                "arguments": {
+                  "dataset": "job_postings_synthetic_iran_ce",
+                  "field": "study_level"
+                }
+              }
+            }
+          ]
+        },
+        "done_reason": "stop",
+        "input_tokens": 375,
+        "output_tokens": 70
+      },
+      "error": null,
+      "latency_ms": 3154.2
+    },
+    {
+      "level": "T8",
+      "request": "What is the relationship between course skills and job postings?",
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "tool_count": 3,
+      "tool_schema_bytes": 1237,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Select registered read-only functions and provide arguments. Do not invent results. Call one function per independent objective. For dialogue or unclear requests, reply without a function call."
+        },
+        {
+          "role": "user",
+          "content": "What is the relationship between course skills and job postings?"
+        }
+      ],
+      "request_parameters": {
+        "stream": false,
+        "think": false,
+        "options": {
+          "temperature": 0,
+          "num_predict": 1024
+        }
+      },
+      "raw_tool_definitions": [
+        {
+          "type": "function",
+          "function": {
+            "name": "count_postings",
+            "description": "Count job posting documents with an optional skill inclusion or exclusion and date range.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "dataset": {
+                  "type": "string",
+                  "enum": [
+                    "job_postings_synthetic_iran_ce"
+                  ]
+                },
+                "skill": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "exclude": {
+                  "type": "boolean"
+                },
+                "start_year": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "end_year": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "dataset",
+                "skill",
+                "exclude",
+                "start_year",
+                "end_year"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "group_postings",
+            "description": "Group job posting documents by a registered field and count documents.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "dataset": {
+                  "type": "string",
+                  "enum": [
+                    "job_postings_synthetic_iran_ce"
+                  ]
+                },
+                "field": {
+                  "type": "string",
+                  "enum": [
+                    "job_field",
+                    "study_level"
+                  ]
+                }
+              },
+              "required": [
+                "dataset",
+                "field"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "compute_metric",
+            "description": "Compute one registered job demand metric.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "metric": {
+                  "type": "string",
+                  "enum": [
+                    "demand_count",
+                    "demand_share",
+                    "recorded_share"
+                  ]
+                },
+                "skill": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "metric",
+                "skill"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      ],
+      "raw_response": {
+        "model": "qwen3:8b",
+        "message": {
+          "role": "assistant",
+          "content": "The relationship between course skills and job postings can be analyzed by examining how specific skills mentioned in job postings correlate with the demand for those skills in the job market. This can be done by counting the number of job postings that include certain skills and comparing them to the overall number of job postings. To proceed, I will first compute the demand count for specific skills and then analyze the results. Would you like to focus on a particular skill or set of skills?"
+        },
+        "done_reason": "stop",
+        "input_tokens": 378,
+        "output_tokens": 92
+      },
+      "error": null,
+      "latency_ms": 4152.3
+    }
+  ]
+}

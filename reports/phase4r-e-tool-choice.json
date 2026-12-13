@@ -1,0 +1,175 @@
+{
+  "timestamp_utc": "2026-12-13T13:57:09.998415+00:00",
+  "evaluated_commit": "1047c5642a5540102b565dea84ed7c3cf5e6a8d0",
+  "results": [
+    {
+      "provider": "groq",
+      "model": "qwen/qwen3.8-27b",
+      "tool_choice": "auto",
+      "response": {
+        "finish": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "3f9zybtwk",
+            "type": "function",
+            "function": {
+              "name": "count_postings",
+              "arguments": "{\"dataset\":\"job_postings_synthetic_iran_ce\"}"
+            }
+          }
+        ],
+        "content": null,
+        "usage": {
+          "queue_time": 0.148955364,
+          "prompt_tokens": 296,
+          "prompt_time": 0.042004592,
+          "completion_tokens": 34,
+          "completion_time": 0.201852331,
+          "total_tokens": 330,
+          "total_time": 0.243856923
+        }
+      }
+    },
+    {
+      "provider": "groq",
+      "model": "qwen/qwen3.8-27b",
+      "tool_choice": "required",
+      "response": {
+        "finish": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "kf7zg3wnf",
+            "type": "function",
+            "function": {
+              "name": "count_postings",
+              "arguments": "{\"dataset\":\"job_postings_synthetic_iran_ce\"}"
+            }
+          }
+        ],
+        "content": null,
+        "usage": {
+          "queue_time": 0.026921512,
+          "prompt_tokens": 296,
+          "prompt_time": 0.020205216,
+          "completion_tokens": 34,
+          "completion_time": 0.075213019,
+          "total_tokens": 330,
+          "total_time": 0.095418235
+        }
+      }
+    },
+    {
+      "provider": "groq",
+      "model": "qwen/qwen3.8-27b",
+      "tool_choice": {
+        "type": "function",
+        "function": {
+          "name": "count_postings"
+        }
+      },
+      "response": {
+        "finish": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "2h565x8jh",
+            "type": "function",
+            "function": {
+              "name": "count_postings",
+              "arguments": "{\"dataset\":\"job_postings_synthetic_iran_ce\"}"
+            }
+          }
+        ],
+        "content": null,
+        "usage": {
+          "queue_time": 0.099294068,
+          "prompt_tokens": 296,
+          "prompt_time": 0.023689565,
+          "completion_tokens": 34,
+          "completion_time": 0.07630701,
+          "total_tokens": 330,
+          "total_time": 0.099996575
+        }
+      }
+    },
+    {
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "tool_choice": "auto",
+      "response": {
+        "finish": "stop",
+        "tool_calls": [
+          {
+            "id": "call_v6qutv6s",
+            "function": {
+              "index": 0,
+              "name": "count_postings",
+              "arguments": {
+                "dataset": "job_postings_synthetic_iran_ce"
+              }
+            }
+          }
+        ],
+        "content": "",
+        "usage": {
+          "input": 156,
+          "output": 28
+        }
+      }
+    },
+    {
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "tool_choice": "required",
+      "response": {
+        "finish": "stop",
+        "tool_calls": [
+          {
+            "id": "call_h3rd0r6x",
+            "function": {
+              "index": 0,
+              "name": "count_postings",
+              "arguments": {
+                "dataset": "job_postings_synthetic_iran_ce"
+              }
+            }
+          }
+        ],
+        "content": "",
+        "usage": {
+          "input": 156,
+          "output": 28
+        }
+      }
+    },
+    {
+      "provider": "ollama",
+      "model": "qwen3:8b",
+      "tool_choice": {
+        "type": "function",
+        "function": {
+          "name": "count_postings"
+        }
+      },
+      "response": {
+        "finish": "stop",
+        "tool_calls": [
+          {
+            "id": "call_n0u09exh",
+            "function": {
+              "index": 0,
+              "name": "count_postings",
+              "arguments": {
+                "dataset": "job_postings_synthetic_iran_ce"
+              }
+            }
+          }
+        ],
+        "content": "",
+        "usage": {
+          "input": 156,
+          "output": 28
+        }
+      }
+    }
+  ]
+}
