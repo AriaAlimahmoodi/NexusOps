@@ -230,20 +230,25 @@ def test_expired_superseded_and_repeated_reviews_cannot_publish(monkeypatch):
     client = authenticated_client(ui.create_app(client_factory=lambda: nullcontext(object())))
     called = []
     monkeypatch.setattr(postings, "publish_postings", lambda *args: called.append(args))
+    monkeypatch.setattr(postings, "_posting_alias_target", lambda *args: "postings-index")
     draft = preview(client, POSTING, {"schema_id": postings.SCHEMA}).json()
     payload = {"draft_id": draft["draft_id"], "dataset_id": postings.IRAN_CE_POSTINGS_ID,
                "title": "Pilot"}
-    approvals = [client.post("/api/review", json=payload).json()["review_id"] for _ in range(3)]
+    approvals = [client.post("/api/review", json=payload).json() for _ in range(3)]
 
-    def approve(key):
-        return client.post("/api/publish", json={"review_id": key, "approved": True})
+    def approve(review):
+        return client.post("/api/publish", json={
+            "review_id": review["review_id"],
+            "artifact_digest": review["artifact_digest"], "approved": True,
+        })
 
     now = ui.monotonic()
     monkeypatch.setattr(ui, "monotonic", lambda: now + 1801)
     assert approve(approvals[0]).status_code == 404
     monkeypatch.setattr(ui, "monotonic", lambda: now)
     assert approve(approvals[1]).status_code == 200
-    assert approve(approvals[1]).status_code == 404
+    assert approve(approvals[1]).status_code == 200
+    assert approve(approvals[1]).json()["status"] == "published"
     assert approve(approvals[2]).status_code == 409
     assert len(called) == 1
 

@@ -10,6 +10,7 @@ from threading import BoundedSemaphore, Lock, Timer
 from collections import OrderedDict
 import csv
 import hmac
+import hashlib
 import json
 from time import monotonic
 from starlette.concurrency import run_in_threadpool
@@ -68,6 +69,7 @@ class MappingReview(BaseModel):
 
 class Approval(BaseModel):
     review_id: str = Field(max_length=32)
+    artifact_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
     approved: Literal[True]
 
 
@@ -849,7 +851,9 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                 review_id = posting_reviews.put((request.dataset_id, document), owner=owner)
         else:
             review_id = reviews.put((request.dataset_id, document), owner=owner)
-        return {"review_id": review_id, "row_count": document["row_count"],
+        artifact_digest = data_gateway.publication_document_digest(request.dataset_id, document)
+        return {"review_id": review_id, "artifact_digest": artifact_digest,
+                "row_count": document["row_count"],
                 "mapping": document["data"]["mapping"],
                 "sample": stage.sample if stage else document["data"]["records"][:5],
                 **(stage.totals() if stage else {})}
@@ -863,20 +867,49 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
         except HTTPException:
             dataset_id, document = get_temporary_item(reviews, request.review_id, owner=owner)
         try:
+            current_digest = data_gateway.publication_document_digest(dataset_id, document)
+        except (ValueError, TypeError, OSError) as exc:
+            raise HTTPException(409, "بازبینی انتشار دیگر معتبر نیست؛ دوباره بازبینی کن.") from exc
+        if not hmac.compare_digest(request.artifact_digest, current_digest):
+            raise HTTPException(409, "محتوای تأییدشده با محتوای بازبینی‌شده یکسان نیست.")
+        # A digest identifies artifact content, while a legacy review is the
+        # idempotency boundary. This lets replaying one approval return its
+        # receipt without allowing a separate, superseded review of identical
+        # content to bypass the generation check.
+        ledger_digest = hashlib.sha256(
+            f"legacy-review:{request.review_id}:{current_digest}".encode("utf-8")
+        ).hexdigest()
+        from tools.persian_ui.publication_ledger import PublicationInProgress
+        try:
+            prior_receipt = publication_ledger.claim(owner, ledger_digest)
+        except PublicationInProgress:
+            raise HTTPException(409, "این انتشار در حال انجام یا نیازمند بازیابی است.") from None
+        if prior_receipt is not None:
+            return prior_receipt
+        try:
             with client_factory() as client, PUBLICATION_LOCK:
                 if document["schema"] == synthetic_postings.SCHEMA:
                     if document["approval_generation"] != posting_generation:
                         raise HTTPException(409, "A newer publication attempt superseded this review.")
-                    posting_reviews.get(request.review_id, owner=owner, consume=True)
-                    posting_generation += 1
                     synthetic_postings.publish_postings(client, dataset_id, document)
-                    return {"dataset_id": dataset_id, "row_count": document["row_count"]}
-                datasets.publish(client, dataset_id, document)
+                    posting_generation += 1
+                    backing = synthetic_postings._posting_alias_target(client, dataset_id)
+                    receipt = {"status": "published", "dataset_id": dataset_id,
+                               "alias": dataset_id, "backing_index": backing,
+                               "verified_record_count": document["row_count"]}
+                else:
+                    datasets.publish(client, dataset_id, document)
+                    receipt = {"status": "published", "dataset_id": dataset_id,
+                               "verified_record_count": document["row_count"]}
+            receipt["artifact_digest"] = current_digest
+            publication_ledger.complete(owner, ledger_digest, receipt)
+            return receipt
+        except HTTPException:
+            raise
         except ConflictError:
             raise HTTPException(409, "این شناسه قبلاً منتشر شده است. برای نسخهٔ تازه شناسهٔ دیگری انتخاب کنید.") from None
         except (ApiError, TransportError, RuntimeError, OSError, ValueError):
             raise HTTPException(502, "انتشار در Elasticsearch تأیید نشد. وضعیت اتصال و دسترسی را بررسی کنید.") from None
-        return {"dataset_id": dataset_id, "row_count": document["row_count"]}
 
     if v1_conversation_service is not None:
         def history_owner(http_request: Request):

@@ -600,6 +600,45 @@ def review_artifact_digest(review: Mapping[str, Any]) -> str:
     return digest.hexdigest()
 
 
+
+def publication_document_digest(dataset_id: str, document: Mapping[str, Any]) -> str:
+    """Bind the legacy review document to the same explicit approval digest."""
+    if not isinstance(document, Mapping) or not isinstance(document.get("data"), Mapping):
+        raise ValueError("Reviewed publication document is malformed.")
+    data = document["data"]
+    stage = data.get("stage")
+    if stage is not None:
+        rows = stage.records()
+    else:
+        rows = data.get("records")
+    if rows is None:
+        raise ValueError("Reviewed publication document has no records.")
+    metadata = {
+        "dataset_id": dataset_id, "schema": document.get("schema"),
+        "classification": document.get("classification"), "title": document.get("title"),
+        "row_count": document.get("row_count"),
+        "approval_generation": document.get("approval_generation"),
+        "source": data.get("source"),
+        "mapping": data.get("mapping"),
+    }
+    digest = hashlib.sha256(b"nexusops:di6:legacy-approval:v1\n")
+
+    def add(value):
+        encoded = json.dumps(value, sort_keys=True, ensure_ascii=False,
+                             separators=(",", ":"), allow_nan=False).encode("utf-8")
+        digest.update(len(encoded).to_bytes(8, "big"))
+        digest.update(encoded)
+
+    add(metadata)
+    count = 0
+    for row in rows:
+        add(row)
+        count += 1
+    if count != document.get("row_count") or count == 0:
+        raise ValueError("Reviewed publication document count changed.")
+    return digest.hexdigest()
+
+
 def publish_review(client: Any, review: Mapping[str, Any], *, on_candidate_ready=None) -> dict[str, Any]:
     """Publish an approved review and verify its records and alias before receipt."""
     if review.get("status") != "ready_for_review" or not review.get("records"):
