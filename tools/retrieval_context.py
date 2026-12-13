@@ -8,7 +8,7 @@ from itertools import zip_longest
 from math import isfinite
 from urllib.parse import urlsplit
 
-from tools.agent.analysis_reasoning import build_evidence_packet, validate_candidate
+from tools.agent.analysis_reasoning import build_evidence_packet, validate_candidate, classification_attribution_valid
 from tools.analytical_access import ReadResult
 from tools.dataset_registry import get_operational_contract
 from tools.retrieval_contract import RetrievalRequest
@@ -250,6 +250,9 @@ def validate_retrieval_candidate(candidate, context: RetrievalContext) -> list[s
         references = claim["evidence_ids"]
         if len(set(references)) != len(references):
             issues.append(f"Claim {number} repeats a citation.")
-        if any(citations[ref] != claim.get("classification") for ref in references):
+        source_classifications = {citations[ref] for ref in references}
+        if not classification_attribution_valid(
+                claim.get("classification"), source_classifications, claim.get("kind"),
+                claim.get("text"), require_classification=True):
             issues.append(f"Claim {number} does not match the cited classification.")
     return issues

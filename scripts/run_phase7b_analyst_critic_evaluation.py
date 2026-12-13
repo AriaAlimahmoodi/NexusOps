@@ -7,6 +7,8 @@ from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
+from time import perf_counter
+from statistics import mean, median
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,6 +26,8 @@ from tools.persian_ui.app import build_v1_model_gateway  # noqa: E402
 BASE = ROOT / "benchmarks" / "analysis_reasoning_cases.json"
 SUPPLEMENT = ROOT / "benchmarks" / "phase7b_analyst_critic_cases.json"
 TASK = "reasoning"
+GROQ_EVALUATION_MODEL = "openai/gpt-oss-120b"
+OLLAMA_EVALUATION_MODEL = "qwen3:8b"
 
 
 def load_cases():
@@ -65,39 +69,56 @@ def _gateway(provider: str):
         settings = load_v1_settings(TASK)
         if settings.provider != provider:
             raise ValueError(f"Configure NEXUSOPS_V1_{TASK.upper()}_PROVIDER=groq for this run.")
+        if settings.model != GROQ_EVALUATION_MODEL:
+            raise ValueError("The Groq reasoning candidate must be explicitly configured as openai/gpt-oss-120b.")
         fallback = load_v1_fallback_settings(TASK)
         return build_v1_model_gateway(settings, task=TASK, quota=quota,
                                       fallback_settings=fallback), settings
     if provider == "ollama":
         settings = load_v1_fallback_settings(TASK)
+        if settings.model != OLLAMA_EVALUATION_MODEL:
+            raise ValueError("The Ollama reasoning candidate must be qwen3:8b.")
         return ModelGateway(settings), settings
     raise ValueError("provider must be groq or ollama")
 
 
 async def _run_case(case: dict, gateway, settings: object, provider: str) -> dict:
     selected_model = settings.model
-    analyst_format = retrieval_analysis_response_format(provider, selected_model)
+    evidence = as_evidence(case)
+    packet, ids = build_evidence_packet(evidence)
+    analyst_format = retrieval_analysis_response_format(provider, selected_model, sorted(ids))
     reviewer_format = critic_response_format(provider, selected_model)
     generation = []
 
     async def call(messages, response_format):
+        started = perf_counter()
         content = await asyncio.to_thread(gateway.generate_structured, messages, response_format)
+        latency_ms = round((perf_counter() - started) * 1000, 1)
         attempts = getattr(gateway, "last_attempts", ())
         if not attempts:
             usage = getattr(gateway, "last_structured_usage", {})
             attempts = ({"provider": settings.provider, "model": selected_model,
                          "outcome": "model_response", **usage},)
-        generation.append({"role": response_format["json_schema"]["name"],
-                           "attempts": [dict(item) for item in attempts]})
+        try:
+            parsed = json.loads(content)
+            parseable = isinstance(parsed, dict)
+        except (json.JSONDecodeError, TypeError):
+            parsed, parseable = None, False
+        role = response_format["json_schema"]["name"]
+        record = {"role": role, "latency_ms": latency_ms, "parseable_object": parseable,
+                  "response": parsed, "attempts": [dict(item) for item in attempts]}
+        if role == "nexusops_retrieval_analysis":
+            record["deterministic_issues"] = validate_analysis_candidate(
+                parsed, ids, packet, require_classification=True)
+        generation.append(record)
         return content
 
     result = await run_analysis_loop(
-        case["question"], as_evidence(case),
+        case["question"], evidence,
         lambda messages: call(messages, analyst_format),
         review=lambda messages: call(messages, reviewer_format),
         max_repairs=1, require_classification=True,
     )
-    packet, ids = build_evidence_packet(as_evidence(case))
     candidate = result.get("candidate")
     validation = validate_analysis_candidate(candidate, ids, packet, require_classification=True)
     return {
@@ -169,6 +190,29 @@ def main() -> int:
         "verified_loop_results": sum(row.get("status") == "verified" for row in results),
         "rejected_loop_results": sum(row.get("status") == "rejected" for row in results),
         "deterministic_clean": sum(row.get("status") == "verified" and not row.get("deterministic_issues") for row in results),
+        "initial_analyst_schema_and_deterministic_valid": sum(
+            bool(row.get("generation")) and row["generation"][0].get("role") == "nexusops_retrieval_analysis"
+            and row["generation"][0].get("parseable_object")
+            and not row["generation"][0].get("deterministic_issues") for row in results),
+        "repair_attempts": sum(row.get("attempts", 1) > 1 for row in results),
+        "repair_loop_verified": sum(row.get("attempts", 1) > 1 and row.get("status") == "verified" for row in results),
+        "critic_rejected_responses": sum(
+            generation.get("role") == "nexusops_analysis_review"
+            and (generation.get("response") or {}).get("passed") is False
+            for row in results for generation in row.get("generation", [])),
+        "generation_calls": sum(len(row.get("generation", [])) for row in results),
+        "mean_generation_latency_ms": round(mean(generation["latency_ms"] for row in results
+                                                    for generation in row.get("generation", [])
+                                                    if isinstance(generation.get("latency_ms"), (int, float))), 1)
+        if any("latency_ms" in generation for row in results for generation in row.get("generation", [])) else None,
+        "median_generation_latency_ms": round(median(generation["latency_ms"] for row in results
+                                                      for generation in row.get("generation", [])
+                                                      if isinstance(generation.get("latency_ms"), (int, float))), 1)
+        if any("latency_ms" in generation for row in results for generation in row.get("generation", [])) else None,
+        "input_tokens": sum(attempt.get("input_tokens", 0) for row in results for generation in row.get("generation", [])
+                            for attempt in generation.get("attempts", [])),
+        "output_tokens": sum(attempt.get("output_tokens", 0) for row in results for generation in row.get("generation", [])
+                             for attempt in generation.get("attempts", [])),
         "critic_ground_truth_status": "not_independently_measured",
     }
     payload["finished_at"] = datetime.now(timezone.utc).isoformat()

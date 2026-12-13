@@ -272,7 +272,9 @@ class ConversationSession:
             return SessionReply(replace(turn, status="backend_failure",
                                         response="Structured model settings are unavailable."),
                                 retrieval_context=context)
-        analyst_format = retrieval_analysis_response_format(settings.provider, settings.model)
+        analyst_format = retrieval_analysis_response_format(
+            settings.provider, settings.model, [identifier for identifier, _ in context.citations],
+        )
         critic_format = critic_response_format(settings.provider, settings.model)
 
         generation_calls = []

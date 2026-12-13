@@ -5,7 +5,8 @@ import pytest
 
 from tools.adapters.elasticsearch_adapter import ElasticsearchAdapterError
 from tools.analytics_engine.models import FilterCondition, FilterOperator
-from tools.retrieval_context import prepare_retrieval_context, validate_retrieval_candidate
+from tools.retrieval_context import (RetrievalContext, prepare_retrieval_context,
+                                     validate_retrieval_candidate)
 from tools.retrieval_contract import RetrievalRequest, RetrievalRequestError
 from tools.retrieval_search import normalize_retrieval_result, prepare_retrieval_batch
 
@@ -75,6 +76,24 @@ def test_current_turn_evidence_is_deterministic_and_source_text_is_data():
     assert validate_retrieval_candidate(repeated, context)
     repeated["claims"][0]["evidence_ids"] = []
     assert validate_retrieval_candidate(repeated, context)
+
+
+def test_mixed_classification_is_allowed_only_for_nonnumeric_uncertainty():
+    context = RetrievalContext("ready", "{}", (("R1", "real"), ("S1", "synthetic")))
+    value = {
+        "answer": "These sources cannot be pooled because their classifications differ.",
+        "claims": [{"kind": "uncertainty", "text": "These sources cannot be pooled because their classifications differ.",
+                    "evidence_ids": ["R1", "S1"], "classification": "mixed"}],
+        "limitations": ["Different classifications."], "insufficient_evidence": True,
+    }
+    assert validate_retrieval_candidate(value, context) == []
+    value["claims"][0]["kind"] = "verified_fact"
+    assert validate_retrieval_candidate(value, context)
+    value["claims"][0]["kind"] = "uncertainty"
+    value["claims"][0]["text"] = "These sources cannot be pooled; 500 records."
+    assert validate_retrieval_candidate(value, context)
+    value["claims"][0]["classification"] = ["real", "synthetic"]
+    assert validate_retrieval_candidate(value, context)
 
 
 def test_source_allocation_and_duplicate_document_ids_across_classifications():

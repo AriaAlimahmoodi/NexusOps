@@ -332,6 +332,50 @@ def test_model_review_can_block_cross_classification_claims_and_unsupported_reco
     asyncio.run(scenario())
 
 
+def test_retrieval_schema_limits_citations_to_trusted_turn_ids():
+    import pytest
+    from tools.agent.analysis_reasoning import retrieval_analysis_response_format
+
+    response_format = retrieval_analysis_response_format("groq", "openai/gpt-oss-120b", ["E1", "E2"])
+    schema = response_format["json_schema"]["schema"]
+    assert schema["properties"]["claims"]["items"]["properties"]["evidence_ids"]["items"]["enum"] == ["E1", "E2"]
+    assert "mixed" in schema["properties"]["claims"]["items"]["properties"]["classification"]["enum"]
+    with pytest.raises(ValueError, match="trusted evidence ID"):
+        retrieval_analysis_response_format("groq", "openai/gpt-oss-120b", ["E1", "E1"])
+
+
+def test_cross_classification_is_allowed_only_as_nonnumeric_uncertainty():
+    evidence = [
+        {"tool_name": "real", "data": {"classification": "real", "results": [{"value": "sample A"}]}},
+        {"tool_name": "synthetic", "data": {"classification": "synthetic", "results": [{"value": "fixture B"}]}},
+    ]
+    packet, ids = build_evidence_packet(evidence)
+    candidate = {
+        "answer": "These sources cannot be pooled because their classifications differ.",
+        "claims": [{"kind": "uncertainty", "text": "These sources cannot be pooled because their classifications differ.",
+                    "evidence_ids": ["S1_R1", "S2_R1"], "classification": "mixed"}],
+        "limitations": ["The classifications differ."], "insufficient_evidence": True,
+    }
+    assert validate_analysis_candidate(candidate, ids, packet, require_classification=True) == []
+    candidate["claims"][0]["kind"] = "interpretation"
+    assert any("classification mismatch" in issue
+               for issue in validate_analysis_candidate(candidate, ids, packet, require_classification=True))
+    candidate["claims"][0]["kind"] = "uncertainty"
+    candidate["claims"][0]["text"] = "These sources cannot be pooled; sample A has 1 record."
+    assert any("classification mismatch" in issue
+               for issue in validate_analysis_candidate(candidate, ids, packet, require_classification=True))
+    candidate["claims"][0]["classification"] = ["real", "synthetic"]
+    assert any("classification mismatch" in issue
+               for issue in validate_analysis_candidate(candidate, ids, packet, require_classification=True))
+
+
+def test_serialized_json_answer_is_rejected_as_non_user_facing_output():
+    packet, ids = build_evidence_packet(_evidence())
+    candidate = _candidate()
+    candidate["answer"] = '{"kind":"inference","text":"not prose"}'
+    assert any("serialized JSON" in issue for issue in validate_analysis_candidate(candidate, ids, packet))
+
+
 def test_loop_repairs_invalid_candidate_once_then_fails_closed_if_audit_still_fails():
     async def scenario():
         outputs = [
