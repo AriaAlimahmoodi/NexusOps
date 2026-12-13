@@ -169,3 +169,68 @@ def trend_report(client, skill, dates, question):
     return dict(question=question, skill_id=skill, executed_at=now(), months=months, growth=growth,
                 scope=dict(source="JobVision", country="Iran", collection_batch=MARKET_BATCH,
                            index=index, categories="Software development and network/DevOps pilot"))
+
+
+def read_skill_metric(access, name, skill, *, version=V1, filters=(), budget=None):
+    """Evaluate retained skill-demand metrics through one existing typed read.
+
+    The caller supplies a canonical/approved skill and base population filters.
+    The skill itself is a numerator facet, never silently part of the denominator.
+    No writes, schema mutations, raw Elasticsearch queries or language inference.
+    """
+    from tools.analytical_access import ReadRequest, validate_read_request
+    from tools.analytics_engine.models import FilterCondition, FilterGroup, FilterOperator
+    from tools.computational_engine.skill_ids import canonical
+    from tools.conversation_semantics import PROTECTED_IDENTITY_FIELDS
+    from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID
+    from tools.metric_registry import METRIC_ALIASES
+
+    key = METRIC_ALIASES.get((name, version), (name, version))
+    contract = get_metric(*key)
+    if key not in {(metric, V1) for metric in ("demand_count", "demand_share", "recorded_share")}:
+        raise ValueError("Metric is not connected to the typed skill-demand reader.")
+    if not isinstance(skill, str) or not skill.strip() or len(skill) > 160:
+        raise ValueError("Provide a nonempty approved skill label.")
+    skill_id = canonical(skill)
+    if not isinstance(filters, tuple):
+        raise ValueError("Population filters must be typed and immutable.")
+
+    def fields(nodes):
+        for node in nodes:
+            if isinstance(node, FilterGroup):
+                yield from fields(node.conditions)
+            elif isinstance(node, FilterCondition):
+                yield node.field
+            else:
+                raise ValueError("Population filter must be a typed condition.")
+
+    # Do not conflate a skill facet with a population restriction; a distinct
+    # skill-conditioned metric needs its own approved denominator contract.
+    if set(fields(filters)) & (PROTECTED_IDENTITY_FIELDS | {"skills", "raw_skill_labels", "skill_count"}):
+        raise ValueError("Population filter is incompatible with this metric.")
+    request = ReadRequest(
+        IRAN_CE_POSTINGS_ID, "counts", record_type="posting", filters=filters,
+        facets=(("matching", FilterCondition("skills", FilterOperator.EQ, skill_id)),
+                ("recorded", FilterCondition("skills", FilterOperator.EXISTS))),
+    )
+    validate_read_request(request)
+    evidence = access.execute(request, budget=budget)
+    base = {"computation_id":key[0], "metric_version":key[1], "skill_id":skill_id,
+            "formula":contract.definition.formula, "unit":contract.definition.unit,
+            "denominator_scope":contract.denominator, "limitation":contract.limitation,
+            "evidence":evidence}
+    if (evidence.status != "success" or not evidence.complete or
+            (evidence.dataset, evidence.scope, evidence.classification, evidence.source) !=
+            (IRAN_CE_POSTINGS_ID, "operational", "synthetic", contract.source_aliases[0])):
+        return {**base, "status":"unavailable", "result":None, "reason":"unverified_read"}
+    counts = evidence.data.get("counts", {})
+    total, matched, recorded = (evidence.data.get("total_documents"), counts.get("matching"),
+                                 counts.get("recorded"))
+    if any(type(value) is not int for value in (total, matched, recorded)) or not 0 <= matched <= recorded <= total:
+        return {**base, "status":"unavailable", "result":None, "reason":"inconsistent_counts"}
+    denominator = {"demand_count":None, "demand_share":total, "recorded_share":recorded}[key[0]]
+    calculation = compute(key[0], matched, denominator, version=key[1])
+    # Retain the registry limitation separately from the formula evaluator's
+    # reason for a non-computable result (e.g. zero denominator).
+    return {**base, **calculation, "scope_limitation":contract.limitation,
+            "population_documents":total, "recorded_documents":recorded}
