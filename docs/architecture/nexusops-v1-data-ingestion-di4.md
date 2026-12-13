@@ -1,6 +1,6 @@
 # NexusOps V1 — DI.4 semantic mapping and normalization increment
 
-Status: PARTIAL. Source changes and controlled gateway tests completed; wider integration, real provider evidence and final acceptance remain open.
+Status: scoped DI.4 implementation and live primary-provider gate PASSED; wider release acceptance remains open.
 
 DI.3 scoped verification on the project owner's environment at HEAD 15f617388a48ad86d67ea04ff2ff9365977eb7b8 reported 107 Python checks passed (15.57 s) and two Node frontend checks passed including authenticated ASGI upload. This is operator-reported scoped evidence, not a clean-tree full release result.
 
@@ -72,3 +72,12 @@ This confirms the previous semantic endpoint response did not reach a live model
 
 
 The live smoke script now performs a secret-free preflight before creating an intake draft. It checks approved primary/fallback settings, primary credential presence, and the configured quota checkpoint's parent, file readability, and current hold. If any gate is not ready, it prints only the statuses, makes no model request, and exits 2.
+
+
+## Successful live primary-provider acceptance
+
+On 2026-12-13 at 21:45 UTC (2026-12-14 local Iran time), the owner executed the committed smoke source inside the existing UI container, using its existing approved settings and durable quota checkpoint. The host-only and incomplete Compose environment attempts did not reach a provider. The successful run used a temporary Git archive and synthetic fixture; the temporary directory was removed afterward.
+
+Owner-reported evidence: preflight ready=true, primary approved and credential present, fallback approved, quota ready with zero delay. Authenticated intake HTTP 200 (42.455 ms); semantic-mapping HTTP 200 (9313.503 ms). Provider status completed, model qwen/qwen3.8-27b, transport v1_model_gateway, four candidate mappings, error_code null, script exit 0. The raw-value, automatic mapping acceptance, automatic schema mutation, automatic ingestion, and Elasticsearch/publication attempt flags were all false. This establishes the live primary-provider gate for the existing registered-contract workflow; the fallback was configured but not exercised live. The output did not include the archive commit SHA, so no independently verified exact-commit claim is made for this smoke.
+
+The prior scoped 93 Python / 2 Node pass and this live primary success satisfy the implemented DI.4 scope. DI.5 can proceed within existing registered contracts; unseen contract support remains deferred to DI.7 and operational publication/consumption and full release verification to their respective gates. Earlier PARTIAL and BLOCKED entries above are historical evidence, not the current live-provider status.
