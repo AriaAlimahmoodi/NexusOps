@@ -1,4 +1,5 @@
 """Versioned computations over Iranian JobVision market data."""
+from dataclasses import replace
 from datetime import date, datetime, timedelta, timezone
 import math
 import re
@@ -412,3 +413,172 @@ def read_skill_frequency_ranking(access, *, limit=10, budget=None):
     return {**base, "status": "computed", "result": rows,
             "population_documents": total, "skill_buckets": len(counts),
             "missing_skill_documents": 0, "trace_id": result.trace_id}
+
+
+def read_monthly_demand(access, skill, start, end, *, budget=None):
+    """Use typed monthly composite facets and the registered shared calculator."""
+    from tools.analytical_access import MAX_REQUESTS, ReadBudget, ReadRequest, validate_read_request
+    from tools.analytics_engine.models import FilterCondition, FilterOperator
+    from tools.computational_engine.monthly_demand import (
+        VERSION as monthly_version, prepare_monthly_demand,
+        summarize_monthly_demand,
+    )
+    from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID as MARKET
+    from tools.metric_registry import get_metric
+
+    skill_id, months, exclusive_end = prepare_monthly_demand(skill, start, end)
+    monthly_contract = get_metric("demand_score", monthly_version)
+    average_contract = get_metric("average_demand_score", monthly_version)
+    budget = budget if budget is not None else ReadBudget()
+    coverage_request = ReadRequest(
+        MARKET, "counts", record_type="posting",
+        facets=(("missing_publication_date",
+                 FilterCondition("published_at", FilterOperator.NOT_EXISTS)),),
+    )
+    calendar_request = ReadRequest(
+        MARKET, "calendar", record_type="posting", keys=("posting_id",),
+        facets=(("recorded", FilterCondition("skills", FilterOperator.EXISTS)),
+                ("matching", FilterCondition("skills", FilterOperator.EQ, skill_id))),
+        calendar=("published_at", "month", start.isoformat(), exclusive_end.isoformat()),
+        limit=500,
+    )
+    validate_read_request(coverage_request)
+    validate_read_request(calendar_request)
+    coverage = access.execute(coverage_request, budget=budget)
+
+    source = monthly_contract.source_aliases[0]
+    expected = (MARKET, "operational", "synthetic", source)
+
+    def unavailable(reason, **details):
+        return {
+            "status": "unavailable", "result": None, "reason": reason,
+            "computation_ids": ("demand_score", "average_demand_score"),
+            "metric_version": monthly_version, "scope": monthly_contract.scope,
+            "classification": "synthetic", "source": source,
+            "limitations": (monthly_contract.limitation, average_contract.limitation),
+            "window": {"start_month": start.isoformat()[:7], "end_month": end.isoformat()[:7],
+                       "end_exclusive": exclusive_end.isoformat()},
+            "evidence": {"coverage_trace_id": getattr(coverage, "trace_id", None), **details},
+        }
+
+    def valid_envelope(read, operation):
+        return ((read.dataset, read.scope, read.classification, read.source) == expected and
+                read.operation == operation)
+
+    if (coverage.status != "success" or coverage.complete is not True or
+            not valid_envelope(coverage, "counts") or not isinstance(coverage.data, dict)):
+        return unavailable("incomplete_publication_date_coverage")
+    population = coverage.data.get("total_documents")
+    coverage_counts = coverage.data.get("counts")
+    if not isinstance(coverage_counts, dict):
+        return unavailable("malformed_publication_date_coverage")
+    missing_dates = coverage_counts.get("missing_publication_date")
+    if (type(population) is not int or population < 0 or type(missing_dates) is not int or
+            not 0 <= missing_dates <= population):
+        return unavailable("malformed_publication_date_coverage")
+    if missing_dates:
+        return unavailable("missing_publication_dates", population_documents=population,
+                           missing_publication_date_documents=missing_dates)
+
+    after = None
+    page_results = []
+    seen = set()
+    grouped_documents = 0
+    window_documents = None
+    maximum_pages = min(59, max(0, MAX_REQUESTS - budget.requests))
+    complete = False
+    for _ in range(maximum_pages):
+        request = replace(calendar_request, after=after)
+        page = access.execute(request, budget=budget)
+        page_results.append(page)
+        if (page.status != "success" or not valid_envelope(page, "calendar") or
+                not isinstance(page.data, dict)):
+            return unavailable("incomplete_monthly_aggregation", calendar_pages=len(page_results))
+        total = page.data.get("total_documents")
+        buckets = page.data.get("buckets")
+        if type(total) is not int or total < 0 or not isinstance(buckets, list):
+            return unavailable("malformed_monthly_aggregation", calendar_pages=len(page_results))
+        if window_documents is None:
+            window_documents = total
+        elif total != window_documents:
+            return unavailable("monthly_population_changed_between_pages", calendar_pages=len(page_results))
+        if page.warnings or (page.diagnostics.get("approximate") is True
+                             if isinstance(page.diagnostics, dict) else False):
+            return unavailable("approximate_or_incomplete_monthly_aggregation",
+                               calendar_pages=len(page_results))
+
+        for bucket in buckets:
+            key = bucket.get("key") if isinstance(bucket, dict) else None
+            documents = bucket.get("documents") if isinstance(bucket, dict) else None
+            facets = bucket.get("facets") if isinstance(bucket, dict) else None
+            if (not isinstance(key, tuple) or len(key) != 2 or
+                    not isinstance(key[0], str) or not isinstance(key[1], str) or
+                    not key[1].strip() or len(key[1]) > 1024 or
+                    type(documents) is not int or documents <= 0 or documents > total or
+                    not isinstance(facets, dict)):
+                return unavailable("malformed_monthly_bucket", calendar_pages=len(page_results))
+            try:
+                bucket_date = date.fromisoformat(key[0])
+            except ValueError:
+                return unavailable("malformed_month_bucket", calendar_pages=len(page_results))
+            month_name = key[0][:7]
+            if (key[0] != f"{month_name}-01" or month_name not in months or
+                    bucket_date.day != 1):
+                return unavailable("month_bucket_outside_requested_window",
+                                   calendar_pages=len(page_results))
+            identity = (month_name, key[1])
+            if identity in seen:
+                return unavailable("duplicate_month_posting_bucket", calendar_pages=len(page_results))
+            seen.add(identity)
+            recorded = facets.get("recorded")
+            matched = facets.get("matching")
+            if (type(recorded) is not int or type(matched) is not int or
+                    not 0 <= matched <= recorded <= documents):
+                return unavailable("inconsistent_monthly_facets", calendar_pages=len(page_results))
+            grouped_documents += documents
+            if recorded:
+                months[month_name][0].add(key[1])
+            if matched:
+                months[month_name][1].add(key[1])
+
+        next_after = page.data.get("next")
+        if page.complete is True:
+            if next_after is not None:
+                return unavailable("inconsistent_composite_completion", calendar_pages=len(page_results))
+            complete = True
+            break
+        if (next_after is None or not isinstance(next_after, tuple) or len(next_after) != 2 or
+                not isinstance(next_after[0], str) or not isinstance(next_after[1], str) or
+                after is not None and next_after <= after):
+            return unavailable("invalid_composite_continuation", calendar_pages=len(page_results))
+        after = next_after
+    if not complete:
+        return unavailable("monthly_bucket_page_limit_exceeded", calendar_pages=len(page_results),
+                           maximum_pages=maximum_pages)
+    if grouped_documents != window_documents:
+        return unavailable("monthly_bucket_population_mismatch", calendar_pages=len(page_results),
+                           grouped_documents=grouped_documents,
+                           window_documents=window_documents)
+    if window_documents > population:
+        return unavailable("monthly_window_exceeds_population", calendar_pages=len(page_results),
+                           window_documents=window_documents, population_documents=population)
+
+    calculation = summarize_monthly_demand(skill_id, start, end, months)
+    return {
+        **calculation, "status": "computed", "result": calculation,
+        "computation_ids": ("demand_score", "average_demand_score"),
+        "scope": monthly_contract.scope, "classification": "synthetic",
+        "source": source, "limitations": (monthly_contract.limitation, average_contract.limitation),
+        "monthly_formula": monthly_contract.definition.formula,
+        "average_formula": average_contract.definition.formula,
+        "population_documents": population, "window_documents": window_documents,
+        "missing_publication_date_documents": 0,
+        "evidence": {
+            "coverage_trace_id": coverage.trace_id,
+            "calendar_trace_ids": tuple(page.trace_id for page in page_results),
+            "read_requests": budget.requests,
+            "read_limitations": tuple(dict.fromkeys(
+                limitation for page in page_results for limitation in page.limitations
+            )),
+        },
+    }

@@ -86,6 +86,51 @@ exactly matched the typed ranking, including tie order. The mapping response
 was identical before and after verification; no Elasticsearch mutation was
 performed.
 
+## Fourth delivered slice: monthly demand score and average
+
+Both contracts were already registered at version `2.0.0`, and
+`monthly_demand.py` already implemented the exact formulas through a scan. The
+missing connection was an evidence-bound typed reader. The existing set-based
+calculation is now shared by the legacy scan reader and
+`service.read_monthly_demand`; no second formula implementation was added.
+
+The typed read uses the operational synthetic scope and a bounded calendar
+composite grouped by `published_at` month plus `posting_id`. Per-bucket facets
+count documents with recorded skills and the selected canonical skill. The
+service builds the same distinct posting-ID sets used by the existing formula,
+so duplicate documents for one posting in a month count once. The existing
+calendar access contract now permits scalar composite keys and exact named
+filter facets for calendar buckets. Month boundaries remain inclusive from
+the first day of the start month through the selected end month, with the next
+month's first day exclusive; the maximum selected range remains 120 months.
+
+`demand_score` remains 100 × distinct matching posting IDs / distinct posting
+IDs with recorded skills in that publication month. A zero denominator
+produces `None`. `average_demand_score` remains the arithmetic mean of
+unrounded, computable monthly scores; zero-denominator months are excluded and
+an empty computable-month set yields `None`. `frequency` remains the count of
+distinct matching posting IDs over the selected period. Missing publication
+dates anywhere in the operational population, missing posting IDs, incomplete
+or inconsistent composite pages, timeouts, shard failures, and page-budget
+exhaustion return unavailable without partial scores.
+
+The Phase 3 reader returns at most 500 composite buckets per request and
+supports 60 shared transport attempts. One request checks missing-date
+coverage, leaving at most 59 calendar pages (29,500 month/posting-ID buckets)
+under a fresh budget. Larger requests fail closed. As with other multi-request
+reads, pages observe the current alias view and do not provide a transactional
+snapshot.
+
+Live read-only verification covered `python` for January–February 2025.
+`posting_id` and `skills` were mapped as `keyword`, and `published_at` as
+`date`; the alias resolved to one backing index. All 100,000 synthetic
+postings had publication dates, and the selected window contained 3,162
+documents across both months. An independent direct composite query exhausted
+all eight pages, found no missing posting IDs, and matched typed monthly
+results: each month had numerator 363, denominator 1,581, score
+22.960151802656547; the unrounded two-month mean was the same. The mapping
+response was unchanged before and after verification.
+
 ## Verification record
 
 - Focused run of publication-year, skill metric, and Phase 3 read tests:
@@ -95,15 +140,24 @@ performed.
   caps, approximate/omitted evidence, missing indexed values, and source and
   classification rejection.
 - Combined Phase 2–5 regression run covered Phase 2 semantic contracts,
-  Phase 3 typed access, Phase 4 regression files, semantic execution, and both
-  Phase 5 metric suites: 239 passed, 0 failed, 0 skipped.
+  Phase 3 typed access, Phase 4 regression files, semantic execution, and all
+  Phase 5 metric suites: 253 passed, 0 failed, 0 skipped.
+- Monthly-specific tests: 14 passed, covering shared-formula parity,
+  inclusive/exclusive month boundaries, empty and zero-denominator months,
+  missing dates, incomplete reads, malformed identities and source metadata.
+- A focused assertion caught missing outer classification metadata on the
+  typed monthly result. The service now returns the registered synthetic
+  classification, and the final full regression run passed.
 - One initial broad test invocation could not create pytest temporary paths
   under the host Temp directory (25 setup errors, 193 passed). Re-running the
   then-current 218-test suite with a temporary directory inside the existing
   checkout passed all 218 tests. After adding calendar-read incompleteness
   coverage, that suite passed 219 tests; after adding skill-ranking coverage,
-  the final expanded suite passed 239 tests. Generated temporary directories
-  were removed after the runs.
+  that expanded suite passed 239 tests. Generated temporary directories were
+  removed after the runs.
+- Live monthly verifier: all ten checks passed for the two-month window,
+  including all eight independent composite pages, numerator/denominator
+  parity, unrounded average, missing-date coverage and stable mappings.
 - Live verifier: all eight comparisons passed, including mapping type,
   missing-date coverage, independent year counts, population counts, window
   counts and stable mapping response. This verifies only the explicit window
@@ -111,18 +165,16 @@ performed.
 
 ## Next slices
 
-1. Reuse typed grouping/date aggregation for monthly scores; verify complete
-   buckets, zero periods and tie rules.
-2. Reuse the approved relationships and existing computation functions for
+1. Reuse the approved relationships and existing computation functions for
    documented course coverage, curriculum gap and alignment; enforce distinct
    membership keys and real/synthetic provenance.
-3. Audit outcome metrics for denominator, eligibility, identity privacy and
+2. Audit outcome metrics for denominator, eligibility, identity privacy and
    missingness; reuse existing outcome calculations rather than new pipelines.
-4. Audit reference-pool contracts separately from operational metrics; do not
+3. Audit reference-pool contracts separately from operational metrics; do not
    mix grains or infer national market estimates.
-5. Expose only verified supported indicators through the existing typed
+4. Expose only verified supported indicators through the existing typed
    semantic execution boundary; defer unsupported calculations safely.
-6. Run independent numerical acceptance and Phase 2–4 regression tests, plus
+5. Run independent numerical acceptance and Phase 2–4 regression tests, plus
    before/after read-only alias/mapping/document-count parity on the live host.
    Existing implementations are not automatically accepted merely because
    they are registered.
@@ -133,8 +185,13 @@ performed.
     python -m scripts.verify_nexusops_v1_phase5_years --docker-reader nexusops-local-mcp-1 --start 2020-01-01 --end 2026-01-01
     python -m pytest tests/test_phase5_skill_ranking.py -q
     python -m scripts.verify_nexusops_v1_phase5_skill_ranking --docker-reader nexusops-local-mcp-1 --limit 10
+    python -m pytest tests/test_phase5_monthly_demand_typed.py -q
+    python -m scripts.verify_nexusops_v1_phase5_monthly_demand --docker-reader nexusops-local-mcp-1 --skill python --start-month 2025-01 --end-month 2025-02
 
-Both live verifiers perform only read requests. Local fixtures are in-memory
+All live verifiers perform only read requests. Local fixtures are in-memory
 test doubles, not project data. The year metric requires an explicit date
-window of at most ten years; a future population with missing publication
-dates is reported unavailable instead of extrapolated or silently reduced.
+window of at most ten years; the monthly metric is bounded to 120 months and
+the typed reader's 29,500 month/posting-ID page budget. Missing publication
+dates are reported unavailable instead of extrapolated or silently reduced.
+The skill ranking remains bounded to 500 skill buckets and is unavailable
+when more buckets exist.

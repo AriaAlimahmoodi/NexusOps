@@ -98,17 +98,31 @@ class ElasticsearchAdapter:
                            sort=[{name: order} for name, order in plan["sort"].items()] + ["_doc"])
         keys = plan["keys"]
         if operation in {"group", "distinct", "calendar"}:
-            sources = [{key: {"terms": {"field": key, "missing_bucket": operation == "group"}}} for key in keys]
             if operation == "calendar":
                 name, interval, _, _ = plan["calendar"]
-                keys = (name,)
-                sources = [{name: {"date_histogram": {
+                calendar_key = {name: {"date_histogram": {
                     "field": name, "calendar_interval": interval, "format": "yyyy-MM-dd",
-                }}}]
+                }}}
+                sources = [calendar_key] + [
+                    {key: {"terms": {"field": key, "missing_bucket": True}}}
+                    for key in plan["keys"]
+                ]
+                keys = (name, *plan["keys"])
+            else:
+                sources = [{key: {"terms": {"field": key, "missing_bucket": operation == "group"}}}
+                            for key in keys]
             composite = {"sources": sources, "size": plan["limit"]}
             if plan["after"] is not None:
                 composite["after"] = dict(zip(keys, plan["after"]))
-            payload["aggs"] = {"groups": {"composite": composite, "aggs": metrics}}
+            group_aggs = dict(metrics)
+            if plan["facets"]:
+                group_aggs["facets"] = {"filters": {"filters": {
+                    key: self._build_filter_node(node) for key, node in plan["facets"].items()
+                }}}
+            groups = {"composite": composite}
+            if group_aggs:
+                groups["aggs"] = group_aggs
+            payload["aggs"] = {"groups": groups}
         elif operation == "counts":
             payload["aggs"] = {"facets": {"filters": {"filters": {
                 key: self._build_filter_node(node) for key, node in plan["facets"].items()
@@ -144,11 +158,16 @@ class ElasticsearchAdapter:
                 result["metrics"] = self._v1_metrics(body.get("aggregations", {}), plan["metrics"], total)
             elif keys:
                 groups = body["aggregations"]["groups"]
-                result["buckets"] = [
-                    {"key": tuple(row["key"][key] for key in keys), "documents": row["doc_count"],
-                     "metrics": self._v1_metrics(row, plan["metrics"], row["doc_count"])}
-                    for row in groups["buckets"]
-                ]
+                result["buckets"] = []
+                for row in groups["buckets"]:
+                    bucket = {"key": tuple(row["key"][key] for key in keys),
+                              "documents": row["doc_count"],
+                              "metrics": self._v1_metrics(row, plan["metrics"], row["doc_count"])}
+                    if plan["facets"]:
+                        facet_buckets = row["facets"]["buckets"]
+                        bucket["facets"] = {key: facet_buckets[key]["doc_count"]
+                                             for key in plan["facets"]}
+                    result["buckets"].append(bucket)
                 if len(result["buckets"]) == plan["limit"] and "after_key" in groups:
                     result["next"] = tuple(groups["after_key"][key] for key in keys)
             return result

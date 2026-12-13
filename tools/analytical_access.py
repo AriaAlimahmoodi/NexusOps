@@ -198,9 +198,11 @@ def _plan(request, contract):
     if type(request.offset) is not int or not 0 <= request.offset < MAX_WINDOW:
         raise ValueError("Invalid page offset.")
     if ((request.offset or request.sort or request.fields) and op != "select"
-            or bool(request.keys) != (op in {"group", "distinct"})
+            or op in {"group", "distinct"} and not request.keys
+            or request.keys and op not in {"group", "distinct", "calendar"}
             or bool(request.calendar) != (op == "calendar")
-            or bool(request.facets) != (op == "counts")
+            or op == "counts" and not request.facets
+            or request.facets and op not in {"counts", "calendar"}
             or request.metrics and op not in {"aggregate", "group", "calendar"}
             or op == "aggregate" and not request.metrics
             or request.after is not None and op not in {"group", "distinct", "calendar"}
@@ -217,6 +219,9 @@ def _plan(request, contract):
     if len(request.keys) > 1 and set(request.keys) & {"skills", "raw_skill_labels", "self_reported_skill_ids",
                                                          "qualifying_course_ids"}:
         raise ValueError("Composite identity cannot contain multi-valued skill or course arrays.")
+    if request.calendar and set(request.keys) & {"skills", "raw_skill_labels", "self_reported_skill_ids",
+                                                  "qualifying_course_ids"}:
+        raise ValueError("Calendar composite keys cannot contain multi-valued skill or course arrays.")
     sort_fields = set()
     for sort in request.sort:
         if not isinstance(sort, SortSpec):
@@ -252,7 +257,7 @@ def _plan(request, contract):
             raise ValueError("Calendar range must be increasing and at most ten years.")
         conditions += [_condition(FilterCondition(name, FilterOperator.GTE, start), contract),
                        _condition(FilterCondition(name, FilterOperator.LT, end), contract)]
-        key_types = ["date"]
+        key_types = ["date", *key_types]
     after = request.after
     if after is not None:
         if not isinstance(after, tuple) or len(after) != len(key_types):
