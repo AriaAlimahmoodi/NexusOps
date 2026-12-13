@@ -30,6 +30,8 @@ from tools.agent.llm_query_planner import (
     build_deterministic_analytics_query_plan,
 )
 from tools.agent.analysis_reasoning import (
+    analysis_response_format,
+    critic_response_format,
     run_analysis_loop,
     should_use_analysis_agent,
 )
@@ -2294,21 +2296,24 @@ async def generate_analytical_answer(
         max_retries=0,
     )
 
-    async def generate_json(messages: list[dict[str, str]], model_name: str) -> str:
+    async def generate_json(messages: list[dict[str, str]], model_name: str,
+                            response_format: dict) -> str:
         response = await analysis_client.chat.completions.create(
             model=model_name,
             messages=messages,
             temperature=0.0,
-            response_format={"type": "json_object"},
+            response_format=response_format,
         )
         content = response.choices[0].message.content
         return content if isinstance(content, str) else ""
 
     async def analyst(messages: list[dict[str, str]]) -> str:
-        return await generate_json(messages, ANALYSIS_MODEL_NAME)
+        return await generate_json(messages, ANALYSIS_MODEL_NAME,
+                                   analysis_response_format(LLM_PROVIDER, ANALYSIS_MODEL_NAME))
 
     async def critic(messages: list[dict[str, str]]) -> str:
-        return await generate_json(messages, ANALYSIS_CRITIC_MODEL_NAME)
+        return await generate_json(messages, ANALYSIS_CRITIC_MODEL_NAME,
+                                   critic_response_format(LLM_PROVIDER, ANALYSIS_CRITIC_MODEL_NAME))
 
     try:
         result = await run_analysis_loop(

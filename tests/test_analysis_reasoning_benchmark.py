@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SUITE = ROOT / "benchmarks" / "analysis_reasoning_cases.json"
 sys.path.insert(0, str(ROOT))
 from scripts.compare_analysis_models import (
-    _successful_key, _write_report, build_report, forbidden_assertion_hits,
+    _successful_key, _write_report, analysis_schema_valid, build_report, forbidden_assertion_hits,
 )
 from scripts.rescore_analysis_report import rescore
 
@@ -31,6 +31,19 @@ def test_each_scenario_has_evidence_and_expected_insights():
         assert case["expected_insights"]
         assert case["forbidden_claims"]
         assert case["question"]
+
+
+def test_model_comparison_runner_checks_phase7_claim_kinds():
+    valid = {
+        "answer": "Result interpretation.",
+        "claims": [{"kind": "verified_fact", "text": "A cited value.", "evidence_ids": ["m1"]}],
+        "limitations": [], "insufficient_evidence": False,
+    }
+    assert analysis_schema_valid(valid)
+    valid["claims"][0].pop("kind")
+    assert not analysis_schema_valid(valid)
+    valid["claims"][0] = {"kind": "verified_fact", "text": "A cited value.", "evidence_ids": [["m1"]]}
+    assert not analysis_schema_valid(valid)
 
 
 def test_all_evidence_packets_are_explicitly_synthetic_fixtures():
