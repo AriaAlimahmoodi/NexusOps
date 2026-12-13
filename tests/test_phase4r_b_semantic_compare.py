@@ -14,6 +14,8 @@ def test_boundary_null_goal_canonicalizes_to_no_resolved_goal():
                     {"shape": "single", "status": "unsupported", "goal": None})
     assert not _compare({"status": "ready", "goals": []},
                         {"shape": "single", "status": "unsupported", "goal": None})
+    assert not _compare({"status": "unsupported", "goals": [{"operation": "count"}] * 2},
+                        {"shape": "single", "status": "unsupported", "goal": None})
 
 
 def test_semantic_goal_comparison_does_not_drop_material_contract_fields():

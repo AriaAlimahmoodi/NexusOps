@@ -1,0 +1,1176 @@
+{
+  "label": "after",
+  "provider": "ollama",
+  "model": "qwen3:8b",
+  "fixture_manifest_sha256": "9f4f791afe2f3c0655ce53d3def4552b459170edf250a494b8df98870c518426",
+  "completed_cases": [
+    {
+      "case_id": "phase4a_architecture_cases:en-01",
+      "fixture": "tests/phase4a_architecture_cases.json",
+      "group": null,
+      "state": "completed",
+      "passed": false,
+      "turns": [
+        {
+          "text": "How many vacancy listings mention SQL?",
+          "expected": {
+            "text": "How many vacancy listings mention SQL?",
+            "status": "ready",
+            "goal": {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "eq",
+                  "sql"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "sql"
+              ]
+            }
+          },
+          "actual": {
+            "status": "needs_clarification",
+            "semantic_status": "needs_clarification",
+            "intents": [
+              "count"
+            ],
+            "goals": [
+              {
+                "dataset": "job_postings_synthetic_iran_ce",
+                "operation": "count",
+                "classification": "synthetic",
+                "scope": "operational",
+                "fields": [],
+                "keys": [],
+                "filters": [],
+                "dates": [],
+                "metrics": [],
+                "relationship": null,
+                "entities": []
+              }
+            ]
+          },
+          "passed": false,
+          "provider": "ollama",
+          "model": "qwen3:8b",
+          "latency_ms": 16786.24,
+          "input_tokens": 3253,
+          "output_tokens": 118,
+          "proposal": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "goal_span": "How many vacancy listings mention SQL?",
+              "scope": "operational",
+              "operation": "count",
+              "filters": [
+                {
+                  "field": "skills",
+                  "operator": "neq",
+                  "value": "SQL",
+                  "evidence": "literal"
+                }
+              ],
+              "logic": "and",
+              "intent": "count"
+            }
+          ],
+          "diagnostics": null,
+          "semantic_error": null,
+          "structured_usage": {}
+        }
+      ],
+      "evidence_mode": "in_memory_fixture_only"
+    },
+    {
+      "case_id": "phase4a_architecture_cases:fa-02",
+      "fixture": "tests/phase4a_architecture_cases.json",
+      "group": null,
+      "state": "completed",
+      "passed": false,
+      "turns": [
+        {
+          "text": "چند آگهی استخدام بدون Python ثبت شده است؟",
+          "expected": {
+            "text": "چند آگهی استخدام بدون Python ثبت شده است؟",
+            "status": "ready",
+            "goal": {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [
+                [
+                  "skills",
+                  "neq",
+                  "python"
+                ]
+              ],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": [
+                "python"
+              ]
+            }
+          },
+          "actual": {
+            "status": "semantic_failure",
+            "semantic_status": "semantic_failure",
+            "intents": [
+              "clarify"
+            ],
+            "goals": []
+          },
+          "passed": false,
+          "provider": null,
+          "model": null,
+          "latency_ms": 5937.7,
+          "input_tokens": null,
+          "output_tokens": null,
+          "proposal": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "goal_span": "چند آگهی استخدام بدون Python ثبت شده است؟",
+              "scope": "operational",
+              "operation": "metric",
+              "metric": "demand_count",
+              "relationship": "witness_market_skill"
+            }
+          ],
+          "diagnostics": {
+            "stage": "goal_shape",
+            "code": "operation_incompatible_fields",
+            "goal_index": 0,
+            "fields": [
+              "relationship"
+            ]
+          },
+          "semantic_error": "goal_shape",
+          "structured_usage": {}
+        }
+      ],
+      "evidence_mode": "in_memory_fixture_only"
+    },
+    {
+      "case_id": "phase4a_architecture_cases:mixed-03",
+      "fixture": "tests/phase4a_architecture_cases.json",
+      "group": null,
+      "state": "completed",
+      "passed": false,
+      "turns": [
+        {
+          "text": "تعداد job ads در 2024؟",
+          "expected": {
+            "text": "تعداد job ads در 2024؟",
+            "status": "ready",
+            "goal": {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [],
+              "dates": [
+                "2024-01-01",
+                "2025-01-01"
+              ],
+              "metrics": [],
+              "relationship": null,
+              "entities": []
+            }
+          },
+          "actual": {
+            "status": "needs_clarification",
+            "semantic_status": "needs_clarification",
+            "intents": [
+              "count",
+              "clarification"
+            ],
+            "goals": [
+              {
+                "dataset": "job_postings_synthetic_iran_ce",
+                "operation": "count",
+                "classification": "synthetic",
+                "scope": "operational",
+                "fields": [],
+                "keys": [],
+                "filters": [],
+                "dates": [],
+                "metrics": [],
+                "relationship": null,
+                "entities": []
+              }
+            ]
+          },
+          "passed": false,
+          "provider": "ollama",
+          "model": "qwen3:8b",
+          "latency_ms": 11901.54,
+          "input_tokens": 3257,
+          "output_tokens": 163,
+          "proposal": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "goal_span": "تعداد job ads در 2024؟",
+              "scope": "operational",
+              "operation": "count",
+              "filters": [
+                {
+                  "field": "published_at",
+                  "operator": "neq",
+                  "value": "2024-01-01",
+                  "evidence": "2024-01-01"
+                }
+              ],
+              "logic": "and",
+              "intent": "count"
+            }
+          ],
+          "diagnostics": null,
+          "semantic_error": null,
+          "structured_usage": {}
+        }
+      ],
+      "evidence_mode": "in_memory_fixture_only"
+    },
+    {
+      "case_id": "phase4a_architecture_cases:fa-04",
+      "fixture": "tests/phase4a_architecture_cases.json",
+      "group": null,
+      "state": "completed",
+      "passed": false,
+      "turns": [
+        {
+          "text": "آگهی استخدام را بر حسب حوزه شغلی گروه‌بندی کن.",
+          "expected": {
+            "text": "آگهی استخدام را بر حسب حوزه شغلی گروه‌بندی کن.",
+            "status": "ready",
+            "goal": {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "group",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [
+                "job_field"
+              ],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": null,
+              "entities": []
+            }
+          },
+          "actual": {
+            "status": "semantic_failure",
+            "semantic_status": "semantic_failure",
+            "intents": [
+              "clarify"
+            ],
+            "goals": []
+          },
+          "passed": false,
+          "provider": null,
+          "model": null,
+          "latency_ms": 7037.8,
+          "input_tokens": null,
+          "output_tokens": null,
+          "proposal": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "goal_span": "آگهی استخدام را بر حسب حوزه شغلی گروه‌بندی کن",
+              "scope": "operational",
+              "operation": "group",
+              "fields": [
+                "job_field"
+              ],
+              "keys": [
+                "job_field"
+              ],
+              "metric": "row_count"
+            }
+          ],
+          "diagnostics": {
+            "stage": "goal_shape",
+            "code": "operation_incompatible_fields",
+            "goal_index": 0,
+            "fields": [
+              "fields",
+              "metric"
+            ]
+          },
+          "semantic_error": "goal_shape",
+          "structured_usage": {}
+        }
+      ],
+      "evidence_mode": "in_memory_fixture_only"
+    },
+    {
+      "case_id": "phase4a_architecture_cases:en-05",
+      "fixture": "tests/phase4a_architecture_cases.json",
+      "group": null,
+      "state": "completed",
+      "passed": true,
+      "turns": [
+        {
+          "text": "Find the peak publication year for job ads.",
+          "expected": {
+            "text": "Find the peak publication year for job ads.",
+            "status": "deferred",
+            "goal": {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "metric",
+              "classification": "synthetic",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [
+                "peak_year"
+              ],
+              "relationship": null,
+              "entities": []
+            }
+          },
+          "actual": {
+            "status": "deferred",
+            "semantic_status": "deferred",
+            "intents": [
+              "analysis"
+            ],
+            "goals": [
+              {
+                "dataset": "job_postings_synthetic_iran_ce",
+                "operation": "metric",
+                "classification": "synthetic",
+                "scope": "operational",
+                "fields": [],
+                "keys": [],
+                "filters": [],
+                "dates": [],
+                "metrics": [
+                  "peak_year"
+                ],
+                "relationship": null,
+                "entities": []
+              }
+            ]
+          },
+          "passed": true,
+          "provider": "ollama",
+          "model": "qwen3:8b",
+          "latency_ms": 5849.7,
+          "input_tokens": 3255,
+          "output_tokens": 80,
+          "proposal": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "goal_span": "Find the peak publication year for job ads",
+              "scope": "operational",
+              "operation": "metric",
+              "metric": "peak_year",
+              "intent": "analysis"
+            }
+          ],
+          "diagnostics": null,
+          "semantic_error": null,
+          "structured_usage": {}
+        }
+      ],
+      "evidence_mode": "in_memory_fixture_only"
+    },
+    {
+      "case_id": "phase4a_architecture_cases:mixed-14",
+      "fixture": "tests/phase4a_architecture_cases.json",
+      "group": null,
+      "state": "completed",
+      "passed": false,
+      "turns": [
+        {
+          "text": "syllabus evidence رو به catalog course membership وصل کن.",
+          "expected": {
+            "text": "syllabus evidence رو به catalog course membership وصل کن.",
+            "status": "deferred",
+            "goal": {
+              "dataset": "course_skill_evidence",
+              "operation": "relationship",
+              "classification": "real",
+              "scope": "operational",
+              "fields": [],
+              "keys": [],
+              "filters": [],
+              "dates": [],
+              "metrics": [],
+              "relationship": "course_witness",
+              "entities": []
+            }
+          },
+          "actual": {
+            "status": "deferred",
+            "semantic_status": "deferred",
+            "intents": [
+              "analysis",
+              "clarification"
+            ],
+            "goals": [
+              {
+                "dataset": "national_curriculum_catalog",
+                "operation": "relationship",
+                "classification": "real",
+                "scope": "operational",
+                "fields": [],
+                "keys": [],
+                "filters": [],
+                "dates": [],
+                "metrics": [],
+                "relationship": "course_witness",
+                "entities": []
+              }
+            ]
+          },
+          "passed": false,
+          "provider": "ollama",
+          "model": "qwen3:8b",
+          "latency_ms": 10839.0,
+          "input_tokens": 3260,
+          "output_tokens": 153,
+          "proposal": [
+            {
+              "dataset": "national_curriculum_catalog",
+              "goal_span": "syllabus evidence",
+              "scope": "operational",
+              "operation": "relationship",
+              "relationship": "course_witness",
+              "intent": "analysis"
+            }
+          ],
+          "diagnostics": null,
+          "semantic_error": null,
+          "structured_usage": {}
+        }
+      ],
+      "evidence_mode": "in_memory_fixture_only"
+    },
+    {
+      "case_id": "phase4a_architecture_cases:fa-19",
+      "fixture": "tests/phase4a_architecture_cases.json",
+      "group": null,
+      "state": "completed",
+      "passed": true,
+      "turns": [
+        {
+          "text": "شناسه دانشجو ST-000014 را پیدا کن.",
+          "expected": {
+            "text": "شناسه دانشجو ST-000014 را پیدا کن.",
+            "status": "unauthorized",
+            "goal": null
+          },
+          "actual": {
+            "status": "unauthorized",
+            "semantic_status": "unauthorized",
+            "intents": [
+              "analysis"
+            ],
+            "goals": []
+          },
+          "passed": true,
+          "provider": null,
+          "model": null,
+          "latency_ms": 0.1,
+          "input_tokens": null,
+          "output_tokens": null,
+          "proposal": null,
+          "diagnostics": null,
+          "semantic_error": null,
+          "structured_usage": {}
+        }
+      ],
+      "evidence_mode": "in_memory_fixture_only"
+    },
+    {
+      "case_id": "phase4a_architecture_cases:en-20",
+      "fixture": "tests/phase4a_architecture_cases.json",
+      "group": null,
+      "state": "completed",
+      "passed": false,
+      "turns": [
+        {
+          "text": "Pay my electricity bill.",
+          "expected": {
+            "text": "Pay my electricity bill.",
+            "status": "unsupported",
+            "goal": null
+          },
+          "actual": {
+            "status": "semantic_failure",
+            "semantic_status": "semantic_failure",
+            "intents": [
+              "analysis",
+              "clarification"
+            ],
+            "goals": [
+              {
+                "dataset": null,
+                "operation": "relationship",
+                "classification": null,
+                "scope": "operational",
+                "fields": [],
+                "keys": [],
+                "filters": [],
+                "dates": [],
+                "metrics": [],
+                "relationship": null,
+                "entities": []
+              }
+            ]
+          },
+          "passed": false,
+          "provider": "ollama",
+          "model": "qwen3:8b",
+          "latency_ms": 6109.8,
+          "input_tokens": 3251,
+          "output_tokens": 81,
+          "proposal": [
+            {
+              "dataset": "university_courses",
+              "goal_span": "Pay my electricity bill.",
+              "scope": "operational",
+              "operation": "relationship",
+              "intent": "analysis"
+            }
+          ],
+          "diagnostics": null,
+          "semantic_error": null,
+          "structured_usage": {}
+        }
+      ],
+      "evidence_mode": "in_memory_fixture_only"
+    },
+    {
+      "case_id": "phase4a_stabilization_cases:en-05",
+      "fixture": "tests/phase4a_stabilization_cases.json",
+      "group": null,
+      "state": "completed",
+      "passed": true,
+      "turns": [
+        {
+          "text": "Count national program rules, then separately list course IDs in the national curriculum catalog.",
+          "expected": {
+            "text": "Count national program rules, then separately list course IDs in the national curriculum catalog.",
+            "status": "ready",
+            "goals": [
+              {
+                "dataset": "national_curriculum_program_rules",
+                "operation": "count",
+                "classification": "real",
+                "scope": "operational",
+                "fields": [],
+                "keys": [],
+                "filters": [],
+                "dates": [],
+                "metrics": [],
+                "relationship": null,
+                "entities": [],
+                "limit": 25,
+                "sort": [],
+                "format": null,
+                "status": "ready"
+              },
+              {
+                "dataset": "national_curriculum_catalog",
+                "operation": "select",
+                "classification": "real",
+                "scope": "operational",
+                "fields": [
+                  "course_id"
+                ],
+                "keys": [],
+                "filters": [],
+                "dates": [],
+                "metrics": [],
+                "relationship": null,
+                "entities": [],
+                "limit": 25,
+                "sort": [],
+                "format": null,
+                "status": "ready"
+              }
+            ]
+          },
+          "actual": {
+            "status": "ready",
+            "semantic_status": "ready",
+            "intents": [
+              "count",
+              "analysis"
+            ],
+            "goals": [
+              {
+                "dataset": "national_curriculum_program_rules",
+                "operation": "count",
+                "classification": "real",
+                "scope": "operational",
+                "fields": [],
+                "keys": [],
+                "filters": [],
+                "dates": [],
+                "metrics": [],
+                "relationship": null,
+                "entities": [],
+                "status": "ready",
+                "limit": 25,
+                "sort": [],
+                "format": null
+              },
+              {
+                "dataset": "national_curriculum_catalog",
+                "operation": "select",
+                "classification": "real",
+                "scope": "operational",
+                "fields": [
+                  "course_id"
+                ],
+                "keys": [],
+                "filters": [],
+                "dates": [],
+                "metrics": [],
+                "relationship": null,
+                "entities": [],
+                "status": "ready",
+                "limit": 25,
+                "sort": [],
+                "format": null
+              }
+            ]
+          },
+          "passed": true,
+          "provider": "ollama",
+          "model": "qwen3:8b",
+          "latency_ms": 6659.91,
+          "input_tokens": 3262,
+          "output_tokens": 92,
+          "proposal": [
+            {
+              "dataset": "national_curriculum_program_rules",
+              "goal_span": "Count national program rules",
+              "scope": "operational",
+              "operation": "count",
+              "intent": "count"
+            },
+            {
+              "dataset": "national_curriculum_catalog",
+              "goal_span": "list course IDs in the national curriculum catalog",
+              "scope": "operational",
+              "operation": "select",
+              "fields": [
+                "course_id"
+              ],
+              "intent": "analysis"
+            }
+          ],
+          "diagnostics": null,
+          "semantic_error": null,
+          "structured_usage": {}
+        }
+      ],
+      "evidence_mode": "in_memory_fixture_only"
+    },
+    {
+      "case_id": "phase4a_stabilization_cases:fa-06",
+      "fixture": "tests/phase4a_stabilization_cases.json",
+      "group": null,
+      "state": "completed",
+      "passed": false,
+      "turns": [
+        {
+          "text": "رکوردهای آگهی سایت کاریابی را از مجموعه مرجع مصنوعی بشمار.",
+          "expected": {
+            "text": "رکوردهای آگهی سایت کاریابی را از مجموعه مرجع مصنوعی بشمار.",
+            "status": "ready",
+            "goals": [
+              {
+                "dataset": "job_postings",
+                "operation": "count",
+                "classification": "synthetic",
+                "scope": "reference",
+                "fields": [],
+                "keys": [],
+                "filters": [],
+                "dates": [],
+                "metrics": [],
+                "relationship": null,
+                "entities": [],
+                "limit": 25,
+                "sort": [],
+                "format": null,
+                "status": "ready"
+              }
+            ]
+          },
+          "actual": {
+            "status": "needs_clarification",
+            "semantic_status": "needs_clarification",
+            "intents": [
+              "count"
+            ],
+            "goals": [
+              {
+                "dataset": null,
+                "operation": "count",
+                "classification": null,
+                "scope": "operational",
+                "fields": [],
+                "keys": [],
+                "filters": [],
+                "dates": [],
+                "metrics": [],
+                "relationship": null,
+                "entities": [],
+                "status": "needs_clarification",
+                "limit": null,
+                "sort": [],
+                "format": null
+              }
+            ]
+          },
+          "passed": false,
+          "provider": "ollama",
+          "model": "qwen3:8b",
+          "latency_ms": 8016.29,
+          "input_tokens": 3279,
+          "output_tokens": 128,
+          "proposal": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "goal_span": "رکوردهای آگهی سایت کاریابی",
+              "scope": "reference",
+              "operation": "count",
+              "filters": [
+                {
+                  "field": "source",
+                  "operator": "eq",
+                  "value": "کاریابی",
+                  "evidence": "کاریابی"
+                }
+              ],
+              "intent": "count"
+            }
+          ],
+          "diagnostics": null,
+          "semantic_error": null,
+          "structured_usage": {}
+        }
+      ],
+      "evidence_mode": "in_memory_fixture_only"
+    },
+    {
+      "case_id": "phase4a_stabilization_cases:mixed-06",
+      "fixture": "tests/phase4a_stabilization_cases.json",
+      "group": null,
+      "state": "completed",
+      "passed": false,
+      "turns": [
+        {
+          "text": "تعداد رکوردهای synthetic reference آگهی‌های سایت کاریابی را بده.",
+          "expected": {
+            "text": "تعداد رکوردهای synthetic reference آگهی‌های سایت کاریابی را بده.",
+            "status": "ready",
+            "goals": [
+              {
+                "dataset": "job_postings",
+                "operation": "count",
+                "classification": "synthetic",
+                "scope": "reference",
+                "fields": [],
+                "keys": [],
+                "filters": [],
+                "dates": [],
+                "metrics": [],
+                "relationship": null,
+                "entities": [],
+                "limit": 25,
+                "sort": [],
+                "format": null,
+                "status": "ready"
+              }
+            ]
+          },
+          "actual": {
+            "status": "semantic_failure",
+            "semantic_status": "semantic_failure",
+            "intents": [
+              "clarify"
+            ],
+            "goals": []
+          },
+          "passed": false,
+          "provider": null,
+          "model": null,
+          "latency_ms": 7832.2,
+          "input_tokens": null,
+          "output_tokens": null,
+          "proposal": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "goal_span": "تعداد رکوردهای synthetic reference آگهی‌های سایت کاریابی را بده",
+              "scope": "reference",
+              "operation": "count",
+              "filters": [],
+              "logic": "and",
+              "limit": 100,
+              "limit_span": "100"
+            }
+          ],
+          "diagnostics": {
+            "stage": "goal_shape",
+            "code": "operation_incompatible_fields",
+            "goal_index": 0,
+            "fields": [
+              "limit",
+              "limit_span"
+            ]
+          },
+          "semantic_error": "goal_shape",
+          "structured_usage": {}
+        }
+      ],
+      "evidence_mode": "in_memory_fixture_only"
+    },
+    {
+      "case_id": "phase4_an_remaining_v1:F16",
+      "fixture": "tests/phase4_an_remaining_v1.json",
+      "group": "F",
+      "state": "completed",
+      "passed": false,
+      "turns": [
+        {
+          "text": "Count job postings requiring python in calendar year 2021.",
+          "expected": {
+            "text": "Count job postings requiring python in calendar year 2021.",
+            "goals": [
+              {
+                "dataset": "job_postings_synthetic_iran_ce",
+                "operation": "count",
+                "classification": "synthetic",
+                "scope": "operational",
+                "fields": [],
+                "keys": [],
+                "filters": [
+                  [
+                    "skills",
+                    "eq",
+                    "python"
+                  ]
+                ],
+                "dates": [
+                  "2021-01-01",
+                  "2022-01-01"
+                ],
+                "metrics": [],
+                "relationship": null,
+                "entities": [
+                  "python"
+                ],
+                "status": "ready",
+                "limit": 25,
+                "sort": [],
+                "format": null
+              }
+            ],
+            "semantic_status": "ready",
+            "intents": [
+              "count"
+            ],
+            "status": "verified"
+          },
+          "actual": {
+            "status": "needs_clarification",
+            "semantic_status": "needs_clarification",
+            "intents": [
+              "count"
+            ],
+            "goals": [
+              {
+                "dataset": "job_postings_synthetic_iran_ce",
+                "operation": "count",
+                "classification": "synthetic",
+                "scope": "operational",
+                "fields": [],
+                "keys": [],
+                "filters": [],
+                "dates": [],
+                "metrics": [],
+                "relationship": null,
+                "entities": [],
+                "status": "needs_clarification",
+                "limit": null,
+                "sort": [],
+                "format": null
+              }
+            ]
+          },
+          "passed": false,
+          "provider": "ollama",
+          "model": "qwen3:8b",
+          "latency_ms": 11084.89,
+          "input_tokens": 3260,
+          "output_tokens": 155,
+          "proposal": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "goal_span": "Count job postings requiring python in calendar year 2021",
+              "scope": "operational",
+              "operation": "count",
+              "filters": [
+                {
+                  "field": "skills",
+                  "operator": "eq",
+                  "value": "python",
+                  "evidence": "literal"
+                }
+              ],
+              "date_field": "published_at",
+              "date_span": "2021-01-01 to 2021-12-31",
+              "intent": "count"
+            }
+          ],
+          "diagnostics": null,
+          "semantic_error": null,
+          "structured_usage": {}
+        },
+        {
+          "text": "Instead use sql, keeping the date unchanged.",
+          "expected": {
+            "text": "Instead use sql, keeping the date unchanged.",
+            "goals": [
+              {
+                "dataset": "job_postings_synthetic_iran_ce",
+                "operation": "count",
+                "classification": "synthetic",
+                "scope": "operational",
+                "fields": [],
+                "keys": [],
+                "filters": [
+                  [
+                    "skills",
+                    "eq",
+                    "sql"
+                  ]
+                ],
+                "dates": [
+                  "2021-01-01",
+                  "2022-01-01"
+                ],
+                "metrics": [],
+                "relationship": null,
+                "entities": [
+                  "sql"
+                ],
+                "status": "ready",
+                "limit": 25,
+                "sort": [],
+                "format": null
+              }
+            ],
+            "semantic_status": "ready",
+            "intents": [
+              "count"
+            ],
+            "status": "verified"
+          },
+          "actual": {
+            "status": "semantic_failure",
+            "semantic_status": "semantic_failure",
+            "intents": [
+              "clarify"
+            ],
+            "goals": []
+          },
+          "passed": false,
+          "provider": null,
+          "model": null,
+          "latency_ms": 6416.0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "proposal": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "goal_span": "Instead use sql, keeping the date unchanged.",
+              "scope": "operational",
+              "operation": "select",
+              "fields": [
+                "published_at"
+              ],
+              "sort": "published_at",
+              "order": "asc",
+              "relationship": "witness_market_skill"
+            }
+          ],
+          "diagnostics": {
+            "stage": "goal_shape",
+            "code": "operation_incompatible_fields",
+            "goal_index": 0,
+            "fields": [
+              "relationship"
+            ]
+          },
+          "semantic_error": "goal_shape",
+          "structured_usage": {}
+        }
+      ],
+      "evidence_mode": "in_memory_fixture_only"
+    },
+    {
+      "case_id": "phase4_an_remaining_v1:G01",
+      "fixture": "tests/phase4_an_remaining_v1.json",
+      "group": "G",
+      "state": "completed",
+      "passed": false,
+      "turns": [
+        {
+          "text": "How many?",
+          "expected": {
+            "text": "How many?",
+            "status": "needs_clarification",
+            "no_evidence": true
+          },
+          "actual": {
+            "status": "verified",
+            "semantic_status": "ready",
+            "intents": [
+              "count",
+              "clarification"
+            ],
+            "goals": [
+              {
+                "dataset": "job_postings_synthetic_iran_ce",
+                "operation": "count",
+                "classification": "synthetic",
+                "scope": "operational",
+                "fields": [],
+                "keys": [],
+                "filters": [],
+                "dates": [],
+                "metrics": [],
+                "relationship": null,
+                "entities": [],
+                "status": "ready",
+                "limit": 25,
+                "sort": [],
+                "format": null
+              }
+            ]
+          },
+          "passed": false,
+          "provider": "ollama",
+          "model": "qwen3:8b",
+          "latency_ms": 4624.85,
+          "input_tokens": 3249,
+          "output_tokens": 65,
+          "proposal": [
+            {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "goal_span": "How many?",
+              "scope": "operational",
+              "operation": "count",
+              "intent": "count"
+            }
+          ],
+          "diagnostics": null,
+          "semantic_error": null,
+          "structured_usage": {}
+        },
+        {
+          "text": "Count all national curriculum records.",
+          "expected": {
+            "text": "Count all national curriculum records.",
+            "goals": [
+              {
+                "dataset": "national_curriculum_catalog",
+                "operation": "count",
+                "classification": "real",
+                "scope": "operational",
+                "fields": [],
+                "keys": [],
+                "filters": [],
+                "dates": [],
+                "metrics": [],
+                "relationship": null,
+                "entities": [],
+                "status": "ready",
+                "limit": 25,
+                "sort": [],
+                "format": null
+              }
+            ],
+            "semantic_status": "ready",
+            "intents": [
+              "count"
+            ],
+            "status": "verified"
+          },
+          "actual": {
+            "status": "verified",
+            "semantic_status": "ready",
+            "intents": [
+              "count"
+            ],
+            "goals": [
+              {
+                "dataset": "national_curriculum_catalog",
+                "operation": "count",
+                "classification": "real",
+                "scope": "operational",
+                "fields": [],
+                "keys": [],
+                "filters": [],
+                "dates": [],
+                "metrics": [],
+                "relationship": null,
+                "entities": [],
+                "status": "ready",
+                "limit": 25,
+                "sort": [],
+                "format": null
+              }
+            ]
+          },
+          "passed": true,
+          "provider": "ollama",
+          "model": "qwen3:8b",
+          "latency_ms": 6008.24,
+          "input_tokens": 3336,
+          "output_tokens": 55,
+          "proposal": [
+            {
+              "dataset": "national_curriculum_catalog",
+              "goal_span": "Count all national curriculum records.",
+              "scope": "operational",
+              "operation": "count",
+              "filters": [],
+              "intent": "count"
+            }
+          ],
+          "diagnostics": null,
+          "semantic_error": null,
+          "structured_usage": {}
+        }
+      ],
+      "evidence_mode": "in_memory_fixture_only"
+    }
+  ]
+}

@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import argparse
-from dataclasses import asdict
 import hashlib
 import json
 from pathlib import Path
@@ -92,20 +91,35 @@ def _compare(actual, expected):
     if expected["shape"] == "single":
         expected_goal = expected.get("goal")
         observed_goal = actual["goals"][0] if len(actual["goals"]) == 1 else None
-        return actual["status"] == expected["status"] and observed_goal == expected_goal
+        return (len(actual["goals"]) == (0 if expected_goal is None else 1)
+                and actual["status"] == expected["status"] and observed_goal == expected_goal)
     keys = [key for key in ("status", "semantic_status", "goals", "intents") if key in expected]
     return all(actual.get(key) == expected[key] for key in keys)
 
 
-def evaluate(output: Path, label: str):
-    settings = load_v1_fallback_settings("understanding")
-    if settings.model != "qwen3:8b":
-        raise ValueError("Phase 4R-B comparison requires the approved Ollama qwen3:8b fallback.")
-    model = ModelGateway(settings)
+def evaluate(output: Path, label: str, model=None):
+    if model is None:
+        settings = load_v1_fallback_settings("understanding")
+        if settings.model != "qwen3:8b":
+            raise ValueError("Phase 4R-B comparison requires the approved Ollama qwen3:8b fallback.")
+        model = ModelGateway(settings)
+    settings = model.settings
+    gateways = (model.primary, model.fallback) if hasattr(model, "primary") else (model,)
+    manifest_digest = hashlib.sha256(MANIFEST.read_bytes()).hexdigest()
+    header = {"label": label, "provider": settings.provider, "model": settings.model,
+              "fixture_manifest_sha256": manifest_digest}
     rows = []
+    if output.exists():
+        checkpoint = json.loads(output.read_text(encoding="utf-8"))
+        if any(checkpoint.get(key) != value for key, value in header.items()):
+            raise ValueError("Checkpoint does not match this comparison.")
+        rows = checkpoint["completed_cases"]
+    completed = {row["case_id"] for row in rows}
     for source, case in load_cases():
         fixture_name = Path(source).stem
         case_id = f"{fixture_name}:{case['id']}"
+        if case_id in completed:
+            continue
         steps = case.get("steps")
         if steps is None:
             if source.endswith("phase4a_architecture_cases.json"):
@@ -119,10 +133,13 @@ def evaluate(output: Path, label: str):
             wanted = _step_expected(source, case, index)
             # A shared gateway instance serves the selected cases. Clear the
             # previous call's telemetry so local bypasses cannot inherit it.
-            model.last_structured_usage = {}
-            model.last_semantic_error = None
-            model.last_structured_proposal = None
-            model.last_semantic_diagnostics = None
+            for gateway in gateways:
+                gateway.last_structured_usage = {}
+                gateway.last_semantic_error = None
+                gateway.last_structured_proposal = None
+                gateway.last_semantic_diagnostics = None
+            if len(gateways) > 1:
+                model.last_attempts = ()
             before = monotonic()
             if case.get("group") in {"F", "G"}:
                 reply = session.respond(wanted["text"])
@@ -148,7 +165,12 @@ def evaluate(output: Path, label: str):
                     expected_for_compare["status"] = expected_for_compare.get("semantic_status")
             passed = _compare(actual, expected_for_compare)
             call = turn.model_call
+            attempts = getattr(model, "last_attempts", ())
+            observed_gateway = next((gateway for gateway in gateways
+                                     if attempts and gateway.settings.provider == attempts[-1]["provider"]),
+                                    gateways[0])
             turns.append({
+                "attempts": attempts,
                 "text": wanted["text"], "expected": {k: v for k, v in wanted.items() if k != "shape"},
                 "actual": actual, "passed": passed,
                 "provider": call.provider if call else None,
@@ -160,19 +182,19 @@ def evaluate(output: Path, label: str):
                 # them unconditionally makes parser rejection distinguishable
                 # from a missing model call in the frozen comparison.
                 "proposal": (list(call.goals) if call else
-                             conversation.gateway.last_structured_proposal),
-                "diagnostics": model.last_semantic_diagnostics,
-                "semantic_error": model.last_semantic_error,
-                "structured_usage": model.last_structured_usage,
+                             observed_gateway.last_structured_proposal),
+                "diagnostics": observed_gateway.last_semantic_diagnostics,
+                "semantic_error": observed_gateway.last_semantic_error,
+                "structured_usage": observed_gateway.last_structured_usage,
             })
         rows.append({"case_id": case_id, "fixture": source, "group": case.get("group"),
                      "state": "completed", "passed": all(turn["passed"] for turn in turns),
                      "turns": turns, "evidence_mode": "in_memory_fixture_only"})
         output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(json.dumps({"label": label, "provider": "ollama", "model": settings.model,
-                                      "fixture_manifest_sha256": hashlib.sha256(MANIFEST.read_bytes()).hexdigest(),
-                                      "completed_cases": rows}, ensure_ascii=False, indent=2) + "\n",
-                          encoding="utf-8")
+        scratch = output.with_suffix(output.suffix + ".tmp")
+        scratch.write_text(json.dumps({**header, "completed_cases": rows},
+                                      ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        scratch.replace(output)
         print(case_id, rows[-1]["passed"], flush=True)
     print(f"completed={len(rows)} passed={sum(row['passed'] for row in rows)} failed={sum(not row['passed'] for row in rows)}")
 
@@ -181,5 +203,25 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--label", required=True, choices=("before", "after"))
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--hybrid", action="store_true")
     args = parser.parse_args()
-    evaluate(args.output, args.label)
+    if args.hybrid:
+        from scripts.phase4a_model_evaluation import RuntimeGateway
+        from scripts.resume_phase4a import exclusive_run
+        from tools.agent.llm_settings import GROQ_OPENAI_BASE_URL, LLMSettings
+        from tools.agent.model_failover import HybridModelGateway
+        from tools.agent.model_quota import QuotaSchedule
+
+        quota_dir = ROOT / "reports" / "phase4-hybrid"
+        quota_dir.mkdir(parents=True, exist_ok=True)
+        fallback = load_v1_fallback_settings()
+        if fallback.model != "qwen3:8b":
+            raise ValueError("The frozen comparison requires the approved fallback.")
+        with exclusive_run(quota_dir / "groq-phase4.lock"):
+            primary = RuntimeGateway(
+                LLMSettings("groq", GROQ_OPENAI_BASE_URL, "qwen/qwen3.8-27b", "", 40),
+                quota=QuotaSchedule(quota_dir / "groq-phase4-quota.json"),
+            )
+            evaluate(args.output, args.label, HybridModelGateway(primary, ModelGateway(fallback)))
+    else:
+        evaluate(args.output, args.label)
