@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from hashlib import sha256
 from itertools import zip_longest
 from math import isfinite
+import re
 from urllib.parse import urlsplit
 
 from tools.agent.analysis_reasoning import build_evidence_packet, validate_candidate, classification_attribution_valid
@@ -62,28 +63,87 @@ def _public_url(value) -> bool:
 def _read_rows(result, prepared, trace_id, filters):
     selection = prepared.selection
     if result is None:
-        return "not_retrieved", [], ()
+        return "not_retrieved", [], (), None
     if (not isinstance(result, ReadResult) or
             (result.operation, result.dataset, result.source, result.scope, result.classification, result.trace_id)
             != ("retrieve", selection.dataset, prepared.alias, selection.scope, prepared.classification, trace_id)
             or not isinstance(result.status, str) or result.status not in _STATUSES or result.filters != filters
             or not isinstance(result.provenance, dict) or result.provenance.get("alias") != prepared.alias
             or result.provenance.get("projected_fields") != selection.fields or not isinstance(result.data, dict)):
-        return "invalid_result", [], ()
+        return "invalid_result", [], (), None
     rows = result.data.get("records")
+    raw_count = result.provenance.get("raw_hit_count")
+    normalized_count = result.provenance.get("normalized_record_count")
     if (not isinstance(rows, list) or result.data.get("limit") != selection.limit
             or len(rows) > selection.limit or (result.status not in _HIT_STATUSES and rows)
             or (result.status == "success_bounded" and not rows)
+            or type(normalized_count) is not int or normalized_count != len(rows)
+            or (raw_count is not None and (type(raw_count) is not int or raw_count < len(rows)))
+            or (result.status == "no_matches" and raw_count != 0)
             or result.complete is not (result.status == "no_matches")):
-        return "invalid_result", [], ()
+        return "invalid_result", [], (), None
     limitations = result.limitations
     if (not isinstance(limitations, tuple) or len(limitations) > 16
             or any(not isinstance(item, str) or len(item) > 512 for item in limitations)):
-        return "invalid_result", [], ()
-    return result.status, rows, limitations
+        return "invalid_result", [], (), None
+    return result.status, rows, limitations, raw_count
 
 
-def _eligible_record(hit, fields, text_fields, backings, skill_review, text_limit, classification):
+def _query_terms(text_query):
+    values = []
+    def visit(node):
+        if isinstance(node, dict):
+            for key, value in node.items():
+                if key == "query" and isinstance(value, str):
+                    values.append(value)
+                else:
+                    visit(value)
+        elif isinstance(node, list):
+            for value in node:
+                visit(value)
+    visit(text_query)
+    table = {0x064A: 0x06CC, 0x0643: 0x06A9, 0x200C: 0x20}
+    terms = []
+    for value in values:
+        for token in re.findall(r"\w+", value.translate(table), flags=re.UNICODE):
+            if token and token.casefold() not in {item.casefold() for item in terms}:
+                terms.append(token)
+    return terms
+
+
+def _deterministic_excerpts(text, text_query, field, max_chars=900):
+    """Return exact complete source sentences containing query terms as a fallback."""
+    table = {0x064A: 0x06CC, 0x0643: 0x06A9, 0x200C: 0x20}
+    normalized = text.translate(table)
+    excerpts, seen = [], set()
+    for term in _query_terms(text_query):
+        pattern = re.compile(r"(?<!\w)" + re.escape(term) + r"(?!\w)", re.IGNORECASE)
+        for match in pattern.finditer(normalized):
+            start = max((normalized.rfind(mark, 0, match.start()) for mark in (".", "!", "?", "؟", "۔", "\n")), default=-1) + 1
+            ends = [normalized.find(mark, match.end()) for mark in (".", "!", "?", "؟", "۔", "\n")]
+            ends = [end for end in ends if end >= 0]
+            end = min(ends) + 1 if ends else len(text)
+            while start < end and text[start].isspace():
+                start += 1
+            while end > start and text[end - 1].isspace():
+                end -= 1
+            excerpt = text[start:end]
+            if excerpt and len(excerpt) <= max_chars and excerpt not in seen:
+                seen.add(excerpt)
+                excerpts.append({"field": field, "text": excerpt, "start_char": start,
+                                 "end_char": end, "method": "deterministic_source_sentence"})
+    return excerpts[:3]
+
+
+def _text_length(value):
+    if isinstance(value, str):
+        return len(value)
+    if isinstance(value, list) and all(isinstance(item, str) for item in value):
+        return sum(map(len, value))
+    return 0
+
+
+def _eligible_record(hit, fields, text_fields, backings, skill_review, text_limit, classification, text_query):
     if (not isinstance(hit, dict) or not _identifier(hit.get("id")) or not _identifier(hit.get("index"))
             or hit["index"] not in backings or not isinstance(hit.get("data"), dict)
             or not hit["data"].keys() <= fields):
@@ -94,19 +154,94 @@ def _eligible_record(hit, fields, text_fields, backings, skill_review, text_limi
     data = dict(hit["data"])
     if skill_review and data.get("review_status") != "approved":
         return "not_approved", None
-    if not any(isinstance(data.get(field), str) and data[field].strip() for field in text_fields):
+    if not any(_text_length(data.get(field)) and any(
+        item.strip() for item in (data[field] if isinstance(data[field], list) else [data[field]])
+    ) for field in text_fields):
         return "missing_text", None
     if any(not _scalar(value) and not (
         isinstance(value, list) and len(value) <= 128 and all(_scalar(item) for item in value)
     ) for value in data.values()):
         return "invalid_record", None
-    if sum(len(data[field]) for field in text_fields if isinstance(data.get(field), str)) > text_limit:
+    excerpt_metadata = []
+    limitations = []
+    original_text_size = sum(len(data[field]) for field in text_fields if isinstance(data.get(field), str))
+    if original_text_size > text_limit:
+        remaining = text_limit
+        source_texts = {field: data[field] for field in text_fields if isinstance(data.get(field), str)}
+        for field in text_fields:
+            data.pop(field, None)
+        highlights = hit.get("highlights", [])
+        if not isinstance(highlights, list):
+            return "invalid_record", None
+        allowed_highlights = [item for item in highlights if isinstance(item, dict)
+                              and item.get("field") in source_texts]
+        candidates_by_field = {}
+        for field, source_text in source_texts.items():
+            candidates = [item for item in allowed_highlights if item.get("field") == field
+                          and isinstance(item.get("text"), str)
+                          and type(item.get("start_char")) is int
+                          and source_text[item["start_char"]:item.get("end_char")] == item["text"]
+                          and item.get("end_char") - item["start_char"] == len(item["text"])]
+            if not candidates:
+                candidates = _deterministic_excerpts(source_text, text_query, field)
+            candidates_by_field[field] = candidates
+        selected = {field: [] for field in source_texts}
+        metadata = {field: {
+            "source_field": field, "original_characters": len(source_text),
+            "original_utf8_bytes": len(source_text.encode("utf-8")),
+            "source_sha256": sha256(source_text.encode("utf-8")).hexdigest(),
+            "fragments": [],
+        } for field, source_text in source_texts.items()}
+        # Round-robin fields to keep excerpts from multiple authorized text fields.
+        positions = {field: 0 for field in source_texts}
+        while remaining:
+            advanced = False
+            for field in source_texts:
+                candidates = candidates_by_field[field]
+                while positions[field] < len(candidates):
+                    candidate = candidates[positions[field]]
+                    positions[field] += 1
+                    excerpt = candidate["text"]
+                    if len(excerpt) > remaining:
+                        continue
+                    source_text = source_texts[field]
+                    start = candidate.get("start_char")
+                    end = candidate.get("end_char")
+                    if type(start) is not int or type(end) is not int or source_text[start:end] != excerpt:
+                        continue
+                    selected[field].append(excerpt)
+                    metadata[field]["fragments"].append({
+                        "start_char": start, "end_char": end, "characters": len(excerpt),
+                        "sha256": sha256(excerpt.encode("utf-8")).hexdigest(),
+                        "method": candidate.get("method"),
+                    })
+                    remaining -= len(excerpt)
+                    advanced = True
+                    break
+            if not advanced:
+                break
+        for field, fragments in selected.items():
+            if fragments:
+                data[field] = fragments
+            excerpt_characters = sum(map(len, fragments))
+            excerpt_metadata.append({
+                **metadata[field], "excerpt_characters": excerpt_characters,
+                "omitted_characters": len(source_texts[field]) - excerpt_characters,
+            })
+        if not any(selected.values()):
+            return "text_limit", None
+        limitations.append("One or more text fields contain source-grounded excerpts; omitted source text is not represented.")
+    if sum(_text_length(data.get(field)) for field in text_fields) > text_limit:
         return "text_limit", None
     record = {"document_id": hit["id"], "index": hit["index"], "score": score,
               "classification": classification, "source_data": data}
+    if excerpt_metadata:
+        record["excerpt_metadata"] = excerpt_metadata
     if "source_url" in data and not _public_url(data["source_url"]):
         del data["source_url"]
-        record["limitations"] = ["Source URL omitted by URL policy."]
+        limitations.append("Source URL omitted by URL policy.")
+    if limitations:
+        record["limitations"] = limitations
     try:
         if len(_json(record).encode()) > 24000:
             return "text_limit", None
@@ -142,11 +277,13 @@ def prepare_retrieval_context(
     for prepared, result in zip(sources, results):
         selection = prepared.selection
         filters = tuple(item.to_dict() for item in selection.filters)
-        status, rows, limitations = _read_rows(result, prepared, trace_id, filters)
+        status, rows, limitations, raw_hit_count = _read_rows(result, prepared, trace_id, filters)
         summary = {
             "dataset": selection.dataset, "alias": prepared.alias, "status": status, "scope": selection.scope,
             "classification": prepared.classification, "record_type": selection.record_type,
             "filters": filters, "limitations": limitations, "omitted": {}, "evidence": [],
+            "raw_hit_count": raw_hit_count, "normalized_record_count": len(rows),
+            "eligible_record_count": 0, "citation_count": 0, "excerpted_document_count": 0,
         }
         if status in {"partial_retrieval", "backend_unavailable", "unauthorized_scope"}:
             error = result.error
@@ -166,7 +303,8 @@ def prepare_retrieval_context(
         seen, eligible = set(), []
         for hit in rows:
             issue, record = _eligible_record(
-                hit, fields, text_fields, backings, "review_status" in fields, text_limit, prepared.classification,
+                hit, fields, text_fields, backings, "review_status" in fields, text_limit,
+                prepared.classification, prepared.text_query,
             )
             if record is not None:
                 data = record["source_data"]
@@ -177,8 +315,11 @@ def prepare_retrieval_context(
                 else:
                     seen.add(key)
                     eligible.append(record)
+                    if record.get("excerpt_metadata"):
+                        summary["excerpted_document_count"] += 1
             if issue:
                 summary["omitted"][issue] = summary["omitted"].get(issue, 0) + 1
+        summary["eligible_record_count"] = len(eligible)
         envelopes.append({"data": {"rows": eligible}})
 
     packet, _ = build_evidence_packet(envelopes)
@@ -210,6 +351,9 @@ def prepare_retrieval_context(
                 summary["omitted"]["context_budget"] += 1
             else:
                 citations.append((row["evidence_id"], row["classification"]))
+
+    for summary in summaries:
+        summary["citation_count"] = len(summary["evidence"])
 
     if citations:
         status = "ready"

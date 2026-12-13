@@ -2,6 +2,7 @@
 
 from collections.abc import Callable, Mapping
 from dataclasses import replace
+from html import unescape
 from math import isfinite
 
 from tools.adapters.elasticsearch_adapter import ElasticsearchAdapterError
@@ -9,6 +10,11 @@ from tools.analytical_access import ReadResult, _contract, _plan
 from tools.retrieval_contract import (
     MAX_RESULTS, PreparedRetrieval, RetrievalRequest, RetrievalRequestError, prepare_retrieval,
 )
+
+HIGHLIGHT_PRE_TAG = "<nexusops-hit>"
+HIGHLIGHT_POST_TAG = "</nexusops-hit>"
+MAX_HIGHLIGHT_FRAGMENTS = 3
+MAX_HIGHLIGHT_FRAGMENT_SIZE = 900
 
 
 def prepare_retrieval_batch(
@@ -51,7 +57,7 @@ def retrieval_search_args(
     query = filters if request.text_query is None else {
         "bool": {"must": [request.text_query], "filter": [filters]},
     }
-    return {
+    args = {
         "index": plan["index"],
         "query": query,
         "source": list(plan["fields"]),
@@ -62,6 +68,80 @@ def retrieval_search_args(
         "ignore_unavailable": False,
         "track_total_hits": plan["limit"] + 1,
     }
+    if request.text_query is not None:
+        text_fields = tuple(
+            field for field in request.selection.fields
+            if contract["fields"][field]["type"] == "text"
+        )
+        if text_fields:
+            args["highlight"] = {
+                "pre_tags": [HIGHLIGHT_PRE_TAG],
+                "post_tags": [HIGHLIGHT_POST_TAG],
+                "encoder": "html",
+                "require_field_match": True,
+                "fields": {field: {
+                    "fragment_size": MAX_HIGHLIGHT_FRAGMENT_SIZE,
+                    "number_of_fragments": MAX_HIGHLIGHT_FRAGMENTS,
+                    "boundary_scanner": "sentence",
+                    "order": "score",
+                } for field in text_fields},
+            }
+    return args
+
+
+def _validated_highlights(value, source, allowed_fields):
+    if value is None:
+        return []
+    if not isinstance(value, Mapping) or not set(value) <= allowed_fields:
+        raise ValueError("Unexpected highlighted field.")
+    excerpts = []
+    for field, fragments in value.items():
+        text = source.get(field)
+        if not isinstance(text, str) or not isinstance(fragments, list) or len(fragments) > MAX_HIGHLIGHT_FRAGMENTS:
+            raise ValueError("Invalid highlight response.")
+        for fragment in fragments:
+            if not isinstance(fragment, str) or len(fragment) > 16000:
+                raise ValueError("Invalid highlight fragment.")
+            plain = _strip_highlight_tags(fragment)
+            if plain is None:
+                continue
+            if not plain or plain not in text:
+                continue
+            start = text.find(plain)
+            excerpts.append({
+                "field": field, "text": plain, "start_char": start,
+                "end_char": start + len(plain), "method": "elasticsearch_highlight",
+            })
+    return excerpts
+
+
+def _strip_highlight_tags(fragment):
+    """Strip only well-formed, non-nested native highlight tags."""
+    pieces = []
+    position = 0
+    open_highlight = False
+    pair_count = 0
+    while position < len(fragment):
+        pre = fragment.find(HIGHLIGHT_PRE_TAG, position)
+        post = fragment.find(HIGHLIGHT_POST_TAG, position)
+        candidates = [(index, tag, is_pre) for index, tag, is_pre in (
+            (pre, HIGHLIGHT_PRE_TAG, True), (post, HIGHLIGHT_POST_TAG, False),
+        ) if index >= 0]
+        if not candidates:
+            pieces.append(fragment[position:])
+            position = len(fragment)
+            break
+        index, tag, is_pre = min(candidates, key=lambda candidate: candidate[0])
+        pieces.append(fragment[position:index])
+        if is_pre == open_highlight:
+            return None
+        open_highlight = is_pre
+        if not is_pre:
+            pair_count += 1
+        position = index + len(tag)
+    if open_highlight or pair_count == 0:
+        return None
+    return unescape("".join(pieces))
 
 
 def verify_retrieval_backings(
@@ -135,6 +215,7 @@ def normalize_retrieval_result(
     records = []
     error = None
     status = "backend_unavailable"
+    raw_hit_count = None
     if isinstance(response, ElasticsearchAdapterError):
         code = response.details.get("code", "backend")
         if code in ("budget", "timeout", "partial"):
@@ -144,6 +225,9 @@ def normalize_retrieval_result(
         error = {"code": code, "message": "Source read failed."}
     else:
         try:
+            raw_hits = response.get("hits", {}).get("hits") if isinstance(response, Mapping) else None
+            if isinstance(raw_hits, list):
+                raw_hit_count = len(raw_hits)
             hits, partial = _hits(response, selection.limit)
             seen = set()
             missing_evidence = False
@@ -152,6 +236,7 @@ def normalize_retrieval_result(
             text_fields = tuple(
                 field for field in selection.fields if contract["fields"][field]["type"] == "text"
             )
+            highlight_fields = set(text_fields) if request.text_query is not None else set()
             for hit in hits:
                 identifier, index, source = hit["_id"], hit["_index"], hit["_source"]
                 if (not isinstance(identifier, str) or not identifier.strip()
@@ -168,6 +253,7 @@ def normalize_retrieval_result(
                 positive_score |= score is not None and score > 0
                 seen.add((index, identifier))
                 projected = {field: source[field] for field in selection.fields if field in source}
+                highlights = _validated_highlights(hit.get("highlight"), source, highlight_fields)
                 if "data_classification" in source and source["data_classification"] != request.classification:
                     raise ValueError("Hit classification differs from source scope.")
                 required = ("review_status",) if "review_status" in selection.fields else ()
@@ -177,7 +263,8 @@ def normalize_retrieval_result(
                           for field in required)):
                     missing_evidence = True
                     continue
-                records.append({"id": identifier, "index": index, "score": score, "data": projected})
+                records.append({"id": identifier, "index": index, "score": score,
+                                "data": projected, "highlights": highlights})
             unscored = request.text_query is not None and bool(hits) and not positive_score
             if unscored:
                 records.clear()
@@ -199,7 +286,8 @@ def normalize_retrieval_result(
         grain={}, count_unit="documents", data={"records": records, "limit": selection.limit},
         filters=tuple(item.to_dict() for item in selection.filters),
         complete=status == "no_matches",
-        provenance={"alias": request.alias, "projected_fields": selection.fields},
+        provenance={"alias": request.alias, "projected_fields": selection.fields,
+                    "raw_hit_count": raw_hit_count, "normalized_record_count": len(records)},
         duration_ms=duration_ms, trace_id=trace_id, requests=requests,
         limitations=tuple(limitations), error=error,
     )

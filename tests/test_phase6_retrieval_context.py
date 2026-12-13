@@ -1,4 +1,5 @@
 import json
+from hashlib import sha256
 from dataclasses import replace
 
 import pytest
@@ -78,6 +79,90 @@ def test_current_turn_evidence_is_deterministic_and_source_text_is_data():
     assert validate_retrieval_candidate(repeated, context)
 
 
+def test_oversized_relevant_source_uses_exact_highlight_excerpt_with_provenance_and_budget():
+    text = "مقدمهٔ زمینه. " + ("توضیح فنی. " * 650) + "FPGA در نمونه مطرح است (reference implementation)، اما شرط الزامی برای آزمایشگاه نیست. ادامهٔ منبع."
+    excerpt = "FPGA در نمونه مطرح است (reference implementation)، اما شرط الزامی برای آزمایشگاه نیست."
+    request = (RetrievalRequest(CATALOG, "FPGA"),)
+    response = (reply({
+        "_id": "long-course", "_index": "courses", "_score": 2.0,
+        "_source": {"syllabus_text_fa": text, "course_id": "C1", "source_document": "syllabus.pdf",
+                    "syllabus_source_pages": [7], "collection_batch": "b1"},
+        "highlight": {"syllabus_text_fa": [
+            "<nexusops-hit>FPGA</nexusops-hit> در نمونه مطرح است (reference implementation)، اما شرط الزامی برای آزمایشگاه نیست."
+        ]},
+    }),)
+    context = build(request, response, item_limit=1)
+    payload = json.loads(context.data_json)
+    summary = payload["sources"]["real"][0]
+    item, = summary["evidence"]
+    metadata, = item["excerpt_metadata"]
+    assert context.status == "ready" and len(context.citations) == 1
+    assert item["source_data"]["syllabus_text_fa"] == [excerpt]
+    assert text[metadata["fragments"][0]["start_char"]:metadata["fragments"][0]["end_char"]] == excerpt
+    assert metadata["original_characters"] == len(text)
+    assert metadata["excerpt_characters"] == len(excerpt)
+    assert metadata["omitted_characters"] == len(text) - len(excerpt)
+    assert metadata["source_sha256"]
+    assert metadata["fragments"][0]["sha256"] == sha256(excerpt.encode("utf-8")).hexdigest()
+    assert item["source_data"]["source_document"] == "syllabus.pdf"
+    assert item["source_data"]["syllabus_source_pages"] == [7]
+    assert item["limitations"]
+    assert summary["raw_hit_count"] == summary["normalized_record_count"] == 1
+    assert summary["eligible_record_count"] == summary["citation_count"] == 1
+    assert summary["excerpted_document_count"] == 1
+    assert not summary["omitted"].get("text_limit")
+    assert len(context.data_json.encode("utf-8")) <= 24000
+    from tools.agent.analysis_reasoning import build_evidence_packet
+    packet, ids = build_evidence_packet(context)
+    row = next(record for record in packet["records"] if record["kind"] == "result_row")
+    assert row["excerpt_metadata"] == item["excerpt_metadata"]
+    assert row["data"]["syllabus_text_fa"] == [excerpt]
+    assert packet["retrieval_sources"][0]["raw_hit_count"] == 1
+    assert packet["retrieval_sources"][0]["eligible_record_count"] == 1
+    assert packet["retrieval_sources"][0]["citation_count"] == 1
+    assert ids == {item["evidence_id"]}
+
+
+def test_multiple_oversized_relevant_records_are_retained_with_native_rank_and_diagnostics():
+    requests = (RetrievalRequest(CATALOG, "FPGA"),)
+    response_hits = []
+    for number in range(3):
+        text = f"شرط مهم {number}: FPGA در بخش اختیاری مطرح می‌شود. " + ("زمینهٔ تکمیلی. " * 450)
+        response_hits.append({
+            "_id": f"long-{number}", "_index": "courses", "_score": 5.0 - number,
+            "_source": {"syllabus_text_fa": text, "course_id": f"C{number}"},
+            "highlight": {"syllabus_text_fa": [
+                f"شرط مهم {number}: <nexusops-hit>FPGA</nexusops-hit> در بخش اختیاری مطرح می‌شود."
+            ]},
+        })
+    context = build(requests, (reply(*response_hits),), item_limit=3)
+    summary = json.loads(context.data_json)["sources"]["real"][0]
+    assert [item["document_id"] for item in summary["evidence"]] == ["long-0", "long-1", "long-2"]
+    assert [item["score"] for item in summary["evidence"]] == [5.0, 4.0, 3.0]
+    assert summary["raw_hit_count"] == summary["normalized_record_count"] == 3
+    assert summary["eligible_record_count"] == summary["citation_count"] == 3
+    assert summary["excerpted_document_count"] == 3
+    assert len(context.citations) == 3
+
+
+def test_large_source_without_valid_highlight_uses_exact_complete_sentence_fallback():
+    opening = "این سند یک محدودیت را ثبت می‌کند: FPGA فقط مثال است، نه الزام آزمایشگاهی."
+    text = opening + (" پس‌زمینهٔ دیگر. " * 500)
+    context = build((RetrievalRequest(CATALOG, "FPGA"),), (reply({
+        "_id": "fallback", "_index": "courses", "_score": 1.0,
+        "_source": {"syllabus_text_fa": text, "course_id": "C2", "source_document": "fallback.pdf"},
+        "highlight": {"syllabus_text_fa": ["<nexusops-hit>fake</nexusops-hit>"]},
+    }),), item_limit=1)
+    payload = json.loads(context.data_json)
+    item = payload["sources"]["real"][0]["evidence"][0]
+    assert item["source_data"]["syllabus_text_fa"] == [opening]
+    assert item["excerpt_metadata"][0]["fragments"][0]["method"] == "deterministic_source_sentence"
+    span = item["excerpt_metadata"][0]["fragments"][0]
+    assert text[span["start_char"]:span["end_char"]] == opening
+    assert "الزام آزمایشگاهی" in item["source_data"]["syllabus_text_fa"][0]
+    assert context.status == "ready"
+
+
 def test_mixed_classification_is_allowed_only_for_nonnumeric_uncertainty():
     context = RetrievalContext("ready", "{}", (("R1", "real"), ("S1", "synthetic")))
     value = {
@@ -138,7 +223,9 @@ def test_deduplication_preserves_distinct_batches_and_documents():
         record, = source.data["records"]
         rows = [record, record, {**record, "data": {**record["data"], "collection_batch": "b2"}},
                 {**record, "id": "second"}]
-        return (replace(source, data={**source.data, "records": rows}),)
+        return (replace(source, data={**source.data, "records": rows},
+                        provenance={**source.provenance, "raw_hit_count": 4,
+                                    "normalized_record_count": 4}),)
 
     context = build((RetrievalRequest(CATALOG, "FPGA"),),
                     (reply(hit(syllabus_text_fa="FPGA", collection_batch="b1")),), alter=duplicates)
@@ -156,6 +243,27 @@ def test_result_must_match_trusted_execution(changes):
                     alter=lambda results: (replace(results[0], **changes),))
     assert context.status == "evidence_unavailable"
     assert json.loads(context.data_json)["sources"]["real"][0]["status"] == "invalid_result"
+
+
+@pytest.mark.parametrize("corrupt", ["legacy_rows_key", "missing_normalized_count", "count_mismatch"])
+def test_context_diagnostics_reject_missing_or_inconsistent_retrieval_count_contract(corrupt):
+    def alter(results):
+        result, = results
+        if corrupt == "legacy_rows_key":
+            data = {"rows": result.data["records"], "limit": result.data["limit"]}
+            return (replace(result, data=data),)
+        provenance = dict(result.provenance)
+        if corrupt == "missing_normalized_count":
+            provenance.pop("normalized_record_count")
+        else:
+            provenance["normalized_record_count"] = 0
+        return (replace(result, provenance=provenance),)
+
+    context = build((RetrievalRequest(CATALOG, "FPGA"),), (reply(hit(syllabus_text_fa="FPGA")),), alter=alter)
+    summary = json.loads(context.data_json)["sources"]["real"][0]
+    assert context.status == "evidence_unavailable"
+    assert summary["status"] == "invalid_result"
+    assert summary["raw_hit_count"] is None and summary["normalized_record_count"] == 0
 
 
 def test_physical_backing_and_projection_are_rechecked():
