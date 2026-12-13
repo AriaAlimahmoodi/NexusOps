@@ -62,3 +62,10 @@ DI.4 remains **PARTIAL** until this exact endpoint has live approved-provider ev
 The project owner ran `scripts/run_di4_semantic_smoke.py` from the exact branch tip `22bc4255a65e13e081f4b5eda1f450de8716e1c0`. The authenticated file-intake route and semantic-mapping route both returned HTTP 200. The report contained four deterministic candidate mappings, but provider status was `unavailable`, model label `qwen3:8b`, transport `v1_model_gateway`, error code `v1_gateway_unavailable_or_invalid_output`. The safety flags confirmed no raw source values sent, no automatic mapping/schema/ingestion, and no Elasticsearch or publication attempt.
 
 This does **not** prove an approved live model response. The generic error code does not distinguish configuration, quota, network, or structured-output failure. The reported fallback model label suggests gateway setup may have failed before the approved primary model was assigned, but that is an inference and remains unverified. DI.4 stays **PARTIAL** pending a secret-free configuration/quota diagnosis and a successful approved-provider response.
+
+
+## Configuration diagnosis
+
+The owner ran the smoke script's secret-free environment check. The V1 understanding provider and model variables were absent, and `NEXUSOPS_V1_QUOTA_CHECKPOINT` was not configured. Loading primary settings raised `ValueError`; the approved Ollama fallback model setting was present.
+
+This confirms the previous semantic endpoint response did not reach a live model call: intake and semantic routes returned HTTP 200, but semantic generation stopped while constructing the configured gateway. No provider credential or quota checkpoint path was disclosed. DI.4's live-provider gate is **BLOCKED on owner-managed runtime configuration**, and no quota bypass or unapproved model fallback will be used.
