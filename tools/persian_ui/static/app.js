@@ -4,6 +4,7 @@ const chatSessionId = crypto.randomUUID();
 const get = (id) => document.getElementById(id);
 let draftId = null;
 let reviewId = null;
+let reviewDigest = null;
 let revision = 0;
 let identityGeneration = 0;
 let intakeVisible = false;
@@ -264,6 +265,7 @@ loadApiHosts().catch((error) => { get("api-host-status").textContent = error.mes
 function invalidateReview() {
   revision++;
   reviewId = null;
+  reviewDigest = null;
   get("approved").checked = false;
   get("publish-form").hidden = true;
 }
@@ -392,23 +394,25 @@ submit("mapping-form", async () => {
   if (Object.keys(field_mapping).length) body.field_mapping = field_mapping;
   const result = await request("/api/gateway/review", body, "application/json", true);
   if (current !== revision) return;
-  if (!result.review_id) {
+  if (!result.review_id || !result.artifact_digest) {
     get("mapped-json").textContent = JSON.stringify({ destination: result.destination_alias, mapping: result.mapping, missing_fields: result.missing_fields, conflicting_fields: result.conflicting_fields, errors: result.errors, extraction_errors: result.extraction_errors, sample: result.sample, diagnostics: result.diagnostics }, null, 2);
     get("publish-form").hidden = true;
     status("ورودی برای بازبینی نگه داشته شد؛ قرارداد یا نگاشت خطا دارد.", "failed");
     return;
   }
   reviewId = result.review_id;
-  get("mapped-json").textContent = JSON.stringify({ format: result.actual_format, dataset_type: result.dataset_type, classification: result.classification, destination_alias: result.destination_alias, backing_index: result.backing_index, row_count: result.row_count, error_count: result.error_count, mapping: result.mapping, sample: result.sample, errors: result.errors }, null, 2);
+  reviewDigest = result.artifact_digest;
+  get("approved").checked = false;
+  get("mapped-json").textContent = JSON.stringify({ format: result.actual_format, dataset_type: result.dataset_type, classification: result.classification, destination_alias: result.destination_alias, backing_index: result.backing_index, artifact_digest: result.artifact_digest, row_count: result.row_count, error_count: result.error_count, mapping: result.mapping, sample: result.sample, errors: result.errors }, null, 2);
   get("publish-form").hidden = false;
   status(result.row_count + " ردیف برای بازبینی آماده است. نمونه، نگاشت و مقصد را پیش از تأیید انتشار بررسی کنید.", "ready_for_review");
 }, status);
 
 submit("publish-form", async () => {
-  if (!reviewId || !get("approved").checked) return;
+  if (!reviewId || !reviewDigest || !get("approved").checked) return;
   status("در حال انتشار…", "ready_for_review");
   const identity = identityGeneration;
-  const result = await request("/api/gateway/publish", { review_id: reviewId, approved: true }, "application/json", true);
+  const result = await request("/api/gateway/publish", { review_id: reviewId, artifact_digest: reviewDigest, approved: true }, "application/json", true);
   if (identity !== identityGeneration) return;
   invalidateReview();
   get("dataset").value = result.dataset_type;
