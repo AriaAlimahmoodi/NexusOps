@@ -186,3 +186,29 @@ Verification in a scratch source-only copy of the exact baseline (not a local Gi
 - The existing pytest selection could not run in this scratch environment: pytest and the Elasticsearch/OpenAI client dependencies are not installed, and the complete repository checkout is not available. These new HTTP regression cases remain unexecuted here and must run in the existing project environment. No operational service or Elasticsearch access was used.
 
 DI.2 remains PARTIAL pending the relevant regression and integration evidence, explicit residual resource/retention decisions, and owner acceptance. DI.1 historical exact-revision baseline remains open. DI.3 has not begun.
+
+
+### Post-correction project-environment verification
+
+The operator fast-forwarded the existing shared worktree to `86444e514de71146ff2f26123a412d801112e33f` (compatibility-export syntax fix, following the finalized-upload change `6777f6e2d6bd2f7c49fde85444eb004a0f980887`). The compatibility shim was verified in isolation to import successfully and share the authoritative ledger functions and state. The operator supplied the following successful terminal runs on the shared worktree (Python 3.15 in the local environment):
+
+```powershell
+python -m pytest -q -p no:cacheprovider `
+  --basetemp "$env:TEMP\nexusops-di2-final-$([guid]::NewGuid())" `
+  --tb=short `
+  tests/test_source_acquisition_contract.py `
+  tests/test_adapter_registry.py `
+  tests/test_configured_api_adapter.py `
+  tests/test_source_engine_compatibility.py `
+  tests/test_api_adapter.py `
+  tests/test_persian_data_gateway.py `
+  tests/test_synthetic_postings_intake.py
+node --test tests/test_persian_intake_frontend.mjs
+```
+
+- Python: **167 passed, 0 failed, 0 skipped**, 44.91 seconds.
+- Node: **2 passed, 0 failed, 0 skipped**, including the production frontend upload request against the real ASGI route in a controlled test (1.288 seconds total).
+- These are operator-reported project-environment results tied to the checked-out HEAD, not a pristine committed-tree CI run; the earlier exact-commit full-suite failure (59 tests) is not superseded.
+- The real 500 MiB Registry test and these scoped HTTP regressions are distinct evidence. Neither establishes all-format full-size HTTP, spooling, multi-worker, operational deployment, CPU/memory/time isolation, or host-wide disk guarantees.
+
+**DI.2 scoped application-engine closure recommendation: ready for explicit owner review.** Unified acquisition, source integrity, authenticated intake, and application-level resource accounting now have direct and scoped integration evidence without a known failing ingestion-specific test in the selected runs. Final owner approval must explicitly preserve the outstanding host-level deployment/resource and retained-evidence obligations for DI.5/6/9, as applicable, and the independent full-project release blockers. DI.1 historical committed-tree baseline remains PARTIAL; a replacement baseline requires owner approval. No change to operational data, infrastructure, permissions or model configuration was performed to record this evidence. DI.3 is not started.
