@@ -30,6 +30,10 @@ with get_serving_elasticsearch_client() as es:
                 reply = client.indices.get_mapping(**params)
             elif entry == "search":
                 reply = client.search(**params)
+            elif entry == "scroll":
+                reply = client.scroll(**params)
+            elif entry == "clear_scroll":
+                reply = client.clear_scroll(**params)
             else:
                 raise ValueError("Read command required.")
             result = {"body": reply.body}
@@ -54,6 +58,12 @@ class ContainerReader:
 
     def search(self, **params):
         return self._call("search", params)
+
+    def scroll(self, **params):
+        return self._call("scroll", params)
+
+    def clear_scroll(self, **params):
+        return self._call("clear_scroll", params)
 
     def _call(self, operation, params):
         self.process.stdin.write(json.dumps([operation, self.transport_options, params]) + "\n")

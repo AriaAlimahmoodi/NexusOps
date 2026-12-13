@@ -617,3 +617,266 @@ def read_peak_year(access, start, end, *, budget=None):
             "window_documents": years["window_documents"],
             "population_documents": years["population_documents"],
             "missing_publication_date_documents": years["missing_publication_date_documents"]}
+
+
+def read_demand_growth(access, skill, previous_month, current_month, *, budget=None):
+    """Compute registered all-posting demand-share growth from typed month buckets."""
+    from tools.analytical_access import ReadBudget, ReadRequest, validate_read_request
+    from tools.analytics_engine.models import FilterCondition, FilterOperator
+    from tools.computational_engine.skill_ids import canonical
+    from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID as MARKET
+    from tools.metric_registry import get_metric
+
+    contract = get_metric("demand_growth", V1)
+    if not isinstance(skill, str) or not skill.strip() or len(skill) > 160:
+        raise ValueError("Provide one approved skill identifier.")
+    skill_id = canonical(skill)
+    if not re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", previous_month or "") or not re.fullmatch(
+        r"[0-9]{4}-(0[1-9]|1[0-2])", current_month or ""
+    ):
+        raise ValueError("Months must use YYYY-MM format.")
+    previous_start = date.fromisoformat(previous_month + "-01")
+    current_start = date.fromisoformat(current_month + "-01")
+    if previous_start >= current_start:
+        raise ValueError("Select two increasing publication months.")
+    end = date(current_start.year + (current_start.month == 12), current_start.month % 12 + 1, 1)
+    start = previous_start
+    if (end - start).days > 3660:
+        raise ValueError("The selected growth window exceeds ten years.")
+
+    budget = budget if budget is not None else ReadBudget()
+    coverage_request = ReadRequest(
+        MARKET, "counts", record_type="posting",
+        facets=(("missing_publication_date", FilterCondition("published_at", FilterOperator.NOT_EXISTS)),),
+    )
+    calendar_request = ReadRequest(
+        MARKET, "calendar", record_type="posting",
+        calendar=("published_at", "month", start.isoformat(), end.isoformat()),
+        facets=(("matching", FilterCondition("skills", FilterOperator.EQ, skill_id)),),
+        limit=500,
+    )
+    validate_read_request(coverage_request)
+    validate_read_request(calendar_request)
+    coverage = access.execute(coverage_request, budget=budget)
+    source = contract.source_aliases[0]
+    expected = (MARKET, "operational", "synthetic", source)
+    base = {
+        "computation_id": "demand_growth", "metric_version": V1,
+        "skill_id": skill_id, "formula": contract.definition.formula,
+        "unit": contract.definition.unit, "scope": contract.scope,
+        "classification": "synthetic", "source": source,
+        "time_basis": "published_at",
+        "window": {"previous_month": previous_month, "current_month": current_month,
+                   "start_inclusive": start.isoformat(), "end_exclusive": end.isoformat()},
+        "limitation": contract.limitation, "evidence": {"coverage": coverage, "calendar": None},
+    }
+
+    def unavailable(reason, **details):
+        return {**base, "status": "unavailable", "result": None, "reason": reason, **details}
+
+    if coverage.status != "success" or coverage.complete is not True:
+        return unavailable("incomplete_read_evidence")
+    if ((coverage.dataset, coverage.scope, coverage.classification, coverage.source) != expected or
+            coverage.operation != "counts"):
+        return unavailable("source_or_scope_mismatch")
+    population = coverage.data.get("total_documents") if isinstance(coverage.data, dict) else None
+    missing = coverage.data.get("counts", {}).get("missing_publication_date") if isinstance(coverage.data, dict) else None
+    if (type(population) is not int or population < 0 or type(missing) is not int or
+            not 0 <= missing <= population):
+        return unavailable("malformed_publication_date_coverage")
+    if missing:
+        return unavailable("missing_publication_dates", population_documents=population,
+                           missing_publication_date_documents=missing)
+    calendar = access.execute(calendar_request, budget=budget)
+    base["evidence"] = {"coverage": coverage, "calendar": calendar}
+    if calendar.status != "success" or calendar.complete is not True:
+        return unavailable("incomplete_read_evidence")
+    if ((calendar.dataset, calendar.scope, calendar.classification, calendar.source) != expected or
+            calendar.operation != "calendar"):
+        return unavailable("source_or_scope_mismatch")
+    buckets = calendar.data.get("buckets") if isinstance(calendar.data, dict) else None
+    window_documents = calendar.data.get("total_documents") if isinstance(calendar.data, dict) else None
+    if not isinstance(buckets, list) or type(window_documents) is not int or window_documents < 0:
+        return unavailable("malformed_calendar_evidence")
+    month_counts = {}
+    month_matching = {}
+    for bucket in buckets:
+        key = bucket.get("key") if isinstance(bucket, dict) else None
+        count = bucket.get("documents") if isinstance(bucket, dict) else None
+        facets = bucket.get("facets") if isinstance(bucket, dict) else None
+        if (not isinstance(key, tuple) or len(key) != 1 or not isinstance(key[0], str) or
+                type(count) is not int or count < 0 or not isinstance(facets, dict)):
+            return unavailable("malformed_calendar_bucket")
+        try:
+            bucket_day = date.fromisoformat(key[0])
+        except ValueError:
+            return unavailable("malformed_calendar_bucket")
+        month = key[0][:7]
+        matched = facets.get("matching")
+        if (key[0] != month + "-01" or bucket_day.day != 1 or
+                not previous_month <= month <= current_month or type(matched) is not int or
+                not 0 <= matched <= count or month in month_counts):
+            return unavailable("invalid_or_duplicate_calendar_bucket")
+        month_counts[month] = count
+        month_matching[month] = matched
+    if sum(month_counts.values()) != window_documents:
+        return unavailable("inconsistent_calendar_total")
+    selected = {}
+    for month in (previous_month, current_month):
+        total = month_counts.get(month, 0)
+        matching = month_matching.get(month, 0)
+        selected[month] = {
+            "matching_postings": matching, "all_postings": total,
+            "share": (100 * matching / total) if total else None,
+        }
+    earlier = selected[previous_month]["share"]
+    later = selected[current_month]["share"]
+    if earlier is None or later is None:
+        return {**base, "status": "not_computable", "result": None,
+                "reason": "empty_period", "months": selected,
+                "population_documents": population, "window_documents": window_documents}
+    result = compute("demand_growth", later - earlier, earlier, version=V1)
+    return {**base, **result, "status": result["status"], "result": result["result"],
+            **({"reason": "zero_denominator"} if result["status"] == "not_computable" else {}),
+            "months": selected, "population_documents": population,
+            "missing_publication_date_documents": 0, "window_documents": window_documents}
+
+
+def read_market_frequency_share(access, skill, *, budget=None):
+    """Compute occurrence share from the complete, exact typed skill buckets."""
+    from tools.computational_engine.skill_ids import canonical
+    from tools.metric_registry import get_metric
+
+    if not isinstance(skill, str) or not skill.strip() or len(skill) > 160:
+        raise ValueError("Provide one approved skill identifier.")
+    skill_id = canonical(skill)
+    contract = get_metric("market_frequency_share", V1)
+    ranking = read_skill_frequency_ranking(access, limit=1, budget=budget)
+    read = ranking.get("evidence")
+    base = {
+        "computation_id": "market_frequency_share", "metric_version": V1,
+        "skill_id": skill_id, "formula": contract.definition.formula,
+        "unit": contract.definition.unit, "scope": contract.scope,
+        "classification": "synthetic", "source": contract.source_aliases[0],
+        "denominator_scope": contract.denominator, "limitation": contract.limitation,
+        "evidence": read,
+    }
+    if ranking.get("status") != "computed" or read is None:
+        return {**base, "status": "unavailable", "result": None,
+                "reason": ranking.get("reason", "incomplete_skill_frequency_buckets")}
+    buckets = read.data.get("buckets") if isinstance(read.data, dict) else None
+    population = read.data.get("total_documents") if isinstance(read.data, dict) else None
+    if not isinstance(buckets, list) or type(population) is not int or population < 0:
+        return {**base, "status": "unavailable", "result": None,
+                "reason": "malformed_skill_frequency_buckets"}
+    counts = {}
+    for bucket in buckets:
+        key = bucket.get("key") if isinstance(bucket, dict) else None
+        count = bucket.get("documents") if isinstance(bucket, dict) else None
+        if (not isinstance(key, tuple) or len(key) != 1 or not isinstance(key[0], str) or
+                type(count) is not int or not 0 <= count <= population or key[0] in counts):
+            return {**base, "status": "unavailable", "result": None,
+                    "reason": "malformed_skill_frequency_bucket"}
+        counts[key[0]] = count
+    denominator = sum(counts.values())
+    numerator = counts.get(skill_id, 0)
+    result = contract.definition.evaluate(numerator, denominator)
+    return {**base, **result, "status": result["status"], "result": result["result"],
+            "population_documents": population, "recorded_skill_buckets": len(counts),
+            "numerator": numerator, "denominator": denominator, "trace_id": read.trace_id}
+
+
+def read_documented_course_coverage(relations, skill, *, budget=None):
+    """Compute documented course coverage over the registered course-witness join."""
+    from tools.computational_engine.skill_ids import canonical
+    from tools.metric_registry import get_metric
+    from tools.relationship_access import RelationshipRequest
+    from tools.semantic_relationships import CATALOG, EVIDENCE
+    from tools.dataset_registry import get_operational_alias
+
+    if not isinstance(skill, str) or not skill.strip() or len(skill) > 160:
+        raise ValueError("Provide one approved skill identifier.")
+    skill_id = canonical(skill)
+    contract = get_metric("documented_course_coverage", V1)
+    relationship = relations.execute(
+        RelationshipRequest("course_witness", fields=("course_name",), limit=500), budget=budget,
+    )
+    base = {
+        "computation_id": "documented_course_coverage", "metric_version": V1,
+        "skill_id": skill_id, "formula": contract.definition.formula,
+        "unit": contract.definition.unit, "scope": contract.scope,
+        "classification": "real", "sources": contract.source_aliases,
+        "denominator_scope": contract.denominator, "limitation": contract.limitation,
+        "relationship": relationship,
+    }
+    expected_left = get_operational_alias(CATALOG)
+    expected_right = get_operational_alias(EVIDENCE)
+    if (relationship.status != "success" or relationship.complete is not True or
+            relationship.relationship != "course_witness" or relationship.dataset != CATALOG or
+            relationship.source != expected_left or relationship.scope != "operational" or
+            relationship.classification != "real" or
+            relationship.provenance.get("left", {}).get("alias") != expected_left or
+            relationship.provenance.get("right", {}).get("alias") != expected_right or
+            relationship.provenance.get("right", {}).get("classification") != "real"):
+        return {**base, "status": "unavailable", "result": None,
+                "reason": "unverified_relationship_evidence"}
+    data = relationship.data
+    rows = data.get("rows") if isinstance(data, dict) else None
+    total = data.get("total_documents") if isinstance(data, dict) else None
+    if (not isinstance(rows, list) or type(total) is not int or total < 0 or total != len(rows) or
+            data.get("next") is not None):
+        return {**base, "status": "unavailable", "result": None,
+                "reason": "incomplete_course_memberships"}
+    identities = set()
+    matched = 0
+    for row in rows:
+        key = row.get("key") if isinstance(row, dict) else None
+        skills = row.get("documented_skills") if isinstance(row, dict) else None
+        if (not isinstance(key, tuple) or len(key) != 2 or
+                any(not isinstance(value, str) or not value.strip() for value in key) or
+                key in identities or not isinstance(skills, list) or
+                any(not isinstance(value, str) or not value for value in skills)):
+            return {**base, "status": "unavailable", "result": None,
+                    "reason": "malformed_course_witness_identity"}
+        identities.add(key)
+        if skill_id in skills:
+            matched += 1
+    result = contract.definition.evaluate(matched, total)
+    return {**base, **result, "status": result["status"], "result": result["result"],
+            "numerator": matched, "denominator": total,
+            "unmatched_course_memberships": total - matched,
+            "trace_id": relationship.trace_id}
+
+
+def read_documented_market_curriculum_gap(access, relations, skill, *, budget=None):
+    """Subtract independent synthetic market occurrence share and real course coverage."""
+    from tools.analytical_access import ReadBudget
+    from tools.metric_registry import get_metric
+
+    contract = get_metric("documented_market_curriculum_gap", V1)
+    budget = budget if budget is not None else ReadBudget()
+    market = read_market_frequency_share(access, skill, budget=budget)
+    curriculum = read_documented_course_coverage(relations, skill, budget=budget)
+    base = {
+        "computation_id": "documented_market_curriculum_gap", "metric_version": V1,
+        "skill_id": market.get("skill_id", curriculum.get("skill_id")),
+        "formula": contract.definition.formula, "unit": contract.definition.unit,
+        "scope": contract.scope,
+        "classifications": {"market": "synthetic", "curriculum": "real"},
+        "sources": {"market": market.get("source"), "curriculum": curriculum.get("sources")},
+        "denominator_semantics": contract.denominator,
+        "limitation": contract.limitation,
+        "components": {"market_frequency_share": market, "documented_course_coverage": curriculum},
+    }
+    if market.get("status") == "unavailable" or curriculum.get("status") == "unavailable":
+        return {**base, "status": "unavailable", "result": None,
+                "reason": "incomplete_component_evidence"}
+    if market.get("status") != "computed" or curriculum.get("status") != "computed":
+        return {**base, "status": "not_computable", "result": None,
+                "reason": "component_not_computable"}
+    gap = market["result"] - curriculum["result"]
+    return {**base, "status": "computed", "result": gap, "percentage_points": gap,
+            "market_share_percent": market["result"],
+            "documented_coverage_percent": curriculum["result"],
+            "market_occurrence_denominator": market["denominator"],
+            "curriculum_course_denominator": curriculum["denominator"]}

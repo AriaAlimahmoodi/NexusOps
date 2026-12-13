@@ -163,21 +163,81 @@ response was unchanged before and after verification.
   counts and stable mapping response. This verifies only the explicit window
   above; the existing production route was not changed or deployed.
 
-## Next slices
+## Fifth delivered slice: remaining market and curriculum metrics
 
-1. Reuse the approved relationships and existing computation functions for
-   documented course coverage, curriculum gap and alignment; enforce distinct
-   membership keys and real/synthetic provenance.
-2. Audit outcome metrics for denominator, eligibility, identity privacy and
-   missingness; reuse existing outcome calculations rather than new pipelines.
-3. Audit reference-pool contracts separately from operational metrics; do not
-   mix grains or infer national market estimates.
-4. Expose only verified supported indicators through the existing typed
-   semantic execution boundary; defer unsupported calculations safely.
-5. Run independent numerical acceptance and Phase 2–4 regression tests, plus
-   before/after read-only alias/mapping/document-count parity on the live host.
-   Existing implementations are not automatically accepted merely because
-   they are registered.
+The audit retained the existing formulas and reused existing implementations
+where they were already exact. The new typed service contracts are
+`read_demand_growth`, `read_market_frequency_share`,
+`read_documented_course_coverage`, and
+`read_documented_market_curriculum_gap`. The metric registry now points those
+four entries to the typed readers. `peak_year` now points to its existing
+typed `read_peak_year` implementation. Formula text, versions, units,
+denominator descriptions, sources, classifications, and limitations were not
+changed.
+
+| Registered metric | Existing formula/implementation | Phase 5 outcome |
+|---|---|---|
+| `demand_growth` | Existing `compute` formula: 100 × (current all-posting demand share − previous share) / previous share. | Typed publication-month histogram with exact matching facets, missing-date coverage check, and explicit empty/zero-denominator handling. Synthetic operational source. |
+| `market_frequency_share` | Existing contract: skill posting occurrences / all deduplicated posting-skill occurrences. | Reuses the complete Phase 3 skill-frequency composite buckets. The denominator is the sum of unique canonical skill-per-posting bucket counts; a population over the existing 500-bucket limit is unavailable. Synthetic operational source. |
+| `documented_course_coverage` | Existing approved explicit-text relationship semantics. | Typed `course_witness` relationship; unique `(program_id, course_id)` memberships form the denominator, duplicate witness mentions are deduplicated, orphan witnesses remain excluded, and the curriculum source remains real. |
+| `documented_market_curriculum_gap` | Existing market-share percentage minus documented course-coverage percentage. | Composes the two typed readers while preserving separate synthetic market and real curriculum classifications and their distinct denominators. Incomplete components make the result unavailable. |
+| `documented_content_alignment` | Existing `course_alignment.evaluate` calculation and `operational_report` full scan. | Reused without rewriting. Live independent comparison passed for `CSE-101` in collection batch `synthetic-iran-ce-final-2020-2025-v2` (0/4 documented skills matched). Its existing title-pattern supplement remains in the legacy calculation. |
+| `top_pair` | Existing `market_chat.answer_scenario` counts unordered, distinct canonical skill pairs per posting and sorts by descending count then pair IDs. | Reused without rewriting. Live result matched an independent nested terms aggregation over all 100,000 postings: `git` + `rest api`, 8,187 postings. |
+| `peak_year` | Existing `read_peak_year` reduces verified `publication_years` counts; earliest year wins ties. | Corrected the registry implementation pointer. Live histogram matched the typed count map and selected 2023; unit tests exercise tied counts and earliest-year selection. |
+
+The live growth comparison used inclusive months January and February 2025,
+with the next month boundary exclusive. Each month had 363 Python postings of
+1,581 total postings (22.960151802656547%); the registered growth was 0.0%.
+Missing publication dates make the reader unavailable, and an empty month or
+zero earlier share is not reported as zero growth.
+
+The independent market skill terms aggregation was complete and exact: 80
+canonical buckets, no omitted buckets or count errors. Python contributed
+22,029 of 317,330 deduplicated posting-skill occurrences, or
+6.941984684713074%. The course-coverage check matched 13 of 336 distinct
+national program-course keys (3.869047619047619%). The independently calculated
+gap was 3.0729370656654553 percentage points. The market remains synthetic;
+the curriculum and evidence remain real.
+
+### Acceptance matrix
+
+| Metric | Contract | Typed Phase 3 connection | Independent live evidence | Status |
+|---|---|---|---|---|
+| `demand_growth` | Preserved v1.0.0 formula and denominator | Yes | Exact month shares and growth parity | Accepted |
+| `market_frequency_share` | Preserved v1.0.0 occurrence denominator | Yes, reuses exact skill buckets | Exact complete terms parity | Accepted within the 500-skill bucket bound |
+| `documented_course_coverage` | Preserved v1.0.0 approved-mention formula | Yes, `course_witness` | 13/336 direct-key join parity | Accepted |
+| `documented_market_curriculum_gap` | Preserved v1.0.0 percentage-point subtraction | Yes, composes the prior two typed metrics | Independent component and result parity | Accepted |
+| `documented_content_alignment` | Preserved v1.0.0 course-level formula | Existing complete scan/evaluator retained | One course/batch independent check passed | Existing implementation accepted; broad per-course live enumeration was not performed |
+| `top_pair` | Preserved v1.0.0 unique-pair formula and tie order | Existing complete scan retained | Independent exact nested-aggregation parity over 100,000 postings | Accepted through existing calculation |
+| `peak_year` | Preserved v1.0.0 formula and earliest-year tie | Yes, `read_publication_years` → `read_peak_year` | Live histogram matched; selected 2023 | Accepted |
+
+### Final verification for this milestone
+
+- Relevant Phase 2–5 regression selection: **414 passed, 0 failed, 0 skipped**.
+- Focused Phase 5 metric selection: **78 passed, 0 failed, 0 skipped**.
+- The read-only market/curriculum verifier passed all 12 checks, including
+  every registered target, the five accepted mapping hashes and counts,
+  independent numerical checks, pair ranking, and the selected course
+  alignment example.
+- Before/after comparisons matched the accepted Phase 3 baselines for all five
+  operational aliases: target, SHA-256 of mapped properties, and document
+  count. Counts were 336, 2, 854, 100,000, and 629,272 respectively.
+- No data, index, mapping, alias, template, workflow, credential, or service
+  changes were made.
+
+The existing 500-skill-bucket exact limit remains. Content alignment and pair
+co-occurrence continue to use their existing full scans because replacing
+those working calculations with partial bounded reads would weaken their
+semantics. No metric is deferred to V1.1 based on current evidence.
+
+## Remaining work to close Phase 5
+
+The registered computational contracts and this milestone's independent
+checks are accepted. The next Phase 5 milestone is the already planned
+SemanticExecution integration: hand off these validated contracts through the
+existing semantic execution boundary, add end-to-end intent-to-computation
+checks, and rerun the Phase 2–5 regression and live read-only parity checks.
+No Phase 4 redesign or Phase 6 work is part of that remaining milestone.
 
 ## Reproduction
 
@@ -187,6 +247,8 @@ response was unchanged before and after verification.
     python -m scripts.verify_nexusops_v1_phase5_skill_ranking --docker-reader nexusops-local-mcp-1 --limit 10
     python -m pytest tests/test_phase5_monthly_demand_typed.py -q
     python -m scripts.verify_nexusops_v1_phase5_monthly_demand --docker-reader nexusops-local-mcp-1 --skill python --start-month 2025-01 --end-month 2025-02
+    python -m pytest tests/test_phase5_remaining_metrics.py tests/test_phase5_peak_year.py -q
+    python -m scripts.verify_nexusops_v1_phase5_market_curriculum --docker-reader nexusops-local-mcp-1 --previous-month 2025-01 --current-month 2025-02 --skill python --course-id CSE-101
 
 All live verifiers perform only read requests. Local fixtures are in-memory
 test doubles, not project data. The year metric requires an explicit date
