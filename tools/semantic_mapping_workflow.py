@@ -1,6 +1,6 @@
 """Orchestrate semantic field suggestions and explicit human review.
 
-This workflow combines the deterministic matcher with optional local Ollama
+This workflow combines the deterministic matcher with optional shared V1 model gateway
 assistance. It produces review candidates only; it never accepts mappings,
 mutates Registry schemas, transforms records, or authorizes ingestion.
 """
@@ -75,9 +75,9 @@ def analyze_source_mapping(
     use_ollama: bool = True,
     matcher_options: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Build a review report from deterministic and optional Ollama suggestions.
+    """Build a review report from deterministic and optional shared V1 gateway suggestions.
 
-    All returned candidates require an explicit human decision. The Ollama
+    All returned candidates require an explicit human decision. The semantic
     assistant receives source headers and inferred physical types only.
     """
     source_name, columns = _validate_source_profile(source_profile)
@@ -154,6 +154,7 @@ def analyze_source_mapping(
             not isinstance(source_field, str)
             or source_field not in columns_by_name
             or not isinstance(target_field, str)
+            or suggestion.get("candidate_dataset_id", dataset_id) != dataset_id
         ):
             continue
         target_config = dataset_profile.get("fields", {}).get(target_field)
@@ -187,7 +188,7 @@ def analyze_source_mapping(
             "dataset_id": dataset_id,
             "target_field": target_field,
             "target_type": target_config.get("type"),
-            "origin": "ollama",
+            "origin": ("v1_model_gateway" if llm_result.get("transport") == "v1_model_gateway" else "ollama"),
             "relation": suggestion["relation"],
             "confidence": float(confidence),
             "rationale": rationale[:500],
@@ -238,7 +239,7 @@ def analyze_source_mapping(
             continue
         bilingual_pairs.append({
             **pair,
-            "origin": "ollama",
+            "origin": ("v1_model_gateway" if llm_result.get("transport") == "v1_model_gateway" else "ollama"),
             "requires_human_review": True,
             "value_equivalence_verified": False,
             "safe_to_drop": False,
@@ -281,6 +282,7 @@ def analyze_source_mapping(
         "ollama": {
             "status": ollama_status,
             "model": llm_result.get("model"),
+            "transport": llm_result.get("transport"),
             "rejected_model_items": llm_result.get("rejected_model_items", 0),
             "duplicate_model_items": llm_result.get("duplicate_model_items", 0),
             "error_code": llm_result.get("error_code"),
@@ -295,6 +297,43 @@ def analyze_source_mapping(
             "type_conversion_performed": False,
         },
     }
+
+
+def analyze_discovered_schema(schema: Mapping[str, Any], dataset_id: str, *,
+                              source_name: str, ollama_assistant=None,
+                              use_ollama: bool = True) -> dict[str, Any]:
+    """Review an explicitly selected existing contract using DI.3 evidence.
+
+    Only top-level fields are eligible for this retained direct projection
+    contract. Nested extraction and type conversions are never auto-approved.
+    """
+    if not isinstance(schema, Mapping) or schema.get("schema_version") != 1:
+        raise ValueError("Expected a DI.3 schema.")
+    if not schema.get("complete") or schema.get("status") != "complete":
+        raise ValueError("Complete schema evidence is required for semantic mapping.")
+    row_count = schema["row_count"]
+    if type(row_count) is not int or row_count <= 0:
+        raise ValueError("Schema must contain positive observed row count.")
+    columns = {}
+    deferred_paths = []
+    aliases = {"number": "float", "array": "json_array", "object": "json_object"}
+    for field in schema["fields"]:
+        path = field["path"]
+        if len(path) != 1 or "field" not in path[0]:
+            deferred_paths.append(path)
+            continue
+        physical = field["proposed_physical_type"]
+        columns[path[0]["field"]] = {
+            "inferred_type": aliases.get(physical, physical),
+            "null_ratio": (field["null_occurrences"] + field["rows_missing"]) / row_count,
+        }
+    report = analyze_source_mapping(
+        {"source_name": source_name, "row_count": row_count, "columns": columns},
+        dataset_id, ollama_assistant=ollama_assistant, use_ollama=use_ollama,
+    )
+    report["deferred_nested_paths"] = deferred_paths
+    report["physical_schema_version"] = schema["schema_version"]
+    return report
 
 
 def build_reviewed_source_mapping(

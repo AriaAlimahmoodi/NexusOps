@@ -8,6 +8,7 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping
 from datetime import datetime
+from decimal import Decimal, InvalidOperation
 from typing import Any
 
 from tools.data_governance import validate_record_provenance
@@ -45,16 +46,23 @@ def _normalize_value(value: Any, field: str, field_type: str) -> tuple[Any, str 
             " or an array of strings." if field_type == "keyword" else "."
         )
 
-    if field_type == "integer":
-        if isinstance(value, bool):
-            return None, f"Field '{field}' must be an integer, not a boolean."
+    integer_bounds = {
+        "byte": (-128, 127), "short": (-32768, 32767),
+        "integer": (-(2**31), 2**31 - 1),
+        "long": (-(2**63), 2**63 - 1),
+        "unsigned_long": (0, 2**64 - 1),
+    }
+    if field_type in integer_bounds:
+        if isinstance(value, bool) or not isinstance(value, (int, float, str, Decimal)):
+            return None, f"Field '{field}' must be an integer, not a boolean or unsupported value."
         try:
-            number = float(value)
-        except (TypeError, ValueError, OverflowError):
+            number = Decimal(value.strip()) if isinstance(value, str) else Decimal(value)
+            lower, upper = integer_bounds[field_type]
+            if not number.is_finite() or number < lower or number > upper or number != number.to_integral_value():
+                return None, f"Field '{field}' must be a finite integer within the {field_type} range."
+            return int(number), None
+        except (InvalidOperation, TypeError, ValueError, OverflowError):
             return None, f"Field '{field}' must be an integer."
-        if not math.isfinite(number) or not number.is_integer():
-            return None, f"Field '{field}' must be a finite integer."
-        return int(number), None
 
     if field_type in {"float", "double", "scaled_float", "half_float"}:
         if isinstance(value, bool):

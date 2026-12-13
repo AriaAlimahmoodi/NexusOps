@@ -137,3 +137,16 @@ def test_normalizer_does_not_mutate_source_record():
     normalize_real_record("labor_market", source)
 
     assert source == original
+
+
+
+def test_integer_normalization_preserves_exact_longs_and_rejects_overflow():
+    from tools.data_normalization import _normalize_value
+    assert _normalize_value("9007199254740993", "id", "long") == (9007199254740993, None)
+    assert _normalize_value("9223372036854775807", "id", "long") == (9223372036854775807, None)
+    assert _normalize_value("18446744073709551615", "id", "unsigned_long") == (18446744073709551615, None)
+    for value, kind in [("2147483648", "integer"), ("9223372036854775808", "long"),
+                        ("1.25", "integer"), ("1e999999", "long"), (True, "integer"),
+                        (-1, "unsigned_long")]:
+        result, error = _normalize_value(value, "id", kind)
+        assert result is None and error

@@ -328,3 +328,31 @@ def test_rejects_malformed_custom_assistant_suggestions_safely():
     # Only the deterministic matcher result may remain; malformed and
     # non-equivalent custom suggestions are not promoted into candidates.
     assert all(item["origin"] != "ollama" for item in unknown["candidates"])
+
+
+def test_di3_schema_uses_native_shapes_and_never_approves_nested_extraction():
+    from tools.source_discovery import discover_record_schema
+    from tools.semantic_mapping_workflow import analyze_discovered_schema
+    schema = discover_record_schema([{"skill": "SQL", "frequency": 2,
+                                     "details": {"nested": 4}}])
+    report = analyze_discovered_schema(schema, "labor_market", source_name="fixture",
+                                       use_ollama=False)
+    assert report["physical_schema_version"] == 1
+    assert [{"field": "details"}, {"field": "nested"}] in report["deferred_nested_paths"]
+    assert report["policy"]["human_review_required"]
+    assert not report["policy"]["automatic_ingestion"]
+    assert not report["policy"]["automatic_mapping_acceptance"]
+
+
+def test_rejects_suggestion_for_other_dataset():
+    assistant = _SuggestionAssistant([{
+        "source_field": "UnrecognizedExternalFeature",
+        "candidate_dataset_id": "university_graduates",
+        "candidate_field": "job_field",
+        "relation": "synonym",
+        "confidence": 0.9,
+        "rationale": "Wrong dataset.",
+    }])
+    report = analyze_source_mapping(_source_profile(), "labor_market", ollama_assistant=assistant)
+    field = next(item for item in report["fields"] if item["source_field"] == "UnrecognizedExternalFeature")
+    assert not any(candidate["origin"] == "ollama" for candidate in field["candidates"])

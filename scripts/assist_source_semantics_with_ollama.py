@@ -1,4 +1,4 @@
-"""Run local Ollama semantic suggestions against a source profile."""
+"""Run shared V1 semantic suggestions against a source profile."""
 from __future__ import annotations
 
 import argparse
@@ -12,7 +12,7 @@ from tools.semantic_matching import match_source_profile
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Generate review-only semantic suggestions with local Ollama."
+        description="Generate review-only semantic suggestions with the configured V1 gateway."
     )
     parser.add_argument("profile", help="Path to a source profile JSON file.")
     parser.add_argument(
@@ -23,18 +23,18 @@ def main() -> int:
     parser.add_argument(
         "--url",
         default=None,
-        help="Ollama base URL (default: NEXUSOPS_OLLAMA_URL or localhost).",
+        help="Retired override; use V1 provider settings.",
     )
     parser.add_argument(
         "--model",
         default=None,
-        help="Ollama model (default: NEXUSOPS_OLLAMA_MODEL or qwen3:4b).",
+        help="Retired override; use V1 model settings.",
     )
     parser.add_argument(
         "--timeout",
         type=float,
         default=None,
-        help="Request timeout in seconds (default: NEXUSOPS_OLLAMA_TIMEOUT_SECONDS or 30).",
+        help="Retired override; use V1 timeout settings.",
     )
     args = parser.parse_args()
 
@@ -42,11 +42,9 @@ def main() -> int:
     with profile_path.open("r", encoding="utf-8") as stream:
         source_profile = json.load(stream)
 
-    assistant = OllamaSemanticAssistant(
-        base_url=args.url,
-        model=args.model,
-        timeout=args.timeout,
-    )
+    if any(value is not None for value in (args.url, args.model, args.timeout)):
+        parser.error("Configure provider, model and timeout through V1 settings.")
+    assistant = OllamaSemanticAssistant()
     deterministic_report = match_source_profile(
         source_profile,
         DATASET_PROFILES.values(),
