@@ -1,0 +1,58 @@
+{
+  "source_sha256": "9bdda6e268f372c4a7ae41780efa0089e8f69ab78e4f38170876eecc77a1fa9e",
+  "responses": [
+    {
+      "provider": "groq",
+      "configured_model": "qwen/qwen3.8-27b",
+      "payload_bytes": 32611,
+      "schema_bytes": 15018,
+      "system_bytes": 15911,
+      "http_status": 200,
+      "actual_model": "qwen/qwen3.8-27b",
+      "input_tokens": 3440
+    },
+    {
+      "provider": "ollama",
+      "configured_model": "qwen3:8b",
+      "payload_bytes": 32532,
+      "schema_bytes": 15018,
+      "system_bytes": 15911,
+      "http_status": 200,
+      "actual_model": "qwen3:8b",
+      "input_tokens": 3447
+    }
+  ],
+  "shared_checkpoint": true,
+  "cooldown_seconds_before": 0.0,
+  "hybrid": {
+    "parser": "accepted",
+    "provider": "groq",
+    "model": "qwen/qwen3.8-27b",
+    "intent": "count",
+    "goal_operations": [
+      "count"
+    ]
+  },
+  "hybrid_attempts": [
+    {
+      "provider": "groq",
+      "model": "qwen/qwen3.8-27b",
+      "reason": "primary",
+      "outcome": "model_response"
+    }
+  ],
+  "fallback_leg": {
+    "parser": "accepted",
+    "provider": "ollama",
+    "model": "qwen3:8b",
+    "intent": "count",
+    "goal_operations": [
+      "count"
+    ]
+  },
+  "cooldown_seconds_after": 8.96,
+  "diagnostics": {
+    "groq": null,
+    "ollama": null
+  }
+}

@@ -1,0 +1,1474 @@
+{
+  "baseline": "26e2cc10833ee526430c9e9207ae620917467fb2",
+  "provider_calls": 0,
+  "measurements": {
+    "ollama": {
+      "before": {
+        "prompt_utf8_bytes": 17364,
+        "schema_json_bytes": 11789,
+        "payload_json_bytes": 30786,
+        "model_property_occurrences": 29,
+        "enum_value_occurrences": 535,
+        "distinct_goal_slots": 22
+      },
+      "after": {
+        "prompt_utf8_bytes": 15911,
+        "schema_json_bytes": 15018,
+        "payload_json_bytes": 32518,
+        "model_property_occurrences": 39,
+        "enum_value_occurrences": 674,
+        "distinct_goal_slots": 22
+      }
+    },
+    "groq": {
+      "before": {
+        "prompt_utf8_bytes": 17364,
+        "schema_json_bytes": 11789,
+        "payload_json_bytes": 30865,
+        "model_property_occurrences": 29,
+        "enum_value_occurrences": 535,
+        "distinct_goal_slots": 22
+      },
+      "after": {
+        "prompt_utf8_bytes": 15911,
+        "schema_json_bytes": 15018,
+        "payload_json_bytes": 32597,
+        "model_property_occurrences": 39,
+        "enum_value_occurrences": 674,
+        "distinct_goal_slots": 22
+      }
+    },
+    "groq_strict_offline": {
+      "before": {
+        "prompt_utf8_bytes": 17364,
+        "schema_json_bytes": 12201,
+        "payload_json_bytes": 31276,
+        "model_property_occurrences": 29,
+        "enum_value_occurrences": 543,
+        "distinct_goal_slots": 22
+      },
+      "after": {
+        "prompt_utf8_bytes": 15975,
+        "schema_json_bytes": 12427,
+        "payload_json_bytes": 30069,
+        "model_property_occurrences": 29,
+        "enum_value_occurrences": 557,
+        "distinct_goal_slots": 22
+      }
+    }
+  },
+  "historical": [
+    {
+      "arm": "baseline",
+      "case_id": "fa_count",
+      "model": "qwen3:8b",
+      "partial_envelope": true,
+      "before_parser": "rejected",
+      "after_parser": "rejected",
+      "before_schema_valid": true,
+      "after_schema_valid": false,
+      "after_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "fields"
+        ]
+      },
+      "after_changes": []
+    },
+    {
+      "arm": "baseline",
+      "case_id": "en_count",
+      "model": "qwen3:8b",
+      "partial_envelope": true,
+      "before_parser": "accepted",
+      "after_parser": "accepted",
+      "before_schema_valid": true,
+      "after_schema_valid": true,
+      "after_diagnostics": null,
+      "after_changes": [
+        {
+          "retained": [
+            "classification",
+            "dataset",
+            "goal_span",
+            "operation",
+            "scope"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "count"
+          }
+        }
+      ]
+    },
+    {
+      "arm": "baseline",
+      "case_id": "mixed_temporal_count",
+      "model": "qwen3:8b",
+      "partial_envelope": true,
+      "before_parser": "accepted",
+      "after_parser": "accepted",
+      "before_schema_valid": true,
+      "after_schema_valid": true,
+      "after_diagnostics": null,
+      "after_changes": [
+        {
+          "retained": [
+            "dataset",
+            "date_field",
+            "date_span",
+            "goal_span",
+            "operation",
+            "scope"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "count"
+          }
+        }
+      ]
+    },
+    {
+      "arm": "baseline",
+      "case_id": "include_exclude",
+      "model": "qwen3:8b",
+      "partial_envelope": true,
+      "before_parser": "accepted",
+      "after_parser": "accepted",
+      "before_schema_valid": true,
+      "after_schema_valid": true,
+      "after_diagnostics": null,
+      "after_changes": [
+        {
+          "retained": [
+            "classification",
+            "dataset",
+            "filters",
+            "goal_span",
+            "operation",
+            "scope"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "count"
+          }
+        }
+      ]
+    },
+    {
+      "arm": "baseline",
+      "case_id": "date_group",
+      "model": "qwen3:8b",
+      "partial_envelope": true,
+      "before_parser": "accepted",
+      "after_parser": "accepted",
+      "before_schema_valid": true,
+      "after_schema_valid": true,
+      "after_diagnostics": null,
+      "after_changes": [
+        {
+          "retained": [
+            "dataset",
+            "filters",
+            "goal_span",
+            "operation",
+            "order",
+            "scope",
+            "sort"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "analysis"
+          }
+        }
+      ]
+    },
+    {
+      "arm": "baseline",
+      "case_id": "metric",
+      "model": "qwen3:8b",
+      "partial_envelope": true,
+      "before_parser": "rejected",
+      "after_parser": "rejected",
+      "before_schema_valid": true,
+      "after_schema_valid": false,
+      "after_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "relationship"
+        ]
+      },
+      "after_changes": []
+    },
+    {
+      "arm": "baseline",
+      "case_id": "relationship",
+      "model": "qwen3:8b",
+      "partial_envelope": true,
+      "before_parser": "accepted",
+      "after_parser": "accepted",
+      "before_schema_valid": true,
+      "after_schema_valid": true,
+      "after_diagnostics": null,
+      "after_changes": [
+        {
+          "retained": [
+            "dataset",
+            "goal_span",
+            "operation",
+            "relationship",
+            "scope"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "analysis"
+          }
+        }
+      ]
+    },
+    {
+      "arm": "baseline",
+      "case_id": "reference",
+      "model": "qwen3:8b",
+      "partial_envelope": true,
+      "before_parser": "accepted",
+      "after_parser": "accepted",
+      "before_schema_valid": true,
+      "after_schema_valid": true,
+      "after_diagnostics": null,
+      "after_changes": [
+        {
+          "retained": [
+            "classification",
+            "dataset",
+            "goal_span",
+            "operation",
+            "scope"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "count"
+          }
+        }
+      ]
+    },
+    {
+      "arm": "baseline",
+      "case_id": "multi_goal",
+      "model": "qwen3:8b",
+      "partial_envelope": true,
+      "before_parser": "rejected",
+      "after_parser": "rejected",
+      "before_schema_valid": true,
+      "after_schema_valid": false,
+      "after_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 1,
+        "fields": [
+          "fields"
+        ]
+      },
+      "after_changes": []
+    },
+    {
+      "arm": "baseline",
+      "case_id": "incomplete",
+      "model": "qwen3:8b",
+      "partial_envelope": true,
+      "before_parser": "accepted",
+      "after_parser": "accepted",
+      "before_schema_valid": true,
+      "after_schema_valid": true,
+      "after_diagnostics": null,
+      "after_changes": [
+        {
+          "retained": [
+            "dataset",
+            "goal_span",
+            "operation",
+            "order",
+            "scope",
+            "sort"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "rank"
+          }
+        }
+      ]
+    },
+    {
+      "arm": "baseline",
+      "case_id": "ordinary",
+      "model": "qwen3:8b",
+      "partial_envelope": true,
+      "before_parser": "accepted",
+      "after_parser": "accepted",
+      "before_schema_valid": true,
+      "after_schema_valid": true,
+      "after_diagnostics": null,
+      "after_changes": []
+    },
+    {
+      "arm": "baseline",
+      "case_id": "fa_mixed_temporal",
+      "model": "qwen3:8b",
+      "partial_envelope": true,
+      "before_parser": "rejected",
+      "after_parser": "rejected",
+      "before_schema_valid": true,
+      "after_schema_valid": false,
+      "after_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "fields",
+          "order",
+          "sort"
+        ]
+      },
+      "after_changes": []
+    },
+    {
+      "arm": "candidate",
+      "case_id": "fa_count",
+      "model": "qwen3:8b",
+      "partial_envelope": true,
+      "before_parser": "rejected",
+      "after_parser": "rejected",
+      "before_schema_valid": true,
+      "after_schema_valid": false,
+      "after_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "relationship"
+        ]
+      },
+      "after_changes": []
+    },
+    {
+      "arm": "candidate",
+      "case_id": "en_count",
+      "model": "qwen3:8b",
+      "partial_envelope": true,
+      "before_parser": "rejected",
+      "after_parser": "rejected",
+      "before_schema_valid": true,
+      "after_schema_valid": false,
+      "after_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "relationship"
+        ]
+      },
+      "after_changes": []
+    },
+    {
+      "arm": "candidate",
+      "case_id": "mixed_temporal_count",
+      "model": "qwen3:8b",
+      "partial_envelope": true,
+      "before_parser": "rejected",
+      "after_parser": "rejected",
+      "before_schema_valid": true,
+      "after_schema_valid": false,
+      "after_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "relationship"
+        ]
+      },
+      "after_changes": []
+    },
+    {
+      "arm": "candidate",
+      "case_id": "include_exclude",
+      "model": "qwen3:8b",
+      "partial_envelope": true,
+      "before_parser": "rejected",
+      "after_parser": "rejected",
+      "before_schema_valid": true,
+      "after_schema_valid": false,
+      "after_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "relationship"
+        ]
+      },
+      "after_changes": []
+    },
+    {
+      "arm": "candidate",
+      "case_id": "date_group",
+      "model": "qwen3:8b",
+      "partial_envelope": true,
+      "before_parser": "rejected",
+      "after_parser": "rejected",
+      "before_schema_valid": true,
+      "after_schema_valid": false,
+      "after_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "relationship"
+        ]
+      },
+      "after_changes": []
+    },
+    {
+      "arm": "candidate",
+      "case_id": "metric",
+      "model": "qwen3:8b",
+      "partial_envelope": true,
+      "before_parser": "rejected",
+      "after_parser": "rejected",
+      "before_schema_valid": true,
+      "after_schema_valid": false,
+      "after_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "relationship"
+        ]
+      },
+      "after_changes": []
+    },
+    {
+      "arm": "candidate",
+      "case_id": "relationship",
+      "model": "qwen3:8b",
+      "partial_envelope": true,
+      "before_parser": "rejected",
+      "after_parser": "rejected",
+      "before_schema_valid": true,
+      "after_schema_valid": false,
+      "after_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "relationship"
+        ]
+      },
+      "after_changes": []
+    },
+    {
+      "arm": "candidate",
+      "case_id": "reference",
+      "model": "qwen3:8b",
+      "partial_envelope": true,
+      "before_parser": "rejected",
+      "after_parser": "rejected",
+      "before_schema_valid": true,
+      "after_schema_valid": false,
+      "after_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "relationship"
+        ]
+      },
+      "after_changes": []
+    },
+    {
+      "arm": "candidate",
+      "case_id": "multi_goal",
+      "model": "qwen3:8b",
+      "partial_envelope": true,
+      "before_parser": "rejected",
+      "after_parser": "rejected",
+      "before_schema_valid": true,
+      "after_schema_valid": false,
+      "after_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "relationship"
+        ]
+      },
+      "after_changes": []
+    },
+    {
+      "arm": "candidate",
+      "case_id": "incomplete",
+      "model": "qwen3:8b",
+      "partial_envelope": true,
+      "before_parser": "rejected",
+      "after_parser": "rejected",
+      "before_schema_valid": true,
+      "after_schema_valid": false,
+      "after_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "relationship"
+        ]
+      },
+      "after_changes": []
+    },
+    {
+      "arm": "candidate",
+      "case_id": "ordinary",
+      "model": "qwen3:8b",
+      "partial_envelope": true,
+      "before_parser": "rejected",
+      "after_parser": "rejected",
+      "before_schema_valid": true,
+      "after_schema_valid": false,
+      "after_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "relationship"
+        ]
+      },
+      "after_changes": []
+    },
+    {
+      "arm": "candidate",
+      "case_id": "fa_mixed_temporal",
+      "model": "qwen3:8b",
+      "partial_envelope": true,
+      "before_parser": "rejected",
+      "after_parser": "rejected",
+      "before_schema_valid": true,
+      "after_schema_valid": false,
+      "after_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "relationship"
+        ]
+      },
+      "after_changes": []
+    },
+    {
+      "arm": "candidate-v2",
+      "case_id": "fa_count",
+      "model": "qwen3:8b",
+      "partial_envelope": true,
+      "before_parser": "rejected",
+      "after_parser": "rejected",
+      "before_schema_valid": true,
+      "after_schema_valid": false,
+      "after_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "relationship"
+        ]
+      },
+      "after_changes": []
+    },
+    {
+      "arm": "candidate-v2",
+      "case_id": "en_count",
+      "model": "qwen3:8b",
+      "partial_envelope": true,
+      "before_parser": "rejected",
+      "after_parser": "rejected",
+      "before_schema_valid": true,
+      "after_schema_valid": false,
+      "after_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric"
+        ]
+      },
+      "after_changes": []
+    },
+    {
+      "arm": "candidate-v2",
+      "case_id": "mixed_temporal_count",
+      "model": "qwen3:8b",
+      "partial_envelope": true,
+      "before_parser": "rejected",
+      "after_parser": "rejected",
+      "before_schema_valid": true,
+      "after_schema_valid": false,
+      "after_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric"
+        ]
+      },
+      "after_changes": []
+    },
+    {
+      "arm": "candidate-v2",
+      "case_id": "include_exclude",
+      "model": "qwen3:8b",
+      "partial_envelope": true,
+      "before_parser": "accepted",
+      "after_parser": "accepted",
+      "before_schema_valid": true,
+      "after_schema_valid": true,
+      "after_diagnostics": null,
+      "after_changes": [
+        {
+          "retained": [
+            "dataset",
+            "filters",
+            "goal_span",
+            "operation",
+            "scope"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "count"
+          }
+        }
+      ]
+    },
+    {
+      "arm": "candidate-v2",
+      "case_id": "date_group",
+      "model": "qwen3:8b",
+      "partial_envelope": true,
+      "before_parser": "rejected",
+      "after_parser": "rejected",
+      "before_schema_valid": true,
+      "after_schema_valid": false,
+      "after_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "relationship"
+        ]
+      },
+      "after_changes": []
+    },
+    {
+      "arm": "candidate-v2",
+      "case_id": "metric",
+      "model": "qwen3:8b",
+      "partial_envelope": true,
+      "before_parser": "rejected",
+      "after_parser": "rejected",
+      "before_schema_valid": true,
+      "after_schema_valid": false,
+      "after_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "relationship"
+        ]
+      },
+      "after_changes": []
+    },
+    {
+      "arm": "candidate-v2",
+      "case_id": "relationship",
+      "model": "qwen3:8b",
+      "partial_envelope": true,
+      "before_parser": "rejected",
+      "after_parser": "rejected",
+      "before_schema_valid": true,
+      "after_schema_valid": false,
+      "after_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric"
+        ]
+      },
+      "after_changes": []
+    },
+    {
+      "arm": "candidate-v2",
+      "case_id": "reference",
+      "model": "qwen3:8b",
+      "partial_envelope": true,
+      "before_parser": "rejected",
+      "after_parser": "rejected",
+      "before_schema_valid": true,
+      "after_schema_valid": false,
+      "after_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric"
+        ]
+      },
+      "after_changes": []
+    },
+    {
+      "arm": "candidate-v2",
+      "case_id": "multi_goal",
+      "model": "qwen3:8b",
+      "partial_envelope": true,
+      "before_parser": "rejected",
+      "after_parser": "rejected",
+      "before_schema_valid": true,
+      "after_schema_valid": false,
+      "after_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "fields",
+          "metric"
+        ]
+      },
+      "after_changes": []
+    },
+    {
+      "arm": "candidate-v2",
+      "case_id": "incomplete",
+      "model": "qwen3:8b",
+      "partial_envelope": true,
+      "before_parser": "rejected",
+      "after_parser": "rejected",
+      "before_schema_valid": true,
+      "after_schema_valid": false,
+      "after_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "relationship"
+        ]
+      },
+      "after_changes": []
+    },
+    {
+      "arm": "candidate-v2",
+      "case_id": "ordinary",
+      "model": "qwen3:8b",
+      "partial_envelope": true,
+      "before_parser": "rejected",
+      "after_parser": "rejected",
+      "before_schema_valid": true,
+      "after_schema_valid": false,
+      "after_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric"
+        ]
+      },
+      "after_changes": []
+    },
+    {
+      "arm": "candidate-v2",
+      "case_id": "fa_mixed_temporal",
+      "model": "qwen3:8b",
+      "partial_envelope": true,
+      "before_parser": "rejected",
+      "after_parser": "rejected",
+      "before_schema_valid": true,
+      "after_schema_valid": false,
+      "after_diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "sort"
+        ]
+      },
+      "after_changes": []
+    },
+    {
+      "arm": "fresh",
+      "case_id": "fa_count",
+      "model": "qwen/qwen3.8-27b",
+      "partial_envelope": false,
+      "before_parser": "accepted",
+      "after_parser": "accepted",
+      "before_schema_valid": true,
+      "after_schema_valid": true,
+      "after_diagnostics": null,
+      "after_changes": [
+        {
+          "retained": [
+            "classification",
+            "dataset",
+            "goal_span",
+            "operation",
+            "scope"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "count"
+          }
+        }
+      ]
+    },
+    {
+      "arm": "fresh",
+      "case_id": "en_count",
+      "model": "qwen/qwen3.8-27b",
+      "partial_envelope": false,
+      "before_parser": "accepted",
+      "after_parser": "accepted",
+      "before_schema_valid": true,
+      "after_schema_valid": true,
+      "after_diagnostics": null,
+      "after_changes": []
+    },
+    {
+      "arm": "fresh",
+      "case_id": "mixed_temporal_count",
+      "model": "qwen/qwen3.8-27b",
+      "partial_envelope": false,
+      "before_parser": "accepted",
+      "after_parser": "accepted",
+      "before_schema_valid": true,
+      "after_schema_valid": true,
+      "after_diagnostics": null,
+      "after_changes": [
+        {
+          "retained": [
+            "dataset",
+            "goal_span",
+            "operation",
+            "scope",
+            "scope_span",
+            "source"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "count"
+          }
+        }
+      ]
+    },
+    {
+      "arm": "fresh",
+      "case_id": "include_exclude",
+      "model": "qwen/qwen3.8-27b",
+      "partial_envelope": false,
+      "before_parser": "accepted",
+      "after_parser": "accepted",
+      "before_schema_valid": true,
+      "after_schema_valid": true,
+      "after_diagnostics": null,
+      "after_changes": [
+        {
+          "retained": [
+            "dataset",
+            "goal_span",
+            "operation",
+            "scope",
+            "scope_span",
+            "source"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "count"
+          }
+        }
+      ]
+    },
+    {
+      "arm": "fresh",
+      "case_id": "date_group",
+      "model": "qwen/qwen3.8-27b",
+      "partial_envelope": false,
+      "before_parser": "accepted",
+      "after_parser": "accepted",
+      "before_schema_valid": true,
+      "after_schema_valid": true,
+      "after_diagnostics": null,
+      "after_changes": [
+        {
+          "retained": [
+            "dataset",
+            "goal_span",
+            "operation",
+            "scope",
+            "scope_span",
+            "source"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "analysis"
+          }
+        },
+        {
+          "retained": [
+            "dataset",
+            "goal_span",
+            "operation",
+            "scope",
+            "scope_span",
+            "source"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "analysis"
+          }
+        }
+      ]
+    },
+    {
+      "arm": "fresh",
+      "case_id": "metric",
+      "model": "qwen/qwen3.8-27b",
+      "partial_envelope": false,
+      "before_parser": "accepted",
+      "after_parser": "accepted",
+      "before_schema_valid": true,
+      "after_schema_valid": true,
+      "after_diagnostics": null,
+      "after_changes": [
+        {
+          "retained": [
+            "dataset",
+            "goal_span",
+            "operation",
+            "scope",
+            "scope_span",
+            "source"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "analysis"
+          }
+        },
+        {
+          "retained": [
+            "dataset",
+            "goal_span",
+            "operation",
+            "scope",
+            "scope_span",
+            "source"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "analysis"
+          }
+        }
+      ]
+    },
+    {
+      "arm": "fresh",
+      "case_id": "relationship",
+      "model": "qwen/qwen3.8-27b",
+      "partial_envelope": false,
+      "before_parser": "accepted",
+      "after_parser": "accepted",
+      "before_schema_valid": true,
+      "after_schema_valid": true,
+      "after_diagnostics": null,
+      "after_changes": [
+        {
+          "retained": [
+            "dataset",
+            "goal_span",
+            "operation",
+            "relationship",
+            "scope"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "analysis"
+          }
+        }
+      ]
+    },
+    {
+      "arm": "fresh",
+      "case_id": "reference",
+      "model": "qwen/qwen3.8-27b",
+      "partial_envelope": false,
+      "before_parser": "accepted",
+      "after_parser": "accepted",
+      "before_schema_valid": true,
+      "after_schema_valid": true,
+      "after_diagnostics": null,
+      "after_changes": []
+    },
+    {
+      "arm": "fresh",
+      "case_id": "multi_goal",
+      "model": "qwen/qwen3.8-27b",
+      "partial_envelope": false,
+      "before_parser": "accepted",
+      "after_parser": "accepted",
+      "before_schema_valid": true,
+      "after_schema_valid": true,
+      "after_diagnostics": null,
+      "after_changes": [
+        {
+          "retained": [
+            "dataset",
+            "goal_span",
+            "operation",
+            "scope",
+            "scope_span",
+            "source"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "count"
+          }
+        },
+        {
+          "retained": [
+            "dataset",
+            "goal_span",
+            "operation",
+            "scope",
+            "scope_span",
+            "source"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "analysis"
+          }
+        }
+      ]
+    },
+    {
+      "arm": "fresh",
+      "case_id": "incomplete",
+      "model": "qwen/qwen3.8-27b",
+      "partial_envelope": false,
+      "before_parser": "accepted",
+      "after_parser": "accepted",
+      "before_schema_valid": true,
+      "after_schema_valid": true,
+      "after_diagnostics": null,
+      "after_changes": []
+    },
+    {
+      "arm": "fresh",
+      "case_id": "ordinary",
+      "model": "qwen/qwen3.8-27b",
+      "partial_envelope": false,
+      "before_parser": "accepted",
+      "after_parser": "accepted",
+      "before_schema_valid": true,
+      "after_schema_valid": true,
+      "after_diagnostics": null,
+      "after_changes": []
+    },
+    {
+      "arm": "fresh",
+      "case_id": "fa_mixed_temporal",
+      "model": "qwen/qwen3.8-27b",
+      "partial_envelope": false,
+      "before_parser": "accepted",
+      "after_parser": "accepted",
+      "before_schema_valid": true,
+      "after_schema_valid": true,
+      "after_diagnostics": null,
+      "after_changes": [
+        {
+          "retained": [
+            "dataset",
+            "goal_span",
+            "operation",
+            "scope",
+            "scope_span",
+            "source"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "analysis"
+          }
+        },
+        {
+          "retained": [
+            "dataset",
+            "goal_span",
+            "operation",
+            "scope",
+            "scope_span",
+            "source"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "count"
+          }
+        }
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "id": "count",
+      "expected": true,
+      "before": {
+        "schema_accepts": true,
+        "parser_accepts": true
+      },
+      "after": {
+        "schema_accepts": true,
+        "parser_accepts": true
+      }
+    },
+    {
+      "id": "select",
+      "expected": true,
+      "before": {
+        "schema_accepts": false,
+        "parser_accepts": true
+      },
+      "after": {
+        "schema_accepts": true,
+        "parser_accepts": true
+      }
+    },
+    {
+      "id": "retrieve",
+      "expected": true,
+      "before": {
+        "schema_accepts": false,
+        "parser_accepts": true
+      },
+      "after": {
+        "schema_accepts": true,
+        "parser_accepts": true
+      }
+    },
+    {
+      "id": "group",
+      "expected": true,
+      "before": {
+        "schema_accepts": true,
+        "parser_accepts": true
+      },
+      "after": {
+        "schema_accepts": true,
+        "parser_accepts": true
+      }
+    },
+    {
+      "id": "rank",
+      "expected": true,
+      "before": {
+        "schema_accepts": false,
+        "parser_accepts": true
+      },
+      "after": {
+        "schema_accepts": true,
+        "parser_accepts": true
+      }
+    },
+    {
+      "id": "metric",
+      "expected": true,
+      "before": {
+        "schema_accepts": true,
+        "parser_accepts": true
+      },
+      "after": {
+        "schema_accepts": true,
+        "parser_accepts": true
+      }
+    },
+    {
+      "id": "relationship",
+      "expected": true,
+      "before": {
+        "schema_accepts": true,
+        "parser_accepts": true
+      },
+      "after": {
+        "schema_accepts": true,
+        "parser_accepts": true
+      }
+    },
+    {
+      "id": "compare",
+      "expected": true,
+      "before": {
+        "schema_accepts": true,
+        "parser_accepts": true
+      },
+      "after": {
+        "schema_accepts": true,
+        "parser_accepts": true
+      }
+    },
+    {
+      "id": "forecast",
+      "expected": true,
+      "before": {
+        "schema_accepts": true,
+        "parser_accepts": true
+      },
+      "after": {
+        "schema_accepts": true,
+        "parser_accepts": true
+      }
+    },
+    {
+      "id": "count_fields",
+      "expected": false,
+      "before": {
+        "schema_accepts": true,
+        "parser_accepts": false
+      },
+      "after": {
+        "schema_accepts": false,
+        "parser_accepts": false
+      }
+    },
+    {
+      "id": "output_fields",
+      "expected": false,
+      "before": {
+        "schema_accepts": false,
+        "parser_accepts": false
+      },
+      "after": {
+        "schema_accepts": false,
+        "parser_accepts": false
+      }
+    },
+    {
+      "id": "missing_reply",
+      "expected": false,
+      "before": {
+        "schema_accepts": false,
+        "parser_accepts": true
+      },
+      "after": {
+        "schema_accepts": false,
+        "parser_accepts": false
+      }
+    },
+    {
+      "id": "missing_goals",
+      "expected": false,
+      "before": {
+        "schema_accepts": false,
+        "parser_accepts": true
+      },
+      "after": {
+        "schema_accepts": false,
+        "parser_accepts": false
+      }
+    },
+    {
+      "id": "missing_dialogue",
+      "expected": false,
+      "before": {
+        "schema_accepts": false,
+        "parser_accepts": false
+      },
+      "after": {
+        "schema_accepts": false,
+        "parser_accepts": false
+      }
+    },
+    {
+      "id": "wrong_filter_operator",
+      "expected": false,
+      "before": {
+        "schema_accepts": false,
+        "parser_accepts": true
+      },
+      "after": {
+        "schema_accepts": false,
+        "parser_accepts": false
+      }
+    },
+    {
+      "id": "boolean_limit",
+      "expected": false,
+      "before": {
+        "schema_accepts": false,
+        "parser_accepts": true
+      },
+      "after": {
+        "schema_accepts": false,
+        "parser_accepts": false
+      }
+    },
+    {
+      "id": "retrieve_above_limit",
+      "expected": false,
+      "before": {
+        "schema_accepts": false,
+        "parser_accepts": true
+      },
+      "after": {
+        "schema_accepts": false,
+        "parser_accepts": false
+      }
+    },
+    {
+      "id": "unknown_operation",
+      "expected": false,
+      "before": {
+        "schema_accepts": false,
+        "parser_accepts": false
+      },
+      "after": {
+        "schema_accepts": false,
+        "parser_accepts": false
+      }
+    },
+    {
+      "id": "unexpected_null",
+      "expected": false,
+      "before": {
+        "schema_accepts": false,
+        "parser_accepts": false
+      },
+      "after": {
+        "schema_accepts": false,
+        "parser_accepts": false
+      }
+    },
+    {
+      "id": "required_null",
+      "expected": false,
+      "before": {
+        "schema_accepts": false,
+        "parser_accepts": true
+      },
+      "after": {
+        "schema_accepts": false,
+        "parser_accepts": false
+      }
+    },
+    {
+      "id": "date_field_without_span",
+      "expected": false,
+      "before": {
+        "schema_accepts": true,
+        "parser_accepts": true
+      },
+      "after": {
+        "schema_accepts": false,
+        "parser_accepts": false
+      }
+    },
+    {
+      "id": "limit_span_without_limit",
+      "expected": false,
+      "before": {
+        "schema_accepts": false,
+        "parser_accepts": true
+      },
+      "after": {
+        "schema_accepts": false,
+        "parser_accepts": false
+      }
+    },
+    {
+      "id": "unknown_date_field",
+      "expected": false,
+      "before": {
+        "schema_accepts": true,
+        "parser_accepts": true
+      },
+      "after": {
+        "schema_accepts": false,
+        "parser_accepts": false
+      }
+    },
+    {
+      "id": "non_context_continuation",
+      "expected": false,
+      "before": {
+        "schema_accepts": false,
+        "parser_accepts": false
+      },
+      "after": {
+        "schema_accepts": false,
+        "parser_accepts": false
+      }
+    },
+    {
+      "id": "invalid_logic",
+      "expected": false,
+      "before": {
+        "schema_accepts": false,
+        "parser_accepts": true
+      },
+      "after": {
+        "schema_accepts": false,
+        "parser_accepts": false
+      }
+    },
+    {
+      "id": "unknown_dialogue_act",
+      "expected": false,
+      "before": {
+        "schema_accepts": false,
+        "parser_accepts": false
+      },
+      "after": {
+        "schema_accepts": false,
+        "parser_accepts": false
+      }
+    }
+  ],
+  "package21": {
+    "original_broader_captures_blocked": 2,
+    "supported_controls_executed": 26,
+    "unsafe_controls_blocked": 24
+  }
+}

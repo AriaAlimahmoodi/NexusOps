@@ -55,7 +55,9 @@ def test_common_catalog_json_protocol_and_multigoal_budget():
     assert set(properties["operation"]["enum"])=={"count","select","group","rank","metric","relationship","compare","forecast","retrieve"}
     assert {"fields","keys","metric","relationship"} <= set(properties)
     assert "person_id" not in properties["fields"]["items"]["enum"]
-    assert goal_schema["dependentRequired"]=={"limit":["limit_span"],"limit_span":["limit"]}
+    assert goal_schema["dependentRequired"] == {
+        "limit_span": ["limit"], "date_field": ["date_span"], "date_span": ["date_field"],
+    }
 
 
 def test_semantic_request_uses_resolved_period_without_interpreting_it_twice(monkeypatch):

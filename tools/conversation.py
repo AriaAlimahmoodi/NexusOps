@@ -11,7 +11,7 @@ from tools.analytical_access import AnalyticalAccess, ReadRequest, ReadResult
 from tools.dataset_registry import get_operational_alias
 from tools.conversation_identity import StudentIdentityAccess, StudentIdentityResult
 from tools.conversation_memory import ConversationOwners, PreferenceMemory, STYLES
-from tools.conversation_gateway import Classification, ModelGateway, ModelRateLimitError
+from tools.conversation_gateway import Classification, ModelGateway, ModelProtectedIdentityError, ModelRateLimitError
 
 VERSION = "nexusops.conversation.v1"
 _TRANSLATION = str.maketrans("يك۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "یک01234567890123456789")
@@ -356,6 +356,9 @@ class Conversation:
                 contextual = getattr(self.gateway, "classify_with_context", None)
                 model_call = contextual(message.original, context) if context and contextual else self.gateway.classify(message.original)
                 act = model_call.intent if model_call.intent != "unknown" else None
+            except ModelProtectedIdentityError:
+                return Turn(self.conversation_id, message, "analysis", "unauthorized",
+                            _boundary_response("unauthorized", message.language))
             except ModelRateLimitError as exc:
                 return Turn(self.conversation_id, message, "provider_failure", "infrastructure_failure",
                             "سهمیهٔ سرویس زبان موقتاً محدود است." if message.language == "fa" else

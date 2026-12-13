@@ -164,6 +164,10 @@ def normalize_strict_goal_nulls(goals):
             if isinstance(goal, dict) else goal for goal in goals]
 
 
+class ModelProtectedIdentityError(PermissionError):
+    """The proposal named a protected schema field."""
+
+
 class ModelGateway:
     def __init__(self, settings: LLMSettings, *, quota=None):
         validate_v1_model(settings.model)
@@ -228,7 +232,7 @@ class ModelGateway:
                 references[dataset] = {"description": profile["description"],
                                        "classifications": classifications}
         dataset_ids.extend(d for d in references if d not in dataset_ids)
-        field_names = {role:set() for role in ("filter", "group_by", "sort", "select")}
+        field_names = {role:set() for role in ("filter", "group_by", "sort", "select", "date")}
         for dataset in operational_dataset_ids():
             for name, spec in get_operational_contract(dataset)["fields"].items():
                 if name in protected_fields:
@@ -237,6 +241,8 @@ class ModelGateway:
                     if role in field_names:
                         field_names[role].add(name)
                 field_names["select"].add(name)
+                if spec.get("type") == "date" and "filter" in spec["roles"]:
+                    field_names["date"].add(name)
         for profile in list_registered_datasets():
             for classification in references.get(profile["dataset_id"], {}).get("classifications", ()):
                 for name, spec in get_dataset_query_fields(profile, classification).items():
@@ -246,6 +252,8 @@ class ModelGateway:
                         if role in field_names:
                             field_names[role].add(name)
                     field_names["select"].add(name)
+                    if spec.get("type") == "date" and "filter" in spec.get("roles", ()):
+                        field_names["date"].add(name)
         prompt += (" Reference catalog (select only when the user explicitly requests "
                    "reference data and a classification; otherwise use operational scope): "
                    + json.dumps(references, ensure_ascii=False))
@@ -259,52 +267,69 @@ class ModelGateway:
         filters_schema = {"type": "array", "maxItems": 8, "items": {"type": "object",
                 "properties": {"field": {"type":"string","enum":sorted(field_names["filter"])}, "operator": {"type":"string","enum":["eq","neq"]}, "value": string, "evidence": string},
                 "required": ["field", "operator", "value", "evidence"], "additionalProperties": False}}
-        limit_schema = {"type": "integer", "minimum":1, "maximum":500}
-        output_format_schema = {"type":"string","enum":["table","list","summary"]}
-        temporal_fields = {"date_field": {"type": "string"}, "date_span": string}
-        # A goal has one executable operation. Keep one flat goal object because
-        # the approved local provider's constrained JSON mode misapplies nested
-        # oneOf branches; enforce operation-specific slots immediately below.
-        branches = {
-            "retrieve": {"filters": filters_schema, "logic": {"type":"string","enum":["and","or"]},
-                         "limit": {"type":"integer","minimum":1,"maximum":100}, "limit_span": string},
-            "count": {"filters": filters_schema, "logic": {"type":"string","enum":["and","or"]},
-                      "date_field": {"type":"string","enum":sorted(field_names["sort"])}, "date_span": string, "format": output_format_schema},
-            "select": {"fields": array(sorted(field_names["select"]), nonempty=True), "filters": filters_schema, "logic": {"type":"string","enum":["and","or"]},
-                       "date_field": {"type":"string","enum":sorted(field_names["sort"])}, "date_span": string, "sort": {"type":"string","enum":sorted(field_names["sort"])}, "order": {"type":"string","enum":["asc","desc"]},
-                       "limit": limit_schema, "limit_span": string, "format": output_format_schema},
-            "group": {**temporal_fields, "keys": array(sorted(field_names["group_by"]), nonempty=True), "filters": filters_schema, "logic": {"type":"string","enum":["and","or"]},
-                      "sort": {"type":"string","enum":sorted(field_names["sort"])}, "order": {"type":"string","enum":["asc","desc"]}, "limit": limit_schema,
-                      "limit_span": string, "rank_by": {"type":"string","enum":["document_count"]}, "format": output_format_schema},
-            "rank": {**temporal_fields, "keys": array(sorted(field_names["group_by"]), nonempty=True), "filters": filters_schema, "logic": {"type":"string","enum":["and","or"]},
-                     "sort": {"type":"string","enum":sorted(field_names["sort"])}, "order": {"type":"string","enum":["asc","desc"]}, "limit": limit_schema,
-                     "limit_span": string, "rank_by": {"type":"string","enum":["document_count"]}, "format": output_format_schema},
-            "metric": {"metric": {"type":"string","enum":metrics}, "filters": filters_schema,
-                       "logic": {"type":"string","enum":["and","or"]}, "date_field": string, "date_span": string},
-            "relationship": {"relationship": {"type":"string","enum":relations}, "filters": filters_schema,
-                             "logic": {"type":"string","enum":["and","or"]}},
-            "compare": {"relationship": {"type":"string","enum":relations}, "filters": filters_schema,
-                        "logic": {"type":"string","enum":["and","or"]}},
-            "forecast": {"date_field": string, "date_span": string},
+        limit_schema = {"type": "integer", "minimum": 1, "maximum": 500}
+        output_format_schema = {"type": "string", "enum": ["table", "list", "summary"]}
+        temporal_fields = {"date_field": {"type": "string", "enum": sorted(field_names["date"])},
+                           "date_span": string}
+        filtering = {"filters": filters_schema, "logic": {"type": "string", "enum": ["and", "or"]}}
+        ordering = {"sort": {"type": "string", "enum": sorted(field_names["sort"])},
+                    "order": {"type": "string", "enum": ["asc", "desc"]}}
+        limit = {"limit": limit_schema, "limit_span": string}
+        display = {"format": output_format_schema}
+        grouped = {**temporal_fields, **filtering, **ordering, **limit, **display,
+                   "keys": array(sorted(field_names["group_by"]), nonempty=True),
+                   "rank_by": {"type": "string", "enum": ["document_count"]}}
+        related = {**filtering, "relationship": {"type": "string", "enum": relations}}
+        continuation = {"continuation": {"type": "string", "enum": ["refine"]}} if context else {}
+        # The operation table owns proposal slots, the derived legacy intent,
+        # and the operation guide. Readiness remains the resolver's decision.
+        operations = {
+            "retrieve": ("analysis", "retrieve source evidence", {
+                **filtering, **limit, "limit": {**limit_schema, "maximum": 100}}),
+            "count": ("count", "count records", {**filtering, **temporal_fields, **display, **continuation}),
+            "select": ("analysis", "return requested columns", {
+                **temporal_fields, **filtering, **ordering, **limit, **display,
+                "fields": array(sorted(field_names["select"]), nonempty=True)}),
+            "group": ("analysis", "group by categories", grouped),
+            "rank": ("rank", "rank requested categories", grouped),
+            "metric": ("analysis", "compute a registered indicator", {
+                **filtering, **temporal_fields, "metric": {"type": "string", "enum": metrics}}),
+            "relationship": ("analysis", "describe a registered connection", related),
+            "compare": ("compare", "compare registered endpoints", related),
+            "forecast": ("forecast", "future or unobserved values", temporal_fields),
         }
-        goal_fields = {key:value for properties in branches.values() for key,value in properties.items()}
-        if context:
-            goal_fields["continuation"] = {"type":"string","enum":["refine"]}
-        goal_fields = {**common_goal_fields, **goal_fields,
-                       "operation":{"type":"string","enum":list(branches)}}
-        goal_schema = {"type":"array", "maxItems":4, "items":{"type":"object", "properties":goal_fields,
-                       "required":["operation", "dataset", "scope", "goal_span"],
-                       "dependentRequired":{"limit":["limit_span"],"limit_span":["limit"]},
-                       "additionalProperties":False}}
+        branches = {op: slots for op, (_, _, slots) in operations.items()}
+        required_goal_fields = ["operation", "dataset", "scope", "goal_span"]
+        goal_fields = {**{key: rule for slots in branches.values() for key, rule in slots.items()},
+                       **common_goal_fields, "operation": {"type": "string", "enum": list(operations)}}
+        allowed_fields = {
+            op: [*common_goal_fields, "operation", *slots] for op, slots in branches.items()
+        }
+        # The object is flat. Conditional restrictions narrow that same
+        # object without introducing nested oneOf or alternate value shapes.
+        conditions = [
+            {"if": {"properties": {"operation": {"const": op}}, "required": ["operation"]},
+             "then": {"propertyNames": {"enum": allowed_fields[op]},
+                      "properties": {field: rule for field, rule in slots.items()
+                                     if rule != goal_fields[field]}}}
+            for op, slots in branches.items()
+        ]
+        goal_schema = {"type": "array", "maxItems": 4, "items": {
+            "type": "object", "properties": goal_fields, "required": required_goal_fields,
+            "dependentRequired": {"limit_span": ["limit"], "date_field": ["date_span"],
+                                  "date_span": ["date_field"]},
+            "additionalProperties": False, "allOf": conditions}}
+        prompt += " Allowed operation-specific slots (common scope and evidence keys apply to all): "
+        prompt += "; ".join(
+            f"{op} ({description}): {', '.join(slots)}"
+            for op, (_, description, slots) in operations.items()
+        ) + ". "
         if context:
             prompt += (" The current turn may refine the last verified count. "
                        "Use continuation=refine only for an explicit follow-up, and propose only the changed filters "
                        "with literal evidence from this message. The unchanged operation and dataset come from this "
-                       "trusted context. For a new topic, leave continuation absent. Prior query shape: " +
+                       "trusted context. Prior query shape: " +
                        json.dumps(context, ensure_ascii=False))
-        # Only parameters essential to a selected operation are required. Optional
-        # constraints remain absent unless the user supplied them.
-        required_goal_fields = ["operation", "dataset", "scope", "goal_span"]
         prompt += (" Supply one goal per requested operation; operation is the only analytical action label, and goal_span is the exact relevant clause. "
                    "dataset is a registry ID. Operational scope is default; source is optional literal wording. "
                    "Reference requires literal source, scope_span and classification_span, plus valid classification. "
@@ -320,26 +345,16 @@ class ModelGateway:
                                                      for f,spec in c["fields"].items() if f not in protected_fields}}
                                for d in operational_dataset_ids() for c in [get_operational_contract(d)]},
                               ensure_ascii=False,separators=(",",":")))
-        prompt += (" Contract selection: count = number of records; select = requested columns/values; "
-                   "group = categories with counts; metric = registered mathematical indicator; relationship = a connection across registered datasets; "
-                   "A share or rate is a metric, not a relationship. A relationship is requested only when the user asks how datasets or entities connect. "
-                   "forecast = future/unobserved values only. Do not use forecast for historical maxima or rankings. "
-                   "For select put only requested columns in fields, never invent other columns. "
-                   "For group use keys alone, never fields or output_fields. "
-                   "Use a single projection representation: fields OR output_fields, not both. "
-                   "For relationship choose the registered relationship ID and one applicable endpoint, not invented join filters. "
-                   "Dates are literal user spans, never generated ISO dates. A date range must be one complete source phrase "
-                   "including the connector; do not emit date bounds as equality filters. "
-                   "Omit unspecified optional goal fields. Do not emit empty strings, zero defaults, or unused rank_by. "
-                   "Preserve explicit limit with both its literal numeric span and integer; for example, 'at most 5' means limit=5 and limit_span='at most 5'. "
-                   "Group keys are the requested categories (for example, 'group by specialization' means keys=[specialization]); sort is only a sort field, never a group key. "
-                   "A limit is valid only when the user explicitly states a number; include its exact limit_span or omit both. Never invent defaults such as 1000. "
-                   "Dataset and classification scope already select synthetic or real records; do not turn those labels into filters. "
-                   "For a year or date phrase, use date_span with the applicable registered date_field, never an equality filter on a month field. "
-                   "For a relationship request, return only the registered relationship unless the user states a real filter value; registry join keys are not filter values. "
-                   "Copy goal_span as one contiguous exact phrase from the user; do not paraphrase or join separated words. "
-                   "If a required key, projection, metric, or relationship is not stated or cannot be grounded, return no goal and ask one concise clarification instead of guessing. "
-                   "Emit concise JSON only and never copy the schema. When every requested goal is specified, return those goals and reply=null. When a required parameter is missing, preserve any complete goals and ask one concise clarification for the incomplete goal; do not invent a value or result. ")
+        prompt += (" A share or rate is a metric. Use a relationship only for a requested connection. "
+                   "Use the registered relationship ID and one applicable endpoint; join keys are not filters. "
+                   "Use fields for requested columns and keys for requested grouping categories. "
+                   "For a time restriction, use the applicable date_field and literal date_span including the full range connector; "
+                   "do not encode dates as equality filters. "
+                   "Supply a limit only for an explicitly stated number. Include limit_span if needed to identify the literal number unambiguously. "
+                   "Scope and classification select the population; do not turn those labels into filters. "
+                   "Use contiguous literal goal_span clauses. Preserve complete goals and ask one concise clarification "
+                   "for missing required meaning. Return reply=null when no reply is needed. "
+                   "Do not invent a parameter or result. ")
         metric_catalog = {key: {"scope": definition.scope, "formula": definition.definition.formula,
                                 "denominator": definition.denominator,
                                 "datasets": list(dict.fromkeys(name for name, _ in definition.required_fields))}
@@ -353,25 +368,32 @@ class ModelGateway:
                    "A metric goal carries a metric identifier and any explicit input filters/dates; never attach a relationship identifier to it. ")
         prompt += " Relationship catalog: " + json.dumps(relationship_catalog, ensure_ascii=False, separators=(",", ":"))
         schema = {"type": "object", "properties": {**fields, "goals": goal_schema,
-                  "reply": {"anyOf": [string, {"type": "null"}]}},
+                  "reply": {"anyOf": [{**string, "maxLength": 4000}, {"type": "null"}]}},
                   "required": [*fields, "goals", "reply"], "additionalProperties": False}
-        messages = [{"role": "system", "content": prompt + (" Return one JSON object with dialogue_acts, goals and reply. dialogue_acts labels: " + ",".join(dialogue_intents) + ". Goal field names: " + json.dumps(list(goal_fields), separators=(",", ":")) + ". Each goal has one operation; required keys are operation,dataset,scope,goal_span. Do not emit intent. Omit unused optional keys; filters are arrays of {field,operator,value,evidence}. All identifiers are strings; limits are positive integers; fields and keys are string arrays; scope operational/reference; classification real/synthetic; logic and/or; order asc/desc. Empty arrays are valid.")},
-                    {"role": "user", "content": text}]
         native = self.settings.provider == "ollama" and self.settings.base_url.endswith("/v1")
-        strict_mode = False
+        import os
+        strict_mode = (self.settings.provider == "groq" and
+                       os.environ.get("NEXUSOPS_GROQ_STRICT_STRUCTURED_OUTPUTS", "").strip() == "1")
+        wire_schema = schema
+        if strict_mode:
+            # The Strict subset uses a closed, required-nullable wire object.
+            # Apply the canonical operation restrictions after null removal.
+            wire_schema = groq_strict_schema(schema)
+            wire_schema["properties"]["goals"]["items"].pop("allOf")
+            prompt += (" Return the required JSON envelope. Set each unused or inapplicable optional "
+                       "goal property to null; provide values only for the chosen operation's slots.")
+        else:
+            prompt += " Return the required JSON envelope. Omit unused or inapplicable optional goal properties."
+        messages = [{"role": "system", "content": prompt}, {"role": "user", "content": text}]
         if native:
             url = self.settings.base_url[:-3] + "/api/chat"
             payload = {"model": self.settings.model, "messages": messages, "stream": False,
-                       "think": False, "format": schema, "options": {"num_predict": 2048, "temperature": 0}}
+                       "think": False, "format": wire_schema, "options": {"num_predict": 2048, "temperature": 0}}
         else:
-            import os
-            strict_mode = (self.settings.provider == "groq" and
-                           os.environ.get("NEXUSOPS_GROQ_STRICT_STRUCTURED_OUTPUTS", "").strip() == "1")
-            wire_schema = groq_strict_schema(schema) if strict_mode else schema
             url = self.settings.base_url + "/chat/completions"
             payload = {"model": self.settings.model, "messages": messages, "max_tokens": 2048,
                        "temperature": 0, "response_format": {"type": "json_schema", "json_schema": {
-                           "name": "nexusops_semantic_request_v8", "strict": strict_mode, "schema": wire_schema}}}
+                           "name": "nexusops_semantic_request_v9", "strict": strict_mode, "schema": wire_schema}}}
         start = monotonic()
         if self.retry_after_seconds > 0:
             self.last_rate_limit = True
@@ -407,49 +429,57 @@ class ModelGateway:
             obj = json.loads(message["content"])
             if not isinstance(obj, dict):
                 raise ValueError()
-            stage = "reply"
-            reply = obj.pop("reply", None)
-            if reply is not None and (not isinstance(reply, str) or len(reply) > 4000):
-                raise ValueError()
+            from jsonschema import Draft202012Validator
+
             stage = "dialogue_acts"
-            dialogue_acts = obj.pop("dialogue_acts", None)
-            if (not isinstance(dialogue_acts, list) or len(dialogue_acts) > 8 or
-                    any(not isinstance(value, str) or value not in dialogue_intents for value in dialogue_acts)):
+            if "dialogue_acts" not in obj:
                 raise ValueError()
-            stage = "goal_shape"
-            goals = obj.pop("goals", [])
+            stage = "envelope"
+            if not set(schema["required"]) <= obj.keys():
+                raise ValueError()
+            goals = obj["goals"]
             if strict_mode:
                 goals = normalize_strict_goal_nulls(goals)
             if isinstance(goals, list):
-                # Kept in memory only for bounded, sanitized diagnostics and
-                # copied before the legacy intent adapter mutates each goal.
+                # Preserve the proposal before deriving application intent.
                 self.last_structured_proposal = json.loads(json.dumps(goals[:4], ensure_ascii=False))
+            stage = "goal_shape"
             if not isinstance(goals, list) or len(goals) > 4 or any(
-                not isinstance(g, dict) or not set(required_goal_fields) <= set(g) for g in goals
+                not isinstance(g, dict) or not set(required_goal_fields) <= g.keys() for g in goals
             ):
-                self.last_semantic_diagnostics = {"stage":"goal_shape", "code":"invalid_goal_shape"}
+                self.last_semantic_diagnostics = {"stage": stage, "code": "invalid_goal_shape"}
                 raise ValueError()
-            operation_intents = {"count":"count", "select":"analysis", "group":"analysis", "retrieve":"analysis", "rank":"rank",
-                                 "metric":"analysis", "relationship":"analysis", "compare":"compare", "forecast":"forecast"}
             for index, goal in enumerate(goals):
-                operation = goal.get("operation")
-                allowed = set(common_goal_fields) | set(branches.get(operation, {}))
-                allowed.add("operation")
-                if context and operation == "count":
-                    allowed.add("continuation")
-                extra_fields = sorted(set(goal) - allowed)
-                if operation not in operation_intents:
-                    self.last_semantic_diagnostics = {"stage":"goal_shape", "code":"unsupported_operation",
-                                                      "goal_index":index}
+                operation = goal["operation"]
+                if not isinstance(operation, str) or operation not in operations:
+                    self.last_semantic_diagnostics = {"stage": stage, "code": "unsupported_operation",
+                                                      "goal_index": index}
                     raise ValueError()
+                extra_fields = sorted(goal.keys() - set(allowed_fields[operation]))
                 if extra_fields:
-                    self.last_semantic_diagnostics = {"stage":"goal_shape", "code":"operation_incompatible_fields",
-                                                      "goal_index":index, "fields":extra_fields}
+                    self.last_semantic_diagnostics = {"stage": stage, "code": "operation_incompatible_fields",
+                                                      "goal_index": index, "fields": extra_fields}
                     raise ValueError()
-                goal["intent"] = operation_intents[operation]
-            stage = "top_level_keys"
-            if obj:
+            stage = "schema_validation"
+            violation = next(Draft202012Validator(schema).iter_errors({**obj, "goals": goals}), None)
+            if violation is not None:
+                path = list(violation.absolute_path)
+                protected_slot = (len(path) >= 3 and path[0] == "goals"
+                                  and (path[2] in {"fields", "keys", "sort", "date_field"}
+                                       or (path[2] == "filters" and path[-1] == "field")))
+                if protected_slot and isinstance(violation.instance, str) and violation.instance in protected_fields:
+                    raise ModelProtectedIdentityError("Protected analytical field.")
+                # Validation messages may contain source text; report the
+                # standard rule only, never the violating instance.
+                self.last_semantic_diagnostics = {"stage": stage, "code": "schema_violation",
+                                                  "rule": violation.validator}
                 raise ValueError()
+            if strict_mode:
+                stage = "strict_wire"
+                if not Draft202012Validator(wire_schema).is_valid(obj):
+                    raise ValueError()
+            goals = [{**goal, "intent": operations[goal["operation"]][0]} for goal in goals]
+            dialogue_acts, reply = obj["dialogue_acts"], obj["reply"]
             # 'general' is the catch-all dialogue act. With analytical goals
             # and no separate reply, it has no independent meaning. Preserve
             # all specific acts and any actual general-dialogue content.

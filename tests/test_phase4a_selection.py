@@ -579,7 +579,8 @@ def test_gateway_receives_registry_catalog_without_keyword_gate():
             prompt = payload["messages"][0]["content"]
             assert "Reference catalog" in prompt
             assert '"job_postings"' in prompt
-            assert '"classification_span"' in prompt
+            assert "classification_span" in prompt
+            assert "classification_span" in payload["format"]["properties"]["goals"]["items"]["properties"]
             return json.dumps({"model": "fixture", "message": {"content": json.dumps({
                     "dialogue_acts": ["greeting"], "goals": [], "reply": "Welcome."
             })}}).encode()
