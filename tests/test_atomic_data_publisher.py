@@ -98,6 +98,14 @@ class FakeClient:
     def count(self, index):
         return {"count": len(self.documents[index])}
 
+    def mget(self, *, index, ids):
+        return {"docs": [
+            {"_id": document_id, "_index": index,
+             "found": document_id in self.documents[index],
+             "_source": self.documents[index].get(document_id)}
+            for document_id in ids
+        ]}
+
 
 def install_fake_bulk(monkeypatch, *, fail=False):
     def fake_bulk(client, actions, **kwargs):
@@ -228,3 +236,33 @@ def test_atomic_publisher_preserves_composite_registry_identity(monkeypatch):
     stored = client.documents[result["physical_index"]]
     assert list(stored) == ["C001::G0001"]
     assert stored["C001::G0001"]["data_classification"] == "real"
+
+
+
+def test_staging_readback_mismatch_never_changes_alias(monkeypatch):
+    install_fake_bulk(monkeypatch)
+    old_index = "labor_market_real__v_previous"
+    old_document = {
+        "market_record_id": "LM-OLD", "skill": "SQL", "demand_score": 3.5,
+        "frequency": 40, "source": "https://example.org/old",
+        "observed_at": "2026-11-13T09:00:00Z", "collection_batch": "old-batch",
+        "time_granularity": "monthly", "data_classification": "real",
+    }
+    client = FakeClient(old_index, {"LM-OLD": old_document})
+    original_mget = client.mget
+
+    def corrupt_staging(*, index, ids):
+        result = original_mget(index=index, ids=ids)
+        if result["docs"]:
+            result["docs"][0]["_source"] = {**result["docs"][0]["_source"], "skill": "corrupt"}
+        return result
+
+    client.mget = corrupt_staging
+    try:
+        ingest_real_records_atomically(client, "labor_market", [record("LM-NEW")], manifest())
+    except RuntimeError as error:
+        assert "Staging readback verification failed" in str(error)
+    else:
+        raise AssertionError("Corrupt staged record unexpectedly published.")
+    assert client.aliases["labor_market_real"] == old_index
+    assert old_index in client.documents

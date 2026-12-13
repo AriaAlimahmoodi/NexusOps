@@ -9,6 +9,7 @@ from __future__ import annotations
 import threading
 import uuid
 import sqlite3
+import json
 from collections.abc import Iterable, Mapping
 from typing import Any
 
@@ -171,6 +172,7 @@ def ingest_real_records_atomically(
         published = False
         keys_db = sqlite3.connect("")
         keys_db.execute("CREATE TABLE seen_ids (identity TEXT PRIMARY KEY)")
+        keys_db.execute("CREATE TABLE expected_docs (identity TEXT PRIMARY KEY, source_json TEXT NOT NULL)")
 
         try:
             if previous_index:
@@ -281,6 +283,12 @@ def ingest_real_records_atomically(
                     }]
                     raise error
 
+                keys_db.execute(
+                    "INSERT INTO expected_docs(identity, source_json) VALUES (?, ?)",
+                    (document_id, json.dumps(normalized, ensure_ascii=False, sort_keys=True,
+                                             separators=(",", ":"), allow_nan=False)),
+                )
+
                 actions.append({
                     "_op_type": "index",
                     "_index": staging_index,
@@ -310,6 +318,27 @@ def ingest_real_records_atomically(
                     f"and incoming batch (base={base_count}, incoming={processed}, "
                     f"staged={staged_count})."
                 )
+
+            # Verify every newly approved document from the unpublished candidate
+            # before changing the stable alias. Expected data is disk-backed in SQLite.
+            cursor = keys_db.execute(
+                "SELECT identity, source_json FROM expected_docs ORDER BY identity"
+            )
+            while expected_batch := cursor.fetchmany(batch_size):
+                ids = [row[0] for row in expected_batch]
+                response = _body(client.mget(index=staging_index, ids=ids))
+                docs = response.get("docs", [])
+                expected_by_id = {row[0]: json.loads(row[1]) for row in expected_batch}
+                if len(docs) != len(ids) or any(
+                    not doc.get("found")
+                    or doc.get("_index") != staging_index
+                    or doc.get("_id") not in expected_by_id
+                    or doc.get("_source") != expected_by_id.get(doc.get("_id"))
+                    for doc in docs
+                ):
+                    raise RuntimeError(
+                        "Staging readback verification failed; alias was not switched."
+                    )
 
             # Re-check the publication base before the atomic alias switch.
             if _current_alias_target(client, target_alias) != previous_index:
