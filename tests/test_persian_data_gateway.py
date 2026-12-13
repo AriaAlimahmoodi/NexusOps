@@ -331,7 +331,10 @@ def test_intake_and_duplicate_approval_are_idempotently_rejected(monkeypatch):
         "draft_id": intake.json()["draft_id"], "collection_batch": "app-test-v1",
     })
     assert reviewed.status_code == 200
-    approval = {"review_id": reviewed.json()["review_id"], "approved": True}
+    approval = {"review_id": reviewed.json()["review_id"],
+                "artifact_digest": reviewed.json()["artifact_digest"], "approved": True}
+    rejected = client.post("/api/gateway/publish", json={**approval, "artifact_digest": "0" * 64})
+    assert rejected.status_code == 409
     first = client.post("/api/gateway/publish", json=approval)
     second = client.post("/api/gateway/publish", json=approval)
     assert first.status_code == 200
@@ -660,7 +663,7 @@ def test_gateway_100k_synthetic_market_upload_reviews_and_publishes_to_fake_targ
                                                        "collection_batch": "pilot"})
     assert review.status_code == 200, review.text
     assert review.json()["status"] == "ready_for_review"
-    receipt = client.post("/api/gateway/publish", json={"review_id": review.json()["review_id"],
+    receipt = client.post("/api/gateway/publish", json={"review_id": review.json()["review_id"], "artifact_digest": review.json()["artifact_digest"],
                                                          "approved": True})
     assert receipt.status_code == 200, receipt.text
     assert receipt.json()["verified_record_count"] == 100_000
@@ -836,53 +839,691 @@ def test_di5_review_rejects_contradictory_source_metadata(extra, mapped, expecte
 
 @pytest.mark.parametrize("field,raw,alternate", [
     ("data_classification", "real", "synthetic"),
-    ("collection_batch", "other", "batch"),
-    ("record_id", ["outcome-1"], ["outcome-1"]),
-])
-def test_di5_academic2_raw_metadata_and_scalar_identity(field, raw, alternate):
-    row = {"record_id": "outcome-1", "person_id": "person-1", "record_type": "completed_course",
-           "program_id": "ce-bsc", "degree": "bachelor", "data_classification": "synthetic",
-           "collection_batch": "batch", "generator": "fixture", "generator_version": "1",
-           "observed_on": "2026-01-01"}
-    mapping = {key: key for key in row}
-    row[field] = raw
-    if field != "record_id":
-        del mapping[field]
-        row["alternate"] = alternate
-        mapping["alternate"] = field
-    result = gateway.review_academic2_records([row], field_mapping=mapping,
-        source={"name": "fixture"}, collection_batch="batch", columns=list(row))
-    assert result["status"] == "failed"
-    assert not result["records"]
+    ("collection_bc�8�[h��춻�q�^tریت دامنه‌های API معتبر نیست.")
+
+    @app.get("/api/gateway/api-hosts")
+    def list_api_hosts():
+        return {"hosts": api_hosts.list(),
+                "management_enabled": bool(os.getenv("NEXUSOPS_INGEST_API_ADMIN_TOKEN", ""))}
+
+    @app.post("/api/gateway/api-hosts")
+    def add_api_host(request: Request, change: ApiHostChange):
+        require_api_host_admin(request)
+        try:
+            host = api_hosts.add(change.host)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from None
+        return {"host": host, "hosts": api_hosts.list()}
+
+    @app.delete("/api/gateway/api-hosts/{host}")
+    def remove_api_host(request: Request, host: str):
+        require_api_host_admin(request)
+        try:
+            normalized = normalize_host(host)
+            removed = api_hosts.remove(normalized)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from None
+        return {"host": normalized, "removed": removed, "hosts": api_hosts.list()}
+
+    def save_draft(source_spec, kind, source, schema_id, owner, *, upload=None):
+        try:
+            from tools.adapters.registry import create_default_adapter_registry
+            registry = create_default_adapter_registry()
+            records = (registry.iter_finalized_upload(kind, source_spec, upload)
+                       if upload is not None else registry.iter_records(kind, source_spec))
+            with closing(records):
+                rows = [dict(row) for row in records]
+            if not rows:
+                raise ValueError("ورودی رکورد قابل انتشار ندارد.")
+            receipt = source_spec.receipt
+            draft = {"rows": rows, "columns": sorted({key for row in rows for key in row}),
+                     "source": {"kind": source_spec.source_kind, "name": source,
+                                "sha256": receipt.sha256}}
+            draft["schema_id"] = schema_id
+            if schema_id == synthetic_postings.SCHEMA:
+                reviewed = synthetic_postings.review_postings(
+                    draft, synthetic_postings.IRAN_CE_POSTINGS_ID, "Preview"
+                )
+                draft["rows"] = reviewed["data"]["records"]
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from None
+        return {"draft_id": drafts.put(draft, owner=owner), "columns": draft["columns"], "row_count": len(draft["rows"]),
+                "sample": draft["rows"][:3], "source": draft["source"]}
+
+    @app.post("/api/intake/file")
+    async def intake_file(request: Request, kind: Literal["csv", "json"], records_path: str = "", filename: str = "",
+                          schema_id: IntakeSchema = datasets.SCHEMA,
+                          owner: str = Depends(intake_owner),
+                          _upload_slot: None = Depends(intake_upload_slot)):
+        if request.headers.get("content-type") != "application/octet-stream":
+            raise HTTPException(415, "فایل را از بخش دریافت داده انتخاب کنید.")
+        if schema_id == synthetic_postings.SCHEMA and kind == "csv":
+            if not POSTING_UPLOADS.acquire(blocking=False):
+                raise HTTPException(429, "Posting upload capacity is busy.")
+            try:
+                with FinalizedUpload("csv") as upload:
+                    total = 0
+                    async for chunk in request.stream():
+                        total += len(chunk)
+                        if total > posting_stage.MAX_BYTES:
+                            raise HTTPException(413, "حداکثر اندازهٔ فایل ۵۰۰ مگابایت (۵۲۴٬۲۸۸٬۰۰۰ بایت) است.")
+                        upload.write(chunk)
+                    safe_name = filename.replace(chr(92), "/").rsplit("/", 1)[-1][:200]
+                    source_spec = upload.finalize(source_name=safe_name)
+                    raw_rows = create_default_adapter_registry().iter_finalized_upload("csv", source_spec, upload)
+                    with closing(raw_rows):
+                        try:
+                            first = next(raw_rows)
+                        except StopIteration:
+                            raise ValueError("Input contains no publishable records.") from None
+                        source = {"kind": "csv", "name": safe_name, "sha256": source_spec.receipt.sha256}
+                        from itertools import chain
+                        stage = await run_in_threadpool(
+                            posting_stage.PostingStage.from_records,
+                            chain((first,), raw_rows), source, columns=first.keys(),
+                        )
+                        if not source_spec.receipt.complete or source_spec.receipt.sha256 != upload.fingerprint:
+                            raise ValueError("File acquisition did not complete with verified content.")
+            except (ValueError, csv.Error) as exc:
+                raise HTTPException(422, str(exc)) from None
+            finally:
+                POSTING_UPLOADS.release()
+            draft = {"schema_id": schema_id, "stage": stage}
+            return {"draft_id": posting_drafts.put(draft, owner=owner), "columns": stage.columns, "row_count": stage.count,
+                    "sample": stage.sample[:3], "source": stage.source, **stage.totals()}
+        safe_name = filename.replace("\\", "/").rsplit("/", 1)[-1][:200]
+        try:
+            with FinalizedUpload(kind) as upload:
+                total = 0
+                async for chunk in request.stream():
+                    total += len(chunk)
+                    if total > datasets.MAX_BYTES:
+                        raise HTTPException(413, "حداکثر اندازهٔ فایل ۵۰۰ مگابایت (۵۲۴٬۲۸۸٬۰۰۰ بایت) است.")
+                    upload.write(chunk)
+                options = {"mode": "array"} if kind == "json" else {}
+                if kind == "json" and records_path:
+                    options["records_path"] = records_path[:200]
+                source_spec = upload.finalize(options=options, source_name=safe_name)
+                return save_draft(source_spec, kind, safe_name, schema_id, owner, upload=upload)
+        except HTTPException:
+            raise
+        except TemporaryStorageFull as exc:
+            raise HTTPException(507, str(exc)) from None
+        except (ValueError, KeyError, csv.Error, OSError) as exc:
+            raise HTTPException(422, str(exc)) from None
+
+    @app.post("/api/intake/source")
+    def intake_source(request: ApiSource, http_request: Request):
+        owner = intake_owner(http_request)
+        try:
+            host = datasets.validate_api_url(request.url, allowed_hosts=api_hosts.list())
+            from tools.adapters.base import SourceSpec
+            source_spec = SourceSpec(
+                request.url,
+                options={"mode": "array", **({"records_path": request.records_path} if request.records_path else {})},
+                source_kind="api", source_name=host,
+                allowed_hosts=tuple(api_hosts.list()),
+            )
+            return save_draft(source_spec, "api", host, request.schema_id, owner)
+        except TemporaryStorageFull as exc:
+            raise HTTPException(507, str(exc)) from None
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from None
+
+    @app.post("/api/gateway/intake")
+    async def gateway_intake(request: Request, kind: Literal["csv", "json", "xlsx", "pdf"], filename: str = "",
+                             owner: str = Depends(intake_owner),
+                             _upload_slot: None = Depends(intake_upload_slot)):
+        if request.headers.get("content-type") != "application/octet-stream":
+            raise HTTPException(415, "فایل را از بخش دریافت داده انتخاب کنید.")
+        safe_name = filename.replace("\\", "/").rsplit("/", 1)[-1][:200]
+        try:
+            with FinalizedUpload(kind) as upload:
+                total = 0
+                async for chunk in request.stream():
+                    for offset in range(0, len(chunk), 64 * 1024):
+                        block = chunk[offset:offset + 64 * 1024]
+                        total += len(block)
+                        try:
+                            data_gateway.enforce_byte_budget(total)
+                        except ValueError:
+                            raise HTTPException(413, "حداکثر اندازهٔ فایل ۵۰۰ مگابایت (۵۲۴٬۲۸۸٬۰۰۰ بایت) است.") from None
+                        upload.write(block)
+                if total == 0:
+                    raise HTTPException(422, "ورودی در محدودهٔ اندازه است اما رکورد قابل انتشار ندارد.")
+                source_spec = upload.finalize(source_name=safe_name)
+                actual = data_gateway.sniff_file_format(source_spec.uri)
+                if actual != kind:
+                    raise HTTPException(415, f"قالب انتخاب‌شده {kind} با محتوای فایل ({actual}) سازگار نیست.")
+                raw_rows = create_default_adapter_registry().iter_finalized_upload(kind, source_spec, upload)
+                extraction_errors = []
+                with closing(raw_rows):
+                    if kind == "pdf":
+                        from tools.persian_ui.pdf_templates import extract_pdf_templates
+                        rows, extraction_errors = extract_pdf_templates(
+                            raw_rows, source_name=safe_name, source_sha256=upload.fingerprint
+                        )
+                    else:
+                        rows = data_gateway.RecordSpool()
+                        try:
+                            for row in raw_rows:
+                                rows.append(dict(row))
+                        except BaseException:
+                            rows.close()
+                            raise
+                if not source_spec.receipt.complete:
+                    rows.close()
+                    raise ValueError("File acquisition did not complete with verified content.")
+                fingerprint = source_spec.receipt.sha256
+            if not len(rows) and kind != "pdf":
+                raise ValueError("Input is within the byte limit but contains no publishable records.")
+            columns = sorted(rows.columns)
+            source = {"kind": kind, "name": safe_name, "sha256": fingerprint}
+            schema_discovery = await run_in_threadpool(data_gateway.discover_intake_schema, rows)
+            inference = data_gateway.infer_dataset_type(columns, rows)
+            dataset_id = inference.get("dataset_type")
+            mapping = data_gateway.suggested_mapping(dataset_id, columns)
+            synthetic_stage = None
+            if dataset_id == "job_postings_synthetic_iran_ce":
+                synthetic_stage = await run_in_threadpool(posting_stage.PostingStage.from_records, rows, source)
+            draft = {"gateway": True, "rows": rows, "columns": columns, "source": source,
+                     "actual_format": kind, "inference": inference, "mapping": mapping,
+                     "schema_discovery": schema_discovery,
+                     "extraction_errors": extraction_errors, "posting_stage": synthetic_stage}
+            draft_id = gateway_drafts.put(draft, owner=owner)
+        except HTTPException:
+            raise
+        except (ValueError, KeyError, csv.Error, OSError) as exc:
+            raise HTTPException(422, str(exc)) from None
+        missing_fields = data_gateway.contract_missing_fields(dataset_id, mapping) if dataset_id else []
+        return {"draft_id": draft_id, "columns": columns, "row_count": len(rows),
+                "sample": rows.sample, "source": source, "actual_format": kind,
+                "schema_discovery": schema_discovery,
+                "inference_status": inference["status"], "dataset_type": dataset_id,
+                "classification": inference.get("classification"),
+                "destination_alias": data_gateway.SUPPORTED_DATASETS.get(dataset_id),
+                "semantic_mapping_available": inference["status"] == "detected" and dataset_id in data_gateway.SEMANTIC_MAPPING_DATASETS,
+                "mapping": mapping, "missing_fields": missing_fields,
+                "conflicting_fields": inference.get("conflicting_fields", []),
+                "diagnostics": inference.get("diagnostics", []),
+                "extraction_errors": extraction_errors}
+
+    @app.post("/api/gateway/source")
+    def gateway_source(request: GatewayApiSource, http_request: Request):
+        owner = intake_owner(http_request)
+        try:
+            host = datasets.validate_api_url(request.url, allowed_hosts=api_hosts.list())
+            from tools.adapters.base import SourceSpec
+            from tools.adapters.registry import create_default_adapter_registry
+            receipt = {}
+            options = {"mode": "array" if request.records_path else "auto",
+                       "source_receipt": receipt}
+            if request.records_path:
+                options["records_path"] = request.records_path
+            rows = data_gateway.RecordSpool()
+            for row in create_default_adapter_registry().iter_records(
+                "api", SourceSpec(request.url, options=options,
+                                  source_kind="api", source_name=host,
+                                  allowed_hosts=tuple(api_hosts.list()))
+            ):
+                rows.append(dict(row))
+            if not len(rows):
+                raise ValueError("API response contains no publishable records.")
+            source = {"kind": "api", "name": host,
+                      "url": SourceSpec(request.url, source_kind="api").receipt.source_location,
+                      **receipt}
+            columns = sorted(rows.columns)
+            schema_discovery = data_gateway.discover_intake_schema(rows)
+            inference = data_gateway.infer_dataset_type(columns, rows)
+            dataset_id = inference.get("dataset_type")
+            mapping = data_gateway.suggested_mapping(dataset_id, columns)
+            draft = {"gateway": True, "rows": rows, "columns": columns, "source": source,
+                     "actual_format": "json", "inference": inference, "mapping": mapping,
+                     "schema_discovery": schema_discovery,
+                     "extraction_errors": [], "posting_stage": None}
+            if dataset_id == "job_postings_synthetic_iran_ce":
+                draft["posting_stage"] = posting_stage.PostingStage.from_records(rows, source)
+            draft_id = gateway_drafts.put(draft, owner=owner)
+        except (ValueError, KeyError) as exc:
+            if "byte limit" in str(exc).casefold():
+                raise HTTPException(413, "پاسخ API از سقف مشترک ۵۰۰ مگابایت (۵۲۴٬۲۸۸٬۰۰۰ بایت) بیشتر است.") from None
+            raise HTTPException(422, str(exc)) from None
+        missing_fields = data_gateway.contract_missing_fields(dataset_id, mapping) if dataset_id else []
+        return {"draft_id": draft_id, "columns": columns, "row_count": len(rows),
+                "sample": rows.sample, "source": source, "actual_format": "json",
+                "schema_discovery": schema_discovery,
+                "inference_status": inference["status"], "dataset_type": dataset_id,
+                "classification": inference.get("classification"),
+                "destination_alias": data_gateway.SUPPORTED_DATASETS.get(dataset_id),
+                "semantic_mapping_available": inference["status"] == "detected" and dataset_id in data_gateway.SEMANTIC_MAPPING_DATASETS,
+                "mapping": mapping, "missing_fields": missing_fields,
+                "conflicting_fields": inference.get("conflicting_fields", []),
+                "diagnostics": inference.get("diagnostics", []), "extraction_errors": []}
+
+    @app.post("/api/gateway/semantic-mapping")
+    async def gateway_semantic_mapping(request: GatewaySemanticMappingRequest, http_request: Request):
+        owner = intake_owner(http_request)
+        draft = gateway_drafts.get(request.draft_id, owner=owner)
+        if not draft.get("gateway"):
+            raise HTTPException(422, "این ورودی از مسیر دریافت قراردادمحور نیامده است.")
+        inference = draft.get("inference", {})
+        dataset_id = inference.get("dataset_type")
+        if inference.get("status") != "detected" or dataset_id not in data_gateway.SEMANTIC_MAPPING_DATASETS:
+            raise HTTPException(409, "برای این ورودی قرارداد ثبت‌شدهٔ یکتا تشخیص داده نشده است.")
+        discovery = draft.get("schema_discovery")
+        physical_schema = discovery.get("physical_schema") if isinstance(discovery, dict) else None
+        if not isinstance(physical_schema, dict) or not physical_schema.get("complete"):
+            raise HTTPException(409, "کشف ساختار کامل نیست؛ پیشنهاد معنایی در دسترس نیست.")
+        try:
+            report = await run_in_threadpool(
+                data_gateway.analyze_intake_semantics,
+                discovery,
+                dataset_id,
+                source_name="user supplied source",
+            )
+        except (ValueError, KeyError) as exc:
+            raise HTTPException(422, str(exc)) from None
+        draft["semantic_mapping_report"] = report
+        return report
+
+    @app.post("/api/gateway/review")
+    def gateway_review(request: GatewayReviewRequest, http_request: Request):
+        owner = intake_owner(http_request)
+        draft = gateway_drafts.get(request.draft_id, owner=owner)
+        if not draft.get("gateway"):
+            raise HTTPException(422, "این ورودی از مسیر دریافت قراردادمحور نیامده است.")
+        inference = draft["inference"]
+        if inference.get("status") != "detected":
+            return {"status": inference.get("status"), "dataset_type": None,
+                    "destination_alias": None, "row_count": len(draft["rows"]),
+                    "mapping": draft.get("mapping", {}), "errors": [],
+                    "diagnostics": inference.get("diagnostics", []),
+                    "extraction_errors": draft.get("extraction_errors", []),
+                    "publication_blocked": "Dataset contract is not uniquely established from parsed content."}
+        if draft.get("extraction_errors"):
+            return {"status": "failed", "dataset_type": inference["dataset_type"],
+                    "destination_alias": data_gateway.SUPPORTED_DATASETS.get(inference["dataset_type"]),
+                    "row_count": len(draft["rows"]), "mapping": draft["mapping"],
+                    "error_count": len(draft["extraction_errors"]), "errors": [],
+                    "extraction_errors": draft["extraction_errors"],
+                    "publication_blocked": "PDF template extraction was incomplete."}
+        dataset_id = inference["dataset_type"]
+        classification = inference.get("classification") or "real"
+        mapping = draft["mapping"]
+        if request.field_mapping is not None:
+            try:
+                mapping = data_gateway.merge_semantic_mapping(
+                    mapping, request.field_mapping,
+                    draft.get("semantic_mapping_report"), dataset_id=dataset_id,
+                )
+            except ValueError as exc:
+                raise HTTPException(422, str(exc)) from None
+        if data_gateway.contract_missing_fields(dataset_id, mapping):
+            missing = data_gateway.contract_missing_fields(dataset_id, mapping)
+            return {"status": "failed", "dataset_type": dataset_id,
+                    "destination_alias": data_gateway.SUPPORTED_DATASETS[dataset_id],
+                    "row_count": len(draft["rows"]), "mapping": mapping,
+                    "missing_fields": missing,
+                    "errors": [{"code": "MISSING_CONTRACT_FIELDS", "fields": missing}],
+                    "publication_blocked": "Required registered fields are not present in the parsed source."}
+        try:
+            if draft.get("posting_stage") is not None:
+                document = draft["posting_stage"].review(
+                    dataset_id, "Persian UI intake", collection_batch=request.collection_batch,
+                )
+                result = {"status": "ready_for_review", "dataset_type": dataset_id,
+                          "classification": "synthetic", "destination_alias": dataset_id,
+                          "backing_index": None, "source": draft["source"],
+                          "mapping": mapping, "row_count": draft["posting_stage"].count,
+                          "collection_batch": request.collection_batch,
+                          "retrieved_at": datetime.now().astimezone().isoformat(),
+                          "sample": draft["posting_stage"].sample,
+                          "errors": [], "error_count": 0,
+                          "posting_document": document}
+            else:
+                result = data_gateway.review_records(
+                    draft["rows"], dataset_id=dataset_id,
+                    field_mapping=mapping, source=draft["source"],
+                    collection_batch=request.collection_batch, classification=classification,
+                    columns=draft["columns"],
+                )
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from None
+        result["actual_format"] = draft["actual_format"]
+        result["extraction_errors"] = draft.get("extraction_errors", [])
+        result["retrieved_at"] = datetime.now().astimezone().isoformat()
+        if result["status"] == "contract_validated_blocked":
+            try:
+                with client_factory() as client:
+                    result["backing_index"] = data_gateway.resolve_backing_index(client, result["destination_alias"])
+            except Exception:
+                result["backing_index"] = None
+            return {key: value for key, value in result.items() if key != "records"}
+        if result["status"] != "ready_for_review":
+            return {key: value for key, value in result.items() if key not in {"records", "posting_document"}}
+        if result["status"] == "ready_for_review" and dataset_id == "course_skill_evidence":
+            try:
+                with client_factory() as client:
+                    reference_report = data_gateway.reference_report(client, result)
+            except (ApiError, TransportError, OSError, ValueError):
+                raise HTTPException(502, "بررسی کلیدهای مرجع از کاتالوگ ملی انجام نشد؛ انتشار متوقف شد.") from None
+            if reference_report["error_count"]:
+                result["status"] = "failed"
+                result["errors"] = reference_report["errors"]
+                result["error_count"] = reference_report["error_count"]
+                result["errors_truncated"] = reference_report["errors_truncated"]
+                close = getattr(result["records"], "close", None)
+                if callable(close):
+                    close()
+                result["records"] = []
+                return {key: value for key, value in result.items() if key != "records"}
+        if result.get("error_count"):
+            return {key: value for key, value in result.items() if key not in {"records", "posting_document"}}
+        try:
+            with client_factory() as client:
+                result["backing_index"] = data_gateway.resolve_backing_index(client, result["destination_alias"])
+        except Exception:
+            result["backing_index"] = None
+        result["artifact_digest"] = data_gateway.review_artifact_digest(result)
+        review_id = gateway_reviews.put((dataset_id, result), owner=owner)
+        return {"review_id": review_id, **{key: value for key, value in result.items() if key not in {"records", "posting_document"}}}
+
+    @app.post("/api/gateway/publish")
+    def gateway_publish(request: GatewayApproval, http_request: Request):
+        owner = intake_owner(http_request)
+        dataset_id, review = gateway_reviews.get(request.review_id, owner=owner)
+        try:
+            current_digest = data_gateway.review_artifact_digest(review)
+        except (ValueError, RuntimeError, OSError, TypeError) as exc:
+            raise HTTPException(409, "Reviewed artifact is no longer valid; review again.") from exc
+        if not (hmac.compare_digest(request.artifact_digest, review["artifact_digest"])
+                and hmac.compare_digest(current_digest, review["artifact_digest"])):
+            raise HTTPException(409, "Approval artifact does not match the reviewed content.")
+        from tools.persian_ui.publication_ledger import PublicationInProgress
+        try:
+            prior_receipt = publication_ledger.claim(owner, current_digest)
+        except PublicationInProgress:
+            raise HTTPException(409, "این انتشار در حال انجام یا نیازمند بازیابی است.") from None
+        if prior_receipt is not None:
+            return prior_receipt
+        try:
+            with client_factory() as client:
+                if review.get("posting_document"):
+                    document = review["posting_document"]
+                    synthetic_postings.publish_postings(client, dataset_id, document)
+                    alias = dataset_id
+                    targets = client.indices.get_alias(name=alias)
+                    targets = getattr(targets, "body", targets)
+                    if len(targets) != 1:
+                        raise RuntimeError("Synthetic market alias must resolve to one backing index.")
+                    backing = next(iter(targets))
+                    count_result = client.count(index=alias)
+                    count_result = getattr(count_result, "body", count_result)
+                    if int(count_result.get("count", -1)) != review["row_count"]:
+                        raise RuntimeError("Synthetic market alias readback count failed.")
+                    from itertools import islice
+                    iterator = iter(document["data"]["stage"].records())
+                    while batch := list(islice(iterator, 200)):
+                        expected = {synthetic_postings._document_id(row): row for row in batch}
+                        response = client.mget(index=alias, ids=list(expected))
+                        response = getattr(response, "body", response)
+                        docs = response.get("docs", [])
+                        if (len(docs) != len(expected) or any(
+                            not doc.get("found") or doc.get("_index") != backing
+                            or doc.get("_source") != expected.get(doc.get("_id"))
+                            for doc in docs
+                        )):
+                            raise RuntimeError("Synthetic market alias record readback failed.")
+                    receipt = {"status": "published", "source_file": review["source"].get("name"),
+                               "source_sha256": review["source"].get("sha256"),
+                               "dataset_type": dataset_id, "classification": "synthetic",
+                               "alias": alias, "backing_index": backing,
+                               "verified_record_count": review["row_count"]}
+                else:
+                    if dataset_id == "course_skill_evidence":
+                        reference_report = data_gateway.reference_report(client, review)
+                        if reference_report["error_count"]:
+                            raise HTTPException(409, "کلیدهای مرجع تغییر کرده‌اند؛ بازبینی دوباره لازم است.")
+                    receipt = data_gateway.publish_review(client, review)
+            receipt["artifact_digest"] = current_digest
+            publication_ledger.complete(owner, current_digest, receipt)
+            return receipt
+        except (ApiError, TransportError, RuntimeError, OSError, ValueError) as exc:
+            raise HTTPException(502, f"انتشار تأیید نشد: {str(exc)[:240]}") from None
+
+    @app.post("/api/review")
+    def review_mapping(request: MappingReview, http_request: Request):
+        owner = intake_owner(http_request)
+        try:
+            draft = posting_drafts.get(request.draft_id, owner=owner)
+        except HTTPException:
+            draft = get_temporary_item(drafts, request.draft_id, owner=owner)
+        try:
+            if "stage" in draft:
+                document = draft["stage"].review(request.dataset_id, request.title)
+            elif draft["schema_id"] == synthetic_postings.SCHEMA:
+                document = synthetic_postings.review_postings(draft, request.dataset_id, request.title)
+            else:
+                document = datasets.review(draft, request.dataset_id, request.title,
+                                           request.skill_field, request.course_field)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from None
+        stage = draft.get("stage")
+        if document["schema"] == synthetic_postings.SCHEMA:
+            with PUBLICATION_LOCK:
+                document["approval_generation"] = posting_generation
+                review_id = posting_reviews.put((request.dataset_id, document), owner=owner)
+        else:
+            review_id = reviews.put((request.dataset_id, document), owner=owner)
+        return {"review_id": review_id, "row_count": document["row_count"],
+                "mapping": document["data"]["mapping"],
+                "sample": stage.sample if stage else document["data"]["records"][:5],
+                **(stage.totals() if stage else {})}
+
+    @app.post("/api/publish")
+    def publish_dataset(request: Approval, http_request: Request):
+        nonlocal posting_generation
+        owner = intake_owner(http_request)
+        try:
+            dataset_id, document = posting_reviews.get(request.review_id, owner=owner)
+        except HTTPException:
+            dataset_id, document = get_temporary_item(reviews, request.review_id, owner=owner)
+        try:
+            with client_factory() as client, PUBLICATION_LOCK:
+                if document["schema"] == synthetic_postings.SCHEMA:
+                    if document["approval_generation"] != posting_generation:
+                        raise HTTPException(409, "A newer publication attempt superseded this review.")
+                    posting_reviews.get(request.review_id, owner=owner, consume=True)
+                    posting_generation += 1
+                    synthetic_postings.publish_postings(client, dataset_id, document)
+                    return {"dataset_id": dataset_id, "row_count": document["row_count"]}
+                datasets.publish(client, dataset_id, document)
+        except ConflictError:
+            raise HTTPException(409, "این شناسه قبلاً منتشر شده است. برای نسخهٔ تازه شناسهٔ دیگری انتخاب کنید.") from None
+        except (ApiError, TransportError, RuntimeError, OSError, ValueError):
+            raise HTTPException(502, "انتشار در Elasticsearch تأیید نشد. وضعیت اتصال و دسترسی را بررسی کنید.") from None
+        return {"dataset_id": dataset_id, "row_count": document["row_count"]}
+
+    if v1_conversation_service is not None:
+        def history_owner(http_request: Request):
+            scheme, _, credential = http_request.headers.get("Authorization", "").partition(" ")
+            if scheme.casefold() != "bearer" or not credential:
+                raise HTTPException(401, "Authentication required.")
+            try:
+                return credential, v1_conversation_service.owners.authenticate(credential)
+            except PermissionError:
+                raise HTTPException(401, "Authentication required.") from None
+
+        @app.get("/api/v1/chat/history")
+        def list_v1_history(http_request: Request, response: Response):
+            response.headers["Cache-Control"] = "no-store"
+            _, memory = history_owner(http_request)
+            return {"conversations": memory.list_transcripts()}
+
+        @app.post("/api/v1/chat/history/{session_id}")
+        def archive_v1_history(session_id: str, http_request: Request, response: Response):
+            response.headers["Cache-Control"] = "no-store"
+            credential, _ = history_owner(http_request)
+            try:
+                return v1_conversation_service.archive_transcript(credential, session_id)
+            except PermissionError:
+                raise HTTPException(403, "Persistent memory is disabled or unavailable.") from None
+            except LookupError:
+                raise HTTPException(404, "Conversation unavailable.") from None
+            except BlockingIOError:
+                raise HTTPException(409, "Conversation is busy.") from None
+            except ValueError:
+                raise HTTPException(422, "No eligible transcript or transcript too large.") from None
+
+        @app.get("/api/v1/chat/history/{session_id}")
+        def read_v1_history(session_id: str, http_request: Request, response: Response):
+            response.headers["Cache-Control"] = "no-store"
+            _, memory = history_owner(http_request)
+            result = memory.read_transcript(session_id)
+            if result is None:
+                raise HTTPException(404, "Conversation unavailable.")
+            return result
+
+        @app.delete("/api/v1/chat/history/{session_id}")
+        def delete_v1_history(session_id: str, http_request: Request, response: Response):
+            response.headers["Cache-Control"] = "no-store"
+            _, memory = history_owner(http_request)
+            if not memory.forget_transcript(session_id):
+                raise HTTPException(404, "Conversation unavailable.")
+            return {"deleted": True}
+
+        @app.get("/api/v1/chat/capabilities")
+        def chat_v1_capabilities(response: Response):
+            response.headers["Cache-Control"] = "no-store"
+            return {"available": True, "authentication": "bearer"}
+
+        if v1_n8n_relay is not None:
+            @app.post("/api/v1/chat/relay", status_code=204)
+            def redeem_v1_relay(body: V1RelayGrant):
+                try:
+                    v1_n8n_relay.redeem(body.grant)
+                except LookupError:
+                    raise HTTPException(404, "Staging grant unavailable.") from None
+                return Response(status_code=204, headers={"Cache-Control": "no-store"})
+
+        @app.post("/api/v1/chat")
+        def chat_v1(request: ChatQuestion, http_request: Request, response: Response):
+            response.headers["Cache-Control"] = "no-store"
+            authorization = http_request.headers.get("Authorization", "")
+            scheme, _, credential = authorization.partition(" ")
+            if scheme.casefold() != "bearer" or not credential:
+                raise HTTPException(401, "Authentication required.")
+            if request.dataset_id:
+                raise HTTPException(422, "Select the dataset in the question.")
+            from tools.persian_ui.v1_n8n_relay import RelayUnavailable
+            service = v1_n8n_relay or v1_conversation_service
+            try:
+                reply = service.respond(credential, request.question, request.session_id)
+            except PermissionError:
+                raise HTTPException(401, "Authentication required.") from None
+            except RelayUnavailable:
+                raise HTTPException(502, "The V1 staging workflow is unavailable.") from None
+            except LookupError:
+                raise HTTPException(404, "Conversation unavailable.") from None
+            except BlockingIOError:
+                raise HTTPException(409, "Conversation is busy.") from None
+            except OverflowError:
+                raise HTTPException(503, "Conversation capacity reached.") from None
+            except ValueError:
+                raise HTTPException(422, "Invalid conversation request.") from None
+            turn = reply.turn
+            if turn.rate_limited:
+                from math import ceil
+                response.status_code = 429
+                if turn.retry_after_seconds is not None:
+                    response.headers["Retry-After"] = str(ceil(turn.retry_after_seconds))
+            evidence = [dict(dataset=step.read.dataset, scope=step.read.scope,
+                             classification=step.read.classification, trace_id=step.read.trace_id,
+                             count_unit=step.read.count_unit, status=step.read.status,
+                             complete=step.read.complete, source=step.read.source, limitations=step.read.limitations, data=step.read.data if step.read.status == "success" else {})
+                        for step in reply.execution.steps] if reply.execution else []
+            if turn.evidence:
+                result = turn.evidence
+                evidence.append(dict(dataset=result.dataset, scope=result.scope, classification=result.classification,
+                                     trace_id=result.trace_id, count_unit=result.count_unit, status=result.status,
+                                     complete=result.complete, source=result.source, limitations=result.limitations, data=result.data if result.status == "success" else {}))
+            retrieval_context = None
+            if reply.retrieval_context is not None and reply.retrieval_context.data_json:
+                import json
+                retrieval_context = json.loads(reply.retrieval_context.data_json)
+            return {"session_id":turn.conversation_id, "request_id":turn.request_id, "status":turn.status,
+                    "answer":turn.response, "source_request_id":reply.source_request_id, "evidence":evidence,
+                    "retrieval_context":retrieval_context,
+                    "generation_models":list(reply.generation),
+                    "model": ({"provider": turn.model_call.provider, "model": turn.model_call.model,
+                               "routing_reason": turn.model_call.routing_reason}
+                              if turn.model_call and reply.source_request_id is None else None)}
+
+    @app.post("/api/chat")
+    def chat(request: ChatQuestion, http_request: Request):
+        question = request.question.strip()
+        if not question:
+            raise HTTPException(422, "متن سؤال را وارد کنید.")
+        if not n8n_url:
+            raise HTTPException(503, "مسیر گفت‌وگوی n8n تنظیم نشده است.")
+        return ask_n8n(n8n_url, question, request.dataset_id.strip(), request.session_id.strip())
+
+    return app
 
 
-def test_di5_gateway_rechecks_references_before_publication(monkeypatch):
-    from tools.persian_ui import app as ui
+def create_v1_app():
+    """Compose the authenticated V1 route using existing application state."""
+    from tools.agent.conversation_service import ConversationService
+    from tools.agent.llm_settings import load_v1_settings, load_v1_fallback_settings
+    from tools.agent.model_quota import QuotaSchedule
+    from tools.analytical_access import AnalyticalAccess
+    from tools.conversation_memory import ConversationOwners
 
-    lookups = []
-    published = []
+    state_setting = os.getenv("NEXUSOPS_UI_STATE_FILE")
+    quota_setting = os.getenv("NEXUSOPS_V1_QUOTA_CHECKPOINT")
+    if not state_setting or not Path(state_setting).is_file() or not quota_setting:
+        raise ValueError("Configure existing UI state and the scoped V1 quota checkpoint before enabling V1.")
+    settings = load_v1_settings()
+    reasoning_settings = load_v1_settings("reasoning")
+    quota = QuotaSchedule(Path(quota_setting))
+    owners = ConversationOwners(Path(state_setting))
+    mcp_endpoint = os.getenv("NEXUSOPS_V1_MCP_URL")
+    if mcp_endpoint:
+        from tools.agent.v1_mcp_access import MCPAnalyticalAccess
+        access = MCPAnalyticalAccess(mcp_endpoint, os.getenv("NEXUSOPS_V1_MCP_SERVICE_TOKEN", ""))
+    else:
+        access = AnalyticalAccess()
+    try:
+        gateway = build_v1_model_gateway(settings, quota=quota,
+                                         fallback_settings=load_v1_fallback_settings())
+        analysis_gateway = build_v1_model_gateway(
+            reasoning_settings, quota=quota,
+            fallback_settings=load_v1_fallback_settings("reasoning"))
+        service = ConversationService(owners, access=access, gateway=gateway,
+                                      analysis_gateway=analysis_gateway)
+        relay = None
+        if relay_url := os.getenv("NEXUSOPS_V1_N8N_RENDEZVOUS_URL"):
+            from tools.persian_ui.v1_n8n_relay import V1N8NRelay
+            if not mcp_endpoint:
+                raise ValueError("Configure V1 MCP before enabling the n8n rendezvous.")
+            relay = V1N8NRelay(service, relay_url)
+        app = create_app(v1_conversation_service=service, v1_n8n_relay=relay)
+    except Exception:
+        access.close()
+        raise
+    app.add_event_handler("shutdown", access.close)
+    return app
 
-    class ClientContext:
-        class Fake:
-            def search(self, **kwargs):
-                lookups.append(kwargs)
-                return {"aggregations": {"course_refs": {"buckets": {
-                    key: {"doc_count": 1 if len(lookups) == 1 else 0}
-                    for key in kwargs["aggregations"]["course_refs"]["filters"]["filters"]
-                }}}}
-        def __enter__(self): return self.Fake()
-        def __exit__(self, *_): return False
 
-    monkeypatch.setattr(gateway, "publish_review", lambda *args: published.append(args))
-    client = authenticated_client(ui.create_app(client_factory=ClientContext))
-    payload = b"program_id,course_id,term_status,skill_id,source_phrase\np1,c1,not_stated,python,Python\n"
-    intake = client.post("/api/gateway/intake?kind=csv&filename=fixture.csv", content=payload,
-                         headers={"content-type": "application/octet-stream"})
-    assert intake.status_code == 200
-    review = client.post("/api/gateway/review", json={
-        "draft_id": intake.json()["draft_id"], "collection_batch": "batch",
-    })
-    assert review.status_code == 200 and review.json()["review_id"]
-    result = client.post("/api/gateway/publish", json={"review_id": review.json()["review_id"], "approved": True})
-    assert result.status_code == 409
-    assert len(lookups) == 2 and not published
+def build_v1_model_gateway(settings=None, *, task="understanding", quota=None, fallback_settings=None):
+    """Build one task's existing quota-governed primary/fallback gateway."""
+    from tools.agent.llm_settings import load_v1_settings, load_v1_fallback_settings
+    from tools.conversation_gateway import ModelGateway
+
+    settings = settings or load_v1_settings(task)
+    primary = ModelGateway(settings, quota=quota)
+    if settings.provider != "groq":
+        return primary
+    from tools.agent.model_failover import HybridModelGateway
+    fallback = ModelGateway(fallback_settings or load_v1_fallback_settings(task))
+    return HybridModelGateway(primary, fallback)
