@@ -6,6 +6,7 @@ import pytest
 
 from tools.adapters.elasticsearch_adapter import ElasticsearchAdapter, ElasticsearchAdapterError
 from tools.analytical_access import ReadBudget
+from tools.analytical_access import AnalyticalAccess
 from tools.analytics_engine.models import FilterCondition, FilterOperator
 from tools.retrieval_context import prepare_retrieval_context, validate_retrieval_candidate
 from tools.retrieval_contract import RetrievalRequest, RetrievalRequestError
@@ -134,3 +135,20 @@ def test_batch_validation_rejects_external_prepared_requests():
     prepared = prepare_retrieval_batch((RetrievalRequest(CATALOG, "FPGA"),), limit=3)
     with pytest.raises(RetrievalRequestError, match="typed retrieval request"):
         prepare_retrieval_batch(prepared, limit=3)
+
+
+def test_analytical_access_revalidates_typed_input_before_shared_transport():
+    class NoSearchTransport:
+        client = object()
+
+        def _v1_request(self, *_):
+            pytest.fail("A forged or unsupported request reached transport.")
+
+        def _build_query(self, *_):
+            pytest.fail("A forged or unsupported request reached query compilation.")
+
+    access = AnalyticalAccess(adapter=NoSearchTransport())
+    forged = access.retrieve(object())
+    unsupported = access.retrieve(RetrievalRequest("*", "FPGA"))
+    assert forged.status == "invalid_request"
+    assert unsupported.status == "invalid_request"

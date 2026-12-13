@@ -338,6 +338,65 @@ class AnalyticalAccess:
         """Execute with a fresh budget, or share an existing request-scoped budget."""
         return self._execute(request, budget if budget is not None else ReadBudget(), uuid4().hex)
 
+    def retrieve(self, request, *, budget: ReadBudget | None = None, trace_id: str | None = None):
+        """Run one validated ranked retrieval through this access object's shared client."""
+        from time import monotonic
+
+        from tools.retrieval_contract import RetrievalRequest, prepare_retrieval
+        from tools.retrieval_search import normalize_retrieval_result, retrieval_search_args
+
+        trace = trace_id or uuid4().hex
+        shared_budget = budget if budget is not None else ReadBudget()
+        started = monotonic()
+        try:
+            if not isinstance(request, RetrievalRequest):
+                raise ValueError("Provide a typed retrieval request.")
+            prepared = prepare_retrieval(request)
+            adapter = self.adapter
+            client = getattr(adapter, "client", None)
+            transport = getattr(adapter, "_v1_request", None)
+            compiler = getattr(adapter, "_build_query", None)
+            if client is None or not callable(transport) or not callable(compiler):
+                raise ElasticsearchAdapterError("Shared adapter lacks ranked retrieval transport.",
+                                                details={"code": "unsupported"})
+            args = retrieval_search_args(prepared, compiler, 8.0)
+            before = transport(shared_budget, lambda current, _: current.indices.get_alias(index=args["index"]))
+            body = transport(shared_budget, lambda current, timeout: current.search(
+                **retrieval_search_args(prepared, compiler, timeout), _nexusops_scoring=True,
+            ))
+            after = transport(shared_budget, lambda current, _: current.indices.get_alias(index=args["index"]))
+            from tools.retrieval_search import verify_retrieval_backings
+            backings = verify_retrieval_backings(prepared, before, after)
+            result = normalize_retrieval_result(
+                prepared, body, trace_id=trace, duration_ms=(monotonic() - started) * 1000,
+                requests=shared_budget.requests, verified_backings=backings,
+            )
+        except ValueError as exc:
+            return self._retrieval_failure("invalid_request", request, trace, shared_budget, exc, started)
+        except ElasticsearchAdapterError as exc:
+            code = exc.details.get("code", "backend")
+            status = "unauthorized_scope" if code in {"authorization", "alias_binding"} else (
+                "partial_retrieval" if code in {"partial", "timeout", "budget", "ranking_unavailable"}
+                else "backend_unavailable"
+            )
+            result = self._retrieval_failure(status, request, trace, shared_budget, exc, started, code=code)
+        return result
+
+    @staticmethod
+    def _retrieval_failure(status, request, trace, budget, error, started, *, code=None):
+        from time import monotonic
+
+        from tools.analytical_access import ReadResult
+
+        dataset = getattr(request, "dataset", None)
+        return ReadResult(
+            status=status, operation="retrieve", dataset=dataset, source=None, scope="operational",
+            classification=None, grain={}, count_unit="documents", data={"records": []}, filters=(),
+            complete=False, provenance={}, duration_ms=(monotonic() - started) * 1000,
+            trace_id=trace, requests=budget.requests, error={"code": code or "invalid_request",
+            "message": str(error)},
+        )
+
     def _execute(self, request, budget, trace):
         started = monotonic()
         contract = {}
