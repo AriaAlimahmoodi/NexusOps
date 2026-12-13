@@ -257,3 +257,63 @@ the typed reader's 29,500 month/posting-ID page budget. Missing publication
 dates are reported unavailable instead of extrapolated or silently reduced.
 The skill ranking remains bounded to 500 skill buckets and is unavailable
 when more buckets exist.
+
+## Final acceptance review (partial)
+
+The registry contains 21 versioned contracts: 19 indicators, one component
+and one supporting output. `posting_frequency` is an alias of `demand_count`.
+The table distinguishes computational evidence from controller availability.
+Phase 2 contract assertions and the tests and verifiers cited above remain
+part of the cumulative acceptance record.
+
+| Contract (version) | Scope and inputs | Existing test and independent evidence | SemanticExecution and remaining limits |
+|---|---|---|---|
+| demand_count (1.0.0) | Synthetic operational, grounded skill and population filters | Typed skill metric tests and 22,029 matches across 100,000 postings | Connected. Multi-goal integration checks filtered counts. |
+| demand_share (1.0.0) | Synthetic operational, share of all scoped postings | Typed denominator and empty tests, independent Phase 5 count verifier | Connected. Filtered share verified by controller test. |
+| recorded_share (1.0.0) | Synthetic operational, share of postings with indexed skills | Typed denominator and empty tests, independent Phase 5 count verifier | Connected. Filtered share verified by controller test. |
+| total_frequency (1.0.0) | Explicit pooled reference scope, weighted occurrences | Phase 2 fixture 103, mapping checks only for live pooled sources | Deferred at controller. Mixed source grains and weights. |
+| record_count (1.0.0) | Explicit pooled reference scope, contributing records | Phase 2 fixture 4, mapping checks only for live pooled sources | Deferred at controller. Distinct from operational posting count. |
+| row_count (1.0.0) | Supporting synthetic posting document count | Phase 2 semantics and exact Phase 3 count of 100,000 | Normal count operation supports this output. |
+| publication_years (1.0.0) | Synthetic operational, explicit inclusive start and exclusive end | Unit tests for invalid windows, missing dates and reconciliation, six-year live histogram | Connected for bounded date periods. |
+| peak_year (1.0.0) | Same evidence and window as publication_years | Six focused tests including ties, live 2023 peak at 20,000 | Connected. Live histogram had no tie. |
+| demand_growth (1.0.0) | Synthetic operational, two complete publication months | Typed empty and zero tests. Jan–Feb 2023 yielded +0.8356545961%, Jan–Feb 2025 yielded 0% | Structured two-period handoff connected. Current language resolver emits at most one period. |
+| demand_score (2.0.0) | Synthetic operational, grounded skill and whole months | Monthly typed tests for deduplication, boundaries, incomplete evidence and zero denominators. Live Jan–Feb 2025 parity | Connected within existing 29,500 posting-month bucket cap. |
+| average_demand_score (2.0.0) | Same window, equal weight for computable months | Same typed suite and live unrounded mean parity | Connected. Undefined without computable months. |
+| skill_frequency_ranking (1.0.0) | Synthetic operational snapshot, top 1–50 | Ranking tests include tie order and approximation rejection. Live exact 80 buckets | Structured metric connected within 500-bucket limit. |
+| top_pair (1.0.0) | Synthetic operational snapshot, unique unordered pairs | Phase 2 deduplication test and independent live nested aggregation, 8,187 | Existing full scan. Controller deferred pending bounded evidence contract. |
+| market_frequency_share (1.0.0) | Synthetic operational snapshot, selected skill divided by all occurrences | Exact bucket tests and live Python 22,029/317,330 | Connected within 500-bucket limit. |
+| documented_course_coverage (1.0.0) | Real curriculum and approved witnesses keyed by program and course | Unit cases for duplicate keys and mixed scope, live Python 13/336 | Structured grounded witness-skill goal anchored on catalog. |
+| documented_market_curriculum_gap (1.0.0) | Real coverage and synthetic occurrence share | Independent component parity, Python +3.072937 points | Connected for grounded market skill on the operational snapshot. |
+| documented_content_alignment (1.0.0) | Real course membership and documented skills against a synthetic batch | Existing course-alignment tests. Independent live CSE-101 0/4 | Controller deferred. Partial and complete live examples and title supplementation still need evidence. |
+| distinct_people (1.0.0) | Synthetic latest status as of date, grouped by degree and status | Independent live latest-record reconstruction returned 11,144 and 13,222 at the 2022 and 2024 year ends | Controller deferred. Requires bounded exact latest-per-person reducer. |
+| mean_satisfaction_1_to_5 (1.0.0) | Synthetic latest feedback per person for a verified national course | Independent live course lookup and respondent calculation. CSE-112 3.4281 over 6,069, CSE-101 undefined over zero | Controller deferred. Current relationship window cannot exhaust CSE-112 and the legacy path has a special-case program selection. |
+| employment (1.0.0) | Synthetic graduation cohort with 6- and 12-month follow-up | Independent live cohort reconciliation for 2024 and 2025. All observed, missing, no-job and pending groups matched | Controller deferred. Requires bounded cohort identity reconciliation. |
+| employment_rate_pct_among_observed (1.0.0) | Synthetic cohort and horizon, observed follow-ups denominator | Independent 2024 rates 43.94% and 74.44%. 2025 rates 44.30% and undefined at 12 months | Controller deferred with its employment evidence dependency. |
+
+Focused metric and SemanticExecution selection passed 109, with zero failures
+or skips. The Phase 2–5 regression selection passed 417, with zero failures
+or skips. The market/curriculum verifier passed 12 checks including five
+baseline checks. The outcomes verifier passed eight comparisons over two
+live runs. Five contracts gained fresh scenario coverage in this review:
+demand growth and the four student outcomes. Both student scenarios use the
+same real catalog program for satisfaction, so cross-program satisfaction
+remains unverified. The market/curriculum run confirmed all five accepted
+alias targets, mapping hashes and counts before and after the checks.
+
+The controller consumes only validated handoffs, preflights all goals before
+reading, and shares one read budget. Its metric result includes the registered
+formula and version, evidence, trace and scope limitations. The student verifier
+uses identifiers only in local memory and reports aggregate counts.
+
+Closure remains open. Complete bounded outcome and remaining legacy metric
+handoffs, verify temporal and relationship metrics through the controller,
+and expand live numerical evidence for negative growth, low and absent skills,
+multiple curriculum programs, and partial and complete alignment. Reference
+pool numerical live acceptance also remains open. No V1 metric is removed.
+If exhaustive typed co-occurrence or pooled reference verification exceeds the
+approved bounds, those extensions are V1.1 candidates subject to owner approval.
+
+To repeat the outcome checks:
+
+    python -m scripts.verify_nexusops_v1_phase5_outcomes --docker-reader nexusops-local-mcp-1
+    python -m scripts.verify_nexusops_v1_phase5_outcomes --docker-reader nexusops-local-mcp-1 --as-of 2022-12-31 --course CSE-101 --cohort 2025

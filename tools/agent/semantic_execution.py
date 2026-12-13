@@ -6,6 +6,7 @@ model calls, or fallback to the legacy free-text query planner.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from time import monotonic
 from uuid import uuid4
 
 from tools.analytical_access import AnalyticalAccess, ReadBudget, ReadRequest, ReadResult, validate_read_request
@@ -14,12 +15,14 @@ from tools.analytics_engine.models import FilterCondition, FilterGroup, FilterOp
 from tools.dataset_registry import get_operational_contract, resolve_scope
 from tools.relationship_access import RelationshipAccess, RelationshipRequest
 from tools.semantic_relationships import get_relationship
+from tools.agent.phase5_metrics import MetricStep, compile_metric, execute_metric
+from tools.metric_registry import get_metric
 
 
 @dataclass(frozen=True)
 class PlanStep:
     goal_position: int
-    request: ReadRequest | RelationshipRequest
+    request: ReadRequest | RelationshipRequest | MetricStep
     output_format: str | None = None
 
 
@@ -128,11 +131,18 @@ _PUBLIC_RELATIONSHIP_COMPILERS = {
 }
 
 
-def _validate_goal(goal: ValidatedGoal) -> ReadRequest | RelationshipRequest:
+def _validate_goal(goal: ValidatedGoal) -> ReadRequest | RelationshipRequest | MetricStep:
     if isinstance(goal, ValidatedGoal) and goal.status == "deferred":
-        if goal.operation != "relationship" or goal.relationship not in _PUBLIC_RELATIONSHIP_COMPILERS:
+        if goal.operation != "metric" and (
+            goal.operation != "relationship" or goal.relationship not in _PUBLIC_RELATIONSHIP_COMPILERS
+        ):
             raise DeferredCapability()
     request = _validate_anchor(goal)
+    if goal.status == "deferred" and goal.operation == "metric":
+        metric = compile_metric(goal, request)
+        if metric is None:
+            raise DeferredCapability()
+        return metric
     if goal.status == "deferred":
         if (goal.operation != "relationship" or goal.metrics or goal.ranking
                 or goal.scope != "operational" or request.operation not in {"count", "select"}
@@ -206,6 +216,27 @@ class SemanticExecution:
             # Each child retains its own trace; the parent trace ties them to one turn.
             if isinstance(step.request, RelationshipRequest):
                 result = self.relationships.execute(step.request, budget=budget)
+            elif isinstance(step.request, MetricStep):
+                request = step.request
+                contract = get_metric(*request.key)
+                started = monotonic()
+                try:
+                    data = execute_metric(request, self.access, self.relationships, budget)
+                except (ValueError, OverflowError):
+                    data = {"status": "invalid", "result": None, "reason": "invalid_metric_parameters"}
+                data = {"computation_id": request.key[0], "metric_version": request.key[1],
+                        "formula": contract.definition.formula, "unit": contract.definition.unit,
+                        "scope_limitation": contract.limitation, **data}
+                status = data["status"]
+                complete = status in {"computed", "not_computable"}
+                source = contract.source_aliases[0]
+                result = ReadResult(
+                    "success" if complete else status, "metric", request.dataset, source,
+                    contract.scope, get_operational_contract(request.dataset)["classification"],
+                    {}, contract.definition.unit, data, (), complete,
+                    {"aliases": contract.source_aliases}, (monotonic() - started) * 1000,
+                    uuid4().hex, budget.requests, limitations=(contract.limitation,),
+                )
             else:
                 result = self.access.execute(step.request, budget=budget)
             outcomes.append(StepOutcome(step.goal_position, result, step.output_format))

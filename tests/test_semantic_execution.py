@@ -282,3 +282,33 @@ def test_join_live_verifier_uses_independent_expected_evidence(relationship_clie
     assert report["status"] == "passed"
     assert report["backend_requests"] == 6
     assert report["cases"][1]["expected"] == {"documented_courses": 1, "matching_postings": 1}
+
+@pytest.mark.parametrize(("name", "expected"), [("demand_count", 1), ("demand_share", 50),
+                                                ("recorded_share", 50)])
+def test_metric_dispatch_preserves_filtered_population(name, expected):
+    from tools.conversation_semantics import GroundedEntity
+    from tools.metric_registry import get_metric
+    client = Client({MARKET: [
+        {"data_classification": "synthetic", "skills": skills, "job_field": field}
+        for skills, field in [(["python"], "a"), (["sql"], "a"), (["python"], "b")]
+    ], CATALOG: [catalog("P", "C")]})
+    key = (name, "1.0.0")
+    metric = ValidatedGoal(
+        "analysis", "metric", MARKET, "synthetic",
+        read=ReadRequest(MARKET, "count", filters=(term("skills", "python"), term("job_field", "a")), limit=25),
+        entities=(GroundedEntity("Python", "python", MARKET, "skills", "grounding"),),
+        metrics=(key,), status="deferred", metric_inputs=get_metric(*key).required_fields,
+    )
+    result = SemanticExecution(read(client)).execute(semantic(goal(CATALOG, "real"), metric, status="deferred"))
+    assert result.complete and result.requests == 2
+    measured = result.steps[1].read
+    assert measured.data["result"] == expected
+    assert measured.data["metric_version"] == "1.0.0"
+    assert measured.classification == "synthetic"
+    assert measured.data["evidence"].trace_id
+    conflicting = replace(metric, read=replace(metric.read, filters=(
+        *metric.read.filters, term("skills", "sql"),
+    )))
+    client.calls.clear()
+    result = SemanticExecution(read(client)).execute(semantic(goal(CATALOG, "real"), conflicting, status="deferred"))
+    assert result.status == "deferred" and not client.calls
