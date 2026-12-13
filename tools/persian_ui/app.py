@@ -21,7 +21,7 @@ from uuid import uuid4
 import httpx
 from elasticsearch import ApiError, ConflictError, NotFoundError
 from elastic_transport import TransportError
-from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -33,7 +33,7 @@ from tools.computational_engine.skill_ids import canonical
 from tools.dataset_registry import get_dataset_index
 from tools.computational_engine.service import answer, uses_local_evidence
 from tools.persian_ui import datasets, education_chat, market_chat, posting_stage, student_outcomes_chat, synthetic_postings
-from tools.persian_ui.temporary_items import TemporaryItems
+from tools.persian_ui.temporary_items import TemporaryItems, TemporaryStorageFull
 from tools.persian_ui.api_hosts import ApiHostRegistry, normalize_host
 from tools.runtime.runtime_logging import configure_component_logging, resolve_request_id
 from tools.persian_ui import data_gateway
@@ -42,6 +42,7 @@ STATIC = Path(__file__).with_name("static")
 ui_logger = configure_component_logging("nexusops.ui")
 PUBLICATION_LOCK = Lock()
 POSTING_UPLOADS = BoundedSemaphore(2)
+INTAKE_UPLOADS = BoundedSemaphore(2)
 COURSE_SKILL_QUESTION = re.compile(
     r"کدام\s+درس[\s‌-]*ها(?:یی?)?\s+(?P<skill>.+?)\s+(?:را\s+)?"
     r"(?:آموزش\s+می[\s‌-]*دهند|تدریس\s+می[\s‌-]*کنند)\s*[؟?]?"
@@ -271,6 +272,12 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
         )
         return response
     app.mount("/assets", StaticFiles(directory=STATIC), name="assets")
+
+    @app.exception_handler(TemporaryStorageFull)
+    async def temporary_storage_full_handler(_request, _error):
+        from fastapi.responses import JSONResponse
+        return JSONResponse(status_code=507, content={"detail": str(_error)})
+
     state_file = Path(state_file or os.getenv("NEXUSOPS_UI_STATE_FILE") or (
         Path.home() / ".nexusops" / "persian-ui-state.sqlite3"
     )).expanduser().resolve()
@@ -293,6 +300,14 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
             return memory.authenticated_owner
         except PermissionError:
             raise HTTPException(401, "Authentication required.") from None
+
+    def intake_upload_slot():
+        if not INTAKE_UPLOADS.acquire(blocking=False):
+            raise HTTPException(429, "File intake capacity is busy; retry after an upload completes.")
+        try:
+            yield
+        finally:
+            INTAKE_UPLOADS.release()
 
     posting_drafts = PostingItems()
     posting_reviews = PostingItems()
@@ -362,8 +377,9 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
 
     @app.post("/api/intake/file")
     async def intake_file(request: Request, kind: Literal["csv", "json"], records_path: str = "", filename: str = "",
-                          schema_id: IntakeSchema = datasets.SCHEMA):
-        owner = intake_owner(request)
+                          schema_id: IntakeSchema = datasets.SCHEMA,
+                          owner: str = Depends(intake_owner),
+                          _upload_slot: None = Depends(intake_upload_slot)):
         if request.headers.get("content-type") != "application/octet-stream":
             raise HTTPException(415, "فایل را از بخش دریافت داده انتخاب کنید.")
         if schema_id == synthetic_postings.SCHEMA and kind == "csv":
@@ -422,6 +438,8 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                 return save_draft(source_spec, kind, safe_name, schema_id, owner)
         except HTTPException:
             raise
+        except TemporaryStorageFull as exc:
+            raise HTTPException(507, str(exc)) from None
         except (ValueError, KeyError, csv.Error, OSError) as exc:
             raise HTTPException(422, str(exc)) from None
 
@@ -438,12 +456,15 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                 allowed_hosts=tuple(api_hosts.list()),
             )
             return save_draft(source_spec, "api", host, request.schema_id, owner)
+        except TemporaryStorageFull as exc:
+            raise HTTPException(507, str(exc)) from None
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from None
 
     @app.post("/api/gateway/intake")
-    async def gateway_intake(request: Request, kind: Literal["csv", "json", "xlsx", "pdf"], filename: str = ""):
-        owner = intake_owner(request)
+    async def gateway_intake(request: Request, kind: Literal["csv", "json", "xlsx", "pdf"], filename: str = "",
+                             owner: str = Depends(intake_owner),
+                             _upload_slot: None = Depends(intake_upload_slot)):
         if request.headers.get("content-type") != "application/octet-stream":
             raise HTTPException(415, "فایل را از بخش دریافت داده انتخاب کنید.")
         safe_name = filename.replace("\\", "/").rsplit("/", 1)[-1][:200]

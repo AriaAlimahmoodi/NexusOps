@@ -77,6 +77,52 @@ def test_record_spool_charges_actual_bytes_and_releases_on_close(monkeypatch):
     spool.close()
     assert temporary_storage.usage() == before
 
+
+def test_temporary_sqlite_drafts_share_an_aggregate_byte_ceiling(tmp_path, monkeypatch):
+    from tools.persian_ui import temporary_items
+
+    store = temporary_items.TemporaryItems(tmp_path / "state.sqlite3", "draft")
+    monkeypatch.setattr(temporary_items, "MAX_PERSISTED_TEMPORARY_BYTES", 40)
+    store.put({"value": "x" * 20}, owner="owner-a")
+    with pytest.raises(temporary_items.TemporaryStorageFull):
+        temporary_items.TemporaryItems(tmp_path / "state.sqlite3", "review").put(
+            {"value": "y" * 20}, owner="owner-b"
+        )
+
+
+def test_expired_sqlite_drafts_are_pruned_on_access(tmp_path, monkeypatch):
+    import sqlite3
+    from tools.persian_ui import temporary_items
+
+    now = [1000]
+    monkeypatch.setattr(temporary_items, "time", lambda: now[0])
+    path = tmp_path / "state.sqlite3"
+    store = temporary_items.TemporaryItems(path, "draft")
+    token = store.put({"value": "temporary"}, owner="owner-a")
+    now[0] += 1801
+
+    with pytest.raises(KeyError):
+        store.get(token, owner="owner-a")
+    with sqlite3.connect(path) as connection:
+        assert connection.execute("SELECT COUNT(*) FROM temporary_items").fetchone()[0] == 0
+
+
+def test_file_intake_caps_concurrent_uploads(monkeypatch):
+    from threading import BoundedSemaphore
+    from tools.persian_ui import app as ui
+    from tools.persian_ui.app import create_app
+
+    monkeypatch.setattr(ui, "INTAKE_UPLOADS", BoundedSemaphore(1))
+    assert ui.INTAKE_UPLOADS.acquire(blocking=False)
+    try:
+        client = authenticated_client(create_app())
+        response = client.post("/api/gateway/intake?kind=csv", content=b"a\n1\n",
+                               headers={"content-type": "application/octet-stream"})
+    finally:
+        ui.INTAKE_UPLOADS.release()
+
+    assert response.status_code == 429
+
 from tools.persian_ui import data_gateway as gateway
 
 
