@@ -1,0 +1,213 @@
+[
+  {
+    "id": "plain",
+    "compact": true,
+    "utc": "2026-12-13T14:51:00.117240+00:00",
+    "provider": "groq",
+    "attempts": [
+      {
+        "provider": "groq",
+        "model": "qwen/qwen3.8-27b",
+        "cooldown_seconds": 0.0,
+        "tool_results": [],
+        "http_attempted": true,
+        "actual_model": "qwen/qwen3.8-27b",
+        "input_tokens": 2215,
+        "output_tokens": 100,
+        "response": {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "id": "e0t6nhpsc",
+              "type": "function",
+              "function": {
+                "name": "compute_metric",
+                "arguments": "{\"dataset\":\"job_postings_synthetic_iran_ce\",\"goal_span\":\"total number of advertised jobs\",\"metric\":\"record_count\",\"scope\":\"operational\",\"source\":\"job_postings_synthetic_iran_ce\"}"
+              }
+            }
+          ]
+        },
+        "http_status": 200,
+        "quota_headers": {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "978",
+          "x-ratelimit-remaining-tokens": "5666",
+          "x-ratelimit-reset-requests": "31m40.8s",
+          "x-ratelimit-reset-tokens": "17.505s"
+        },
+        "elapsed_ms": 3080.1
+      },
+      {
+        "provider": "groq",
+        "model": "qwen/qwen3.8-27b",
+        "cooldown_seconds": 17.36032009124756,
+        "tool_results": [
+          {
+            "role": "tool",
+            "tool_call_id": "e0t6nhpsc",
+            "content": "{\"status\": \"invalid_request\"}"
+          }
+        ],
+        "http_attempted": true,
+        "actual_model": "qwen/qwen3.8-27b",
+        "input_tokens": 2335,
+        "output_tokens": 98,
+        "response": {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "id": "h5q3z37sm",
+              "type": "function",
+              "function": {
+                "name": "read_data",
+                "arguments": "{\"dataset\":\"job_postings_synthetic_iran_ce\",\"goal_span\":\"total number of advertised jobs\",\"operation\":\"count\",\"scope\":\"operational\",\"source\":\"job_postings_synthetic_iran_ce\"}"
+              }
+            }
+          ]
+        },
+        "http_status": 200,
+        "quota_headers": {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "977",
+          "x-ratelimit-remaining-tokens": "5540",
+          "x-ratelimit-reset-requests": "33m7.2s",
+          "x-ratelimit-reset-tokens": "18.45s"
+        },
+        "elapsed_ms": 18820.7
+      },
+      {
+        "provider": "groq",
+        "model": "qwen/qwen3.8-27b",
+        "cooldown_seconds": 18.228752374649048,
+        "tool_results": [
+          {
+            "role": "tool",
+            "tool_call_id": "e0t6nhpsc",
+            "content": "{\"status\": \"invalid_request\"}"
+          },
+          {
+            "role": "tool",
+            "tool_call_id": "h5q3z37sm",
+            "content": "{\"status\": \"success\", \"operation\": \"count\", \"dataset\": \"job_postings_synthetic_iran_ce\", \"source\": \"job_postings_synthetic_iran_ce\", \"scope\": \"operational\", \"classification\": null, \"grain\": {}, \"count_unit\": \"documents\", \"data\": {\"total_documents\": 1}, \"filters\": [], \"complete\": true, \"provenance\": {\"fixture\": true}, \"duration_ms\": 0, \"trace_id\": \"af2c8cf66fca4048b6c7a14f5a002673\", \"requests\": 1, \"relationship\": null, \"diagnostics\": {}, \"warnings\": [], \"limitations\": [], \"error\": null, \"version\": \"1.0\"}"
+          }
+        ],
+        "http_attempted": true,
+        "actual_model": "qwen/qwen3.8-27b",
+        "input_tokens": 2616,
+        "output_tokens": 17,
+        "response": {
+          "role": "assistant",
+          "content": "The total number of advertised jobs in the operational job postings dataset is **1**."
+        },
+        "http_status": 200,
+        "quota_headers": {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "976",
+          "x-ratelimit-remaining-tokens": "5203",
+          "x-ratelimit-reset-requests": "34m33.6s",
+          "x-ratelimit-reset-tokens": "22.902s"
+        },
+        "elapsed_ms": 19475.6
+      }
+    ],
+    "expected": {
+      "id": "plain",
+      "text": "What is the total number of advertised jobs?",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "scope": "operational",
+          "filters": [],
+          "dates": []
+        }
+      ],
+      "status": null
+    },
+    "blocked": false,
+    "passed": false,
+    "status": "invalid_request",
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "metric",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      },
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "final": "The total number of advertised jobs in the operational job postings dataset is **1**.",
+    "executions": [
+      null,
+      {
+        "request_id": "d4e9c116e8d84278940bd4882e9cff75",
+        "conversation_id": "288049f6d1114b64803731544d7b09ee",
+        "trace_id": "99690d750be84653b01fc7b03371b33e",
+        "status": "success",
+        "steps": [
+          {
+            "goal_position": 0,
+            "read": {
+              "status": "success",
+              "operation": "count",
+              "dataset": "job_postings_synthetic_iran_ce",
+              "source": "job_postings_synthetic_iran_ce",
+              "scope": "operational",
+              "classification": null,
+              "grain": {},
+              "count_unit": "documents",
+              "data": {
+                "total_documents": 1
+              },
+              "filters": [],
+              "complete": true,
+              "provenance": {
+                "fixture": true
+              },
+              "duration_ms": 0,
+              "trace_id": "af2c8cf66fca4048b6c7a14f5a002673",
+              "requests": 1,
+              "relationship": null,
+              "diagnostics": {},
+              "warnings": [],
+              "limitations": [],
+              "error": null,
+              "version": "1.0"
+            },
+            "output_format": null
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "requests": 0,
+        "version": "1.0"
+      }
+    ],
+    "validation": null,
+    "result_handoff": true,
+    "tool_count": 3,
+    "schema_bytes": 6072
+  }
+]

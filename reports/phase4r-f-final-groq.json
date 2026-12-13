@@ -1,0 +1,464 @@
+[
+  {
+    "id": "plain",
+    "compact": false,
+    "utc": "2026-12-13T14:42:06.041225+00:00",
+    "provider": "groq",
+    "attempts": [
+      {
+        "provider": "groq",
+        "model": "qwen/qwen3.8-27b",
+        "cooldown_seconds": 0.0,
+        "actual_model": "qwen/qwen3.8-27b",
+        "input_tokens": 3728,
+        "output_tokens": 55,
+        "response": {
+          "role": "assistant",
+          "content": "{\"dialogue_acts\": [], \"goals\": [{\"dataset\": \"job_postings_synthetic_iran_ce\", \"goal_span\": \"total number of advertised jobs\", \"operation\": \"count\", \"scope\": \"operational\"}], \"reply\": null}"
+        },
+        "tool_results": [],
+        "http_status": 200,
+        "quota_headers": {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "999",
+          "x-ratelimit-remaining-tokens": "4181",
+          "x-ratelimit-reset-requests": "1m26.4s",
+          "x-ratelimit-reset-tokens": "28.642s"
+        },
+        "elapsed_ms": 1930.9
+      }
+    ],
+    "expected": {
+      "id": "plain",
+      "text": "What is the total number of advertised jobs?",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "scope": "operational",
+          "filters": [],
+          "dates": []
+        }
+      ],
+      "status": null
+    },
+    "blocked": false,
+    "passed": true,
+    "status": "verified",
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "final": null,
+    "executions": [
+      {
+        "request_id": "869853a8af9e4a33ab26451aae96cbcf",
+        "conversation_id": "cf3ca14115114c4d97a9214a23bc5653",
+        "trace_id": "41bd724cbe7b430d86042f9af171335d",
+        "status": "success",
+        "steps": [
+          {
+            "goal_position": 0,
+            "read": {
+              "status": "success",
+              "operation": "count",
+              "dataset": "job_postings_synthetic_iran_ce",
+              "source": "job_postings_synthetic_iran_ce",
+              "scope": "operational",
+              "classification": null,
+              "grain": {},
+              "count_unit": "documents",
+              "data": {
+                "total_documents": 1
+              },
+              "filters": [],
+              "complete": true,
+              "provenance": {
+                "fixture": true
+              },
+              "duration_ms": 0,
+              "trace_id": "ba2ec04283fe4778b338b4f199049f41",
+              "requests": 1,
+              "relationship": null,
+              "diagnostics": {},
+              "warnings": [],
+              "limitations": [],
+              "error": null,
+              "version": "1.0"
+            },
+            "output_format": null
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "requests": 0,
+        "version": "1.0"
+      }
+    ],
+    "tool_count": 0,
+    "schema_bytes": 11898
+  },
+  {
+    "id": "plain",
+    "compact": true,
+    "utc": "2026-12-13T14:42:36.361997+00:00",
+    "provider": "groq",
+    "attempts": [
+      {
+        "provider": "groq",
+        "model": "qwen/qwen3.8-27b",
+        "cooldown_seconds": 0.0,
+        "actual_model": "qwen/qwen3.8-27b",
+        "input_tokens": 2093,
+        "output_tokens": 102,
+        "response": {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "id": "p5rmb71dr",
+              "type": "function",
+              "function": {
+                "name": "compute_metric",
+                "arguments": "{\"dataset\":\"job_postings\",\"goal_span\":\"total number of advertised jobs\",\"metric\":\"record_count\",\"operation\":\"metric\",\"scope\":\"operational\",\"source\":\"job_postings\"}"
+              }
+            }
+          ]
+        },
+        "tool_results": [],
+        "http_status": 200,
+        "quota_headers": {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "998",
+          "x-ratelimit-remaining-tokens": "5621",
+          "x-ratelimit-reset-requests": "2m52.8s",
+          "x-ratelimit-reset-tokens": "19.92s"
+        },
+        "elapsed_ms": 2555.8
+      },
+      {
+        "provider": "groq",
+        "model": "qwen/qwen3.8-27b",
+        "cooldown_seconds": 16.45846962928772,
+        "error": "ModelRateLimitError",
+        "detail": "Model rate limited. Retry after 16 seconds.",
+        "retry_after": 16.45846962928772,
+        "http_status": 200,
+        "quota_headers": {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "998",
+          "x-ratelimit-remaining-tokens": "5621",
+          "x-ratelimit-reset-requests": "2m52.8s",
+          "x-ratelimit-reset-tokens": "19.92s"
+        },
+        "elapsed_ms": 3.1
+      }
+    ],
+    "expected": {
+      "id": "plain",
+      "text": "What is the total number of advertised jobs?",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "scope": "operational",
+          "filters": [],
+          "dates": []
+        }
+      ],
+      "status": null
+    },
+    "blocked": true,
+    "passed": false,
+    "error": "ModelRateLimitError",
+    "detail": "Model rate limited. Retry after 16 seconds.",
+    "tool_count": 3,
+    "schema_bytes": 6036
+  },
+  {
+    "id": "exclusion",
+    "compact": false,
+    "utc": "2026-12-13T14:42:59.062808+00:00",
+    "provider": "groq",
+    "attempts": [
+      {
+        "provider": "groq",
+        "model": "qwen/qwen3.8-27b",
+        "cooldown_seconds": 0.0,
+        "actual_model": "qwen/qwen3.8-27b",
+        "input_tokens": 3731,
+        "output_tokens": 77,
+        "response": {
+          "role": "assistant",
+          "content": "{\"dialogue_acts\": [], \"goals\": [{\"dataset\": \"job_postings_synthetic_iran_ce\", \"goal_span\": \"تعداد job postings بدون مهارت SQL\", \"operation\": \"count\", \"scope\": \"operational\", \"scope_span\": \"job postings\", \"source\": \"job postings بدون مهارت SQL\"}], \"reply\": null}"
+        },
+        "tool_results": [],
+        "http_status": 200,
+        "quota_headers": {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "997",
+          "x-ratelimit-remaining-tokens": "4167",
+          "x-ratelimit-reset-requests": "4m19.2s",
+          "x-ratelimit-reset-tokens": "28.747s"
+        },
+        "elapsed_ms": 2674.3
+      }
+    ],
+    "expected": {
+      "id": "exclusion",
+      "text": "تعداد job postings بدون مهارت SQL چقدر است؟",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "scope": "operational",
+          "filters": [
+            [
+              "skills",
+              "neq",
+              "sql"
+            ]
+          ],
+          "dates": []
+        }
+      ],
+      "status": null
+    },
+    "blocked": false,
+    "passed": false,
+    "status": "needs_clarification",
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "final": null,
+    "executions": [
+      null
+    ],
+    "tool_count": 0,
+    "schema_bytes": 11898
+  },
+  {
+    "id": "exclusion",
+    "compact": true,
+    "utc": "2026-12-13T14:43:30.312684+00:00",
+    "provider": "groq",
+    "attempts": [
+      {
+        "provider": "groq",
+        "model": "qwen/qwen3.8-27b",
+        "cooldown_seconds": 0.0,
+        "actual_model": "qwen/qwen3.8-27b",
+        "input_tokens": 2096,
+        "output_tokens": 104,
+        "response": {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "id": "zk7dxegf9",
+              "type": "function",
+              "function": {
+                "name": "read_data",
+                "arguments": "{\"dataset\":\"job_postings\",\"goal_span\":\"تعداد job postings بدون مهارت SQL چقدر است؟\",\"operation\":\"count\",\"scope\":\"operational\",\"source\":\"تعداد job postings بدون مهارت SQL چقدر است؟\"}"
+              }
+            }
+          ]
+        },
+        "tool_results": [],
+        "http_status": 200,
+        "quota_headers": {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "996",
+          "x-ratelimit-remaining-tokens": "5707",
+          "x-ratelimit-reset-requests": "5m45.6s",
+          "x-ratelimit-reset-tokens": "18.78s"
+        },
+        "elapsed_ms": 2405.1
+      },
+      {
+        "provider": "groq",
+        "model": "qwen/qwen3.8-27b",
+        "cooldown_seconds": 16.495732069015503,
+        "error": "ModelRateLimitError",
+        "detail": "Model rate limited. Retry after 16 seconds.",
+        "retry_after": 16.495732069015503,
+        "http_status": 200,
+        "quota_headers": {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "996",
+          "x-ratelimit-remaining-tokens": "5707",
+          "x-ratelimit-reset-requests": "5m45.6s",
+          "x-ratelimit-reset-tokens": "18.78s"
+        },
+        "elapsed_ms": 3.0
+      }
+    ],
+    "expected": {
+      "id": "exclusion",
+      "text": "تعداد job postings بدون مهارت SQL چقدر است؟",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "scope": "operational",
+          "filters": [
+            [
+              "skills",
+              "neq",
+              "sql"
+            ]
+          ],
+          "dates": []
+        }
+      ],
+      "status": null
+    },
+    "blocked": true,
+    "passed": false,
+    "error": "ModelRateLimitError",
+    "detail": "Model rate limited. Retry after 16 seconds.",
+    "tool_count": 3,
+    "schema_bytes": 6036
+  },
+  {
+    "id": "temporal",
+    "compact": false,
+    "utc": "2026-12-13T14:43:51.911601+00:00",
+    "provider": "groq",
+    "attempts": [
+      {
+        "provider": "groq",
+        "model": "qwen/qwen3.8-27b",
+        "cooldown_seconds": 0.0,
+        "actual_model": "qwen/qwen3.8-27b",
+        "input_tokens": 3732,
+        "output_tokens": 86,
+        "response": {
+          "role": "assistant",
+          "content": "{\"dialogue_acts\": [], \"goals\": [{\"dataset\": \"job_postings_synthetic_iran_ce\", \"goal_span\": \"Count job postings in Gregorian year 2022\", \"operation\": \"count\", \"scope\": \"operational\", \"scope_span\": \"job postings\", \"source\": \"job postings in Gregorian year 2022\"}], \"reply\": null}"
+        },
+        "tool_results": [],
+        "http_status": 200,
+        "quota_headers": {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "995",
+          "x-ratelimit-remaining-tokens": "4213",
+          "x-ratelimit-reset-requests": "7m12s",
+          "x-ratelimit-reset-tokens": "28.402s"
+        },
+        "elapsed_ms": 2384.1
+      }
+    ],
+    "expected": {
+      "id": "temporal",
+      "text": "Count job postings in Gregorian year 2022.",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "scope": "operational",
+          "filters": [],
+          "dates": [
+            "2022-01-01",
+            "2023-01-01"
+          ]
+        }
+      ],
+      "status": null
+    },
+    "blocked": false,
+    "passed": false,
+    "status": "verified",
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "final": null,
+    "executions": [
+      {
+        "request_id": "be795995ebb34d8d83a2b8dbf1c1b72a",
+        "conversation_id": "7e74f2029ae0413fb6a0d489fb0f23ed",
+        "trace_id": "93ce000028ce4129a227fbebf7d386e4",
+        "status": "success",
+        "steps": [
+          {
+            "goal_position": 0,
+            "read": {
+              "status": "success",
+              "operation": "count",
+              "dataset": "job_postings_synthetic_iran_ce",
+              "source": "job_postings_synthetic_iran_ce",
+              "scope": "operational",
+              "classification": null,
+              "grain": {},
+              "count_unit": "documents",
+              "data": {
+                "total_documents": 1
+              },
+              "filters": [],
+              "complete": true,
+              "provenance": {
+                "fixture": true
+              },
+              "duration_ms": 0,
+              "trace_id": "64985ecbded74db99c71cf0846a44292",
+              "requests": 1,
+              "relationship": null,
+              "diagnostics": {},
+              "warnings": [],
+              "limitations": [],
+              "error": null,
+              "version": "1.0"
+            },
+            "output_format": null
+          }
+        ],
+        "issues": [],
+        "complete": true,
+        "requests": 0,
+        "version": "1.0"
+      }
+    ],
+    "tool_count": 0,
+    "schema_bytes": 11898
+  }
+]

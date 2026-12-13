@@ -1,0 +1,388 @@
+[
+  {
+    "id": "plain",
+    "compact": true,
+    "utc": "2026-12-13T14:45:03.967109+00:00",
+    "provider": "groq",
+    "attempts": [
+      {
+        "provider": "groq",
+        "model": "qwen/qwen3.8-27b",
+        "cooldown_seconds": 0.0,
+        "http_attempted": true,
+        "actual_model": "qwen/qwen3.8-27b",
+        "input_tokens": 2219,
+        "output_tokens": 112,
+        "response": {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "id": "8krhgfx0n",
+              "type": "function",
+              "function": {
+                "name": "compute_metric",
+                "arguments": "{\"dataset\":\"job_postings_synthetic_iran_ce\",\"goal_span\":\"Total number of advertised jobs\",\"metric\":\"record_count\",\"operation\":\"metric\",\"scope\":\"operational\",\"source\":\"job_postings_synthetic_iran_ce\"}"
+              }
+            }
+          ]
+        },
+        "tool_results": [],
+        "http_status": 200,
+        "quota_headers": {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "994",
+          "x-ratelimit-remaining-tokens": "5695",
+          "x-ratelimit-reset-requests": "8m38.4s",
+          "x-ratelimit-reset-tokens": "17.287s"
+        },
+        "elapsed_ms": 2243.6
+      },
+      {
+        "provider": "groq",
+        "model": "qwen/qwen3.8-27b",
+        "cooldown_seconds": 17.478361129760742,
+        "http_attempted": true,
+        "actual_model": "qwen/qwen3.8-27b",
+        "input_tokens": 2351,
+        "output_tokens": 98,
+        "response": {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "id": "g03yxqxb1",
+              "type": "function",
+              "function": {
+                "name": "read_data",
+                "arguments": "{\"dataset\":\"job_postings_synthetic_iran_ce\",\"goal_span\":\"Total number of advertised jobs\",\"operation\":\"count\",\"scope\":\"operational\",\"source\":\"job_postings_synthetic_iran_ce\"}"
+              }
+            }
+          ]
+        },
+        "tool_results": [
+          {
+            "role": "tool",
+            "tool_call_id": "8krhgfx0n",
+            "content": "{\"status\": \"invalid_request\"}"
+          }
+        ],
+        "http_status": 200,
+        "quota_headers": {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "993",
+          "x-ratelimit-remaining-tokens": "5545",
+          "x-ratelimit-reset-requests": "10m4.8s",
+          "x-ratelimit-reset-tokens": "18.412s"
+        },
+        "elapsed_ms": 19827.4
+      },
+      {
+        "provider": "groq",
+        "model": "qwen/qwen3.8-27b",
+        "cooldown_seconds": 18.35147762298584,
+        "http_attempted": true,
+        "actual_model": "qwen/qwen3.8-27b",
+        "input_tokens": 2470,
+        "output_tokens": 98,
+        "response": {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "id": "rnj23sxhj",
+              "type": "function",
+              "function": {
+                "name": "read_data",
+                "arguments": "{\"dataset\":\"job_postings_synthetic_iran_ce\",\"goal_span\":\"Total number of advertised jobs\",\"operation\":\"count\",\"scope\":\"operational\",\"source\":\"job_postings_synthetic_iran_ce\"}"
+              }
+            }
+          ]
+        },
+        "tool_results": [
+          {
+            "role": "tool",
+            "tool_call_id": "8krhgfx0n",
+            "content": "{\"status\": \"invalid_request\"}"
+          },
+          {
+            "role": "tool",
+            "tool_call_id": "g03yxqxb1",
+            "content": "{\"status\": \"infrastructure_failure\"}"
+          }
+        ],
+        "http_status": 200,
+        "quota_headers": {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "992",
+          "x-ratelimit-remaining-tokens": "5426",
+          "x-ratelimit-reset-requests": "11m31.2s",
+          "x-ratelimit-reset-tokens": "19.305s"
+        },
+        "elapsed_ms": 20718.2
+      }
+    ],
+    "expected": {
+      "id": "plain",
+      "text": "What is the total number of advertised jobs?",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "scope": "operational",
+          "filters": [],
+          "dates": []
+        }
+      ],
+      "status": null
+    },
+    "blocked": false,
+    "passed": false,
+    "status": "invalid_request",
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "metric",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "final": null,
+    "executions": [
+      null,
+      null
+    ],
+    "validation": null,
+    "result_handoff": true,
+    "tool_count": 3,
+    "schema_bytes": 6036
+  },
+  {
+    "id": "exclusion",
+    "compact": true,
+    "utc": "2026-12-13T14:46:06.053000+00:00",
+    "provider": "groq",
+    "attempts": [
+      {
+        "provider": "groq",
+        "model": "qwen/qwen3.8-27b",
+        "cooldown_seconds": 0.0,
+        "http_attempted": true,
+        "actual_model": "qwen/qwen3.8-27b",
+        "input_tokens": 2222,
+        "output_tokens": 123,
+        "response": {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "id": "xr81vy82v",
+              "type": "function",
+              "function": {
+                "name": "compute_metric",
+                "arguments": "{\"dataset\":\"job_postings_synthetic_iran_ce\",\"goal_span\":\"تعداد job postings بدون مهارت SQL چقدر است؟\",\"metric\":\"demand_count\",\"operation\":\"metric\",\"scope\":\"operational\",\"source\":\"تعداد job postings بدون مهارت SQL چقدر است؟\"}"
+              }
+            }
+          ]
+        },
+        "tool_results": [],
+        "http_status": 200,
+        "quota_headers": {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "991",
+          "x-ratelimit-remaining-tokens": "5674",
+          "x-ratelimit-reset-requests": "12m57.599s",
+          "x-ratelimit-reset-tokens": "19.268s"
+        },
+        "elapsed_ms": 1654.7
+      },
+      {
+        "provider": "groq",
+        "model": "qwen/qwen3.8-27b",
+        "cooldown_seconds": 17.585540056228638,
+        "http_attempted": true,
+        "actual_model": "qwen/qwen3.8-27b",
+        "input_tokens": 2367,
+        "output_tokens": 109,
+        "response": {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "id": "td7seb9ce",
+              "type": "function",
+              "function": {
+                "name": "read_data",
+                "arguments": "{\"dataset\":\"job_postings_synthetic_iran_ce\",\"goal_span\":\"تعداد job postings بدون مهارت SQL چقدر است؟\",\"operation\":\"select\",\"scope\":\"operational\",\"source\":\"تعداد job postings بدون مهارت SQL چقدر است؟\"}"
+              }
+            }
+          ]
+        },
+        "tool_results": [
+          {
+            "role": "tool",
+            "tool_call_id": "xr81vy82v",
+            "content": "{\"status\": \"needs_clarification\"}"
+          }
+        ],
+        "http_status": 200,
+        "quota_headers": {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "990",
+          "x-ratelimit-remaining-tokens": "5520",
+          "x-ratelimit-reset-requests": "14m24s",
+          "x-ratelimit-reset-tokens": "20.365s"
+        },
+        "elapsed_ms": 19260.3
+      },
+      {
+        "provider": "groq",
+        "model": "qwen/qwen3.8-27b",
+        "cooldown_seconds": 18.557912588119507,
+        "http_attempted": true,
+        "actual_model": "qwen/qwen3.8-27b",
+        "input_tokens": 2497,
+        "output_tokens": 109,
+        "response": {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "id": "aawr389r2",
+              "type": "function",
+              "function": {
+                "name": "read_data",
+                "arguments": "{\"dataset\":\"job_postings_synthetic_iran_ce\",\"goal_span\":\"تعداد job postings بدون مهارت SQL چقدر است؟\",\"operation\":\"count\",\"scope\":\"operational\",\"source\":\"تعداد job postings بدون مهارت SQL چقدر است؟\"}"
+              }
+            }
+          ]
+        },
+        "tool_results": [
+          {
+            "role": "tool",
+            "tool_call_id": "xr81vy82v",
+            "content": "{\"status\": \"needs_clarification\"}"
+          },
+          {
+            "role": "tool",
+            "tool_call_id": "td7seb9ce",
+            "content": "{\"status\": \"infrastructure_failure\"}"
+          }
+        ],
+        "http_status": 200,
+        "quota_headers": {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "989",
+          "x-ratelimit-remaining-tokens": "5371",
+          "x-ratelimit-reset-requests": "15m50.4s",
+          "x-ratelimit-reset-tokens": "21.48s"
+        },
+        "elapsed_ms": 20088.3
+      },
+      {
+        "provider": "groq",
+        "model": "qwen/qwen3.8-27b",
+        "cooldown_seconds": 19.528870820999146,
+        "http_attempted": true,
+        "actual_model": "qwen/qwen3.8-27b",
+        "input_tokens": 2627,
+        "output_tokens": 109,
+        "response": {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "id": "deadvfxsk",
+              "type": "function",
+              "function": {
+                "name": "read_data",
+                "arguments": "{\"dataset\":\"job_postings_synthetic_iran_ce\",\"goal_span\":\"تعداد job postings بدون مهارت SQL چقدر است؟\",\"operation\":\"count\",\"scope\":\"operational\",\"source\":\"تعداد job postings بدون مهارت SQL چقدر است؟\"}"
+              }
+            }
+          ]
+        },
+        "tool_results": [
+          {
+            "role": "tool",
+            "tool_call_id": "xr81vy82v",
+            "content": "{\"status\": \"needs_clarification\"}"
+          },
+          {
+            "role": "tool",
+            "tool_call_id": "td7seb9ce",
+            "content": "{\"status\": \"infrastructure_failure\"}"
+          },
+          {
+            "role": "tool",
+            "tool_call_id": "aawr389r2",
+            "content": "{\"status\": \"infrastructure_failure\"}"
+          }
+        ],
+        "http_status": 200,
+        "quota_headers": {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "988",
+          "x-ratelimit-remaining-tokens": "5193",
+          "x-ratelimit-reset-requests": "17m16.8s",
+          "x-ratelimit-reset-tokens": "23.1s"
+        },
+        "elapsed_ms": 20994.8
+      }
+    ],
+    "expected": {
+      "id": "exclusion",
+      "text": "تعداد job postings بدون مهارت SQL چقدر است؟",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "scope": "operational",
+          "filters": [
+            [
+              "skills",
+              "neq",
+              "sql"
+            ]
+          ],
+          "dates": []
+        }
+      ],
+      "status": null
+    },
+    "blocked": false,
+    "passed": false,
+    "status": "needs_clarification",
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "metric",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    ],
+    "final": null,
+    "executions": [
+      null,
+      null,
+      null
+    ],
+    "validation": null,
+    "result_handoff": true,
+    "tool_count": 3,
+    "schema_bytes": 6036
+  }
+]

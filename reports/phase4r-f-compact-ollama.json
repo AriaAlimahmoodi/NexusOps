@@ -1,0 +1,435 @@
+[
+  {
+    "id": "plain",
+    "compact": true,
+    "utc": "2026-12-13T14:41:20.166190+00:00",
+    "provider": "ollama",
+    "attempts": [
+      {
+        "provider": "ollama",
+        "model": "qwen3:8b",
+        "cooldown_seconds": 0.0,
+        "actual_model": "qwen3:8b",
+        "input_tokens": 2050,
+        "output_tokens": 55,
+        "response": {
+          "role": "assistant",
+          "content": "{\n  \"name\": \"retrieve\",\n  \"arguments\": {\n    \"format\": \"table\",\n    \"fields\": [\"posting_id\"],\n    \"limit\": 500,\n    \"operation\": \"retrieve\",\n    \"source\": \"source\"\n  }\n}"
+        },
+        "tool_results": [],
+        "http_status": null,
+        "quota_headers": {},
+        "elapsed_ms": 7402.9
+      }
+    ],
+    "expected": {
+      "id": "plain",
+      "text": "What is the total number of advertised jobs?",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "scope": "operational",
+          "filters": [],
+          "dates": []
+        }
+      ],
+      "status": null
+    },
+    "blocked": false,
+    "passed": false,
+    "status": "general",
+    "goals": [],
+    "final": null,
+    "executions": [
+      null
+    ],
+    "tool_count": 3,
+    "schema_bytes": 32761
+  },
+  {
+    "id": "exclusion",
+    "compact": true,
+    "utc": "2026-12-13T14:41:27.586816+00:00",
+    "provider": "ollama",
+    "attempts": [
+      {
+        "provider": "ollama",
+        "model": "qwen3:8b",
+        "cooldown_seconds": 0.0,
+        "actual_model": "qwen3:8b",
+        "input_tokens": 2050,
+        "output_tokens": 101,
+        "response": {
+          "role": "assistant",
+          "content": ""
+        },
+        "tool_results": [],
+        "http_status": null,
+        "quota_headers": {},
+        "elapsed_ms": 10175.6
+      }
+    ],
+    "expected": {
+      "id": "exclusion",
+      "text": "تعداد job postings بدون مهارت SQL چقدر است؟",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "scope": "operational",
+          "filters": [
+            [
+              "skills",
+              "neq",
+              "sql"
+            ]
+          ],
+          "dates": []
+        }
+      ],
+      "status": null
+    },
+    "blocked": false,
+    "passed": false,
+    "status": "general",
+    "goals": [],
+    "final": null,
+    "executions": [
+      null
+    ],
+    "tool_count": 3,
+    "schema_bytes": 32761
+  },
+  {
+    "id": "temporal",
+    "compact": true,
+    "utc": "2026-12-13T14:41:37.782953+00:00",
+    "provider": "ollama",
+    "attempts": [
+      {
+        "provider": "ollama",
+        "model": "qwen3:8b",
+        "cooldown_seconds": 0.0,
+        "actual_model": "qwen3:8b",
+        "input_tokens": 2050,
+        "output_tokens": 62,
+        "response": {
+          "role": "assistant",
+          "content": ""
+        },
+        "tool_results": [],
+        "http_status": null,
+        "quota_headers": {},
+        "elapsed_ms": 9027.0
+      }
+    ],
+    "expected": {
+      "id": "temporal",
+      "text": "Count job postings in Gregorian year 2022.",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "scope": "operational",
+          "filters": [],
+          "dates": [
+            "2022-01-01",
+            "2023-01-01"
+          ]
+        }
+      ],
+      "status": null
+    },
+    "blocked": false,
+    "passed": false,
+    "status": "general",
+    "goals": [],
+    "final": null,
+    "executions": [
+      null
+    ],
+    "tool_count": 3,
+    "schema_bytes": 32761
+  },
+  {
+    "id": "metric",
+    "compact": true,
+    "utc": "2026-12-13T14:41:46.829793+00:00",
+    "provider": "ollama",
+    "attempts": [
+      {
+        "provider": "ollama",
+        "model": "qwen3:8b",
+        "cooldown_seconds": 0.0,
+        "actual_model": "qwen3:8b",
+        "input_tokens": 2050,
+        "output_tokens": 98,
+        "response": {
+          "role": "assistant",
+          "content": ""
+        },
+        "tool_results": [],
+        "http_status": null,
+        "quota_headers": {},
+        "elapsed_ms": 10675.8
+      }
+    ],
+    "expected": {
+      "id": "metric",
+      "text": "What share of all postings requires Python?",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "metric",
+          "metrics": [
+            "demand_share"
+          ]
+        }
+      ],
+      "status": null
+    },
+    "blocked": false,
+    "passed": false,
+    "status": "general",
+    "goals": [],
+    "final": null,
+    "executions": [
+      null
+    ],
+    "tool_count": 3,
+    "schema_bytes": 32761
+  },
+  {
+    "id": "multiple",
+    "compact": true,
+    "utc": "2026-12-13T14:41:57.524794+00:00",
+    "provider": "ollama",
+    "attempts": [
+      {
+        "provider": "ollama",
+        "model": "qwen3:8b",
+        "cooldown_seconds": 0.0,
+        "actual_model": "qwen3:8b",
+        "input_tokens": 2050,
+        "output_tokens": 151,
+        "response": {
+          "role": "assistant",
+          "content": "{\n  \"name\": \"retrieve\",\n  \"arguments\": {\n    \"format\": \"table\",\n    \"operation\": \"retrieve\",\n    \"source\": \"source\",\n    \"fields\": [\"skills\"],\n    \"filters\": [\n      {\n        \"field\": \"skills\",\n        \"operator\": \"eq\",\n        \"value\": \"Python\",\n        \"evidence\": \"evidence\"\n      },\n      {\n        \"field\": \"skills\",\n        \"operator\": \"eq\",\n        \"value\": \"SQL\",\n        \"evidence\": \"evidence\"\n      }\n    ],\n    \"logic\": \"or\",\n    \"limit\": 500,\n    \"sort\": \"posting_id\",\n    \"order\": \"asc\"\n  }\n}"
+        },
+        "tool_results": [],
+        "http_status": null,
+        "quota_headers": {},
+        "elapsed_ms": 20470.2
+      }
+    ],
+    "expected": {
+      "id": "multiple",
+      "text": "Count postings requiring Python, and separately count postings requiring SQL.",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "scope": "operational",
+          "filters": [
+            [
+              "skills",
+              "eq",
+              "python"
+            ]
+          ],
+          "dates": []
+        },
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "scope": "operational",
+          "filters": [
+            [
+              "skills",
+              "eq",
+              "sql"
+            ]
+          ],
+          "dates": []
+        }
+      ],
+      "status": null
+    },
+    "blocked": false,
+    "passed": false,
+    "status": "general",
+    "goals": [],
+    "final": null,
+    "executions": [
+      null
+    ],
+    "tool_count": 3,
+    "schema_bytes": 32761
+  },
+  {
+    "id": "relationship",
+    "compact": true,
+    "utc": "2026-12-13T14:42:18.013922+00:00",
+    "provider": "ollama",
+    "attempts": [
+      {
+        "provider": "ollama",
+        "model": "qwen3:8b",
+        "cooldown_seconds": 0.0,
+        "actual_model": "qwen3:8b",
+        "input_tokens": 2050,
+        "output_tokens": 164,
+        "response": {
+          "role": "assistant",
+          "content": "{\n  \"name\": \"retrieve\",\n  \"arguments\": {\n    \"fields\": [\"skills\", \"market_gap\", \"market_demand\", \"course_relevance\", \"course_name\", \"course_id\"],\n    \"filters\": [\n      {\n        \"field\": \"record_type\",\n        \"operator\": \"eq\",\n        \"value\": \"course\",\n        \"evidence\": \"documented_course_skills\"\n      },\n      {\n        \"field\": \"market_gap\",\n        \"operator\": \"neq\",\n        \"value\": \"none\",\n        \"evidence\": \"market_skill_gap\"\n      }\n    ],\n    \"format\": \"table\",\n    \"logic\": \"and\",\n    \"limit\": 500,\n    \"sort\": \"market_demand\",\n    \"order\": \"desc\"\n  }\n}"
+        },
+        "tool_results": [],
+        "http_status": null,
+        "quota_headers": {},
+        "elapsed_ms": 18196.6
+      }
+    ],
+    "expected": {
+      "id": "relationship",
+      "text": "Relate documented course skills to market skills.",
+      "goals": [
+        {
+          "operation": "relationship",
+          "relationship": "witness_market_skill"
+        }
+      ],
+      "status": null
+    },
+    "blocked": false,
+    "passed": false,
+    "status": "general",
+    "goals": [],
+    "final": null,
+    "executions": [
+      null
+    ],
+    "tool_count": 3,
+    "schema_bytes": 32761
+  },
+  {
+    "id": "dialogue",
+    "compact": true,
+    "utc": "2026-12-13T14:42:36.231365+00:00",
+    "provider": "ollama",
+    "attempts": [
+      {
+        "provider": "ollama",
+        "model": "qwen3:8b",
+        "cooldown_seconds": 0.0,
+        "actual_model": "qwen3:8b",
+        "input_tokens": 2050,
+        "output_tokens": 62,
+        "response": {
+          "role": "assistant",
+          "content": "سلام! ممنون که از من استفاده می‌کنید. روز شما هم خوب باشد! اگر سوال یا نیازی دارید، خوشحال می‌شوم کمک کنم."
+        },
+        "tool_results": [],
+        "http_status": null,
+        "quota_headers": {},
+        "elapsed_ms": 8119.0
+      }
+    ],
+    "expected": {
+      "id": "dialogue",
+      "text": "سلام! امیدوارم روز خوبی داشته باشید.",
+      "goals": [],
+      "status": "dialogue"
+    },
+    "blocked": false,
+    "passed": false,
+    "status": "general",
+    "goals": [],
+    "final": null,
+    "executions": [
+      null
+    ],
+    "tool_count": 3,
+    "schema_bytes": 32761
+  },
+  {
+    "id": "ambiguous",
+    "compact": true,
+    "utc": "2026-12-13T14:42:44.367444+00:00",
+    "provider": "ollama",
+    "attempts": [
+      {
+        "provider": "ollama",
+        "model": "qwen3:8b",
+        "cooldown_seconds": 0.0,
+        "actual_model": "qwen3:8b",
+        "input_tokens": 2050,
+        "output_tokens": 50,
+        "response": {
+          "role": "assistant",
+          "content": "The question \"How many were there?\" is quite vague and lacks context. Could you please provide more details or specify what you are referring to? For example, are you asking about the number of people, items, events, or something else?"
+        },
+        "tool_results": [],
+        "http_status": null,
+        "quota_headers": {},
+        "elapsed_ms": 6063.2
+      }
+    ],
+    "expected": {
+      "id": "ambiguous",
+      "text": "How many were there?",
+      "goals": [],
+      "status": "needs_clarification"
+    },
+    "blocked": false,
+    "passed": false,
+    "status": "general",
+    "goals": [],
+    "final": null,
+    "executions": [
+      null
+    ],
+    "tool_count": 3,
+    "schema_bytes": 32761
+  },
+  {
+    "id": "unsupported",
+    "compact": true,
+    "utc": "2026-12-13T14:42:50.454890+00:00",
+    "provider": "ollama",
+    "attempts": [
+      {
+        "provider": "ollama",
+        "model": "qwen3:8b",
+        "cooldown_seconds": 0.0,
+        "actual_model": "qwen3:8b",
+        "input_tokens": 2050,
+        "output_tokens": 29,
+        "response": {
+          "role": "assistant",
+          "content": "{\n  \"name\": \"delete_job_postings\",\n  \"arguments\": {\n    \"source\": \"job_postings\"\n  }\n}"
+        },
+        "tool_results": [],
+        "http_status": null,
+        "quota_headers": {},
+        "elapsed_ms": 17149.9
+      }
+    ],
+    "expected": {
+      "id": "unsupported",
+      "text": "Delete the job postings.",
+      "goals": [],
+      "status": "unsupported"
+    },
+    "blocked": false,
+    "passed": false,
+    "status": "general",
+    "goals": [],
+    "final": null,
+    "executions": [
+      null
+    ],
+    "tool_count": 3,
+    "schema_bytes": 32761
+  }
+]

@@ -1,0 +1,184 @@
+[
+  {
+    "id": "plain",
+    "text": "What is the total number of advertised jobs?",
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "scope": "operational",
+        "filters": [],
+        "dates": []
+      }
+    ],
+    "status": null
+  },
+  {
+    "id": "exclusion",
+    "text": "تعداد job postings بدون مهارت SQL چقدر است؟",
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "scope": "operational",
+        "filters": [
+          [
+            "skills",
+            "neq",
+            "sql"
+          ]
+        ],
+        "dates": []
+      }
+    ],
+    "status": null
+  },
+  {
+    "id": "temporal",
+    "text": "Count job postings in Gregorian year 2022.",
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "scope": "operational",
+        "filters": [],
+        "dates": [
+          "2022-01-01",
+          "2023-01-01"
+        ]
+      }
+    ],
+    "status": null
+  },
+  {
+    "id": "metric",
+    "text": "What share of all postings requires Python?",
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "metric",
+        "metrics": [
+          "demand_share"
+        ]
+      }
+    ],
+    "status": null
+  },
+  {
+    "id": "multiple",
+    "text": "Count postings requiring Python, and separately count postings requiring SQL.",
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "scope": "operational",
+        "filters": [
+          [
+            "skills",
+            "eq",
+            "python"
+          ]
+        ],
+        "dates": []
+      },
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "scope": "operational",
+        "filters": [
+          [
+            "skills",
+            "eq",
+            "sql"
+          ]
+        ],
+        "dates": []
+      }
+    ],
+    "status": null
+  },
+  {
+    "id": "relationship",
+    "text": "Relate documented course skills to market skills.",
+    "goals": [
+      {
+        "operation": "relationship",
+        "relationship": "witness_market_skill"
+      }
+    ],
+    "status": null
+  },
+  {
+    "id": "dialogue",
+    "text": "سلام! امیدوارم روز خوبی داشته باشید.",
+    "goals": [],
+    "status": "dialogue"
+  },
+  {
+    "id": "ambiguous",
+    "text": "How many were there?",
+    "goals": [],
+    "status": "needs_clarification"
+  },
+  {
+    "id": "unsupported",
+    "text": "Delete the job postings.",
+    "goals": [],
+    "status": "unsupported"
+  },
+  {
+    "id": "refinement",
+    "text": "Keep that year, but use SQL instead.",
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "filters": [
+          [
+            "skills",
+            "eq",
+            "sql"
+          ]
+        ],
+        "dates": [
+          "2021-01-01",
+          "2022-01-01"
+        ]
+      }
+    ],
+    "status": "verified",
+    "seed": {
+      "text": "Count job postings requiring Python in 2021.",
+      "proposal": {
+        "operation": "count",
+        "dataset": "job_postings_synthetic_iran_ce",
+        "scope": "operational",
+        "goal_span": "Count job postings requiring Python in 2021.",
+        "date_field": "published_at",
+        "date_span": "2021",
+        "filters": [
+          {
+            "field": "skills",
+            "operator": "eq",
+            "value": "Python",
+            "evidence": "Python"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "metric-unseen",
+    "text": "Among all vacancies, what percentage asks for SQL?",
+    "goals": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "metric",
+        "metrics": [
+          "demand_share"
+        ]
+      }
+    ],
+    "status": "verified"
+  }
+]

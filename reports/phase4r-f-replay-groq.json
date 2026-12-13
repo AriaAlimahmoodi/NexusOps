@@ -1,0 +1,82 @@
+[
+  {
+    "id": "plain",
+    "compact": true,
+    "utc": "2026-12-13T14:49:56.123074+00:00",
+    "provider": "groq",
+    "attempts": [
+      {
+        "provider": "groq",
+        "model": "qwen/qwen3.8-27b",
+        "cooldown_seconds": 0.0,
+        "http_attempted": true,
+        "actual_model": "qwen/qwen3.8-27b",
+        "input_tokens": 2199,
+        "output_tokens": 100,
+        "response": {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "id": "sge7s1tdv",
+              "type": "function",
+              "function": {
+                "name": "compute_metric",
+                "arguments": "{\"dataset\":\"job_postings_synthetic_iran_ce\",\"goal_span\":\"total number of advertised jobs\",\"metric\":\"record_count\",\"scope\":\"operational\",\"source\":\"job_postings_synthetic_iran_ce\"}"
+              }
+            }
+          ]
+        },
+        "tool_results": [],
+        "http_status": 200,
+        "quota_headers": {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "980",
+          "x-ratelimit-remaining-tokens": "5495",
+          "x-ratelimit-reset-requests": "28m48s",
+          "x-ratelimit-reset-tokens": "20.4s"
+        },
+        "elapsed_ms": 1396.6
+      },
+      {
+        "provider": "groq",
+        "model": "qwen/qwen3.8-27b",
+        "cooldown_seconds": 17.240376234054565,
+        "http_attempted": true,
+        "error": "RuntimeError",
+        "detail": "Model provider HTTP 400.",
+        "retry_after": null,
+        "http_status": 400,
+        "quota_headers": {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "979",
+          "x-ratelimit-remaining-tokens": "5355",
+          "x-ratelimit-reset-requests": "30m14.4s",
+          "x-ratelimit-reset-tokens": "21.651s"
+        },
+        "elapsed_ms": 18919.3
+      }
+    ],
+    "expected": {
+      "id": "plain",
+      "text": "What is the total number of advertised jobs?",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "scope": "operational",
+          "filters": [],
+          "dates": []
+        }
+      ],
+      "status": null
+    },
+    "blocked": true,
+    "passed": false,
+    "error": "RuntimeError",
+    "detail": "Model provider HTTP 400.",
+    "tool_count": 3,
+    "schema_bytes": 5987
+  }
+]
