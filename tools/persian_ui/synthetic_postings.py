@@ -101,7 +101,7 @@ def _posting_alias_target(client, alias):
     return index
 
 
-def publish_postings(client, dataset_id, document):
+def publish_postings(client, dataset_id, document, *, on_candidate_ready=None):
     """Replace only the dedicated alias after exact staging readback."""
     if dataset_id != IRAN_CE_POSTINGS_ID or document["schema"] != SCHEMA:
         raise ValueError("Unexpected posting publication target or schema.")
@@ -130,6 +130,12 @@ def publish_postings(client, dataset_id, document):
             raise RuntimeError("Staging readback differs from the reviewed dataset.")
     if _posting_alias_target(client, dataset_id) != previous:
         raise RuntimeError("The dedicated alias changed during staging.")
+    if on_candidate_ready is not None:
+        on_candidate_ready({
+            "dataset_id": dataset_id, "alias": dataset_id,
+            "previous_index": previous, "candidate_index": staging,
+            "expected_count": indexed, "incoming_count": indexed,
+        })
     actions = []
     if previous:
         actions.append({"remove": {"index": previous, "alias": dataset_id, "must_exist": True}})

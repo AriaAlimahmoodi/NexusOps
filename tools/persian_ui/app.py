@@ -73,6 +73,12 @@ class Approval(BaseModel):
     approved: Literal[True]
 
 
+class LegacyRecoveryRequest(BaseModel):
+    review_id: str = Field(max_length=32)
+    artifact_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    approved: Literal[True]
+
+
 class GatewayReviewRequest(BaseModel):
     draft_id: str = Field(max_length=32)
     collection_batch: str = Field(min_length=1, max_length=200)
@@ -827,6 +833,55 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
         publication_ledger.complete(owner, request.artifact_digest, receipt)
         return receipt
 
+    @app.post("/api/publish/recover")
+    def legacy_publish_recover(request: LegacyRecoveryRequest, http_request: Request):
+        owner = intake_owner(http_request)
+        ledger_digest = hashlib.sha256(
+            f"legacy-review:{request.review_id}:{request.artifact_digest}".encode("utf-8")
+        ).hexdigest()
+        intent = publication_ledger.pending(owner, ledger_digest)
+        if intent is None or intent["state"] != "publishing":
+            raise HTTPException(404, "Pending legacy publication intent was not found.")
+        if (not intent["dataset_id"] or not intent["alias"]
+                or not intent["candidate_index"] or intent["expected_count"] is None):
+            raise HTTPException(409, "Publication stopped before a recoverable write was recorded.")
+        try:
+            with client_factory() as client:
+                if intent["dataset_id"] == synthetic_postings.IRAN_CE_POSTINGS_ID:
+                    backing = synthetic_postings._posting_alias_target(client, intent["alias"])
+                    if backing != intent["candidate_index"]:
+                        raise HTTPException(409, "Alias does not point to the recorded candidate.")
+                    count = client.count(index=backing)
+                    count = getattr(count, "body", count)
+                    if int(count.get("count", -1)) != intent["expected_count"]:
+                        raise HTTPException(409, "Candidate count differs from the publication intent.")
+                else:
+                    if intent["alias"] != datasets.INDEX or intent["candidate_index"] != intent["dataset_id"]:
+                        raise HTTPException(409, "Legacy publication intent has an unexpected destination.")
+                    stored = client.get(index=datasets.INDEX, id=intent["dataset_id"])
+                    stored = getattr(stored, "body", stored)
+                    source = stored.get("_source") if isinstance(stored, dict) else None
+                    if not isinstance(source, dict):
+                        raise HTTPException(409, "Published legacy document is not available for verification.")
+                    if not hmac.compare_digest(
+                        data_gateway.publication_document_digest(intent["dataset_id"], source),
+                        request.artifact_digest,
+                    ):
+                        raise HTTPException(409, "Stored legacy document does not match the approved artifact.")
+                    backing = datasets.INDEX
+        except HTTPException:
+            raise
+        except (ApiError, TransportError, OSError, ValueError, TypeError) as exc:
+            raise HTTPException(502, f"Legacy recovery verification failed: {str(exc)[:200]}") from None
+        receipt = {
+            "status": "published", "dataset_id": intent["dataset_id"],
+            "alias": intent["alias"], "backing_index": backing,
+            "verified_record_count": intent["incoming_count"],
+            "artifact_digest": request.artifact_digest, "recovered": True,
+        }
+        publication_ledger.complete(owner, ledger_digest, receipt)
+        return receipt
+
     @app.post("/api/review")
     def review_mapping(request: MappingReview, http_request: Request):
         owner = intake_owner(http_request)
@@ -891,13 +946,24 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                 if document["schema"] == synthetic_postings.SCHEMA:
                     if document["approval_generation"] != posting_generation:
                         raise HTTPException(409, "A newer publication attempt superseded this review.")
-                    synthetic_postings.publish_postings(client, dataset_id, document)
+                    def persist_posting_candidate(intent):
+                        publication_ledger.record_candidate(owner, ledger_digest, intent)
+                    synthetic_postings.publish_postings(
+                        client, dataset_id, document,
+                        on_candidate_ready=persist_posting_candidate,
+                    )
                     posting_generation += 1
                     backing = synthetic_postings._posting_alias_target(client, dataset_id)
                     receipt = {"status": "published", "dataset_id": dataset_id,
                                "alias": dataset_id, "backing_index": backing,
                                "verified_record_count": document["row_count"]}
                 else:
+                    publication_ledger.record_candidate(owner, ledger_digest, {
+                        "dataset_id": dataset_id, "alias": datasets.INDEX,
+                        "previous_index": None, "candidate_index": dataset_id,
+                        "expected_count": document["row_count"],
+                        "incoming_count": document["row_count"],
+                    })
                     datasets.publish(client, dataset_id, document)
                     receipt = {"status": "published", "dataset_id": dataset_id,
                                "verified_record_count": document["row_count"]}

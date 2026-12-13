@@ -1,6 +1,6 @@
 # NexusOps V1 — DI.6 controlled review and publication
 
-Status: IN PROGRESS — increments A through D implemented; owner-system acceptance is required after each published increment.
+Status: IN PROGRESS — A through E have passed owner-system tests; F is implemented locally and awaits publication and owner-system tests.
 
 ## Baseline and process
 
@@ -22,7 +22,9 @@ acceptance tests must pass before the next increment begins.
 | B | Durable idempotency and receipt | SQLite transactional claim across workers; exact replay returns stored receipt; pending/ambiguous state blocks replay |
 | C | Verify candidate before alias switch | Staged incoming records read back in bounded pages and compared exactly; injected mismatch leaves prior alias untouched |
 | D | Reconcile an uncertain alias switch | Persist candidate intent before switching; owner-authenticated recovery checks alias target and full staged count before completing a receipt |
-| E | Integration and acceptance | All relevant publishers and failure paths accounted for; real owner-system tests after each published change; final owner acceptance |
+| E | Bind legacy review and publication to approval | `/api/review` returns a content digest; `/api/publish` recomputes it and uses a durable review-specific idempotency key and receipt |
+| F | Reconcile uncertain legacy writes | Persist candidate intent before the legacy write; owner-authenticated `/api/publish/recover` verifies the active alias/count or stored document digest before completing a receipt |
+| G | Integration and acceptance | All relevant publishers and failure paths accounted for; real owner-system tests after each published change; final owner acceptance |
 
 DI.7 remains responsible for unseen contract/registry integration; DI.9 owns
 full operational end-to-end acceptance.
@@ -71,10 +73,33 @@ pre-switch exact readback completed. It does not repair out-of-band edits to the
 candidate, recover a process stopped before a candidate intent was recorded, or
 provide cross-host coordination through SQLite. Those limits stay explicit.
 
+## DI.6-E — legacy approval and replay protection
+
+The legacy `/api/review` response now includes a SHA-256 digest over the dataset
+identity, publication metadata, mapping, generation and ordered records. The
+legacy `/api/publish` endpoint recomputes that digest and rejects a mismatch
+before opening Elasticsearch. Its durable ledger key also includes the review
+ID, so replaying the same approval returns its stored receipt while a separate
+stale review of identical content still reaches the generation check.
+
+## DI.6-F — uncertain legacy-write recovery
+
+Legacy publishing persists a candidate intent before committing a document or
+switching the synthetic-postings alias. The owner-authenticated
+`/api/publish/recover` endpoint is read-only against Elasticsearch: for
+synthetic postings it requires the alias to point to the recorded candidate
+and verifies the staged count; for ordinary legacy datasets it reloads the
+stored document and recomputes its approval digest. It completes the ledger
+only when the persisted write matches the approval. It does not retry writes,
+change aliases, or resolve cases where no candidate intent was recorded.
+
 ## Controlled verification
 
-The current local revision passed Python compilation and 59 tests across the
-publication ledger, atomic publisher, Persian gateway and artifact suites, with
-no Elasticsearch credentials. Tests cover ledger intent persistence across
-restart and staged corruption blocking the alias switch. Owner-system acceptance
-is pending for this revision; no operational alias or data was changed.
+DI.6-E was published as `2a4910c2c31e5b6dfb50ed34c46f31fa5e313261` and passed
+66 Python tests plus 2 frontend tests in the owner's Windows worktree.
+
+DI.6-F passed Python compilation, 68 tests across the legacy intake, gateway,
+artifact and publication-ledger suites, plus 2 frontend tests locally. These
+tests simulate lost acknowledgements and recovery verification; they do not
+claim a live Elasticsearch publication. Owner-system acceptance is pending;
+no operational alias or data has been changed by these tests.

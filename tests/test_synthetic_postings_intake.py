@@ -229,7 +229,7 @@ def test_expired_superseded_and_repeated_reviews_cannot_publish(monkeypatch):
     monkeypatch.delenv("NEXUSOPS_N8N_CHAT_URL", raising=False)
     client = authenticated_client(ui.create_app(client_factory=lambda: nullcontext(object())))
     called = []
-    monkeypatch.setattr(postings, "publish_postings", lambda *args: called.append(args))
+    monkeypatch.setattr(postings, "publish_postings", lambda *args, **kwargs: called.append(args))
     monkeypatch.setattr(postings, "_posting_alias_target", lambda *args: "postings-index")
     draft = preview(client, POSTING, {"schema_id": postings.SCHEMA}).json()
     payload = {"draft_id": draft["draft_id"], "dataset_id": postings.IRAN_CE_POSTINGS_ID,
@@ -251,6 +251,82 @@ def test_expired_superseded_and_repeated_reviews_cannot_publish(monkeypatch):
     assert approve(approvals[1]).json()["status"] == "published"
     assert approve(approvals[2]).status_code == 409
     assert len(called) == 1
+
+
+def test_legacy_posting_publication_recovers_after_lost_alias_ack(monkeypatch):
+    from contextlib import nullcontext
+    from tools.persian_ui import app as ui
+
+    monkeypatch.delenv("NEXUSOPS_N8N_CHAT_URL", raising=False)
+    alias = postings.IRAN_CE_POSTINGS_ID
+    backing = {"index": alias + "__v_candidate"}
+    es_client = SimpleNamespace(
+        indices=SimpleNamespace(
+            exists_alias=lambda name: name == alias,
+            get_alias=lambda name: {backing["index"]: {"aliases": {name: {"is_write_index": True}}}},
+        ),
+        count=lambda index: {"count": 1},
+    )
+    client = authenticated_client(ui.create_app(client_factory=lambda: nullcontext(es_client)))
+    draft = preview(client, POSTING, {"schema_id": postings.SCHEMA}).json()
+    reviewed = client.post("/api/review", json={
+        "draft_id": draft["draft_id"], "dataset_id": alias, "title": "Pilot",
+    }).json()
+
+    def publish_then_lose_ack(_client, dataset_id, document, *, on_candidate_ready=None):
+        on_candidate_ready({
+            "dataset_id": dataset_id, "alias": alias, "previous_index": alias + "__v_old",
+            "candidate_index": backing["index"], "expected_count": document["row_count"],
+            "incoming_count": document["row_count"],
+        })
+        raise RuntimeError("alias response was lost")
+
+    monkeypatch.setattr(postings, "publish_postings", publish_then_lose_ack)
+    approval = {"review_id": reviewed["review_id"],
+                "artifact_digest": reviewed["artifact_digest"], "approved": True}
+    assert client.post("/api/publish", json=approval).status_code == 502
+
+    recovered = client.post("/api/publish/recover", json=approval)
+    assert recovered.status_code == 200
+    assert recovered.json()["recovered"] is True
+    assert recovered.json()["backing_index"] == backing["index"]
+    replay = client.post("/api/publish", json=approval)
+    assert replay.status_code == 200
+    assert replay.json() == recovered.json()
+
+
+def test_legacy_dataset_publication_recovers_after_lost_document_ack(monkeypatch):
+    from contextlib import nullcontext
+    from tools.persian_ui import app as ui
+
+    monkeypatch.delenv("NEXUSOPS_N8N_CHAT_URL", raising=False)
+    stored = {}
+    es_client = SimpleNamespace(
+        get=lambda index, id: {"_source": copy.deepcopy(stored[id])}
+    )
+    client = authenticated_client(ui.create_app(client_factory=lambda: nullcontext(es_client)))
+    draft = preview(client, {"skill": "Python", "course": "Intro"}, {}).json()
+    reviewed = client.post("/api/review", json={
+        "draft_id": draft["draft_id"], "dataset_id": "legacy-recovery",
+        "title": "Legacy", "skill_field": "skill", "course_field": "course",
+    }).json()
+
+    def publish_then_lose_ack(_client, dataset_id, document):
+        stored[dataset_id] = copy.deepcopy(document)
+        raise RuntimeError("document response was lost")
+
+    monkeypatch.setattr(datasets, "publish", publish_then_lose_ack)
+    approval = {"review_id": reviewed["review_id"],
+                "artifact_digest": reviewed["artifact_digest"], "approved": True}
+    assert client.post("/api/publish", json=approval).status_code == 502
+
+    recovered = client.post("/api/publish/recover", json=approval)
+    assert recovered.status_code == 200
+    assert recovered.json()["recovered"] is True
+    assert recovered.json()["backing_index"] == datasets.INDEX
+    replay = client.post("/api/publish", json=approval)
+    assert replay.status_code == 200
+    assert replay.json() == recovered.json()
 
 
 def test_changed_staged_content_is_rejected():
