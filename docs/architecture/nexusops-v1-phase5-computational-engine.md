@@ -66,8 +66,10 @@ template mutation was performed.
   Phase 5 metric suites: 219 passed, 0 failed, 0 skipped.
 - One initial broad test invocation could not create pytest temporary paths
   under the host Temp directory (25 setup errors, 193 passed). Re-running the
-  same suite with a temporary directory inside the existing checkout passed
-  all 219 tests. The generated temporary directory was removed after the run.
+  then-current 218-test suite with a temporary directory inside the existing
+  checkout passed all 218 tests. After adding calendar-read incompleteness
+  coverage, the expanded suite passed all 219 tests. Generated temporary
+  directories were removed after the runs.
 - Live verifier: all eight comparisons passed, including mapping type,
   missing-date coverage, independent year counts, population counts, window
   counts and stable mapping response. This verifies only the explicit window
