@@ -27,7 +27,7 @@ _EVIDENCE_FIELDS = {
     "course_skill_evidence": (
         "program_id", "course_id", "course_name_fa", "study_level", "specialization",
         "skill_id", "skill_name_fa", "source_phrase", "pdf_page_start", "pdf_page_end",
-        "syllabus_source_pages",
+        "syllabus_source_pages", "review_status",
     ),
     "job_postings_synthetic_iran_ce": (
         "posting_id", "posting_title", "job_field", "skills", "activation_month",
@@ -116,7 +116,10 @@ def prepare_retrieval(request: RetrievalRequest) -> PreparedRetrieval:
         raise RetrievalRequestError("unsupported_field", "The dataset has no approved analyzed text fields.")
 
     selected = request.fields or tuple(name for name in evidence if name in allowed)
-    projection = tuple(dict.fromkeys((*selected, *(name for name in provenance if name in allowed))))
+    required = searchable if query is not None else []
+    if "review_status" in allowed:
+        required = [*required, "review_status"]
+    projection = tuple(dict.fromkeys((*selected, *required, *(name for name in provenance if name in allowed))))
     selection = ReadRequest(
         request.dataset, "select", fields=projection, filters=request.filters,
         record_type=request.record_type, limit=request.limit,
