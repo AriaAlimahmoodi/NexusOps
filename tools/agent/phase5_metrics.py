@@ -4,9 +4,10 @@ from datetime import timedelta
 
 from tools.analytics_engine.models import FilterCondition, FilterGroup, FilterLogic, FilterOperator as Op
 from tools.computational_engine import service
+from tools.computational_engine.metric_scroll import read_legacy_metric
 from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID as MARKET
 from tools.metric_registry import get_metric
-from tools.semantic_relationships import CATALOG
+from tools.semantic_relationships import CATALOG, OUTCOMES
 
 
 @dataclass(frozen=True)
@@ -19,6 +20,11 @@ class MetricStep:
 
 # Dataset, parameter shape, existing reader, and reader dependency.
 _DISPATCH = {
+    **{(name, "1.0.0"): (OUTCOMES, shape, read_legacy_metric, "legacy")
+       for name, shape in (("distinct_people", "as_of"), ("mean_satisfaction_1_to_5", "course"),
+                           ("employment", "cohort"), ("employment_rate_pct_among_observed", "cohort"))},
+    ("top_pair", "1.0.0"): (MARKET, "snapshot", read_legacy_metric, "legacy"),
+    ("documented_content_alignment", "1.0.0"): (CATALOG, "course", read_legacy_metric, "legacy"),
     **{(name, "1.0.0"): (MARKET, "skill_filters", service.read_skill_metric, "access")
        for name in ("demand_count", "demand_share", "recorded_share")},
     ("publication_years", "1.0.0"): (MARKET, "window", service.read_publication_years, "access"),
@@ -69,6 +75,38 @@ def compile_metric(goal, read):
         return None
 
     remaining = list(_conjuncts(read.filters))
+    if shape == "course":
+        if goal.periods or len(remaining) != 2:
+            return None
+        values = {}
+        for condition in remaining:
+            if (not isinstance(condition, FilterCondition) or condition.operator != Op.EQ
+                    or not any(entity.field == condition.field and entity.dataset == dataset
+                               and entity.canonical == condition.value for entity in goal.entities)):
+                return None
+            values[condition.field] = condition.value
+        if values.keys() != {"program_id", "course_id"}:
+            return None
+        return MetricStep(key, dataset, (values["program_id"], values["course_id"]))
+    if shape in {"as_of", "cohort"}:
+        if len(goal.periods) != 1:
+            return None
+        period, = goal.periods
+        if period.end_exclusive is None:
+            return None
+        if shape == "as_of":
+            end = period.end_exclusive
+            if (period.start is not None or remaining != [
+                    FilterCondition("observed_on", Op.LT, end.isoformat())]):
+                return None
+            return MetricStep(key, dataset, ((end - timedelta(days=1)).isoformat(),))
+        start, end = period.start, period.end_exclusive
+        if (start is None or start.month != 1 or start.day != 1
+                or end != start.replace(year=start.year + 1)
+                or remaining != [FilterCondition("graduated_on", Op.GTE, start.isoformat()),
+                                  FilterCondition("graduated_on", Op.LT, end.isoformat())]):
+            return None
+        return MetricStep(key, dataset, (str(start.year),))
     args = (read.limit,) if shape == "ranking" else ()
     if shape in {"skill", "skill_filters", "monthly", "comparison", "witness"}:
         field = "skill_id" if shape == "witness" else "skills"
@@ -86,11 +124,20 @@ def compile_metric(goal, read):
     if shape in {"window", "monthly", "comparison"}:
         if len(goal.periods) != (2 if shape == "comparison" else 1):
             return None
+        windows = []
         for period in goal.periods:
             if not period.start or not period.end_exclusive or period.start >= period.end_exclusive:
                 return None
-            for day, op in ((period.start, Op.GTE), (period.end_exclusive, Op.LT)):
-                condition = FilterCondition("published_at", op, day.isoformat())
+            windows.append(tuple(FilterCondition("published_at", op, day.isoformat())
+                                 for day, op in ((period.start, Op.GTE), (period.end_exclusive, Op.LT))))
+        if shape == "comparison":
+            union = FilterGroup(FilterLogic.OR, tuple(FilterGroup(FilterLogic.AND, window)
+                                                      for window in windows))
+            if union in remaining:
+                remaining.remove(union)
+                windows = []
+        for window in windows:
+            for condition in window:
                 if condition not in remaining:
                     return None
                 remaining.remove(condition)
@@ -128,6 +175,9 @@ def execute_metric(step, access, relationships, budget):
     _, shape, reader, dependency = _DISPATCH[step.key]
     inputs = {"access": (access,), "relationship": (relationships,), "both": (access, relationships)}
     options = {"filters": step.filters} if shape == "skill_filters" else {}
+    if dependency == "legacy":
+        return reader(access, step.key[0], step.args,
+                      aliases=get_metric(*step.key).source_aliases, budget=budget)
     if shape == "ranking":
         options["limit"] = step.args[0]
         return reader(access, budget=budget, **options)

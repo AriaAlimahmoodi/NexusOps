@@ -51,7 +51,7 @@ def trend_report(client, skill, dates, question):
                 scope={**scope, "index": index, "country": "Iran"})
 
 
-def operational_report(client, question):
+def operational_report(client, question="", *, course_key=None):
     """Compare exact national course evidence with the synthetic posting scenario."""
     from elasticsearch.helpers import scan
     from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID
@@ -61,7 +61,10 @@ def operational_report(client, question):
     market = get_dataset_index(IRAN_CE_POSTINGS_ID, "synthetic")
     course_ids = re.findall(r"\b(?:CSE-\d+|SCI-\d+|NCE-MSC-[A-Z_]+-P\d+)\b", question.upper())
     filters = [{"term": {"record_type": "course_membership"}}]
-    if course_ids:
+    if course_key is not None:
+        filters.extend({"term": {field: value}} for field, value in zip(
+            ("program_id", "course_id"), course_key, strict=True))
+    elif course_ids:
         filters.append({"terms": {"course_id": sorted(set(course_ids))}})
 
     def read(index, filters, fields):

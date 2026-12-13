@@ -397,16 +397,34 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False, pre
         stage = "period"
         periods = ()
         if proposal.get("date_span"):
-            period = interpret_period(source_span(message, proposal["date_span"]), now)
-            if period is None:
+            span = source_span(message, proposal["date_span"])
+            if operation == "metric" and proposal.get("metric") == "demand_growth":
+                parts = re.split(r"\s+(?:and|to|through|versus|vs\.?|و|تا)\s+", span, flags=re.I)
+                parts[0] = re.sub(r"^(?:between|from|از|بین)\s+", "", parts[0], flags=re.I)
+            else:
+                parts = [span]
+            periods = tuple(interpret_period(part, now) for part in parts)
+            if any(period is None for period in periods):
                 raise ValueError("date_unresolved")
-            periods = (period,)
+            if operation == "metric" and proposal.get("metric") == "demand_growth":
+                if (len(periods) != 2 or any(
+                    not period.start or not period.end_exclusive or period.start.day != 1
+                    or period.end_exclusive.day != 1
+                    or (period.end_exclusive - timedelta(days=1)).replace(day=1) != period.start
+                    for period in periods
+                ) or periods[0].end_exclusive > periods[1].start):
+                    raise ValueError("missing_metric_period")
             date_field = proposal["date_field"]
             if date_field in blocked:
                 raise ValueError("protected_identity")
-            for endpoint, op in ((period.start, Op.GTE), (period.end_exclusive, Op.LT)):
-                if endpoint is not None:
-                    filters.append(FilterCondition(date_field, op, endpoint.isoformat()))
+            windows = [tuple(FilterCondition(date_field, op, endpoint.isoformat())
+                             for endpoint, op in ((period.start, Op.GTE), (period.end_exclusive, Op.LT))
+                             if endpoint is not None) for period in periods]
+            if len(windows) == 2:
+                filters.append(FilterGroup(FilterLogic.OR, tuple(
+                    FilterGroup(FilterLogic.AND, window) for window in windows)))
+            else:
+                filters.extend(windows[0])
         stage = "limit"
         limit = proposal.get("limit", 25)
         if "limit" in proposal:

@@ -49,9 +49,10 @@ def _status(client, as_of):
     return _response(lines, {"as_of": as_of, "distinct_people": len(latest), "degree_status": groups})
 
 
-def _feedback(client, course_id):
-    program = BSC
-    if course_id != "CSE-112":
+def _feedback(client, course_id, *, program=None):
+    resolve_program = program is None and course_id != "CSE-112"
+    program = program or BSC
+    if resolve_program:
         courses = list(scan(client, index=get_operational_alias(CATALOG), query={
             "query": {"term": {"course_id": course_id}},
             "_source": ["program_id", "course_id"],

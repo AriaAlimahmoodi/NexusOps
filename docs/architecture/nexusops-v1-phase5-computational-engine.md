@@ -317,3 +317,80 @@ To repeat the outcome checks:
 
     python -m scripts.verify_nexusops_v1_phase5_outcomes --docker-reader nexusops-local-mcp-1
     python -m scripts.verify_nexusops_v1_phase5_outcomes --docker-reader nexusops-local-mcp-1 --as-of 2022-12-31 --course CSE-101 --cohort 2025
+
+## Phase 5 closure review
+
+This review supersedes the controller statuses in the earlier matrix. The
+approved formulas and versions remain as listed above. Here, acceptance means
+the listed bounded operational scope. Pooled reference indicators remain
+approved registry entries pending the owner's release-scope decision.
+
+| Contract | Release status | Scope and acceptance evidence |
+|---|---|---|
+| demand_count | Accepted for V1 | Grounded skill and validated posting filters. Controller and independent count parity. |
+| demand_share | Accepted for V1 | Same scope, all postings denominator. Controller and independent count parity. |
+| recorded_share | Accepted for V1 | Same scope, recorded skills denominator. Controller and independent count parity. |
+| total_frequency | Proposed V1.1 deferral | Explicit pooled reference scope only. Approved contract and fixture retained. No verified bounded controller route. |
+| record_count | Proposed V1.1 deferral | Explicit pooled reference scope only. Approved contract and fixture retained. No verified bounded controller route. |
+| row_count | Supporting/internal | Exact Phase 3 posting document count. |
+| publication_years | Accepted for V1 | Bounded publication window. Six-year live histogram and incomplete-read tests. |
+| peak_year | Accepted for V1 | Same publication window. Live result 2023 and earliest-year tie fixture. |
+| demand_growth | Accepted for V1 | Two ordered complete publication months. Positive, zero and negative live cases, plus ambiguous and reversed handoff fixtures. |
+| demand_score | Supporting/internal | Monthly component of the average. Operational whole-month window and exact bucket limit apply. |
+| average_demand_score | Accepted for V1 | Whole-month window with equal weighting of computable months. Live monthly parity and empty fixtures. |
+| skill_frequency_ranking | Accepted for V1 | Full operational snapshot, top 1–50 and up to 500 exact skill buckets. Live 80-bucket verification. |
+| top_pair | Accepted for V1 | Operational snapshot only. 8,187 postings for git plus rest api. Scan completed in 42 requests. |
+| market_frequency_share | Accepted for V1 | Operational snapshot with at most 500 exact skill buckets. Live Python, low-frequency ModelSim and a confirmed absent ID. |
+| documented_course_coverage | Accepted for V1 | Approved witnesses and distinct national course memberships. Independent live Python 13/336. |
+| documented_market_curriculum_gap | Accepted for V1 | Synthetic occurrence share minus real course coverage. Independent component parity. |
+| documented_content_alignment | Accepted for V1 | One verified program-course key and one market batch. Independent live zero, partial and complete cases. |
+| distinct_people | Accepted for V1 | As-of cutoff over all eligible synthetic status records. Live controller returned 13,222 in 33 requests. |
+| mean_satisfaction_1_to_5 | Accepted for V1 | One verified program-course key and latest eligible feedback. Live controller returned 3.4281 over 6,069 respondents in six requests. |
+| employment | Accepted for V1 | One Gregorian graduation cohort with 6- and 12-month follow-up. Independent eligible, pending, observed, missing and no-job counts. |
+| employment_rate_pct_among_observed | Accepted for V1 | Same cohort. Live 2025 rates 44.30% and undefined at 12 months. |
+
+There are 17 accepted public operational indicators, two supporting/internal
+contracts and two proposed V1.1 deferrals. The controller handles 19 contracts
+including the normal row count path. Incompatible filters and scopes remain
+deferred during preflight. In particular, applying a degree or status filter
+before selecting each person's latest observation would change the
+denominator. The accepted status handoff takes an observation cutoff and
+returns the full degree/status breakdown. Course-based metrics require an
+exact grounded program/course key. Unsupported filter combinations receive
+the controller's standardized capability response before any metric read.
+
+The existing readers share the controller's 60-request and 30-second budget,
+including scroll transport and retries. The scroll checks exact initial hit
+counts, page completeness, timeouts, shard failures and a 125,000-row cap.
+Only aggregate results cross the controller boundary. Pair processing also
+bounds the input array size, and alignment fails unavailable for unresolved
+course keys or multiple computed market batches. The two independent live
+alignment comparisons used bachelor's CSE-104 (100%) and master's AI
+NCE-MSC-ARTIFICIAL_INTELLIGENCE-P136 (50%), each in 49 requests.
+
+Negative Python growth was -1.1049723757% from February to March 2023.
+ModelSim accounted for 0.0690133300% of recorded skill occurrences, and the
+independently confirmed absent label accounted for 0%. The final controller
+verifier passed 15 checks, including 10 numerical scenarios and the five
+accepted alias target, property-hash and document-count comparisons. All
+Elasticsearch verification used read-only requests.
+
+The reference registry describes a pool across four classified source
+targets with mixed grains. Phase 3 reference requests authorize one explicit
+dataset and classification. An operational handoff would therefore silently
+broaden the scope or replace the approved weighted and record denominators.
+Keep the existing reference calculators and their fixture evidence. Propose
+carrying their bounded, explicitly authorized multi-source controller and
+independent live numerical validation to V1.1. The Phase 2 inventory
+retained both indicators, so the proposed V1 release scope of 17 operational
+public indicators and two internal/supporting contracts requires owner approval.
+Until that decision, Phase 5 remains PARTIAL. The two deferred reference
+contracts are excluded from pass counts.
+
+Reproduce the live controller checks:
+
+    python -m scripts.verify_nexusops_v1_phase5_controller --docker-reader nexusops-local-mcp-1
+
+Final local verification passed 421 relevant Phase 2–5 regression tests,
+123 focused computation tests and 35 SemanticExecution tests. The selections
+overlap. Each finished with zero failures, skips or blocked test cases.

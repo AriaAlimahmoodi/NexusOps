@@ -129,6 +129,17 @@ def _answer_named_skill(client, question, job_field, skill, metric):
             "evidence": evidence}
 
 
+def posting_skill_pairs(labels):
+    return combinations(sorted({canonical(skill) for skill in labels}), 2)
+
+
+def leading_skill_pair(pairs):
+    if not pairs:
+        return None
+    pair, count = min(pairs.items(), key=lambda item: (-item[1], item[0]))
+    return {"skills": list(pair), "posting_count": count}
+
+
 def answer_scenario(client, question):
     q = _normalize(question)
     yearly = bool(re.search(r"هر سال|سالانه|به تفکیک سال|کدام سال", q))
@@ -158,11 +169,10 @@ def answer_scenario(client, question):
         if yearly:
             years[row["published_at"][:4]] += 1
         if top_requested or pair_requested:
-            skill_set = {canonical(skill) for skill in row["skills"]}
             if pair_requested:
-                pairs.update(combinations(sorted(skill_set), 2))
+                pairs.update(posting_skill_pairs(row["skills"]))
             else:
-                skills.update(skill_set)
+                skills.update({canonical(skill) for skill in row["skills"]})
     def ranked(counts, limit):
         return sorted(counts.items(), key=lambda item: (-item[1], item[0]))[:limit]
     evidence = {"row_count": total, "data_classification": "synthetic"}
@@ -179,8 +189,9 @@ def answer_scenario(client, question):
                         limit=5, top_skills=dict(top))
         lines.append("پنج مهارت پرتکرار: " + "، ".join(f"{skill}: {n:,}" for skill, n in top))
     if pairs:
-        (left, right), n = ranked(pairs, 1)[0]
-        evidence["top_pair"] = {"skills": [left, right], "posting_count": n}
+        evidence["top_pair"] = leading_skill_pair(pairs)
+        left, right = evidence["top_pair"]["skills"]
+        n = evidence["top_pair"]["posting_count"]
         lines.append(f"پرتکرارترین جفت مهارت: {left} + {right} در {n:,} آگهی.")
     return {"answer": "\n".join(lines), "dataset_id": IRAN_CE_POSTINGS_ID,
             "trace_id": "ui-" + uuid4().hex, "evidence": evidence}

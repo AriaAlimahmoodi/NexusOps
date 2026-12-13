@@ -312,3 +312,41 @@ def test_metric_dispatch_preserves_filtered_population(name, expected):
     client.calls.clear()
     result = SemanticExecution(read(client)).execute(semantic(goal(CATALOG, "real"), conflicting, status="deferred"))
     assert result.status == "deferred" and not client.calls
+
+@pytest.mark.parametrize(("span", "ready"), [
+    ("February 2023 to March 2023", True),
+    ("February 2023", False),
+    ("March 2023 to February 2023", False),
+])
+def test_growth_resolver_preserves_two_ordered_publication_months(span, ready, monkeypatch):
+    from tools.conversation_semantics import GroundedEntity, resolve_goal
+    monkeypatch.setattr("tools.conversation_semantics.ground_entities", lambda *args, **kwargs: (
+        GroundedEntity("Python", "python", MARKET, "skills", "fixture"),
+    ))
+    proposal = {
+        "intent": "analysis", "operation": "metric", "dataset": MARKET,
+        "scope": "operational", "source": "job postings", "metric": "demand_growth",
+        "date_field": "published_at", "date_span": span,
+        "filters": [{"field": "skills", "operator": "eq", "value": "Python", "evidence": "Python"}],
+    }
+    resolved = resolve_goal(proposal, f"Growth for Python in job postings from {span}",
+                            datetime(2026, 1, 1, tzinfo=timezone.utc), None)
+    if ready:
+        plan = compile_semantic_plan(semantic(resolved, status="deferred"))
+        assert plan.status == "ready", resolved.issue
+        assert plan.steps[0].request.args == ("python", "2023-02", "2023-03")
+    else:
+        assert not resolved.planner_ready
+
+
+def test_metric_scroll_refuses_to_publish_partial_budget_result():
+    from tools.adapters.elasticsearch_adapter import ElasticsearchAdapter
+    from tools.analytical_access import AnalyticalAccess, MAX_REQUESTS, ReadBudget
+    from tools.computational_engine.metric_scroll import read_legacy_metric
+    from tools.metric_registry import get_metric
+    client = data_client()
+    outcome = read_legacy_metric(AnalyticalAccess(ElasticsearchAdapter(client)), "top_pair", (),
+                                 aliases=get_metric("top_pair", "1.0.0").source_aliases,
+                                 budget=ReadBudget(requests=MAX_REQUESTS))
+    assert outcome == {"status": "unavailable", "result": None, "reason": "budget"}
+    assert not client.calls
