@@ -38,3 +38,20 @@ In the current development executor, Python syntax compilation passed for the ch
 The owner-reported ASGI run exposed that file and API draft records returned structural discovery to the client but did not retain it in the owner-bound draft. The semantic endpoint therefore correctly failed closed with HTTP 409. Both draft construction paths now retain the same bounded DI.3 structural summary; the endpoint still requires that summary to be complete. The ASGI test now asserts completeness in the intake response before exercising the semantic route.
 
 This correction is committed separately after the first integration commit. Its ASGI/Pytest rerun is still pending in the project environment; do not treat the initial failing run as a pass.
+
+
+## Owner-run integration evidence and live-provider gate
+
+After the draft-retention correction at `abd082ec9`, the project owner ran the scoped DI.4 regression selection on that exact checkout: **93 Python tests passed** and **2 Node frontend tests passed**, including the authenticated ASGI upload. This supersedes the earlier failing 92-pass/1-fail run; the first failure correctly exposed the missing schema retention. This is scoped evidence, not a full repository suite.
+
+A one-request, synthetic-only integration smoke script is provided at `scripts/run_di4_semantic_smoke.py`. It uploads one temporary fixture to the authenticated UI route, invokes the new semantic-mapping endpoint, and uses the existing V1 primary/fallback gateway and quota schedule. It prints only provider status, approved model, transport, candidate count, safe error code, and policy booleans. It does not print the source sample, alter settings, bypass quotas, call publication, or create an Elasticsearch client.
+
+Run it from the project root:
+
+```powershell
+python scripts/run_di4_semantic_smoke.py
+```
+
+Exit code 0 requires a valid response through `v1_model_gateway` from the approved Groq model or the approved Ollama fallback. Exit code 2 means configuration, quota, provider, or structured-output evidence is still unavailable; do not bypass the existing gateway or quota controls.
+
+DI.4 remains **PARTIAL** until this exact endpoint has live approved-provider evidence and the remaining agreed acceptance review is recorded. DI.5 has not started.

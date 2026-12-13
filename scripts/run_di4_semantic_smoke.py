@@ -1,0 +1,88 @@
+"""Smoke-test authenticated DI.4 semantic mapping through the real V1 gateway.
+
+Uses only a synthetic one-row CSV, the existing owner credential mechanism,
+and the existing V1 model gateway/quota schedule. It does not publish or
+connect to Elasticsearch and prints only sanitized status metadata.
+"""
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+
+def main() -> int:
+    from fastapi.testclient import TestClient
+    from tools.persian_ui.app import create_app
+
+    payload = (
+        b"program_id,course_id,term_status,skill_id,source_phrase\n"
+        b"fixture-program,fixture-course,not_stated,fixture-skill,synthetic-only\n"
+    )
+    prior_state = os.environ.get("NEXUSOPS_UI_STATE_FILE")
+    with TemporaryDirectory(prefix="nexusops-di4-live-", dir=Path.cwd()) as temp:
+        os.environ["NEXUSOPS_UI_STATE_FILE"] = str(Path(temp) / "state.sqlite3")
+        try:
+            app = create_app(lambda: None)
+            token = app.state.intake_owners.provision()
+            headers = {"Authorization": f"Bearer {token}"}
+            with TestClient(app) as client:
+                upload = client.post(
+                    "/api/gateway/intake?kind=csv&filename=di4-fixture.csv",
+                    headers={**headers, "content-type": "application/octet-stream"},
+                    content=payload,
+                )
+                if upload.status_code != 200:
+                    print(json.dumps({
+                        "status": "upload_failed",
+                        "http_status": upload.status_code,
+                    }))
+                    return 1
+
+                draft_id = upload.json().get("draft_id")
+                response = client.post(
+                    "/api/gateway/semantic-mapping",
+                    headers=headers,
+                    json={"draft_id": draft_id},
+                )
+                if response.status_code != 200:
+                    print(json.dumps({
+                        "status": "semantic_route_failed",
+                        "http_status": response.status_code,
+                    }))
+                    return 1
+                report = response.json()
+        finally:
+            if prior_state is None:
+                os.environ.pop("NEXUSOPS_UI_STATE_FILE", None)
+            else:
+                os.environ["NEXUSOPS_UI_STATE_FILE"] = prior_state
+
+    provider = report.get("ollama", {})
+    policy = report.get("policy", {})
+    summary = {
+        "status": provider.get("status"),
+        "model": provider.get("model"),
+        "transport": provider.get("transport"),
+        "candidate_mappings": report.get("summary", {}).get("candidate_mappings"),
+        "error_code": provider.get("error_code"),
+        "raw_source_values_sent_to_ollama": policy.get("raw_source_values_sent_to_ollama"),
+        "automatic_mapping_acceptance": policy.get("automatic_mapping_acceptance"),
+        "automatic_schema_mutation": policy.get("automatic_schema_mutation"),
+        "automatic_ingestion": policy.get("automatic_ingestion"),
+        "elasticsearch_or_publication_attempted": False,
+    }
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    approved_models = {"qwen/qwen3.8-27b", "qwen3:8b"}
+    if (
+        provider.get("status") == "completed"
+        and provider.get("transport") == "v1_model_gateway"
+        and provider.get("model") in approved_models
+    ):
+        return 0
+    return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
