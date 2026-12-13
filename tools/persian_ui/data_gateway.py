@@ -620,30 +620,15 @@ def publish_review(client: Any, review: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
-def reference_errors(client: Any, review: Mapping[str, Any]) -> list[dict[str, str]]:
-    """Check course-skill foreign keys against the registered national catalog."""
+def reference_report(client: Any, review: Mapping[str, Any]) -> dict[str, Any]:
+    """Use the shared national-reference boundary for national course evidence."""
     if review.get("dataset_type") != "course_skill_evidence":
-        return []
-    alias = get_dataset_index("national_curriculum_catalog", "real")
-    pairs = sorted({(str(row["program_id"]), str(row["course_id"])) for row in review["records"]})
-    available = set()
-    for offset in range(0, len(pairs), 200):
-        clauses = [
-            {"bool": {"filter": [
-                {"term": {"program_id": program}},
-                {"term": {"course_id": course}},
-            ]}}
-            for program, course in pairs[offset:offset + 200]
-        ]
-        response = client.search(index=alias, query={"bool": {"should": clauses, "minimum_should_match": 1}},
-                                 size=10000, allow_partial_search_results=False)
-        body = getattr(response, "body", response)
-        hits = body.get("hits", {}).get("hits", [])
-        available.update((str(hit["_source"].get("program_id")), str(hit["_source"].get("course_id")))
-                         for hit in hits)
-    return [
-        {"code": "UNRESOLVED_REFERENCE_KEY", "field": "program_id,course_id",
-         "record_id": str(position), "message": "Course reference is absent from the national curriculum catalog."}
-        for position, row in enumerate(review["records"], start=1)
-        if (str(row["program_id"]), str(row["course_id"])) not in available
-    ]
+        return {"checked_records": 0, "error_count": 0, "errors": [], "errors_truncated": False}
+    from tools.ingestion_references import audit_national_course_references
+
+    return audit_national_course_references(client, review["records"])
+
+
+def reference_errors(client: Any, review: Mapping[str, Any]) -> list[dict[str, str]]:
+    """Compatibility helper returning bounded diagnostic samples."""
+    return reference_report(client, review)["errors"]

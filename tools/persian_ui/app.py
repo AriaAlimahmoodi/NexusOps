@@ -697,13 +697,17 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
         if result["status"] == "ready_for_review" and dataset_id == "course_skill_evidence":
             try:
                 with client_factory() as client:
-                    reference_issues = data_gateway.reference_errors(client, result)
+                    reference_report = data_gateway.reference_report(client, result)
             except (ApiError, TransportError, OSError, ValueError):
                 raise HTTPException(502, "بررسی کلیدهای مرجع از کاتالوگ ملی انجام نشد؛ انتشار متوقف شد.") from None
-            if reference_issues:
+            if reference_report["error_count"]:
                 result["status"] = "failed"
-                result["errors"] = reference_issues[:100]
-                result["error_count"] = len(reference_issues)
+                result["errors"] = reference_report["errors"]
+                result["error_count"] = reference_report["error_count"]
+                result["errors_truncated"] = reference_report["errors_truncated"]
+                close = getattr(result["records"], "close", None)
+                if callable(close):
+                    close()
                 result["records"] = []
                 return {key: value for key, value in result.items() if key != "records"}
         if result.get("error_count"):
@@ -759,6 +763,10 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                                    "alias": alias, "backing_index": backing,
                                    "verified_record_count": review["row_count"]}
                     else:
+                        if dataset_id == "course_skill_evidence":
+                            reference_report = data_gateway.reference_report(client, review)
+                            if reference_report["error_count"]:
+                                raise HTTPException(409, "کلیدهای مرجع تغییر کرده‌اند؛ بازبینی دوباره لازم است.")
                         receipt = data_gateway.publish_review(client, review)
                 gateway_submissions.add(signature)
                 return receipt

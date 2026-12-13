@@ -198,7 +198,9 @@ def test_course_skill_evidence_requires_a_registered_catalog_reference():
 
     class Client:
         def search(self, **kwargs):
-            return {"hits": {"hits": []}}
+            return {"aggregations": {"course_refs": {"buckets": {
+                key: {"doc_count": 0} for key in kwargs["aggregations"]["course_refs"]["filters"]["filters"]
+            }}}}
 
     issues = gateway.reference_errors(Client(), reviewed)
     assert issues[0]["code"] == "UNRESOLVED_REFERENCE_KEY"
@@ -307,7 +309,9 @@ def test_intake_and_duplicate_approval_are_idempotently_rejected(monkeypatch):
     class ClientContext:
         class Fake:
             def search(self, **kwargs):
-                return {"hits": {"hits": [{"_source": {"program_id": "p1", "course_id": "c1"}}]}}
+                return {"aggregations": {"course_refs": {"buckets": {
+                    key: {"doc_count": 1} for key in kwargs["aggregations"]["course_refs"]["filters"]["filters"]
+                }}}}
         def __enter__(self): return self.Fake()
         def __exit__(self, *_): return False
 
@@ -850,3 +854,35 @@ def test_di5_academic2_raw_metadata_and_scalar_identity(field, raw, alternate):
         source={"name": "fixture"}, collection_batch="batch", columns=list(row))
     assert result["status"] == "failed"
     assert not result["records"]
+
+
+def test_di5_gateway_rechecks_references_before_publication(monkeypatch):
+    from tools.persian_ui import app as ui
+
+    lookups = []
+    published = []
+
+    class ClientContext:
+        class Fake:
+            def search(self, **kwargs):
+                lookups.append(kwargs)
+                return {"aggregations": {"course_refs": {"buckets": {
+                    key: {"doc_count": 1 if len(lookups) == 1 else 0}
+                    for key in kwargs["aggregations"]["course_refs"]["filters"]["filters"]
+                }}}}
+        def __enter__(self): return self.Fake()
+        def __exit__(self, *_): return False
+
+    monkeypatch.setattr(gateway, "publish_review", lambda *args: published.append(args))
+    client = authenticated_client(ui.create_app(client_factory=ClientContext))
+    payload = b"program_id,course_id,term_status,skill_id,source_phrase\np1,c1,not_stated,python,Python\n"
+    intake = client.post("/api/gateway/intake?kind=csv&filename=fixture.csv", content=payload,
+                         headers={"content-type": "application/octet-stream"})
+    assert intake.status_code == 200
+    review = client.post("/api/gateway/review", json={
+        "draft_id": intake.json()["draft_id"], "collection_batch": "batch",
+    })
+    assert review.status_code == 200 and review.json()["review_id"]
+    result = client.post("/api/gateway/publish", json={"review_id": review.json()["review_id"], "approved": True})
+    assert result.status_code == 409
+    assert len(lookups) == 2 and not published

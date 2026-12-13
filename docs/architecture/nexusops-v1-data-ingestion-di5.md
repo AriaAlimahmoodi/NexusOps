@@ -1,6 +1,6 @@
 # NexusOps V1 — DI.5 validation, quality and provenance
 
-Status: IN PROGRESS — DI.5-A scoped verification passed; DI.5-B owner regression reported successful; DI.5-C implementation pending project verification.
+Status: IN PROGRESS — DI.5-A through C scoped owner regression passed; DI.5-D implementation pending project verification.
 
 DI.4 live primary-provider evidence is recorded at 3adbfeba5de1527189561358ca21e3edfa92260a. The scope for DI.5 is existing registered contracts, with no new registry or operational mutation.
 
@@ -55,3 +55,17 @@ The owner reported **113 passed in 25.37 seconds** after the requested merge/sta
 - Added regression cases for registered nested property validation, Unicode and byte boundaries, and floating-point storage bounds. Existing specialized posting and synthetic generator contracts remain separate. This does not establish all dataset-specific semantic domains, referential integrity, or scaled-float mapping behavior. No operational writes or model calls.
 
 Controlled local verification: all 14 functions in `tests/test_data_normalization.py` executed directly with the exact registered dataset modules, governance module and mapping fixture; all passed. Pytest was unavailable in this executor. Python compilation of the three changed Python files passed. Full UI and ingestion regression execution remains pending.
+
+
+## DI.5-C owner evidence
+
+At `f2e1c2efc1bea0e762be4151eabee15add1ea639` the owner reported 117 passed in 26.40 seconds across the seven requested files. This is scoped evidence, not full release verification; no clean worktree assertion was provided.
+
+## DI.5-D — national course reference gate
+
+- Shared read-only reference module checks the exact (program_id, course_id) pairs against the registered national real catalog using keyed filter aggregations. This avoids false failures from truncating search hits at 10,000 when multiple catalog batches contain the same membership.
+- Processing is bounded to 200 records per request and 100 issue samples by default. Missing references are counted per incoming record across the whole stream, including repeated pairs. Partial, timed-out and malformed aggregation responses fail closed.
+- The authenticated gateway uses this report during review and repeats the reference check before invoking publication. If a referenced course is no longer available, no publisher call occurs and the user must repeat review. Failed review spool resources are released.
+- This is the existing national curriculum intake scope only: generic CLI ingestion has historically supported other curricula and is not silently forced onto the national catalog. Wider relationship rules, catalog change atomicity and unseen schemas remain for DI.6/DI.7 or their designated owners. No operational data change or model call.
+
+Controlled local verification: all three reference test functions passed by direct execution with the actual Registry and dataset modules; five changed Python files compiled. The authenticated stale-reference ASGI test and full scoped regression require Pytest in the owner environment.
