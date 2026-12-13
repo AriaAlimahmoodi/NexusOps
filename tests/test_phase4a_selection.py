@@ -92,6 +92,8 @@ def test_grounded_count_handoff(text, condition):
             proposal = {"intent": "count", "operation": "count", "dataset": IRAN_CE_POSTINGS_ID,
                         "source": text, "filters": [{"field": "skills", "operator": condition,
                                                      "value": "Python", "evidence": evidence}]}
+            if "2024" in text or "۲۰۲۴" in text:
+                proposal.update(date_field="published_at", date_span="2024")
             return Classification("count", "fixture", 0, None, None, ("count",), ("Python",), goals=(proposal,))
 
     class Access:
@@ -102,6 +104,8 @@ def test_grounded_count_handoff(text, condition):
     turn = Conversation(Gateway(), Access()).respond(text)
     assert turn.status == "ready"
     assert turn.handoff.filters[0].operator.value == condition
+    if "2024" in text or "۲۰۲۴" in text:
+        assert [f.operator.value for f in turn.handoff.filters[1:]] == ["gte", "lt"]
     assert turn.semantic.goal_slots[0].filters == turn.handoff.filters
     assert turn.semantic.classification == "synthetic"
 

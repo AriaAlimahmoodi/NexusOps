@@ -50,7 +50,7 @@ def test_compact_rejects_mismatched_functions_and_excess_calls():
     with pytest.raises(ValueError, match="budget"):
         proposal({"tool_calls": [call()] * 5})
 
-def test_sequential_goal_uses_second_validated_fixture_read():
+def test_incomplete_multi_goal_tool_batch_is_blocked_then_corrected():
     gateway = ModelGateway(LLMSettings("ollama", "http://localhost/v1", "qwen3:8b", "", 1))
     session = ConversationSession(Conversation(gateway, FixtureAccess()))
     capture = Capture(gateway, True)
@@ -58,22 +58,27 @@ def test_sequential_goal_uses_second_validated_fixture_read():
     second = {**GOAL, "goal_span": "Count job postings mentioning SQL",
               "filters": [{"field": "skills", "operator": "eq", "value": "SQL", "evidence": "SQL"}]}
 
+    incomplete = {**second, "filters": []}
+
     def transport(url, payload):
         results = [m for m in payload["messages"] if m["role"] == "tool"]
         if not results:
-            message = {"role": "assistant", "tool_calls": [call()]}
+            message = {"role": "assistant", "tool_calls": [call(incomplete)]}
         elif len(results) == 1:
+            assert json.loads(results[0]["content"])["status"] == "rejected"
             next_call = {**call(second), "id": "count-2"}
-            message = {"role": "assistant", "tool_calls": [next_call]}
+            message = {"role": "assistant", "tool_calls": [{**call(), "id": "count-3"}, next_call]}
         else:
-            assert all(json.loads(item["content"])["data"]["total_documents"] == 1 for item in results)
+            assert all(json.loads(item["content"])["data"]["total_documents"] == 1 for item in results[1:])
             message = {"role": "assistant", "content": "Both fixture counts are 1."}
         return json.dumps({"model": "qwen3:8b", "message": message}).encode()
 
     capture.transport = transport
     rounds, final = capture.run(session, text)
     assert len(rounds) == 2
-    assert all(reply.execution and reply.execution.complete for reply in rounds)
+    assert rounds[0].execution is None
+    assert rounds[1].execution.complete
+    assert len(rounds[1].execution.steps) == 2
     assert final == "Both fixture counts are 1."
 
 

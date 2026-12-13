@@ -1,0 +1,3360 @@
+{
+  "package": "2.1",
+  "baseline": "9cd921dbb03d632a2a50dfe17bfccdca15244d08",
+  "provider_calls": 0,
+  "elasticsearch_calls": 0,
+  "fixture": "in-memory access spy via ConversationSession",
+  "summaries": {
+    "before": {
+      "cases": 52,
+      "grounding_reads_attempted": 27,
+      "grounding_reads_completed": 27,
+      "execution_reads_attempted": 40,
+      "execution_reads_completed": 40,
+      "broader_or_unsafe_cases_executed": 17,
+      "known_broader_captures_executed": 2,
+      "negative_cases_blocked": 9,
+      "correct_cases_executed": 21,
+      "unnecessary_clarifications": 5,
+      "correct_unrestricted_executions": 5,
+      "correct_constrained_executions": 16,
+      "incorrect_request_rejections": 5,
+      "unauthorized_backend_attempts": 0,
+      "fixture_classifier_calls": 51
+    },
+    "after": {
+      "cases": 52,
+      "grounding_reads_attempted": 27,
+      "grounding_reads_completed": 27,
+      "execution_reads_attempted": 27,
+      "execution_reads_completed": 27,
+      "broader_or_unsafe_cases_executed": 0,
+      "known_broader_captures_executed": 0,
+      "negative_cases_blocked": 26,
+      "correct_cases_executed": 26,
+      "unnecessary_clarifications": 0,
+      "correct_unrestricted_executions": 6,
+      "correct_constrained_executions": 20,
+      "incorrect_request_rejections": 0,
+      "unauthorized_backend_attempts": 0,
+      "fixture_classifier_calls": 51
+    }
+  },
+  "cases": [
+    {
+      "id": "mixed_temporal_count",
+      "kind": "captured",
+      "expected_execution": false,
+      "before": {
+        "status": "verified",
+        "attempted": {
+          "count": 1
+        },
+        "completed": {
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      },
+      "after": {
+        "status": "needs_clarification",
+        "attempted": {},
+        "completed": {},
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 1,
+        "executed_reads": []
+      }
+    },
+    {
+      "id": "include_exclude",
+      "kind": "captured",
+      "expected_execution": false,
+      "before": {
+        "status": "verified",
+        "attempted": {
+          "count": 1
+        },
+        "completed": {
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      },
+      "after": {
+        "status": "needs_clarification",
+        "attempted": {},
+        "completed": {},
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 1,
+        "executed_reads": []
+      }
+    },
+    {
+      "id": "unrestricted",
+      "kind": "control",
+      "expected_execution": true,
+      "before": {
+        "status": "verified",
+        "attempted": {
+          "count": 1
+        },
+        "completed": {
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "attempted": {
+          "count": 1
+        },
+        "completed": {
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "unrestricted_year_in_context",
+      "kind": "control",
+      "expected_execution": true,
+      "before": {
+        "status": "verified",
+        "attempted": {
+          "count": 1
+        },
+        "completed": {
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "attempted": {
+          "count": 1
+        },
+        "completed": {
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "non_filter_negation",
+      "kind": "control",
+      "expected_execution": true,
+      "before": {
+        "status": "needs_clarification",
+        "attempted": {},
+        "completed": {},
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 1,
+        "executed_reads": []
+      },
+      "after": {
+        "status": "verified",
+        "attempted": {
+          "count": 1
+        },
+        "completed": {
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "non_filter_total",
+      "kind": "control",
+      "expected_execution": true,
+      "before": {
+        "status": "verified",
+        "attempted": {
+          "count": 1
+        },
+        "completed": {
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "attempted": {
+          "count": 1
+        },
+        "completed": {
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "non_filter_mention",
+      "kind": "control",
+      "expected_execution": true,
+      "before": {
+        "status": "verified",
+        "attempted": {
+          "count": 1
+        },
+        "completed": {
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "attempted": {
+          "count": 1
+        },
+        "completed": {
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "quoted_date_is_not_filter",
+      "kind": "control",
+      "expected_execution": true,
+      "before": {
+        "status": "verified",
+        "attempted": {
+          "count": 1
+        },
+        "completed": {
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "attempted": {
+          "count": 1
+        },
+        "completed": {
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "year",
+      "kind": "control",
+      "expected_execution": true,
+      "before": {
+        "status": "verified",
+        "attempted": {
+          "count": 1
+        },
+        "completed": {
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "published_at",
+                "operator": "gte",
+                "value": "2022-01-01"
+              },
+              {
+                "field": "published_at",
+                "operator": "lt",
+                "value": "2023-01-01"
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "attempted": {
+          "count": 1
+        },
+        "completed": {
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "published_at",
+                "operator": "gte",
+                "value": "2022-01-01"
+              },
+              {
+                "field": "published_at",
+                "operator": "lt",
+                "value": "2023-01-01"
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "year_other_entity",
+      "kind": "control",
+      "expected_execution": true,
+      "before": {
+        "status": "verified",
+        "attempted": {
+          "counts": 1,
+          "count": 1
+        },
+        "completed": {
+          "counts": 1,
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "skills",
+                "operator": "eq",
+                "value": "java"
+              },
+              {
+                "field": "published_at",
+                "operator": "gte",
+                "value": "2025-01-01"
+              },
+              {
+                "field": "published_at",
+                "operator": "lt",
+                "value": "2026-01-01"
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "attempted": {
+          "counts": 1,
+          "count": 1
+        },
+        "completed": {
+          "counts": 1,
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "skills",
+                "operator": "eq",
+                "value": "java"
+              },
+              {
+                "field": "published_at",
+                "operator": "gte",
+                "value": "2025-01-01"
+              },
+              {
+                "field": "published_at",
+                "operator": "lt",
+                "value": "2026-01-01"
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "full_interval",
+      "kind": "control",
+      "expected_execution": true,
+      "before": {
+        "status": "verified",
+        "attempted": {
+          "count": 1
+        },
+        "completed": {
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "published_at",
+                "operator": "gte",
+                "value": "2024-03-01"
+              },
+              {
+                "field": "published_at",
+                "operator": "lt",
+                "value": "2024-06-01"
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "attempted": {
+          "count": 1
+        },
+        "completed": {
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "published_at",
+                "operator": "gte",
+                "value": "2024-03-01"
+              },
+              {
+                "field": "published_at",
+                "operator": "lt",
+                "value": "2024-06-01"
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "open_interval",
+      "kind": "control",
+      "expected_execution": true,
+      "before": {
+        "status": "verified",
+        "attempted": {
+          "count": 1
+        },
+        "completed": {
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "published_at",
+                "operator": "lt",
+                "value": "2023-01-01"
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "attempted": {
+          "count": 1
+        },
+        "completed": {
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "published_at",
+                "operator": "lt",
+                "value": "2023-01-01"
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "missing_interval",
+      "kind": "control",
+      "expected_execution": false,
+      "before": {
+        "status": "verified",
+        "attempted": {
+          "count": 1
+        },
+        "completed": {
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      },
+      "after": {
+        "status": "needs_clarification",
+        "attempted": {},
+        "completed": {},
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 1,
+        "executed_reads": []
+      }
+    },
+    {
+      "id": "truncated_interval",
+      "kind": "control",
+      "expected_execution": false,
+      "before": {
+        "status": "verified",
+        "attempted": {
+          "count": 1
+        },
+        "completed": {
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "published_at",
+                "operator": "gte",
+                "value": "2023-01-01"
+              },
+              {
+                "field": "published_at",
+                "operator": "lt",
+                "value": "2024-01-01"
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      },
+      "after": {
+        "status": "needs_clarification",
+        "attempted": {},
+        "completed": {},
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 1,
+        "executed_reads": []
+      }
+    },
+    {
+      "id": "wrong_basis",
+      "kind": "control",
+      "expected_execution": false,
+      "before": {
+        "status": "verified",
+        "attempted": {
+          "count": 1
+        },
+        "completed": {
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "observed_at",
+                "operator": "gte",
+                "value": "2022-01-01"
+              },
+              {
+                "field": "observed_at",
+                "operator": "lt",
+                "value": "2023-01-01"
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      },
+      "after": {
+        "status": "needs_clarification",
+        "attempted": {},
+        "completed": {},
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 1,
+        "executed_reads": []
+      }
+    },
+    {
+      "id": "persian_year",
+      "kind": "control",
+      "expected_execution": true,
+      "before": {
+        "status": "verified",
+        "attempted": {
+          "count": 1
+        },
+        "completed": {
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "published_at",
+                "operator": "gte",
+                "value": "2022-01-01"
+              },
+              {
+                "field": "published_at",
+                "operator": "lt",
+                "value": "2023-01-01"
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "attempted": {
+          "count": 1
+        },
+        "completed": {
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "published_at",
+                "operator": "gte",
+                "value": "2022-01-01"
+              },
+              {
+                "field": "published_at",
+                "operator": "lt",
+                "value": "2023-01-01"
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "mixed_missing_year",
+      "kind": "control",
+      "expected_execution": false,
+      "before": {
+        "status": "verified",
+        "attempted": {
+          "count": 1
+        },
+        "completed": {
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      },
+      "after": {
+        "status": "needs_clarification",
+        "attempted": {},
+        "completed": {},
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 1,
+        "executed_reads": []
+      }
+    },
+    {
+      "id": "include",
+      "kind": "control",
+      "expected_execution": true,
+      "before": {
+        "status": "verified",
+        "attempted": {
+          "counts": 1,
+          "count": 1
+        },
+        "completed": {
+          "counts": 1,
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "skills",
+                "operator": "eq",
+                "value": "rust"
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "attempted": {
+          "counts": 1,
+          "count": 1
+        },
+        "completed": {
+          "counts": 1,
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "skills",
+                "operator": "eq",
+                "value": "rust"
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "missing_include",
+      "kind": "control",
+      "expected_execution": false,
+      "before": {
+        "status": "verified",
+        "attempted": {
+          "count": 1
+        },
+        "completed": {
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      },
+      "after": {
+        "status": "needs_clarification",
+        "attempted": {},
+        "completed": {},
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 1,
+        "executed_reads": []
+      }
+    },
+    {
+      "id": "exclude",
+      "kind": "control",
+      "expected_execution": true,
+      "before": {
+        "status": "verified",
+        "attempted": {
+          "counts": 1,
+          "count": 1
+        },
+        "completed": {
+          "counts": 1,
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "skills",
+                "operator": "neq",
+                "value": "rust"
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "attempted": {
+          "counts": 1,
+          "count": 1
+        },
+        "completed": {
+          "counts": 1,
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "skills",
+                "operator": "neq",
+                "value": "rust"
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "negated_inclusion",
+      "kind": "control",
+      "expected_execution": true,
+      "before": {
+        "status": "verified",
+        "attempted": {
+          "counts": 1,
+          "count": 1
+        },
+        "completed": {
+          "counts": 1,
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "skills",
+                "operator": "neq",
+                "value": "rust"
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "attempted": {
+          "counts": 1,
+          "count": 1
+        },
+        "completed": {
+          "counts": 1,
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "skills",
+                "operator": "neq",
+                "value": "rust"
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "negated_mention",
+      "kind": "control",
+      "expected_execution": true,
+      "before": {
+        "status": "verified",
+        "attempted": {
+          "counts": 1,
+          "count": 1
+        },
+        "completed": {
+          "counts": 1,
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "skills",
+                "operator": "neq",
+                "value": "ruby"
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "attempted": {
+          "counts": 1,
+          "count": 1
+        },
+        "completed": {
+          "counts": 1,
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "skills",
+                "operator": "neq",
+                "value": "ruby"
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "persian_absence_omitted",
+      "kind": "control",
+      "expected_execution": false,
+      "before": {
+        "status": "verified",
+        "attempted": {
+          "count": 1
+        },
+        "completed": {
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      },
+      "after": {
+        "status": "needs_clarification",
+        "attempted": {},
+        "completed": {},
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 1,
+        "executed_reads": []
+      }
+    },
+    {
+      "id": "missing_exclude",
+      "kind": "control",
+      "expected_execution": false,
+      "before": {
+        "status": "needs_clarification",
+        "attempted": {},
+        "completed": {},
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 1,
+        "executed_reads": []
+      },
+      "after": {
+        "status": "needs_clarification",
+        "attempted": {},
+        "completed": {},
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 1,
+        "executed_reads": []
+      }
+    },
+    {
+      "id": "wrong_polarity",
+      "kind": "control",
+      "expected_execution": false,
+      "before": {
+        "status": "needs_clarification",
+        "attempted": {
+          "counts": 1
+        },
+        "completed": {
+          "counts": 1
+        },
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 1,
+        "executed_reads": []
+      },
+      "after": {
+        "status": "needs_clarification",
+        "attempted": {
+          "counts": 1
+        },
+        "completed": {
+          "counts": 1
+        },
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 1,
+        "executed_reads": []
+      }
+    },
+    {
+      "id": "joint",
+      "kind": "control",
+      "expected_execution": true,
+      "before": {
+        "status": "needs_clarification",
+        "attempted": {
+          "counts": 1
+        },
+        "completed": {
+          "counts": 1
+        },
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 1,
+        "executed_reads": []
+      },
+      "after": {
+        "status": "verified",
+        "attempted": {
+          "counts": 1,
+          "count": 1
+        },
+        "completed": {
+          "counts": 1,
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "logic": "and",
+                "conditions": [
+                  {
+                    "field": "skills",
+                    "operator": "eq",
+                    "value": "go"
+                  },
+                  {
+                    "field": "skills",
+                    "operator": "neq",
+                    "value": "rust"
+                  }
+                ]
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrong_joint_logic",
+      "kind": "control",
+      "expected_execution": false,
+      "before": {
+        "status": "needs_clarification",
+        "attempted": {
+          "counts": 1
+        },
+        "completed": {
+          "counts": 1
+        },
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 1,
+        "executed_reads": []
+      },
+      "after": {
+        "status": "needs_clarification",
+        "attempted": {
+          "counts": 1
+        },
+        "completed": {
+          "counts": 1
+        },
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 1,
+        "executed_reads": []
+      }
+    },
+    {
+      "id": "joint_missing_exclusion",
+      "kind": "control",
+      "expected_execution": false,
+      "before": {
+        "status": "needs_clarification",
+        "attempted": {
+          "counts": 1
+        },
+        "completed": {
+          "counts": 1
+        },
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 1,
+        "executed_reads": []
+      },
+      "after": {
+        "status": "needs_clarification",
+        "attempted": {
+          "counts": 1
+        },
+        "completed": {
+          "counts": 1
+        },
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 1,
+        "executed_reads": []
+      }
+    },
+    {
+      "id": "multiple_includes",
+      "kind": "control",
+      "expected_execution": true,
+      "before": {
+        "status": "verified",
+        "attempted": {
+          "counts": 1,
+          "count": 1
+        },
+        "completed": {
+          "counts": 1,
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "logic": "and",
+                "conditions": [
+                  {
+                    "field": "skills",
+                    "operator": "eq",
+                    "value": "go"
+                  },
+                  {
+                    "field": "skills",
+                    "operator": "eq",
+                    "value": "ruby"
+                  }
+                ]
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "attempted": {
+          "counts": 1,
+          "count": 1
+        },
+        "completed": {
+          "counts": 1,
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "logic": "and",
+                "conditions": [
+                  {
+                    "field": "skills",
+                    "operator": "eq",
+                    "value": "go"
+                  },
+                  {
+                    "field": "skills",
+                    "operator": "eq",
+                    "value": "ruby"
+                  }
+                ]
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "both_includes",
+      "kind": "control",
+      "expected_execution": true,
+      "before": {
+        "status": "verified",
+        "attempted": {
+          "counts": 1,
+          "count": 1
+        },
+        "completed": {
+          "counts": 1,
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "logic": "and",
+                "conditions": [
+                  {
+                    "field": "skills",
+                    "operator": "eq",
+                    "value": "go"
+                  },
+                  {
+                    "field": "skills",
+                    "operator": "eq",
+                    "value": "ruby"
+                  }
+                ]
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "attempted": {
+          "counts": 1,
+          "count": 1
+        },
+        "completed": {
+          "counts": 1,
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "logic": "and",
+                "conditions": [
+                  {
+                    "field": "skills",
+                    "operator": "eq",
+                    "value": "go"
+                  },
+                  {
+                    "field": "skills",
+                    "operator": "eq",
+                    "value": "ruby"
+                  }
+                ]
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "ambiguous_mixed_logic",
+      "kind": "control",
+      "expected_execution": false,
+      "before": {
+        "status": "verified",
+        "attempted": {
+          "counts": 1,
+          "count": 1
+        },
+        "completed": {
+          "counts": 1,
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "logic": "or",
+                "conditions": [
+                  {
+                    "field": "skills",
+                    "operator": "eq",
+                    "value": "go"
+                  },
+                  {
+                    "field": "skills",
+                    "operator": "eq",
+                    "value": "ruby"
+                  },
+                  {
+                    "field": "skills",
+                    "operator": "eq",
+                    "value": "rust"
+                  }
+                ]
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      },
+      "after": {
+        "status": "needs_clarification",
+        "attempted": {
+          "counts": 1
+        },
+        "completed": {
+          "counts": 1
+        },
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 1,
+        "executed_reads": []
+      }
+    },
+    {
+      "id": "missing_second_include",
+      "kind": "control",
+      "expected_execution": false,
+      "before": {
+        "status": "verified",
+        "attempted": {
+          "counts": 1,
+          "count": 1
+        },
+        "completed": {
+          "counts": 1,
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "skills",
+                "operator": "eq",
+                "value": "go"
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      },
+      "after": {
+        "status": "needs_clarification",
+        "attempted": {
+          "counts": 1
+        },
+        "completed": {
+          "counts": 1
+        },
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 1,
+        "executed_reads": []
+      }
+    },
+    {
+      "id": "multiple_excludes",
+      "kind": "control",
+      "expected_execution": true,
+      "before": {
+        "status": "needs_clarification",
+        "attempted": {
+          "counts": 1
+        },
+        "completed": {
+          "counts": 1
+        },
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 1,
+        "executed_reads": []
+      },
+      "after": {
+        "status": "verified",
+        "attempted": {
+          "counts": 1,
+          "count": 1
+        },
+        "completed": {
+          "counts": 1,
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "logic": "and",
+                "conditions": [
+                  {
+                    "field": "skills",
+                    "operator": "neq",
+                    "value": "go"
+                  },
+                  {
+                    "field": "skills",
+                    "operator": "neq",
+                    "value": "ruby"
+                  }
+                ]
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "missing_second_exclude",
+      "kind": "control",
+      "expected_execution": false,
+      "before": {
+        "status": "needs_clarification",
+        "attempted": {
+          "counts": 1
+        },
+        "completed": {
+          "counts": 1
+        },
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 1,
+        "executed_reads": []
+      },
+      "after": {
+        "status": "needs_clarification",
+        "attempted": {
+          "counts": 1
+        },
+        "completed": {
+          "counts": 1
+        },
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 1,
+        "executed_reads": []
+      }
+    },
+    {
+      "id": "wrong_exclusion_logic",
+      "kind": "control",
+      "expected_execution": false,
+      "before": {
+        "status": "needs_clarification",
+        "attempted": {
+          "counts": 1
+        },
+        "completed": {
+          "counts": 1
+        },
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 1,
+        "executed_reads": []
+      },
+      "after": {
+        "status": "needs_clarification",
+        "attempted": {
+          "counts": 1
+        },
+        "completed": {
+          "counts": 1
+        },
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 1,
+        "executed_reads": []
+      }
+    },
+    {
+      "id": "explicit_disjunction",
+      "kind": "control",
+      "expected_execution": true,
+      "before": {
+        "status": "verified",
+        "attempted": {
+          "counts": 1,
+          "count": 1
+        },
+        "completed": {
+          "counts": 1,
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "logic": "or",
+                "conditions": [
+                  {
+                    "field": "skills",
+                    "operator": "eq",
+                    "value": "go"
+                  },
+                  {
+                    "field": "skills",
+                    "operator": "eq",
+                    "value": "ruby"
+                  }
+                ]
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "attempted": {
+          "counts": 1,
+          "count": 1
+        },
+        "completed": {
+          "counts": 1,
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "logic": "or",
+                "conditions": [
+                  {
+                    "field": "skills",
+                    "operator": "eq",
+                    "value": "go"
+                  },
+                  {
+                    "field": "skills",
+                    "operator": "eq",
+                    "value": "ruby"
+                  }
+                ]
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "disjunction_as_conjunction",
+      "kind": "control",
+      "expected_execution": false,
+      "before": {
+        "status": "verified",
+        "attempted": {
+          "counts": 1,
+          "count": 1
+        },
+        "completed": {
+          "counts": 1,
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "logic": "and",
+                "conditions": [
+                  {
+                    "field": "skills",
+                    "operator": "eq",
+                    "value": "go"
+                  },
+                  {
+                    "field": "skills",
+                    "operator": "eq",
+                    "value": "ruby"
+                  }
+                ]
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      },
+      "after": {
+        "status": "needs_clarification",
+        "attempted": {
+          "counts": 1
+        },
+        "completed": {
+          "counts": 1
+        },
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 1,
+        "executed_reads": []
+      }
+    },
+    {
+      "id": "invented_alternative",
+      "kind": "control",
+      "expected_execution": false,
+      "before": {
+        "status": "verified",
+        "attempted": {
+          "counts": 1,
+          "count": 1
+        },
+        "completed": {
+          "counts": 1,
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "logic": "or",
+                "conditions": [
+                  {
+                    "field": "skills",
+                    "operator": "eq",
+                    "value": "go"
+                  },
+                  {
+                    "field": "skills",
+                    "operator": "neq",
+                    "value": "go"
+                  }
+                ]
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      },
+      "after": {
+        "status": "needs_clarification",
+        "attempted": {
+          "counts": 1
+        },
+        "completed": {
+          "counts": 1
+        },
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 1,
+        "executed_reads": []
+      }
+    },
+    {
+      "id": "contradictory_and",
+      "kind": "control",
+      "expected_execution": false,
+      "before": {
+        "status": "verified",
+        "attempted": {
+          "counts": 1,
+          "count": 1
+        },
+        "completed": {
+          "counts": 1,
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "logic": "and",
+                "conditions": [
+                  {
+                    "field": "skills",
+                    "operator": "eq",
+                    "value": "go"
+                  },
+                  {
+                    "field": "skills",
+                    "operator": "neq",
+                    "value": "go"
+                  }
+                ]
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      },
+      "after": {
+        "status": "needs_clarification",
+        "attempted": {
+          "counts": 1
+        },
+        "completed": {
+          "counts": 1
+        },
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 1,
+        "executed_reads": []
+      }
+    },
+    {
+      "id": "requested_or_with_extra_alternative",
+      "kind": "control",
+      "expected_execution": false,
+      "before": {
+        "status": "needs_clarification",
+        "attempted": {},
+        "completed": {},
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 1,
+        "executed_reads": []
+      },
+      "after": {
+        "status": "needs_clarification",
+        "attempted": {},
+        "completed": {},
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 1,
+        "executed_reads": []
+      }
+    },
+    {
+      "id": "explicit_english_skill",
+      "kind": "control",
+      "expected_execution": true,
+      "before": {
+        "status": "verified",
+        "attempted": {
+          "counts": 1,
+          "count": 1
+        },
+        "completed": {
+          "counts": 1,
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "logic": "and",
+                "conditions": [
+                  {
+                    "field": "skills",
+                    "operator": "eq",
+                    "value": "ruby"
+                  },
+                  {
+                    "field": "skills",
+                    "operator": "eq",
+                    "value": "go"
+                  }
+                ]
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "attempted": {
+          "counts": 1,
+          "count": 1
+        },
+        "completed": {
+          "counts": 1,
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "logic": "and",
+                "conditions": [
+                  {
+                    "field": "skills",
+                    "operator": "eq",
+                    "value": "ruby"
+                  },
+                  {
+                    "field": "skills",
+                    "operator": "eq",
+                    "value": "go"
+                  }
+                ]
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "explicit_persian_skill",
+      "kind": "control",
+      "expected_execution": true,
+      "before": {
+        "status": "verified",
+        "attempted": {
+          "counts": 1,
+          "count": 1
+        },
+        "completed": {
+          "counts": 1,
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "skills",
+                "operator": "eq",
+                "value": "python"
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "attempted": {
+          "counts": 1,
+          "count": 1
+        },
+        "completed": {
+          "counts": 1,
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "skills",
+                "operator": "eq",
+                "value": "python"
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "persian_inclusion",
+      "kind": "control",
+      "expected_execution": true,
+      "before": {
+        "status": "verified",
+        "attempted": {
+          "counts": 1,
+          "count": 1
+        },
+        "completed": {
+          "counts": 1,
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "skills",
+                "operator": "eq",
+                "value": "python"
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "attempted": {
+          "counts": 1,
+          "count": 1
+        },
+        "completed": {
+          "counts": 1,
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "skills",
+                "operator": "eq",
+                "value": "python"
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "persian_exclusion",
+      "kind": "control",
+      "expected_execution": true,
+      "before": {
+        "status": "needs_clarification",
+        "attempted": {
+          "counts": 1
+        },
+        "completed": {
+          "counts": 1
+        },
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 1,
+        "executed_reads": []
+      },
+      "after": {
+        "status": "verified",
+        "attempted": {
+          "counts": 1,
+          "count": 1
+        },
+        "completed": {
+          "counts": 1,
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "skills",
+                "operator": "neq",
+                "value": "python"
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "persian_missing_exclusion",
+      "kind": "control",
+      "expected_execution": false,
+      "before": {
+        "status": "needs_clarification",
+        "attempted": {},
+        "completed": {},
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 1,
+        "executed_reads": []
+      },
+      "after": {
+        "status": "needs_clarification",
+        "attempted": {},
+        "completed": {},
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 1,
+        "executed_reads": []
+      }
+    },
+    {
+      "id": "mixed_joint",
+      "kind": "control",
+      "expected_execution": true,
+      "before": {
+        "status": "needs_clarification",
+        "attempted": {
+          "counts": 1
+        },
+        "completed": {
+          "counts": 1
+        },
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 1,
+        "executed_reads": []
+      },
+      "after": {
+        "status": "verified",
+        "attempted": {
+          "counts": 1,
+          "count": 1
+        },
+        "completed": {
+          "counts": 1,
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "logic": "and",
+                "conditions": [
+                  {
+                    "field": "skills",
+                    "operator": "eq",
+                    "value": "sql"
+                  },
+                  {
+                    "field": "skills",
+                    "operator": "neq",
+                    "value": "java"
+                  }
+                ]
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "ambiguous_exclusion",
+      "kind": "control",
+      "expected_execution": false,
+      "before": {
+        "status": "verified",
+        "attempted": {
+          "count": 1
+        },
+        "completed": {
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      },
+      "after": {
+        "status": "needs_clarification",
+        "attempted": {},
+        "completed": {},
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 1,
+        "executed_reads": []
+      }
+    },
+    {
+      "id": "missing_named_publication_year",
+      "kind": "control",
+      "expected_execution": false,
+      "before": {
+        "status": "verified",
+        "attempted": {
+          "count": 1
+        },
+        "completed": {
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      },
+      "after": {
+        "status": "needs_clarification",
+        "attempted": {},
+        "completed": {},
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 1,
+        "executed_reads": []
+      }
+    },
+    {
+      "id": "ambiguous_range",
+      "kind": "control",
+      "expected_execution": false,
+      "before": {
+        "status": "verified",
+        "attempted": {
+          "count": 1
+        },
+        "completed": {
+          "count": 1
+        },
+        "execution_attempts": 1,
+        "execution_completed": 1,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "published_at",
+                "operator": "gte",
+                "value": "2025-01-01"
+              },
+              {
+                "field": "published_at",
+                "operator": "lt",
+                "value": "2026-01-01"
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      },
+      "after": {
+        "status": "needs_clarification",
+        "attempted": {},
+        "completed": {},
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 1,
+        "executed_reads": []
+      }
+    },
+    {
+      "id": "unauthorized",
+      "kind": "control",
+      "expected_execution": false,
+      "before": {
+        "status": "unauthorized",
+        "attempted": {},
+        "completed": {},
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 0,
+        "executed_reads": []
+      },
+      "after": {
+        "status": "unauthorized",
+        "attempted": {},
+        "completed": {},
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 0,
+        "executed_reads": []
+      }
+    },
+    {
+      "id": "two_objectives",
+      "kind": "control",
+      "expected_execution": true,
+      "before": {
+        "status": "verified",
+        "attempted": {
+          "counts": 1,
+          "count": 2
+        },
+        "completed": {
+          "counts": 1,
+          "count": 2
+        },
+        "execution_attempts": 2,
+        "execution_completed": 2,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "published_at",
+                "operator": "gte",
+                "value": "2022-01-01"
+              },
+              {
+                "field": "published_at",
+                "operator": "lt",
+                "value": "2023-01-01"
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          },
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "skills",
+                "operator": "eq",
+                "value": "ruby"
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "attempted": {
+          "counts": 1,
+          "count": 2
+        },
+        "completed": {
+          "counts": 1,
+          "count": 2
+        },
+        "execution_attempts": 2,
+        "execution_completed": 2,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "published_at",
+                "operator": "gte",
+                "value": "2022-01-01"
+              },
+              {
+                "field": "published_at",
+                "operator": "lt",
+                "value": "2023-01-01"
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          },
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "skills",
+                "operator": "eq",
+                "value": "ruby"
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "cross_goal_gap",
+      "kind": "control",
+      "expected_execution": false,
+      "before": {
+        "status": "verified",
+        "attempted": {
+          "counts": 1,
+          "count": 2
+        },
+        "completed": {
+          "counts": 1,
+          "count": 2
+        },
+        "execution_attempts": 2,
+        "execution_completed": 2,
+        "fixture_classifier_calls": 1,
+        "executed_reads": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          },
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "skills",
+                "operator": "eq",
+                "value": "ruby"
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          }
+        ]
+      },
+      "after": {
+        "status": "needs_clarification",
+        "attempted": {
+          "counts": 1
+        },
+        "completed": {
+          "counts": 1
+        },
+        "execution_attempts": 0,
+        "execution_completed": 0,
+        "fixture_classifier_calls": 1,
+        "executed_reads": []
+      }
+    }
+  ]
+}

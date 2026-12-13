@@ -2,6 +2,7 @@
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from tools.conversation_semantics import SemanticRequest, resolve_goal
+from tools.conversation_constraint_evidence import preserves_material_constraints
 import re
 import unicodedata
 from uuid import uuid4
@@ -16,7 +17,6 @@ VERSION = "nexusops.conversation.v1"
 _TRANSLATION = str.maketrans("يك۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "یک01234567890123456789")
 _PROTECTED = re.compile(r'("[^"]*"|«[^»]*»|`[^`]*`|[A-Za-z][A-Za-z0-9_+#.\-]*[۰-۹٠-٩][\w.\-]*)')
 _PERSIAN = re.compile(r"[\u0621-\u064a\u067e\u0686\u0698\u06af\u06a9\u06cc]")
-_EXCLUSION_CUE = re.compile(r"\b(?:without|excluding|except|بدون|به جز|به استثنای)\b", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -260,15 +260,6 @@ class Conversation:
                         if goal.planner_ready for item in proposal.get("filters", [])
                         if isinstance(item, dict) and isinstance(item.get("evidence"), str)]
             evidence.extend(covered_periods)
-            # A common explicit exclusion must never disappear when a model
-            # omits it from both the goal and its derived constraint metadata.
-            negative_markers = sum(
-                len(_EXCLUSION_CUE.findall(item["evidence"]))
-                for proposal, goal in zip(turn.model_call.goals, goals) if goal.planner_ready
-                for item in proposal.get("filters", [])
-                if isinstance(item, dict) and item.get("operator") in {"neq", "not_contains"}
-                and isinstance(item.get("evidence"), str)
-            )
             def _literal_span_covers(literal, span):
                 try:
                     source_span(literal, span)
@@ -277,8 +268,8 @@ class Conversation:
                     return False
             def covered_constraint(span):
                 return any(_literal_span_covers(literal, span) for literal in evidence)
-            consistent = (not (len(_EXCLUSION_CUE.findall(turn.message.normalized)) > negative_markers
-                               and any(goal.planner_ready for goal in goals))
+            consistent = (preserves_material_constraints(
+                              turn.message.original, turn.model_call.goals, goals, now)
                           and {goal.intent for goal in goals} == analytical.intersection(turn.model_call.intents)
                           and set(turn.model_call.entities) <=
                               (covered_values | covered_sources | covered_schema_mentions)
