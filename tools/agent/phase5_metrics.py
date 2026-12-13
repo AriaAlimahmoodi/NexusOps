@@ -5,6 +5,7 @@ from datetime import timedelta
 from tools.analytics_engine.models import FilterCondition, FilterGroup, FilterLogic, FilterOperator as Op
 from tools.computational_engine import service
 from tools.computational_engine.metric_scroll import read_legacy_metric
+from tools.computational_engine.reference_metrics import read_reference_metric, resolve_reference_sources
 from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID as MARKET
 from tools.metric_registry import get_metric
 from tools.semantic_relationships import CATALOG, OUTCOMES
@@ -20,6 +21,8 @@ class MetricStep:
 
 # Dataset, parameter shape, existing reader, and reader dependency.
 _DISPATCH = {
+    **{(name, "1.0.0"): (None, "reference", read_reference_metric, "access")
+       for name in ("total_frequency", "record_count")},
     **{(name, "1.0.0"): (OUTCOMES, shape, read_legacy_metric, "legacy")
        for name, shape in (("distinct_people", "as_of"), ("mean_satisfaction_1_to_5", "course"),
                            ("employment", "cohort"), ("employment_rate_pct_among_observed", "cohort"))},
@@ -57,7 +60,7 @@ def _fields(filters):
 
 def compile_metric(goal, read):
     if (len(goal.metrics) != 1 or goal.relationship or goal.relationship_keys or goal.ranking
-            or read.scope != "operational" or read.operation != "count"
+            or read.operation != "count"
             or read.record_type or read.facets or read.metrics):
         return None
     key, = goal.metrics
@@ -65,6 +68,24 @@ def compile_metric(goal, read):
     if entry is None:
         return None
     dataset, shape, _, _ = entry
+    if shape == "reference":
+        contract = get_metric(*key)
+        if (read.scope != contract.scope or goal.periods or read.limit != 25
+                or goal.metric_inputs != contract.required_fields or len(read.filters) != 1):
+            return None
+        sources = resolve_reference_sources(goal.reference_sources)
+        anchor = next((source for source in sources if (source["dataset_id"], source["classification"])
+                       == (read.dataset, read.classification)), None)
+        condition, = read.filters
+        if (anchor is None or not isinstance(condition, FilterCondition)
+                or condition.operator != Op.EQ or condition.field !=
+                ("skill" if anchor["grain"] == "skill_demand_observation" else "skills")
+                or not any(entity.dataset == read.dataset and entity.field == condition.field
+                           and entity.canonical == condition.value for entity in goal.entities)):
+            return None
+        return MetricStep(key, read.dataset, (key[0], condition.value, goal.reference_sources))
+    if read.scope != "operational" or goal.reference_sources:
+        return None
     if shape == "ranking":
         if not 1 <= read.limit <= 50:
             return None

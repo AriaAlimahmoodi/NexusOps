@@ -238,6 +238,7 @@ class ValidatedGoal:
     metric_inputs: tuple[tuple[str, tuple[str, ...]], ...] = ()
     relationship_keys: tuple[tuple[str, tuple[str, ...]], ...] = ()
     ranking: Ranking | None = None
+    reference_sources: tuple[tuple[str, str], ...] = ()
 
 
     @property

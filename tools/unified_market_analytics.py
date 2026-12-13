@@ -140,6 +140,8 @@ def collect_market_skill_metrics(
     client: Any,
     *,
     sources: list[dict[str, Any]] | None = None,
+    read_source=None,
+    selected_skill: str | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Read all market inputs, normalize skill labels, and calculate one ranking.
 
@@ -151,7 +153,9 @@ def collect_market_skill_metrics(
     sources = sources or get_unified_market_sources()
     if not sources:
         raise UnifiedMarketAnalyticsError("No unified market sources are configured.")
-    _require_sources(client, sources)
+    if read_source is None:
+        _require_sources(client, sources)
+        read_source = lambda source: _scan_source(client, source)
 
     posting_frequency: Counter[str] = Counter()
     posting_records_by_skill: Counter[str] = Counter()
@@ -179,7 +183,7 @@ def collect_market_skill_metrics(
         source_stats[source["source_id"]] = stats
 
         if source["grain"] == "posting":
-            for record in _scan_source(client, source):
+            for record in read_source(source):
                 stats["records_read"] += 1
                 total_posting_records += 1
                 record_skills: set[str] = set()
@@ -197,10 +201,12 @@ def collect_market_skill_metrics(
                 for skill in record_skills:
                     posting_frequency[skill] += 1
                     posting_records_by_skill[skill] += 1
+                if selected_skill in record_skills:
+                    stats["matching_records"] = stats.get("matching_records", 0) + 1
             continue
 
         if source["grain"] == "skill_demand_observation":
-            for record in _scan_source(client, source):
+            for record in read_source(source):
                 stats["records_read"] += 1
                 labels = _values(record.get("skill"))
                 if not labels:
@@ -224,6 +230,9 @@ def collect_market_skill_metrics(
                 lexicon_labels[skill].add(label.strip())
                 display_labels[skill][label.strip()] += 1
                 stats["records_with_skill"] += 1
+                if skill == selected_skill:
+                    stats["matching_records"] = stats.get("matching_records", 0) + 1
+                    stats["frequency_weight"] = stats.get("frequency_weight", 0) + frequency
 
     # Second pass uses exact normalized label matches over source text. It does
     # not infer synonyms or semantic similarity.
@@ -248,20 +257,24 @@ def collect_market_skill_metrics(
                 if (pattern := _lexicon_pattern(label)) is not None
             )
             for skill, labels in lexicon_labels.items()
+            if selected_skill is None or skill == selected_skill
         }
-        for record in _scan_source(client, iran_source):
+        for record in read_source(iran_source):
             stats["records_read"] += 1
             total_posting_records += 1
             matched = _iran_skill_evidence(record, patterns)
             if matched:
                 stats["records_with_skill"] += 1
+                if selected_skill is not None:
+                    stats["matching_records"] = stats.get("matching_records", 0) + 1
             for skill, evidence in matched.items():
-                stats["skill_evidence"].append({
-                    "posting_id": record.get("posting_id"),
-                    "source_row_number": record.get("source_row_number"),
-                    "skill_id": skill,
-                    "evidence": evidence,
-                })
+                if selected_skill is None:
+                    stats["skill_evidence"].append({
+                        "posting_id": record.get("posting_id"),
+                        "source_row_number": record.get("source_row_number"),
+                        "skill_id": skill,
+                        "evidence": evidence,
+                    })
                 posting_frequency[skill] += 1
                 posting_records_by_skill[skill] += 1
 

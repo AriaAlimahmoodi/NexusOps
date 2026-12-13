@@ -132,6 +132,8 @@ _PUBLIC_RELATIONSHIP_COMPILERS = {
 
 
 def _validate_goal(goal: ValidatedGoal) -> ReadRequest | RelationshipRequest | MetricStep:
+    if isinstance(goal, ValidatedGoal) and goal.reference_sources and goal.operation != "metric":
+        raise ValueError("unexpected_reference_pool")
     if isinstance(goal, ValidatedGoal) and goal.status == "deferred":
         if goal.operation != "metric" and (
             goal.operation != "relationship" or goal.relationship not in _PUBLIC_RELATIONSHIP_COMPILERS
@@ -229,12 +231,15 @@ class SemanticExecution:
                         "scope_limitation": contract.limitation, **data}
                 status = data["status"]
                 complete = status in {"computed", "not_computable"}
-                source = contract.source_aliases[0]
+                aliases = data.get("reference_aliases", contract.source_aliases)
+                source = aliases[0] if contract.scope == "operational" or len(aliases) == 1 else None
+                classification = (get_operational_contract(request.dataset)["classification"]
+                                  if contract.scope == "operational" else None)
                 result = ReadResult(
                     "success" if complete else status, "metric", request.dataset, source,
-                    contract.scope, get_operational_contract(request.dataset)["classification"],
+                    contract.scope, classification,
                     {}, contract.definition.unit, data, (), complete,
-                    {"aliases": contract.source_aliases}, (monotonic() - started) * 1000,
+                    {"aliases": aliases}, (monotonic() - started) * 1000,
                     uuid4().hex, budget.requests, limitations=(contract.limitation,),
                 )
             else:

@@ -394,3 +394,63 @@ Reproduce the live controller checks:
 Final local verification passed 421 relevant Phase 2–5 regression tests,
 123 focused computation tests and 35 SemanticExecution tests. The selections
 overlap. Each finished with zero failures, skips or blocked test cases.
+
+## Reference acceptance and Phase 5 closure
+
+The owner rejected the V1.1 deferrals for `total_frequency` and
+`record_count`. This section supersedes those two deferral statuses in the
+closure table. Both are accepted public V1 reference indicators at version
+1.0.0. The other nineteen statuses in the table still apply. The final scope
+is 19 public indicators, two supporting/internal contracts, 21 controller
+paths and zero proposed metric deferrals.
+
+| Contract | Final status | Numerical acceptance |
+|---|---|---|
+| total_frequency | Accepted for V1 | Existing rounded sum of posting skill occurrences and eligible fixture frequency weights. A fixture-only Programming request returned 1,760 weighted occurrences. |
+| record_count | Accepted for V1 | Existing sum of matching posting records and eligible fixture observations. The same Programming request returned three contributing records. |
+
+An explicit structured reference goal lists each dataset/classification pair
+and supplies a compatible single-source anchor and a grounded skill equality.
+SemanticExecution checks the complete plan before transport. Each source must
+resolve to the exact registered reference target. The reader preflights every
+mapping and projection, then verifies each record's source target,
+classification and registered identity. Repeated skill labels contribute
+once per posting. Duplicate record identities within a source make the result
+unavailable. The verified source evidence includes classification, grain,
+dataset, alias, backing target, records read, matching records and occurrence
+weight. The existing calculator still decides eligibility for fixture weights
+and scores. The Phase 6 retrieval contracts have a different evidence
+projection and were left outside this computational handoff.
+
+The per-source scan uses the existing 125,000-row cap and the same 60-request,
+30-second budget shared by the semantic turn. A full-pool two-metric
+request used 54 requests. The IranITJobs text source requires at least one
+selected structured lexicon source. Exact normalized text matching uses only
+vocabulary from the selected pool, so a change of source selection can change
+text matches. Mixed grains remain visible in the evidence. Weighted pooled
+frequencies cannot estimate national vacancies. The new handoff is available
+to structured validated reference goals. Existing single-source selection and
+operational defaults remain in effect for language resolution.
+
+Focused reference authorization and computation tests passed 12, the
+combined reference and SemanticExecution selection passed 47, and the Phase
+2–5 regression selection passed 436. All had zero failures, skips and blocked
+tests. The selections overlap.
+
+    python -m pytest -q tests/test_phase5_reference_metrics.py tests/test_semantic_execution.py
+    python -m scripts.verify_nexusops_v1_phase5_reference --docker-reader nexusops-local-mcp-1
+
+The independent live verifier passed eight paired numerical scenarios
+(16 metric comparisons), five operational parity checks and four reference
+parity checks, with zero failures, skips or blocked checks. Full-pool
+SQL Server matched 4,669 weighted occurrences and 4,669 records, including
+4,538 real JobVision records and 131 IranITJobs records. Full-pool Programming
+matched 2,153 weighted occurrences from 396 records: 393 IranITJobs postings
+plus three fixture observations carrying a combined weight of 1,760. The
+low-frequency ANSYS case returned one occurrence and one contributing record.
+An absent skill returned zero for both metrics across all four sources.
+Reference document counts of 29,900, 600, 1,300 and 60 and their mapping
+targets and hashes matched before and after the read-only verification.
+The five operational aliases matched their accepted baselines.
+
+Phase 5 status is COMPLETE for the approved computational controller scope.
