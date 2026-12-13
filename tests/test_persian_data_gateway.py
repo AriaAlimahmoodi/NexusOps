@@ -64,7 +64,7 @@ def test_legacy_api_intake_uses_shared_adapter_and_preserves_receipt(monkeypatch
 
 
 def test_record_spool_charges_actual_bytes_and_releases_on_close(monkeypatch):
-    from tools.persian_ui import temporary_storage
+    import tools.temporary_storage as temporary_storage
 
     spool = gateway.RecordSpool()
     before = temporary_storage.usage()
@@ -662,7 +662,7 @@ def test_gateway_100k_synthetic_market_upload_reviews_and_publishes_to_fake_targ
 
 
 def test_upload_and_snapshot_charge_the_same_temporary_budget(monkeypatch):
-    from tools.persian_ui import temporary_storage
+    import tools.temporary_storage as temporary_storage
     from tools.persian_ui.app import create_app
 
     payload = b"column\nvalue\n"

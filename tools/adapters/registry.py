@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from tools.persian_ui.temporary_storage import TemporaryBytes
+from tools.temporary_storage import TemporaryBytes
 from tools.adapters.api_adapter import APISourceAdapter
 from tools.adapters.base import (
     RawRecord,

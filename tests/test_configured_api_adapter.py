@@ -99,7 +99,7 @@ def test_configured_api_page_and_raw_reader_stream_records_with_bounded_peak(tmp
 
 def test_configured_response_spool_releases_budget_on_exhaustion(monkeypatch):
     from io import BytesIO
-    from tools.persian_ui import temporary_storage
+    import tools.temporary_storage as temporary_storage
     from tools.source_engine import runner
 
     before = temporary_storage.usage()

@@ -4,7 +4,7 @@ import json, os, tempfile
 from pathlib import Path
 from typing import Any
 
-from tools.persian_ui.temporary_storage import TemporaryBytes
+from tools.temporary_storage import TemporaryBytes
 
 def write_json_atomic(path: Path, payload: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True,exist_ok=True)

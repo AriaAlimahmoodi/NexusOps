@@ -7,7 +7,7 @@ from typing import Any
 from urllib.error import HTTPError,URLError
 from urllib.parse import urlencode,urljoin,urlsplit,urlunsplit,parse_qsl
 from urllib.request import Request
-from tools.persian_ui.temporary_storage import TemporaryBytes
+from tools.temporary_storage import TemporaryBytes
 from tools.source_engine.checkpoint import read_checkpoint,write_bytes_atomic,write_stream_atomic,write_json_atomic
 from tools.source_engine.safe_http import DestinationPolicy, DestinationPolicyError, _SameOriginRedirectHandler as _RedirectHandler, safe_urlopen
 from tools.adapters.base import MAX_SOURCE_BYTES
