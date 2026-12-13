@@ -200,6 +200,7 @@ class ModelGateway:
                 "required": ["field", "operator", "value", "evidence"], "additionalProperties": False}}
         limit_schema = {"type": "integer", "minimum":1, "maximum":500}
         output_format_schema = {"type":"string","enum":["table","list","summary"]}
+        temporal_fields = {"date_field": {"type": "string"}, "date_span": string}
         # A goal has one executable operation. Keep one flat goal object because
         # the approved local provider's constrained JSON mode misapplies nested
         # oneOf branches; enforce operation-specific slots immediately below.
@@ -211,10 +212,10 @@ class ModelGateway:
             "select": {"fields": array(sorted(field_names["select"]), nonempty=True), "filters": filters_schema, "logic": {"type":"string","enum":["and","or"]},
                        "date_field": {"type":"string","enum":sorted(field_names["sort"])}, "date_span": string, "sort": {"type":"string","enum":sorted(field_names["sort"])}, "order": {"type":"string","enum":["asc","desc"]},
                        "limit": limit_schema, "limit_span": string, "format": output_format_schema},
-            "group": {"keys": array(sorted(field_names["group_by"]), nonempty=True), "filters": filters_schema, "logic": {"type":"string","enum":["and","or"]},
+            "group": {**temporal_fields, "keys": array(sorted(field_names["group_by"]), nonempty=True), "filters": filters_schema, "logic": {"type":"string","enum":["and","or"]},
                       "sort": {"type":"string","enum":sorted(field_names["sort"])}, "order": {"type":"string","enum":["asc","desc"]}, "limit": limit_schema,
                       "limit_span": string, "rank_by": {"type":"string","enum":["document_count"]}, "format": output_format_schema},
-            "rank": {"keys": array(sorted(field_names["group_by"]), nonempty=True), "filters": filters_schema, "logic": {"type":"string","enum":["and","or"]},
+            "rank": {**temporal_fields, "keys": array(sorted(field_names["group_by"]), nonempty=True), "filters": filters_schema, "logic": {"type":"string","enum":["and","or"]},
                      "sort": {"type":"string","enum":sorted(field_names["sort"])}, "order": {"type":"string","enum":["asc","desc"]}, "limit": limit_schema,
                      "limit_span": string, "rank_by": {"type":"string","enum":["document_count"]}, "format": output_format_schema},
             "metric": {"metric": {"type":"string","enum":metrics}, "filters": filters_schema,

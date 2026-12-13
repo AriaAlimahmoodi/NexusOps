@@ -399,6 +399,8 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False, pre
             filters = [FilterGroup(logic, tuple(filters))]
         stage = "period"
         periods = ()
+        if bool(proposal.get("date_span")) != bool(proposal.get("date_field")):
+            raise ValueError("date_unresolved")
         if proposal.get("date_span"):
             span = source_span(message, proposal["date_span"])
             if operation == "metric" and proposal.get("metric") == "demand_growth":

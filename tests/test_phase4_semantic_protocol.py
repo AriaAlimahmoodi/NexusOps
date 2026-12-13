@@ -20,6 +20,25 @@ class Local(ModelGateway):
 def envelope(content, reason="stop"):
     return {"model":"fixture","done_reason":reason,"message":{"content":content}}
 
+@pytest.mark.parametrize("operation", ["group", "rank"])
+def test_grouped_proposals_preserve_temporal_slots(operation):
+    text = "Group job postings by job field in 2021."
+    goal = {"operation": operation, "dataset": MARKET, "scope": "operational",
+            "goal_span": text, "keys": ["job_field"],
+            "date_field": "published_at", "date_span": "2021"}
+    model = Local(envelope(json.dumps({"dialogue_acts": [], "goals": [goal], "reply": None})))
+    assert model.classify(text).goals[0]["date_span"] == "2021"
+
+
+def test_date_field_without_period_cannot_become_unfiltered_count():
+    text = "Count job postings published in 2021."
+    goal = resolve_goal({"operation": "count", "intent": "count", "dataset": MARKET,
+                         "scope": "operational", "goal_span": text,
+                         "date_field": "published_at"}, text, NOW, None)
+    assert not goal.planner_ready
+    assert goal.issue == "date_unresolved"
+
+
 def test_common_catalog_json_protocol_and_multigoal_budget():
     inbound={"dialogue_acts":["greeting"],"goals":[],"reply":"Hello"}
     model=Local(envelope(json.dumps(inbound)))
