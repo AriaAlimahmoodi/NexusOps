@@ -98,6 +98,8 @@ The ordered-list issue was a real deterministic validator defect: list labels su
 
 The legacy MCP module was corrected conceptually by selecting the actual current V1 execution path; no MCP code, route, workflow, Elasticsearch setting, or production workflow was changed. A V1 image rebuild is required only because the current running UI container predates the V1 handler and lacks its authorized Groq configuration. Its V1 route remains opt-in and disabled.
 
+Remaining integration is explicitly deferred: Phase 8 must validate the n8n rendezvous against the current V1 UI/RAG route and active workflow before any workflow activation; Phase 9 must align and verify MCP deployment contracts with the current V1 evidence and analysis interfaces. Neither integration is established by this source-level correction, and no deployment or workflow change was made.
+
 ### Role routing and recovery correction
 
 `create_v1_app()` now builds the understanding gateway from the explicit understanding task and the analyst/critic gateway from the explicit reasoning task. Both roles share the reasoning configuration while retaining their separate schemas and role metadata. The generation and memory task settings remain independently loadable; this authenticated retrieval path does not currently make a separate generic-generation or memory call. Groq `qwen/qwen3.8-27b` remains the approved understanding primary and Ollama `qwen3:8b` its fallback. GPT-OSS-120B remains an analysis candidate and is no longer a compose default or a production approval. Missing reasoning settings fail during V1 composition instead of falling back to understanding or legacy defaults.
