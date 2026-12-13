@@ -132,10 +132,12 @@ class ServingElasticsearch(Elasticsearch):
             raise RuntimeError("Excluded graduate lineage exceeds the safe terms limit.")
         return sorted(set(ids))
 
-    def _retained_serving_query(self, query, index):
+    def _retained_serving_query(self, query, index, *, scoring=False):
         from tools.retained_sources import retained_query
 
-        effective = retained_query(query)
+        if type(scoring) is not bool:
+            raise ValueError("scoring must be boolean.")
+        effective = retained_query(query, scoring=scoring)
         targets = self._index_targets_course_graduate_links(index)
         if not targets:
             return effective
@@ -150,14 +152,19 @@ class ServingElasticsearch(Elasticsearch):
             ]}})
         return effective
 
-    def search(self, *, query=None, body=None, **kwargs):
+    def search(self, *, query=None, body=None, _nexusops_scoring=False, **kwargs):
         index = kwargs.get("index")
+        if type(_nexusops_scoring) is not bool:
+            raise ValueError("Internal scoring option must be boolean.")
         if body is not None:
             body = {**body, "query": self._retained_serving_query(
-                query if query is not None else body.get("query"), index
+                query if query is not None else body.get("query"), index,
+                scoring=_nexusops_scoring,
             )}
             return super().search(body=body, **kwargs)
-        return super().search(query=self._retained_serving_query(query, index), **kwargs)
+        return super().search(
+            query=self._retained_serving_query(query, index, scoring=_nexusops_scoring), **kwargs,
+        )
 
     def count(self, *, query=None, body=None, **kwargs):
         index = kwargs.get("index")

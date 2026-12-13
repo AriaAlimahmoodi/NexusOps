@@ -29,9 +29,20 @@ def validate_synthetic_batch(batch):
             validate_record(record)
 
 
-def retained_query(query=None):
-    """Apply the same verified program keys to serving queries before aggregation."""
-    return {"bool": {
-        "filter": [query or {"match_all": {}}],
-        "must_not": [{"terms": {"program_id": sorted(EXCLUDED_PROGRAMS)}}],
-    }}
+def retained_query(query=None, *, scoring=False):
+    """Apply verified exclusions while optionally preserving native text scores."""
+    if type(scoring) is not bool:
+        raise ValueError("scoring must be boolean.")
+    if scoring:
+        return {
+            "bool": {
+                "must": [query or {"match_all": {}}],
+                "must_not": [{"terms": {"program_id": sorted(EXCLUDED_PROGRAMS)}}],
+            }
+        }
+    return {
+        "bool": {
+            "filter": [query or {"match_all": {}}],
+            "must_not": [{"terms": {"program_id": sorted(EXCLUDED_PROGRAMS)}}],
+        }
+    }

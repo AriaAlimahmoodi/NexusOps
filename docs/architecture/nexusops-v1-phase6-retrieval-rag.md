@@ -262,3 +262,33 @@ python -m pytest -q -p no:cacheprovider --tb=short --basetemp $phase6Temp tests/
 ```
 
 `$phase6Temp` مسیر یکتای قابل نوشتن بود. ۲۲۱ آزمون در ۲ ثانیه عبور کردند و شکست یا skip ثبت نشد. رگرسیون ۶D به علت تغییر مسیر نرمال‌سازی مرتبط اجرا شد. فقط عملیات خواندنی انجام شد. داده، شاخص، alias، تنظیمات، workflow و فایل‌های محافظت‌شده تغییر نکردند. نتیجهٔ ۶E **ناقص** است. دسترسی عملیاتی خواندنی و نقص رتبه تأیید شدند و guardها در سطح مخزن و خوانش محدود راستی‌آزمایی شدند. ورود مشترک، اجرای امتیازدار در runtime، تضمین اتمیک backing، اتصال trace به نشست احرازشده، gateway، ممیزی ادعا و پذیرش ۶F باز می‌مانند.
+
+### پیگیری تکمیل پس از تغییر مرز مالکیت
+
+در خط مبنای پیگیری، HEAD محلی و دوردست برابر `3fdb22e0d708ccfa18ab3bf4a15fb9280cbe975b` است. مستند فاز ۵ اکنون همهٔ ۲۱ قرارداد را در دامنهٔ مصوب ثبت می‌کند. فایل `tools/adapters/elasticsearch_adapter.py` تغییر محلیِ unstaged دارد که فقط تغییر سازنده از کلاینت معمولی به serving client را نشان می‌دهد. از آنجا که همین فایل نقطهٔ لازم برای transport مشترک است و باز بودن آن نشان‌دهندهٔ ویرایش هم‌زمان است، مالکیت آن برای فاز ۶ آزاد فرض نشد. افزودن اجرای رتبه‌دار به آداپتور، نقطهٔ ورود `AnalyticalAccess` و اتصال semantic execution به‌تعویق افتاد. فایل‌های دست‌نخوردهٔ مالک فاز ۷ و قرارداد/کنترل‌گر در این تغییر ویرایش نشدند. تولید اجرای موازی خلاف شرط معماری بود.
+
+تلاش برای اجرای دوبارهٔ `python -m scripts.verify_nexusops_v1_phase5_controller --docker-reader nexusops-local-mcp-1` با کد خروج ۱ شکست خورد. Docker API داخل این اجرای sandbox در `npipe:////./pipe/docker_engine` دسترسی نداد و reader بدون پاسخ برگشت. هیچ راه‌اندازی، mount، تغییر دسترسی یا آزمون endpoint تکراری انجام نشد. مشاهدهٔ موفق Docker و hitهای Phase 6E پیشین همچنان شواهد همان لحظه‌اند. از commit جدید در میزبان checkout اجرای نسخهٔ ویرایش‌شده در کانتینر ممکن نیست. اصلاح نمرهٔ صفر فقط از طریق نرمال‌ساز جدید fail-closed تأیید شد؛ اصلاح واقعی scoring wrapper هنوز اجرا نشده است.
+
+این پیگیری کد اجرایی جدیدی برای integration اضافه نمی‌کند. نتایج خواندنی پیشین و testهای ۲۲۱گانهٔ Phase 6E به قوت خود باقی‌اند. اما transport زنده و رگرسیون ۲۱ قرارداد با تغییر فعلی آداپتور در این نوبت تکرار نشدند. برای ادامه، پس از بسته‌شدن و ثبت تغییر آداپتور در commit مالک آن، تغییر رتبه‌بندی باید query متنی را در scoring context بگذارد و retention/exclusion را در filter یا must_not حفظ کند. سپس همان commit باید با رگرسیون serving، نگاشت مجاز و شاخص‌های واقعی read-only از طریق reader دارای دسترسی قابل اجرا شود. پس از آزادشدن مسیرهای typed execution، integration واحد برای هر منبع باید از بودجهٔ مشترک استفاده کند، خطای alias budget را حفظ کند و خروجی را به context turn-local بسپارد. رابط مدل و session تا روشن‌شدن مالکیت Phase 7 deferred است.
+
+**وضعیت نهایی این پیگیری Phase 6E: PARTIAL و پذیرش ۶F مسدود.** فایل‌های Phase 6 به‌جز سند ویرایش نشدند. انتشار این یادداشت به‌تنهایی به معنای تکمیل integration نیست.
+
+## پیگیری Phase 6E پس از رفع بخشی از انسداد
+
+در سرآغاز این پیگیری، شاخهٔ محلی و remote برابر `3fdb22e0d708ccfa18ab3bf4a15fb9280cbe975b` بودند. تغییر حل‌نشدهٔ آداپتور فقط import سازندهٔ serving client را جایگزین کرده بود؛ آن تغییر حفظ شد. فایل‌های `tools/runtime/config.py` و `tools/retained_sources.py` تغییر محلی نداشتند و فاز ۵ رسماً بسته اعلام شد، پس اصلاح مستقل wrapper در همان فایل‌های پیکربندی و سیاست retention انجام شد.
+
+`retained_query(query, scoring=False)` حالت قبلی را به‌عنوان پیش‌فرض حفظ می‌کند. در حالت داخلی صریح `scoring=True`، query در `bool.must` قرار می‌گیرد و exclusion برنامه‌ها همچنان در `bool.must_not` می‌ماند. `ServingElasticsearch.search` فقط با کلیدواژهٔ داخلی `_nexusops_scoring=True` این حالت را فعال می‌کند و پیش از ارسال آن را boolean می‌سنجد. هر دو شکل `query=` و `body=` از همان retention wrapper می‌گذرند. پردازش lineage دانشجوی پیوندی پابرجا است و شروط حذفش در `must_not` باقی می‌مانند. مسیر count تغییر نکرد. آرگومان تازه به فراخوانی موجود آداپتور متصل نشد چون همان فایل، ویرایش محلی هم‌زمان دارد؛ بنابراین production retrieval فعلاً از حالت scoring استفاده نمی‌کند.
+
+آزمون‌های `test_retained_serving.py` و `test_serving_linked_row_exclusion.py` شکل scoring و exclusion را برای دو شکل درخواست بررسی می‌کنند. همچنین نوع نامعتبر پیش از backend رد می‌شود. مجموعهٔ متمرکز retention، linked rows و Phase 6 پیش از اجرای آزمون فراگیر **۴۱ آزمون موفق** داشت.
+
+```powershell
+python -m scripts.verify_nexusops_v1_phase5_controller --docker-reader nexusops-local-mcp-1
+```
+
+پس از اجرای همان فرمان با دسترسی اجرای مجاز، verifier فقط خواندنی با کد خروج صفر پایان یافت. قراردادهای ثبت‌شدهٔ Phase 5 که در این اجرای verifier پوشش داشتند همگی `passed=true` بودند: distinct people برابر ۱۳۲۲۲، میانگین رضایت ۳٫۴۲۸۱، نرخ اشتغال افق شش‌ماهه ۴۴٫۳٪، top pair برابر git/rest api با ۸۱۸۷، و هم‌ترازی ناقص/کامل ۵۰٪/۱۰۰٪. baseline هر پنج dataset نیز عبور کرد. این آزمون، تغییر محلی wrapper را آزمایش نمی‌کند چون کد checkout روی سیستم میزبان هنوز به سرویس زنده deploy نشده است.
+
+Shared adapter همچنان ویرایش محلی دارد؛ اجرای typed retrieval و multi-source از `AnalyticalAccess` به علت مالکیت نامعلوم همان فایل به تعویق افتاد. فایل‌های controller و reasoning فاز ۷ دست‌نخورده‌اند. تا هنگام ثبت مالکیت و آزادسازی آداپتور، نقطهٔ اتصال آینده `search(..., _nexusops_scoring=True)` به‌همراه استفاده از `retrieval_search_args`، `ReadBudget` و `normalize_retrieval_result` درون transport موجود است. حالت scoring باید فقط پس از اعتبارسنجی دوبارهٔ درخواست typed در مرز داخلی قابل دسترس باشد.
+
+اصلاح wrapper در unit test ثابت شد، اما نتیجهٔ رتبه‌بندی واقعی پس از اصلاح هنوز اندازه‌گیری نشده است. reader Docker نسخهٔ قبلی کانتینر را اجرا می‌کند و دسترسی Docker میزبان در اجرای معمول sandbox مسدود بود. فرمان Phase 5 verifier بالا مسیر read-only مجاز را برای baseline تأیید کرد، ولی queryهای Phase 6 را اجرا نمی‌کند. ارزیابی اصلاح‌شدهٔ FPGA، computer architecture، معماری کامپیوتر، قواعد برنامه، شاهد مهارت و فیلتر آگهی مصنوعی باید پس از deploy نسخهٔ اصلاحی توسط مسیر مجاز اجرا شود. مجوزهای 403 سرور و Analyze API همچنان محدودیت باقی می‌مانند.
+
+آزمون‌های scoring-aware، retention و lineage **۴۱ از ۴۱** موفق بودند. Verifier زندهٔ Phase 5 با کد صفر و تمام سنجه‌ها و baselineهای گزارش‌شده موفق بود. wrapper زندهٔ جدید، adapter integration و native relevance score اصلاح‌شده هنوز اثبات نشده‌اند. تا اجرای بخش‌های باقیمانده، Phase 6E جزئاً تکمیل و Phase 6F آمادهٔ پذیرش نیست.

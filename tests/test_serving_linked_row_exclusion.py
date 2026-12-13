@@ -1,4 +1,5 @@
 from elasticsearch import Elasticsearch
+import pytest
 
 from config import ServingElasticsearch
 from tools.retained_sources import EXCLUDED_PROGRAMS
@@ -71,3 +72,40 @@ def test_linked_rows_are_excluded_before_count_and_generic_paths_are_preserved(m
     )
     assert set(preserved["bool"]["must_not"][0]["terms"]["program_id"]) == EXCLUDED_PROGRAMS
     assert client.lookups == 1
+
+
+@pytest.mark.parametrize("query_form", ["query", "body"])
+def test_internal_scoring_search_preserves_retention_and_link_exclusions(monkeypatch, query_form):
+    captured = {}
+
+    def fake_search(self, **kwargs):
+        captured.update(kwargs)
+        return {"hits": {"hits": []}}
+
+    monkeypatch.setattr(Elasticsearch, "search", fake_search)
+    client = _FakeServingClient()
+    text = {"multi_match": {"query": "FPGA", "fields": ["syllabus_text_fa"]}}
+    if query_form == "query":
+        client.search(index="course_graduate_records_synthetic", query=text, _nexusops_scoring=True)
+    else:
+        client.search(index="course_graduate_records_synthetic", body={"query": text},
+                      _nexusops_scoring=True)
+
+    query = captured["query"] if query_form == "query" else captured["body"]["query"]
+    assert query["bool"]["must"] == [text]
+    exclusions = query["bool"]["must_not"]
+    assert {"terms": {"program_id": sorted(EXCLUDED_PROGRAMS)}} in exclusions
+    linked = next(clause["bool"]["filter"] for clause in exclusions if "bool" in clause)
+    assert {"terms": {"_index": ["course_graduate_records_synthetic__v_test"]}} in linked
+    assert client.lookups == 1
+
+
+def test_invalid_scoring_option_fails_before_backend_transport(monkeypatch):
+    def unexpected(*args, **kwargs):
+        pytest.fail("Search reached the backend.")
+
+    monkeypatch.setattr(Elasticsearch, "search", unexpected)
+    client = _FakeServingClient()
+    with pytest.raises(ValueError, match="Internal scoring option"):
+        client.search(index="course_graduate_records_synthetic", query={"match_all": {}},
+                      _nexusops_scoring="yes")
