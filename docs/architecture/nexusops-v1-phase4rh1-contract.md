@@ -101,3 +101,83 @@ python scripts/run_phase4rh1_semantic_eval.py candidate --ollama
 python scripts/run_phase4rh1_semantic_eval.py candidate-v2 --ollama
 pytest -q --basetemp=.pytest-tmp-phase4rh1 tests/test_phase4rh1_semantic_contract.py tests/test_phase4_semantic_protocol.py tests/test_phase4a_selection.py tests/test_phase4_conversation.py tests/test_semantic_execution.py tests/test_conversation_session.py tests/test_phase4_model_failover.py
 ```
+
+## Package 1.2 — production model input inspection
+
+Inspected checkout bb023708c and the installed nexusops-local-ui-1 classifier. Intercepted ModelGateway._send before network transport for both providers, using the public example "Count postings." and either no prior shape or {"dataset":"job_postings","operation":"count","filter_fields":[]}. The second input exercises serialization of a controlled shape. Neither sample is a scored conversation. No inference, quota write, deployment or feature switch was needed.
+
+### Input specification and measurements
+
+scripts/run_persian_ui.py:main selects create_v1_app only when enabled. tools/persian_ui/app.py:create_v1_app and build_v1_model_gateway compose ConversationService with authorized understanding settings, a shared QuotaSchedule and HybridModelGateway. tools/conversation.py:respond prepares only the previous read's dataset, operation and distinct sorted filter field names. _respond handles local acts and checks protected identity text before dispatching message.original. tools/agent/model_failover.py:HybridModelGateway.classify forwards context and selects fallback on temporary primary unavailability. tools/conversation_gateway.py:ModelGateway.classify builds two messages, a registry-informed system instruction and the original user text. The 4,096-byte user bound applies before serialization. No transcript or prior filter values appear in that context object.
+
+| Input | System chars / UTF-8 bytes | Schema chars / UTF-8 bytes | Actual serializer body bytes | Property / required occurrences | Enums / values |
+|---|---:|---:|---:|---:|---:|
+| Fresh Groq best effort | 17357 / 17364 | 11789 / 11789 | 30865 | 29 / 11 | 16 / 535 |
+| Fresh Ollama native | same | same | 30786 | same | same |
+| Prior shape, Groq | 17761 / 17768 | 11845 / 11845 | 31337 | 30 / 11 | 17 / 536 |
+| Prior shape, Ollama | same | same | 31258 | same | same |
+| Fresh Groq strict representation, checkout only | 17357 / 17364 | 12201 / 12201 | 31276 | 29 / 29 | 16 / 543 |
+| Prior shape, strict representation, checkout only | 17761 / 17768 | 12289 / 12289 | 31780 | 30 / 30 | 17 / 545 |
+
+All sizes are measurements. Body uses the gateway's json.dumps(payload).encode() convention, including ASCII escapes and whitespace. Schema uses default JSON separators. H.1 used compact canonical JSON for its reported sizes. The catalog JSON segments in the prompt occupy 1,686 reference, 4,677 operational field, 4,587 metric and 1,170 relationship bytes. Context JSON occupies 0 or 70 bytes in these samples. Nine operations share one object. Full operation names and per-path enum counts are in reports/phase4r-h1/package12-runtime.json and package12-checkout.json. The five largest fresh enums are selectable fields (165), filter fields (156), group keys (104), sort fields (35) and metrics (21).
+
+### Evaluation comparability and provider requirements
+
+Provider-specific compatibility requirement. ModelGateway.classify sends Groq qwen/qwen3.8-27b a named response_format.json_schema, strict false by default, temperature 0, max_tokens 2048 and no thinking override. Native Ollama qwen3:8b receives the same schema under format with stream false, think false, temperature 0 and num_predict 2048. Both captured system prompts and all tabulated best-effort measurements match across the installed and checkout versions. The installed module lacks groq_strict_schema. Strict figures use the checkout conversion on a captured schema without enabling strict mode.
+
+Demonstrated defect in evaluation fidelity. scripts/run_phase4rh1_semantic_eval.py:run calls the same settings loaders and classifier but constructs ModelGateway(settings) with no shared quota, no hybrid routing, and no prior-turn context. Package 1.1 verified the UI has the authorized primary configuration while the host runner lacks it. The historical explicit Ollama baseline is comparable for isolated fresh fallback calls: its prompt hash matches, and its observed mean input was 3739.9 tokens across 12 different texts. It had 8 gateway accepts, 5 frozen subset matches and 2 planner-ready replays. The modified candidates measure only their respective experimental inputs. No historical figure here measures hybrid routing, contextual turns, live strict compatibility or end-to-end accuracy. The Package 1.1 connectivity prompt has different content. No current token estimate is substituted for usage.
+
+### Semantic responsibilities and findings
+
+| Information | Current source | Necessary for LLM | Deterministically derivable | Existing component | Supporting evidence and classification |
+|---|---|---|---|---|---|
+| Operation, goal association, requested grouping/projection | User language | Yes | Intent label after operation selection | ModelGateway.classify | operation_intents maps nine operations. Required semantic complexity |
+| Source, polarity, time phrases, limits | User wording | Yes, including literal evidence | Validate spans, resolve periods and bounds | conversation_semantics.resolve_goal | Pairs date_span with date_field and validates explicit limits. Required semantic complexity |
+| Dataset scope and allowed fields | Operational contracts, registered reference profiles, user wording | Select applicable meaning | Check per-dataset permissions and field roles | dataset_registry.resolve_scope and resolve_goal | Global role enums alone cannot validate a dataset-specific read. Required semantic complexity |
+| Metric meaning and denominator | metric_registry.METRIC_REGISTRY and user wording | Yes for disambiguation | Version, required inputs and formula after selection | ModelGateway.classify metric_catalog and resolve_goal | Recorded-skill and all-posting denominators differ. Required semantic complexity |
+| Relationship identity and physical keys | semantic_relationships.get_relationship | Interpret requested connection | Both key lists and endpoints after ID selection | ModelGateway.classify relationship_catalog | Keys are in the registry. Benefit of removing them from the prompt is an unverified hypothesis |
+| Prior shape and continuation | Conversation.respond plus current utterance | Interpret refinement | Prior dataset, operation, field names | ModelGateway.classify_with_context | Only contextual requests add continuation. Required semantic complexity |
+| Intent, metric version, normalized periods, grounded entities, readiness | Proposal plus local validation | User meaning only | Yes, subject to grounding and authorization | conversation_semantics.resolve_goal and SemanticRequest | Trusted contract records resolved_goals, filters, versions and unresolved periods. Required semantic complexity |
+| Property spellings and enum identifiers | Prompt tail, catalog and schema | Schema carries spellings | Yes | ModelGateway.classify messages and schema | Goal names, dialogue labels and required keys repeated in prose. Demonstrated redundancy |
+| Limit and span instructions | Multiple sentences in system prompt | Explicit number and evidence needed | Pair validation | ModelGateway.classify and resolve_goal | The same pairing and omission rule appears twice. Demonstrated redundancy |
+
+Demonstrated defects, tools/conversation_gateway.py:ModelGateway.classify unless indicated:
+
+- Prompt offers output_fields while the closed schema, operation allowlist and select branch only admit fields. tools/conversation_semantics.py:resolve_goal still recognizes the downstream spelling.
+- Flattening branch properties admits a projection on count or a relationship ID on metric. The parser then rejects it as operation_incompatible_fields. The first historical baseline case records precisely this count/fields failure. Flattening also overwrites retrieve's maximum limit of 100 with 500 and the earlier date-field enum with a plain string.
+- Top-level schema requires goals and reply. Parser defaults absent goals to [] and absent reply to None. It limits reply length to 4000, which the wire schema does not express. A successful provider schema check alone cannot certify semantic readiness.
+- Context exposes continuation globally, while the parser permits it only on count. Date span/field pairing is checked in resolve_goal and only the limit pair is encoded by dependentRequired.
+- Strict conversion (groq_strict_schema) requires every property and represents unused slots as null, while the common prompt tells the model to omit unused keys. normalize_strict_goal_nulls removes nulls before operation validation and dependentRequired is removed from the strict representation. Provider-specific compatibility requirement for required/nullable shape; demonstrated inconsistency in the omission instruction. Acceptance on the live strict endpoint remains unverified.
+
+Unverified hypothesis: total size or any single catalog causes semantic failure. Both shortened H.1 candidates regressed and changed multiple factors. Repeated syntax is demonstrated; the effect of deleting it is unmeasured.
+
+### Package 2 engineering recommendations
+
+1. Correct the evaluation entry point first. In the authorized runtime use the existing build_v1_model_gateway with both task loaders and QuotaSchedule on the existing shared checkpoint. Exercise the same conversation context preparation for multi-turn comparisons. Capture each leg's payload and actual model/usage and record fallback reason. Keep explicit fallback-only experiments labeled. Preserve frozen labels and historical results.
+2. Align projection vocabulary, required envelope handling, date and limit constraints, and strict-mode instructions with their validators. Verify count-with-projection, metric-with-relationship, missing envelope keys, null optionals and contextual continuation using offline proposal replay before measuring provider behavior.
+3. Trial removal of duplicated property lists and repeated limit prose separately. Preserve scope, protected identity checks, bilingual source spans, denominator distinctions, authorized context and operation-specific field checks. Compare fresh and contextual cases on matched providers before attributing changes to prompt size.
+
+## Package 1.3 — independent raw semantic evaluation
+
+Package 1.3 scored all 36 historical Ollama goal snapshots with the frozen labels unchanged and filled the missing baseline Groq observations through the installed authorized hybrid gateway and shared quota checkpoint. All 12 fresh responses came from Groq primary. No fallback or infrastructure failure occurred. The fresh arm matched the H.1 baseline prompt and canonical schema fingerprints. The historical runner retained goals and diagnostics but did not retain dialogue acts or replies, so the baseline ordinary case is excluded from complete-match scoring.
+
+| Arm | Complete raw semantic match | Passed gateway parser |
+|---|---:|---:|
+| Ollama historical baseline | 5/11, one unscorable | 8/12 |
+| Ollama historical candidate 1 | 1/12 | 0/12 |
+| Ollama historical candidate 2 | 4/12 | 1/12 |
+| Groq fresh baseline via hybrid, primary only | 4/12 | 12/12 |
+
+The Groq arm omitted all three publication time restrictions and both skill constraints in the include/exclude count. The historical Ollama baseline preserved the skill constraints and had a separate count with correct semantics that the parser rejected for a projection. See reports/phase4r-h1/package13-assessment.md for individual results, eligibility, missing historical evidence and Package 1.4 investigation candidates, and package13-fresh.jsonl for provider contents and routing. No parser or resolver changes were made. This sample provides no general model acceptance finding.
+
+## Package 1.4 — production parser diagnosis
+
+Replayed 36 partial historical goal captures and 12 complete fresh model contents without provider calls. All 48 reproduced the archived parser disposition. Historic dialogue and reply remain unobservable. Offline controls (26) distinguish schema acceptance, gateway field checks and typed resolver eligibility. The current schema permits surplus fields on count, and the gateway rejects them. Gateway acceptance also permits some schema-invalid envelopes and enum values in controls. Captures demonstrate no material constraint discarded during parsing. Fresh omissions are already present before parsing. Rank passes paired date slots through the gateway but fails the downstream intent/operation check before date resolution. See reports/phase4r-h1/package14-assessment.md and package14-replay.json for matrices, eligibility, field diffs, and Package 2 recommendations. No production behavior changed.
+
+## Package 1.5 — resolver, grounding and planner readiness
+
+Accounted for all 48 prior observations. Sixteen analytical cases were eligible and contained 20 resolver goals. Eight obtained typed anchors. Five cases compiled a complete plan. Three of those five preserved the original meaning and two were broader counts whose constraints were omitted before resolution. Thirty offline controls and the fixture execution boundary checks reproduced the expected behavior with zero LLM calls and zero Elasticsearch requests. The accepted paired-date rank proposal fails before temporal processing due to the independent gateway and resolver intent/operation definitions. The conversation exclusion guard misses the standalone exclude form, as shown by the fresh capture and matched without/exclude controls. Existing scope and protected-field safeguards were exercised. No material constraint loss was observed in resolved captured anchors. See reports/phase4r-h1/package15-assessment.md and package15-replay.json for per-case evidence, the operation matrix, control outcomes and Package 2 recommendations. No production behavior changed.
+
+## Package 1.6 — consolidated diagnosis and Package 2 backlog
+
+Package 1 diagnosis is complete. The [48-observation matrix](../../reports/phase4r-h1/package16-matrix.md) preserves the unscorable historical dialogue and assigns an exclusive earliest cause per observation. The [root-cause inventory and four implementation increments](../../reports/phase4r-h1/package16-backlog.md) distinguish raw model failures from parser defects and downstream limits. The first implementation increment protects against the two demonstrated broader read plans. Contract and structural validation, rank handoff, and aligned evaluation/provider verification follow. The unchanged original thresholds and full 300-case A–N acceptance remain binding. No experiment was rerun and no production code or configuration changed. Phase 4 acceptance remains open.

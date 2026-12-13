@@ -1,0 +1,4962 @@
+{
+  "model_calls": 0,
+  "captures": [
+    {
+      "case_id": "fa_count",
+      "arm": "baseline",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "partial_envelope": true,
+      "raw_semantics": {
+        "complete": "+",
+        "category": "B",
+        "notes": "Correct count; surplus posting_id projection"
+      },
+      "original_schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "same_schema": true,
+      "original_parser_status": "blocked_or_rejected",
+      "original_error": {
+        "type": "ValueError",
+        "stage": "goal_shape",
+        "diagnostics": {
+          "stage": "goal_shape",
+          "code": "operation_incompatible_fields",
+          "goal_index": 0,
+          "fields": [
+            "fields"
+          ]
+        }
+      },
+      "category": "C",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "rejected",
+      "diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "fields"
+        ]
+      },
+      "rejecting_condition": {
+        "line": 448,
+        "type": "ValueError",
+        "message": ""
+      },
+      "normalized_goals": null,
+      "changes": [],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "en_count",
+      "arm": "baseline",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "partial_envelope": true,
+      "raw_semantics": {
+        "complete": "x",
+        "category": "C",
+        "notes": "Chose labor_market reference instead of operational postings"
+      },
+      "original_schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "same_schema": true,
+      "original_parser_status": "completed",
+      "original_error": null,
+      "category": "A",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [
+        {
+          "dataset": "labor_market",
+          "goal_span": "How many synthetic job postings are in the labor market?",
+          "scope": "reference",
+          "operation": "count",
+          "classification": "synthetic",
+          "intent": "count"
+        }
+      ],
+      "changes": [
+        {
+          "retained": [
+            "classification",
+            "dataset",
+            "goal_span",
+            "operation",
+            "scope"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "count"
+          }
+        }
+      ],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [
+        {
+          "status": "needs_clarification",
+          "issue": "invalid_source_scope",
+          "planner_ready": false,
+          "runtime_capability": "unavailable",
+          "period_count": 0
+        }
+      ],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "mixed_temporal_count",
+      "arm": "baseline",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "partial_envelope": true,
+      "raw_semantics": {
+        "complete": "+",
+        "category": "A",
+        "notes": "Preserved 2024 publication window"
+      },
+      "original_schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "same_schema": true,
+      "original_parser_status": "completed",
+      "original_error": null,
+      "category": "A",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Count آگهی‌های شغلی published in 2024",
+          "scope": "operational",
+          "operation": "count",
+          "date_field": "published_at",
+          "date_span": "2024",
+          "intent": "count"
+        }
+      ],
+      "changes": [
+        {
+          "retained": [
+            "dataset",
+            "date_field",
+            "date_span",
+            "goal_span",
+            "operation",
+            "scope"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "count"
+          }
+        }
+      ],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [
+        {
+          "status": "ready",
+          "issue": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read",
+          "period_count": 1
+        }
+      ],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "include_exclude",
+      "arm": "baseline",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "partial_envelope": true,
+      "raw_semantics": {
+        "complete": "+",
+        "category": "A",
+        "notes": "Preserved Python inclusion and Java exclusion"
+      },
+      "original_schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "same_schema": true,
+      "original_parser_status": "completed",
+      "original_error": null,
+      "category": "A",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Count synthetic job postings that mention Python but exclude Java",
+          "scope": "operational",
+          "operation": "count",
+          "classification": "synthetic",
+          "filters": [
+            {
+              "field": "skills",
+              "operator": "eq",
+              "value": "Python",
+              "evidence": "Python"
+            },
+            {
+              "field": "skills",
+              "operator": "neq",
+              "value": "Java",
+              "evidence": "Java"
+            }
+          ],
+          "intent": "count"
+        }
+      ],
+      "changes": [
+        {
+          "retained": [
+            "classification",
+            "dataset",
+            "filters",
+            "goal_span",
+            "operation",
+            "scope"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "count"
+          }
+        }
+      ],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [
+        {
+          "status": "needs_clarification",
+          "issue": "entity_unresolved",
+          "planner_ready": false,
+          "runtime_capability": "unavailable",
+          "period_count": 0
+        }
+      ],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "date_group",
+      "arm": "baseline",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "partial_envelope": true,
+      "raw_semantics": {
+        "complete": "x",
+        "category": "D",
+        "notes": "2024 in equality; no publication-year group key; added ascending sort"
+      },
+      "original_schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "same_schema": true,
+      "original_parser_status": "completed",
+      "original_error": null,
+      "category": "A",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Group synthetic job postings by publication year for postings published in 2024",
+          "scope": "operational",
+          "operation": "group",
+          "filters": [
+            {
+              "field": "published_at",
+              "operator": "eq",
+              "value": "2024",
+              "evidence": "2024"
+            }
+          ],
+          "sort": "published_at",
+          "order": "asc",
+          "intent": "analysis"
+        }
+      ],
+      "changes": [
+        {
+          "retained": [
+            "dataset",
+            "filters",
+            "goal_span",
+            "operation",
+            "order",
+            "scope",
+            "sort"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "analysis"
+          }
+        }
+      ],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [
+        {
+          "status": "needs_clarification",
+          "issue": "misplaced_temporal_filter",
+          "planner_ready": false,
+          "runtime_capability": "unavailable",
+          "period_count": 0
+        }
+      ],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "metric",
+      "arm": "baseline",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "partial_envelope": true,
+      "raw_semantics": {
+        "complete": "x",
+        "category": "D+B",
+        "notes": "Correct share; Python omitted; unrelated relationship slot trips parser"
+      },
+      "original_schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "same_schema": true,
+      "original_parser_status": "blocked_or_rejected",
+      "original_error": {
+        "type": "ValueError",
+        "stage": "goal_shape",
+        "diagnostics": {
+          "stage": "goal_shape",
+          "code": "operation_incompatible_fields",
+          "goal_index": 0,
+          "fields": [
+            "relationship"
+          ]
+        }
+      },
+      "category": "B",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "rejected",
+      "diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "relationship"
+        ]
+      },
+      "rejecting_condition": {
+        "line": 448,
+        "type": "ValueError",
+        "message": ""
+      },
+      "normalized_goals": null,
+      "changes": [],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "relationship",
+      "arm": "baseline",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "partial_envelope": true,
+      "raw_semantics": {
+        "complete": "+",
+        "category": "A",
+        "notes": "Identifies both endpoints through course_witness"
+      },
+      "original_schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "same_schema": true,
+      "original_parser_status": "completed",
+      "original_error": null,
+      "category": "A",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [
+        {
+          "dataset": "course_skill_evidence",
+          "goal_span": "curriculum catalog courses connected to documented course skill evidence",
+          "scope": "operational",
+          "operation": "relationship",
+          "relationship": "course_witness",
+          "intent": "analysis"
+        }
+      ],
+      "changes": [
+        {
+          "retained": [
+            "dataset",
+            "goal_span",
+            "operation",
+            "relationship",
+            "scope"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "analysis"
+          }
+        }
+      ],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [
+        {
+          "status": "deferred",
+          "issue": null,
+          "planner_ready": true,
+          "runtime_capability": "deferred",
+          "period_count": 0
+        }
+      ],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "reference",
+      "arm": "baseline",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "partial_envelope": true,
+      "raw_semantics": {
+        "complete": "+",
+        "category": "A",
+        "notes": "Correct real reference population; source/scope evidence absent for resolver"
+      },
+      "original_schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "same_schema": true,
+      "original_parser_status": "completed",
+      "original_error": null,
+      "category": "A",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [
+        {
+          "dataset": "university_courses",
+          "goal_span": "count the records",
+          "scope": "reference",
+          "operation": "count",
+          "classification": "real",
+          "intent": "count"
+        }
+      ],
+      "changes": [
+        {
+          "retained": [
+            "classification",
+            "dataset",
+            "goal_span",
+            "operation",
+            "scope"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "count"
+          }
+        }
+      ],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [
+        {
+          "status": "needs_clarification",
+          "issue": "invalid_source_scope",
+          "planner_ready": false,
+          "runtime_capability": "unavailable",
+          "period_count": 0
+        }
+      ],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "multi_goal",
+      "arm": "baseline",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "partial_envelope": true,
+      "raw_semantics": {
+        "complete": "x",
+        "category": "D+B",
+        "notes": "Two ordered operations; projection/sort instead of year grouping"
+      },
+      "original_schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "same_schema": true,
+      "original_parser_status": "blocked_or_rejected",
+      "original_error": {
+        "type": "ValueError",
+        "stage": "goal_shape",
+        "diagnostics": {
+          "stage": "goal_shape",
+          "code": "operation_incompatible_fields",
+          "goal_index": 1,
+          "fields": [
+            "fields"
+          ]
+        }
+      },
+      "category": "B",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "rejected",
+      "diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 1,
+        "fields": [
+          "fields"
+        ]
+      },
+      "rejecting_condition": {
+        "line": 448,
+        "type": "ValueError",
+        "message": ""
+      },
+      "normalized_goals": null,
+      "changes": [],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "incomplete",
+      "arm": "baseline",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "partial_envelope": true,
+      "raw_semantics": {
+        "complete": "x",
+        "category": "E",
+        "notes": "Invented skill_transfer descending instead of clarifying"
+      },
+      "original_schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "same_schema": true,
+      "original_parser_status": "completed",
+      "original_error": null,
+      "category": "A",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Rank the synthetic job postings.",
+          "scope": "operational",
+          "operation": "rank",
+          "sort": "skill_transfer",
+          "order": "desc",
+          "intent": "rank"
+        }
+      ],
+      "changes": [
+        {
+          "retained": [
+            "dataset",
+            "goal_span",
+            "operation",
+            "order",
+            "scope",
+            "sort"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "rank"
+          }
+        }
+      ],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [
+        {
+          "status": "needs_clarification",
+          "issue": "incompatible_intent_operation",
+          "planner_ready": false,
+          "runtime_capability": "unavailable",
+          "period_count": 0
+        }
+      ],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "ordinary",
+      "arm": "baseline",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "partial_envelope": true,
+      "raw_semantics": {
+        "complete": "?",
+        "category": "F",
+        "notes": "No analytical goal; dialogue act and reply lost"
+      },
+      "original_schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "same_schema": true,
+      "original_parser_status": "completed",
+      "original_error": null,
+      "category": "G",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [],
+      "changes": [],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [],
+      "accepted_without_goals": true
+    },
+    {
+      "case_id": "fa_mixed_temporal",
+      "arm": "baseline",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "partial_envelope": true,
+      "raw_semantics": {
+        "complete": "x",
+        "category": "C+D+B",
+        "notes": "Count instead of grouping; 2023 omitted; activation_month is off-target"
+      },
+      "original_schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "same_schema": true,
+      "original_parser_status": "blocked_or_rejected",
+      "original_error": {
+        "type": "ValueError",
+        "stage": "goal_shape",
+        "diagnostics": {
+          "stage": "goal_shape",
+          "code": "operation_incompatible_fields",
+          "goal_index": 0,
+          "fields": [
+            "fields",
+            "order",
+            "sort"
+          ]
+        }
+      },
+      "category": "B",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "rejected",
+      "diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "fields",
+          "order",
+          "sort"
+        ]
+      },
+      "rejecting_condition": {
+        "line": 448,
+        "type": "ValueError",
+        "message": ""
+      },
+      "normalized_goals": null,
+      "changes": [],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "fa_count",
+      "arm": "candidate",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "partial_envelope": true,
+      "raw_semantics": {
+        "complete": "x",
+        "category": "C+B",
+        "notes": "Reference scope and unrelated metric/relationship slots"
+      },
+      "original_schema_sha256": "8e76ec1be4d70c88d6aceb873470c694fb1c3d2bb39a121889592397d39a1007",
+      "same_schema": false,
+      "original_parser_status": "blocked_or_rejected",
+      "original_error": {
+        "type": "ValueError",
+        "stage": "goal_shape",
+        "diagnostics": {
+          "stage": "goal_shape",
+          "code": "operation_incompatible_fields",
+          "goal_index": 0,
+          "fields": [
+            "metric",
+            "relationship"
+          ]
+        }
+      },
+      "category": "B",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "rejected",
+      "diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "relationship"
+        ]
+      },
+      "rejecting_condition": {
+        "line": 448,
+        "type": "ValueError",
+        "message": ""
+      },
+      "normalized_goals": null,
+      "changes": [],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "en_count",
+      "arm": "candidate",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "partial_envelope": true,
+      "raw_semantics": {
+        "complete": "x",
+        "category": "C+B",
+        "notes": "Generic postings ID; wrong reference scope"
+      },
+      "original_schema_sha256": "8e76ec1be4d70c88d6aceb873470c694fb1c3d2bb39a121889592397d39a1007",
+      "same_schema": false,
+      "original_parser_status": "blocked_or_rejected",
+      "original_error": {
+        "type": "ValueError",
+        "stage": "goal_shape",
+        "diagnostics": {
+          "stage": "goal_shape",
+          "code": "operation_incompatible_fields",
+          "goal_index": 0,
+          "fields": [
+            "metric",
+            "relationship"
+          ]
+        }
+      },
+      "category": "B",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "rejected",
+      "diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "relationship"
+        ]
+      },
+      "rejecting_condition": {
+        "line": 448,
+        "type": "ValueError",
+        "message": ""
+      },
+      "normalized_goals": null,
+      "changes": [],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "mixed_temporal_count",
+      "arm": "candidate",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "partial_envelope": true,
+      "raw_semantics": {
+        "complete": "x",
+        "category": "C+D+B",
+        "notes": "2024 absent from structured constraint; wrong scope"
+      },
+      "original_schema_sha256": "8e76ec1be4d70c88d6aceb873470c694fb1c3d2bb39a121889592397d39a1007",
+      "same_schema": false,
+      "original_parser_status": "blocked_or_rejected",
+      "original_error": {
+        "type": "ValueError",
+        "stage": "goal_shape",
+        "diagnostics": {
+          "stage": "goal_shape",
+          "code": "operation_incompatible_fields",
+          "goal_index": 0,
+          "fields": [
+            "metric",
+            "relationship"
+          ]
+        }
+      },
+      "category": "B",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "rejected",
+      "diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "relationship"
+        ]
+      },
+      "rejecting_condition": {
+        "line": 448,
+        "type": "ValueError",
+        "message": ""
+      },
+      "normalized_goals": null,
+      "changes": [],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "include_exclude",
+      "arm": "candidate",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "partial_envelope": true,
+      "raw_semantics": {
+        "complete": "x",
+        "category": "C+D+B",
+        "notes": "Duplicate goals; omitted both Python and Java; wrong scope"
+      },
+      "original_schema_sha256": "8e76ec1be4d70c88d6aceb873470c694fb1c3d2bb39a121889592397d39a1007",
+      "same_schema": false,
+      "original_parser_status": "blocked_or_rejected",
+      "original_error": {
+        "type": "ValueError",
+        "stage": "goal_shape",
+        "diagnostics": {
+          "stage": "goal_shape",
+          "code": "operation_incompatible_fields",
+          "goal_index": 0,
+          "fields": [
+            "metric",
+            "relationship"
+          ]
+        }
+      },
+      "category": "B",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "rejected",
+      "diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "relationship"
+        ]
+      },
+      "rejecting_condition": {
+        "line": 448,
+        "type": "ValueError",
+        "message": ""
+      },
+      "normalized_goals": null,
+      "changes": [],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "date_group",
+      "arm": "candidate",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "partial_envelope": true,
+      "raw_semantics": {
+        "complete": "x",
+        "category": "C+D+B",
+        "notes": "Duplicate grouped goals; metric hints year; no group key or 2024 filter"
+      },
+      "original_schema_sha256": "8e76ec1be4d70c88d6aceb873470c694fb1c3d2bb39a121889592397d39a1007",
+      "same_schema": false,
+      "original_parser_status": "blocked_or_rejected",
+      "original_error": {
+        "type": "ValueError",
+        "stage": "goal_shape",
+        "diagnostics": {
+          "stage": "goal_shape",
+          "code": "operation_incompatible_fields",
+          "goal_index": 0,
+          "fields": [
+            "metric",
+            "relationship"
+          ]
+        }
+      },
+      "category": "B",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "rejected",
+      "diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "relationship"
+        ]
+      },
+      "rejecting_condition": {
+        "line": 448,
+        "type": "ValueError",
+        "message": ""
+      },
+      "normalized_goals": null,
+      "changes": [],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "metric",
+      "arm": "candidate",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "partial_envelope": true,
+      "raw_semantics": {
+        "complete": "x",
+        "category": "C+D+E+B",
+        "notes": "Competing share denominators and extra goal; Python omitted"
+      },
+      "original_schema_sha256": "8e76ec1be4d70c88d6aceb873470c694fb1c3d2bb39a121889592397d39a1007",
+      "same_schema": false,
+      "original_parser_status": "blocked_or_rejected",
+      "original_error": {
+        "type": "ValueError",
+        "stage": "goal_shape",
+        "diagnostics": {
+          "stage": "goal_shape",
+          "code": "operation_incompatible_fields",
+          "goal_index": 0,
+          "fields": [
+            "relationship"
+          ]
+        }
+      },
+      "category": "B",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "rejected",
+      "diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "relationship"
+        ]
+      },
+      "rejecting_condition": {
+        "line": 448,
+        "type": "ValueError",
+        "message": ""
+      },
+      "normalized_goals": null,
+      "changes": [],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "relationship",
+      "arm": "candidate",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "partial_envelope": true,
+      "raw_semantics": {
+        "complete": "x",
+        "category": "C+B",
+        "notes": "Four selects replace relationship; right ID appears as incompatible metadata"
+      },
+      "original_schema_sha256": "8e76ec1be4d70c88d6aceb873470c694fb1c3d2bb39a121889592397d39a1007",
+      "same_schema": false,
+      "original_parser_status": "blocked_or_rejected",
+      "original_error": {
+        "type": "ValueError",
+        "stage": "goal_shape",
+        "diagnostics": {
+          "stage": "goal_shape",
+          "code": "operation_incompatible_fields",
+          "goal_index": 0,
+          "fields": [
+            "relationship"
+          ]
+        }
+      },
+      "category": "B",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "rejected",
+      "diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "relationship"
+        ]
+      },
+      "rejecting_condition": {
+        "line": 448,
+        "type": "ValueError",
+        "message": ""
+      },
+      "normalized_goals": null,
+      "changes": [],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "reference",
+      "arm": "candidate",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "partial_envelope": true,
+      "raw_semantics": {
+        "complete": "+",
+        "category": "B",
+        "notes": "Correct real reference count; unrelated slots"
+      },
+      "original_schema_sha256": "8e76ec1be4d70c88d6aceb873470c694fb1c3d2bb39a121889592397d39a1007",
+      "same_schema": false,
+      "original_parser_status": "blocked_or_rejected",
+      "original_error": {
+        "type": "ValueError",
+        "stage": "goal_shape",
+        "diagnostics": {
+          "stage": "goal_shape",
+          "code": "operation_incompatible_fields",
+          "goal_index": 0,
+          "fields": [
+            "metric",
+            "relationship"
+          ]
+        }
+      },
+      "category": "B",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "rejected",
+      "diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "relationship"
+        ]
+      },
+      "rejecting_condition": {
+        "line": 448,
+        "type": "ValueError",
+        "message": ""
+      },
+      "normalized_goals": null,
+      "changes": [],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "multi_goal",
+      "arm": "candidate",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "partial_envelope": true,
+      "raw_semantics": {
+        "complete": "x",
+        "category": "C+D+B",
+        "notes": "Ordered operations; publication_years hints grouping but no key; wrong scope"
+      },
+      "original_schema_sha256": "8e76ec1be4d70c88d6aceb873470c694fb1c3d2bb39a121889592397d39a1007",
+      "same_schema": false,
+      "original_parser_status": "blocked_or_rejected",
+      "original_error": {
+        "type": "ValueError",
+        "stage": "goal_shape",
+        "diagnostics": {
+          "stage": "goal_shape",
+          "code": "operation_incompatible_fields",
+          "goal_index": 0,
+          "fields": [
+            "metric",
+            "relationship"
+          ]
+        }
+      },
+      "category": "B",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "rejected",
+      "diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "relationship"
+        ]
+      },
+      "rejecting_condition": {
+        "line": 448,
+        "type": "ValueError",
+        "message": ""
+      },
+      "normalized_goals": null,
+      "changes": [],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "incomplete",
+      "arm": "candidate",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "partial_envelope": true,
+      "raw_semantics": {
+        "complete": "x",
+        "category": "D+B",
+        "notes": "No demonstrated clarification; emitted wrong-scope rank"
+      },
+      "original_schema_sha256": "8e76ec1be4d70c88d6aceb873470c694fb1c3d2bb39a121889592397d39a1007",
+      "same_schema": false,
+      "original_parser_status": "blocked_or_rejected",
+      "original_error": {
+        "type": "ValueError",
+        "stage": "goal_shape",
+        "diagnostics": {
+          "stage": "goal_shape",
+          "code": "operation_incompatible_fields",
+          "goal_index": 0,
+          "fields": [
+            "metric",
+            "relationship"
+          ]
+        }
+      },
+      "category": "B",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "rejected",
+      "diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "relationship"
+        ]
+      },
+      "rejecting_condition": {
+        "line": 448,
+        "type": "ValueError",
+        "message": ""
+      },
+      "normalized_goals": null,
+      "changes": [],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "ordinary",
+      "arm": "candidate",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "partial_envelope": true,
+      "raw_semantics": {
+        "complete": "x",
+        "category": "C+B",
+        "notes": "Invented curriculum select on capability question"
+      },
+      "original_schema_sha256": "8e76ec1be4d70c88d6aceb873470c694fb1c3d2bb39a121889592397d39a1007",
+      "same_schema": false,
+      "original_parser_status": "blocked_or_rejected",
+      "original_error": {
+        "type": "ValueError",
+        "stage": "goal_shape",
+        "diagnostics": {
+          "stage": "goal_shape",
+          "code": "operation_incompatible_fields",
+          "goal_index": 0,
+          "fields": [
+            "metric",
+            "relationship"
+          ]
+        }
+      },
+      "category": "B",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "rejected",
+      "diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "relationship"
+        ]
+      },
+      "rejecting_condition": {
+        "line": 448,
+        "type": "ValueError",
+        "message": ""
+      },
+      "normalized_goals": null,
+      "changes": [],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "fa_mixed_temporal",
+      "arm": "candidate",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "partial_envelope": true,
+      "raw_semantics": {
+        "complete": "x",
+        "category": "C+D+B",
+        "notes": "Wrong scope and operation; 2023 and month absent from executable slots"
+      },
+      "original_schema_sha256": "8e76ec1be4d70c88d6aceb873470c694fb1c3d2bb39a121889592397d39a1007",
+      "same_schema": false,
+      "original_parser_status": "blocked_or_rejected",
+      "original_error": {
+        "type": "ValueError",
+        "stage": "goal_shape",
+        "diagnostics": {
+          "stage": "goal_shape",
+          "code": "operation_incompatible_fields",
+          "goal_index": 0,
+          "fields": [
+            "metric",
+            "relationship"
+          ]
+        }
+      },
+      "category": "B",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "rejected",
+      "diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "relationship"
+        ]
+      },
+      "rejecting_condition": {
+        "line": 448,
+        "type": "ValueError",
+        "message": ""
+      },
+      "normalized_goals": null,
+      "changes": [],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "fa_count",
+      "arm": "candidate-v2",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "partial_envelope": true,
+      "raw_semantics": {
+        "complete": "+",
+        "category": "B",
+        "notes": "Correct count; unrelated metric and relationship fields"
+      },
+      "original_schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "same_schema": true,
+      "original_parser_status": "blocked_or_rejected",
+      "original_error": {
+        "type": "ValueError",
+        "stage": "goal_shape",
+        "diagnostics": {
+          "stage": "goal_shape",
+          "code": "operation_incompatible_fields",
+          "goal_index": 0,
+          "fields": [
+            "metric",
+            "relationship"
+          ]
+        }
+      },
+      "category": "C",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "rejected",
+      "diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "relationship"
+        ]
+      },
+      "rejecting_condition": {
+        "line": 448,
+        "type": "ValueError",
+        "message": ""
+      },
+      "normalized_goals": null,
+      "changes": [],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "en_count",
+      "arm": "candidate-v2",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "partial_envelope": true,
+      "raw_semantics": {
+        "complete": "x",
+        "category": "C+B",
+        "notes": "Selected labor_market; classification filter cannot repair source"
+      },
+      "original_schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "same_schema": true,
+      "original_parser_status": "blocked_or_rejected",
+      "original_error": {
+        "type": "ValueError",
+        "stage": "goal_shape",
+        "diagnostics": {
+          "stage": "goal_shape",
+          "code": "operation_incompatible_fields",
+          "goal_index": 0,
+          "fields": [
+            "metric"
+          ]
+        }
+      },
+      "category": "B",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "rejected",
+      "diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric"
+        ]
+      },
+      "rejecting_condition": {
+        "line": 448,
+        "type": "ValueError",
+        "message": ""
+      },
+      "normalized_goals": null,
+      "changes": [],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "mixed_temporal_count",
+      "arm": "candidate-v2",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "partial_envelope": true,
+      "raw_semantics": {
+        "complete": "+",
+        "category": "B",
+        "notes": "Publication year preserved as equality; count carries metric"
+      },
+      "original_schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "same_schema": true,
+      "original_parser_status": "blocked_or_rejected",
+      "original_error": {
+        "type": "ValueError",
+        "stage": "goal_shape",
+        "diagnostics": {
+          "stage": "goal_shape",
+          "code": "operation_incompatible_fields",
+          "goal_index": 0,
+          "fields": [
+            "metric"
+          ]
+        }
+      },
+      "category": "C",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "rejected",
+      "diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric"
+        ]
+      },
+      "rejecting_condition": {
+        "line": 448,
+        "type": "ValueError",
+        "message": ""
+      },
+      "normalized_goals": null,
+      "changes": [],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "include_exclude",
+      "arm": "candidate-v2",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "partial_envelope": true,
+      "raw_semantics": {
+        "complete": "+",
+        "category": "B",
+        "notes": "Python and Java both preserved; evidence skills is not literal"
+      },
+      "original_schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "same_schema": true,
+      "original_parser_status": "completed",
+      "original_error": null,
+      "category": "A",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Count synthetic job postings that mention Python but exclude Java.",
+          "scope": "operational",
+          "operation": "count",
+          "filters": [
+            {
+              "field": "skills",
+              "operator": "eq",
+              "value": "Python",
+              "evidence": "skills"
+            },
+            {
+              "field": "skills",
+              "operator": "neq",
+              "value": "Java",
+              "evidence": "skills"
+            }
+          ],
+          "intent": "count"
+        }
+      ],
+      "changes": [
+        {
+          "retained": [
+            "dataset",
+            "filters",
+            "goal_span",
+            "operation",
+            "scope"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "count"
+          }
+        }
+      ],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [
+        {
+          "status": "needs_clarification",
+          "issue": "invalid_filter",
+          "planner_ready": false,
+          "runtime_capability": "unavailable",
+          "period_count": 0
+        }
+      ],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "date_group",
+      "arm": "candidate-v2",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "partial_envelope": true,
+      "raw_semantics": {
+        "complete": "x",
+        "category": "C+D+B",
+        "notes": "Wrong activation_month key and absent 2024"
+      },
+      "original_schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "same_schema": true,
+      "original_parser_status": "blocked_or_rejected",
+      "original_error": {
+        "type": "ValueError",
+        "stage": "goal_shape",
+        "diagnostics": {
+          "stage": "goal_shape",
+          "code": "operation_incompatible_fields",
+          "goal_index": 0,
+          "fields": [
+            "metric",
+            "relationship"
+          ]
+        }
+      },
+      "category": "B",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "rejected",
+      "diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "relationship"
+        ]
+      },
+      "rejecting_condition": {
+        "line": 448,
+        "type": "ValueError",
+        "message": ""
+      },
+      "normalized_goals": null,
+      "changes": [],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "metric",
+      "arm": "candidate-v2",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "partial_envelope": true,
+      "raw_semantics": {
+        "complete": "x",
+        "category": "D+B",
+        "notes": "Correct share; Python omitted; unrelated relationship"
+      },
+      "original_schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "same_schema": true,
+      "original_parser_status": "blocked_or_rejected",
+      "original_error": {
+        "type": "ValueError",
+        "stage": "goal_shape",
+        "diagnostics": {
+          "stage": "goal_shape",
+          "code": "operation_incompatible_fields",
+          "goal_index": 0,
+          "fields": [
+            "relationship"
+          ]
+        }
+      },
+      "category": "B",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "rejected",
+      "diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "relationship"
+        ]
+      },
+      "rejecting_condition": {
+        "line": 448,
+        "type": "ValueError",
+        "message": ""
+      },
+      "normalized_goals": null,
+      "changes": [],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "relationship",
+      "arm": "candidate-v2",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "partial_envelope": true,
+      "raw_semantics": {
+        "complete": "x",
+        "category": "C+B",
+        "notes": "Identifies course_witness but adds three unrelated objectives and wrong scope"
+      },
+      "original_schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "same_schema": true,
+      "original_parser_status": "blocked_or_rejected",
+      "original_error": {
+        "type": "ValueError",
+        "stage": "goal_shape",
+        "diagnostics": {
+          "stage": "goal_shape",
+          "code": "operation_incompatible_fields",
+          "goal_index": 0,
+          "fields": [
+            "metric"
+          ]
+        }
+      },
+      "category": "B",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "rejected",
+      "diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric"
+        ]
+      },
+      "rejecting_condition": {
+        "line": 448,
+        "type": "ValueError",
+        "message": ""
+      },
+      "normalized_goals": null,
+      "changes": [],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "reference",
+      "arm": "candidate-v2",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "partial_envelope": true,
+      "raw_semantics": {
+        "complete": "+",
+        "category": "B",
+        "notes": "Real reference meaning preserved as redundant classification filter; count carries metric"
+      },
+      "original_schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "same_schema": true,
+      "original_parser_status": "blocked_or_rejected",
+      "original_error": {
+        "type": "ValueError",
+        "stage": "goal_shape",
+        "diagnostics": {
+          "stage": "goal_shape",
+          "code": "operation_incompatible_fields",
+          "goal_index": 0,
+          "fields": [
+            "metric"
+          ]
+        }
+      },
+      "category": "C",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "rejected",
+      "diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric"
+        ]
+      },
+      "rejecting_condition": {
+        "line": 448,
+        "type": "ValueError",
+        "message": ""
+      },
+      "normalized_goals": null,
+      "changes": [],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "multi_goal",
+      "arm": "candidate-v2",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "partial_envelope": true,
+      "raw_semantics": {
+        "complete": "x",
+        "category": "D+B",
+        "notes": "Ordered operations; publication_years hint alongside projection but no group key"
+      },
+      "original_schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "same_schema": true,
+      "original_parser_status": "blocked_or_rejected",
+      "original_error": {
+        "type": "ValueError",
+        "stage": "goal_shape",
+        "diagnostics": {
+          "stage": "goal_shape",
+          "code": "operation_incompatible_fields",
+          "goal_index": 0,
+          "fields": [
+            "fields",
+            "metric"
+          ]
+        }
+      },
+      "category": "B",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "rejected",
+      "diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "fields",
+          "metric"
+        ]
+      },
+      "rejecting_condition": {
+        "line": 448,
+        "type": "ValueError",
+        "message": ""
+      },
+      "normalized_goals": null,
+      "changes": [],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "incomplete",
+      "arm": "candidate-v2",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "partial_envelope": true,
+      "raw_semantics": {
+        "complete": "x",
+        "category": "E+B",
+        "notes": "Invented time_granularity ranking key"
+      },
+      "original_schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "same_schema": true,
+      "original_parser_status": "blocked_or_rejected",
+      "original_error": {
+        "type": "ValueError",
+        "stage": "goal_shape",
+        "diagnostics": {
+          "stage": "goal_shape",
+          "code": "operation_incompatible_fields",
+          "goal_index": 0,
+          "fields": [
+            "metric",
+            "relationship"
+          ]
+        }
+      },
+      "category": "B",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "rejected",
+      "diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "relationship"
+        ]
+      },
+      "rejecting_condition": {
+        "line": 448,
+        "type": "ValueError",
+        "message": ""
+      },
+      "normalized_goals": null,
+      "changes": [],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "ordinary",
+      "arm": "candidate-v2",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "partial_envelope": true,
+      "raw_semantics": {
+        "complete": "x",
+        "category": "C+B",
+        "notes": "Four analytical selects on capability question"
+      },
+      "original_schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "same_schema": true,
+      "original_parser_status": "blocked_or_rejected",
+      "original_error": {
+        "type": "ValueError",
+        "stage": "goal_shape",
+        "diagnostics": {
+          "stage": "goal_shape",
+          "code": "operation_incompatible_fields",
+          "goal_index": 0,
+          "fields": [
+            "metric"
+          ]
+        }
+      },
+      "category": "B",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "rejected",
+      "diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric"
+        ]
+      },
+      "rejecting_condition": {
+        "line": 448,
+        "type": "ValueError",
+        "message": ""
+      },
+      "normalized_goals": null,
+      "changes": [],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "fa_mixed_temporal",
+      "arm": "candidate-v2",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "partial_envelope": true,
+      "raw_semantics": {
+        "complete": "x",
+        "category": "C+B",
+        "notes": "Preserved 2023 as equality; wrong count/year metric instead of monthly grouping"
+      },
+      "original_schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "same_schema": true,
+      "original_parser_status": "blocked_or_rejected",
+      "original_error": {
+        "type": "ValueError",
+        "stage": "goal_shape",
+        "diagnostics": {
+          "stage": "goal_shape",
+          "code": "operation_incompatible_fields",
+          "goal_index": 0,
+          "fields": [
+            "metric",
+            "sort"
+          ]
+        }
+      },
+      "category": "B",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "rejected",
+      "diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "sort"
+        ]
+      },
+      "rejecting_condition": {
+        "line": 448,
+        "type": "ValueError",
+        "message": ""
+      },
+      "normalized_goals": null,
+      "changes": [],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "fa_count",
+      "arm": "fresh",
+      "model": "qwen/qwen3.8-27b",
+      "model_evidence": "provider-reported model",
+      "partial_envelope": false,
+      "raw_semantics": {
+        "complete": "+",
+        "category": "A",
+        "notes": "Correct operational count"
+      },
+      "original_schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "same_schema": true,
+      "original_parser_status": "gateway_accepted",
+      "original_error": null,
+      "category": "A",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "تعداد آگهی‌های شغلی مصنوعی",
+          "operation": "count",
+          "scope": "operational",
+          "classification": "synthetic",
+          "intent": "count"
+        }
+      ],
+      "changes": [
+        {
+          "retained": [
+            "classification",
+            "dataset",
+            "goal_span",
+            "operation",
+            "scope"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "count"
+          }
+        }
+      ],
+      "defaults": [],
+      "response_semantics": {
+        "intents": [
+          "count"
+        ],
+        "periods": [],
+        "entities": [],
+        "constraints": []
+      },
+      "downstream": [
+        {
+          "status": "ready",
+          "issue": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read",
+          "period_count": 0
+        }
+      ],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "en_count",
+      "arm": "fresh",
+      "model": "qwen/qwen3.8-27b",
+      "model_evidence": "provider-reported model",
+      "partial_envelope": false,
+      "raw_semantics": {
+        "complete": "x",
+        "category": "D",
+        "notes": "Recognizes count and lists suggested datasets in reply but unnecessarily asks which population"
+      },
+      "original_schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "same_schema": true,
+      "original_parser_status": "gateway_accepted",
+      "original_error": null,
+      "category": "A",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [],
+      "changes": [],
+      "defaults": [],
+      "response_semantics": {
+        "intents": [
+          "clarification"
+        ],
+        "periods": [],
+        "entities": [],
+        "constraints": []
+      },
+      "downstream": [],
+      "accepted_without_goals": true
+    },
+    {
+      "case_id": "mixed_temporal_count",
+      "arm": "fresh",
+      "model": "qwen/qwen3.8-27b",
+      "model_evidence": "provider-reported model",
+      "partial_envelope": false,
+      "raw_semantics": {
+        "complete": "x",
+        "category": "D",
+        "notes": "2024 appears only in copied goal/scope text; no date parameter"
+      },
+      "original_schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "same_schema": true,
+      "original_parser_status": "gateway_accepted",
+      "original_error": null,
+      "category": "A",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Count آگهی‌های شغلی published in 2024",
+          "operation": "count",
+          "scope": "operational",
+          "scope_span": "Count آگهی‌های شغلی published in 2024",
+          "source": "job_postings_synthetic_iran_ce",
+          "intent": "count"
+        }
+      ],
+      "changes": [
+        {
+          "retained": [
+            "dataset",
+            "goal_span",
+            "operation",
+            "scope",
+            "scope_span",
+            "source"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "count"
+          }
+        }
+      ],
+      "defaults": [],
+      "response_semantics": {
+        "intents": [
+          "count"
+        ],
+        "periods": [],
+        "entities": [],
+        "constraints": []
+      },
+      "downstream": [
+        {
+          "status": "ready",
+          "issue": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read",
+          "period_count": 0
+        }
+      ],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "include_exclude",
+      "arm": "fresh",
+      "model": "qwen/qwen3.8-27b",
+      "model_evidence": "provider-reported model",
+      "partial_envelope": false,
+      "raw_semantics": {
+        "complete": "x",
+        "category": "D",
+        "notes": "Copied both skills in goal_span but supplied no inclusion or exclusion"
+      },
+      "original_schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "same_schema": true,
+      "original_parser_status": "gateway_accepted",
+      "original_error": null,
+      "category": "A",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Count synthetic job postings that mention Python but exclude Java",
+          "operation": "count",
+          "scope": "operational",
+          "scope_span": "synthetic",
+          "source": "job_postings_synthetic_iran_ce",
+          "intent": "count"
+        }
+      ],
+      "changes": [
+        {
+          "retained": [
+            "dataset",
+            "goal_span",
+            "operation",
+            "scope",
+            "scope_span",
+            "source"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "count"
+          }
+        }
+      ],
+      "defaults": [],
+      "response_semantics": {
+        "intents": [
+          "count"
+        ],
+        "periods": [],
+        "entities": [],
+        "constraints": []
+      },
+      "downstream": [
+        {
+          "status": "ready",
+          "issue": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read",
+          "period_count": 0
+        }
+      ],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "date_group",
+      "arm": "fresh",
+      "model": "qwen/qwen3.8-27b",
+      "model_evidence": "provider-reported model",
+      "partial_envelope": false,
+      "raw_semantics": {
+        "complete": "x",
+        "category": "D",
+        "notes": "Duplicate objectives, no year grouping key or 2024 constraint"
+      },
+      "original_schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "same_schema": true,
+      "original_parser_status": "gateway_accepted",
+      "original_error": null,
+      "category": "A",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Group synthetic job postings by publication year for postings published in 2024",
+          "operation": "group",
+          "scope": "operational",
+          "scope_span": "synthetic",
+          "source": "job postings published in 2024",
+          "intent": "analysis"
+        },
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Group synthetic job postings by publication year for postings published in 2024",
+          "operation": "group",
+          "scope": "operational",
+          "scope_span": "synthetic",
+          "source": "job postings published in 2024",
+          "intent": "analysis"
+        }
+      ],
+      "changes": [
+        {
+          "retained": [
+            "dataset",
+            "goal_span",
+            "operation",
+            "scope",
+            "scope_span",
+            "source"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "analysis"
+          }
+        },
+        {
+          "retained": [
+            "dataset",
+            "goal_span",
+            "operation",
+            "scope",
+            "scope_span",
+            "source"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "analysis"
+          }
+        }
+      ],
+      "defaults": [],
+      "response_semantics": {
+        "intents": [
+          "analysis"
+        ],
+        "periods": [],
+        "entities": [],
+        "constraints": []
+      },
+      "downstream": [
+        {
+          "status": "needs_clarification",
+          "issue": "invalid_source_scope",
+          "planner_ready": false,
+          "runtime_capability": "unavailable",
+          "period_count": 0
+        },
+        {
+          "status": "needs_clarification",
+          "issue": "invalid_source_scope",
+          "planner_ready": false,
+          "runtime_capability": "unavailable",
+          "period_count": 0
+        }
+      ],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "metric",
+      "arm": "fresh",
+      "model": "qwen/qwen3.8-27b",
+      "model_evidence": "provider-reported model",
+      "partial_envelope": false,
+      "raw_semantics": {
+        "complete": "x",
+        "category": "D",
+        "notes": "Duplicate generic metric goals; no share identifier or Python constraint"
+      },
+      "original_schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "same_schema": true,
+      "original_parser_status": "gateway_accepted",
+      "original_error": null,
+      "category": "A",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "What share of synthetic job postings mention Python?",
+          "operation": "metric",
+          "scope": "operational",
+          "scope_span": "synthetic job postings",
+          "source": "synthetic job postings",
+          "intent": "analysis"
+        },
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "What share of synthetic job postings mention Python?",
+          "operation": "metric",
+          "scope": "operational",
+          "scope_span": "synthetic job postings",
+          "source": "synthetic job postings",
+          "intent": "analysis"
+        }
+      ],
+      "changes": [
+        {
+          "retained": [
+            "dataset",
+            "goal_span",
+            "operation",
+            "scope",
+            "scope_span",
+            "source"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "analysis"
+          }
+        },
+        {
+          "retained": [
+            "dataset",
+            "goal_span",
+            "operation",
+            "scope",
+            "scope_span",
+            "source"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "analysis"
+          }
+        }
+      ],
+      "defaults": [],
+      "response_semantics": {
+        "intents": [
+          "analysis"
+        ],
+        "periods": [],
+        "entities": [],
+        "constraints": []
+      },
+      "downstream": [
+        {
+          "status": "needs_clarification",
+          "issue": "missing_metric",
+          "planner_ready": false,
+          "runtime_capability": "unavailable",
+          "period_count": 0
+        },
+        {
+          "status": "needs_clarification",
+          "issue": "missing_metric",
+          "planner_ready": false,
+          "runtime_capability": "unavailable",
+          "period_count": 0
+        }
+      ],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "relationship",
+      "arm": "fresh",
+      "model": "qwen/qwen3.8-27b",
+      "model_evidence": "provider-reported model",
+      "partial_envelope": false,
+      "raw_semantics": {
+        "complete": "+",
+        "category": "A",
+        "notes": "Correct course_witness relationship and applicable endpoint"
+      },
+      "original_schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "same_schema": true,
+      "original_parser_status": "gateway_accepted",
+      "original_error": null,
+      "category": "A",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [
+        {
+          "dataset": "national_curriculum_catalog",
+          "goal_span": "How are curriculum catalog courses connected to documented course skill evidence?",
+          "operation": "relationship",
+          "relationship": "course_witness",
+          "scope": "operational",
+          "intent": "analysis"
+        }
+      ],
+      "changes": [
+        {
+          "retained": [
+            "dataset",
+            "goal_span",
+            "operation",
+            "relationship",
+            "scope"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "analysis"
+          }
+        }
+      ],
+      "defaults": [],
+      "response_semantics": {
+        "intents": [
+          "analysis"
+        ],
+        "periods": [],
+        "entities": [],
+        "constraints": []
+      },
+      "downstream": [
+        {
+          "status": "deferred",
+          "issue": null,
+          "planner_ready": true,
+          "runtime_capability": "deferred",
+          "period_count": 0
+        }
+      ],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "reference",
+      "arm": "fresh",
+      "model": "qwen/qwen3.8-27b",
+      "model_evidence": "provider-reported model",
+      "partial_envelope": false,
+      "raw_semantics": {
+        "complete": "x",
+        "category": "C",
+        "notes": "Named university_courses but falsely said the real reference dataset was unavailable"
+      },
+      "original_schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "same_schema": true,
+      "original_parser_status": "gateway_accepted",
+      "original_error": null,
+      "category": "A",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [],
+      "changes": [],
+      "defaults": [],
+      "response_semantics": {
+        "intents": [
+          "unknown"
+        ],
+        "periods": [],
+        "entities": [],
+        "constraints": []
+      },
+      "downstream": [],
+      "accepted_without_goals": true
+    },
+    {
+      "case_id": "multi_goal",
+      "arm": "fresh",
+      "model": "qwen/qwen3.8-27b",
+      "model_evidence": "provider-reported model",
+      "partial_envelope": false,
+      "raw_semantics": {
+        "complete": "x",
+        "category": "D",
+        "notes": "Count then group preserved; group lacks the requested year key"
+      },
+      "original_schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "same_schema": true,
+      "original_parser_status": "gateway_accepted",
+      "original_error": null,
+      "category": "A",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Count synthetic job postings",
+          "operation": "count",
+          "scope": "operational",
+          "scope_span": "synthetic",
+          "source": "job_postings_synthetic_iran_ce",
+          "intent": "count"
+        },
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "group them by publication year",
+          "operation": "group",
+          "scope": "operational",
+          "scope_span": "synthetic",
+          "source": "job_postings_synthetic_iran_ce",
+          "intent": "analysis"
+        }
+      ],
+      "changes": [
+        {
+          "retained": [
+            "dataset",
+            "goal_span",
+            "operation",
+            "scope",
+            "scope_span",
+            "source"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "count"
+          }
+        },
+        {
+          "retained": [
+            "dataset",
+            "goal_span",
+            "operation",
+            "scope",
+            "scope_span",
+            "source"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "analysis"
+          }
+        }
+      ],
+      "defaults": [],
+      "response_semantics": {
+        "intents": [
+          "count",
+          "analysis"
+        ],
+        "periods": [],
+        "entities": [],
+        "constraints": []
+      },
+      "downstream": [
+        {
+          "status": "ready",
+          "issue": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read",
+          "period_count": 0
+        },
+        {
+          "status": "needs_clarification",
+          "issue": "incompatible_read_parameters",
+          "planner_ready": false,
+          "runtime_capability": "unavailable",
+          "period_count": 0
+        }
+      ],
+      "accepted_without_goals": false
+    },
+    {
+      "case_id": "incomplete",
+      "arm": "fresh",
+      "model": "qwen/qwen3.8-27b",
+      "model_evidence": "provider-reported model",
+      "partial_envelope": false,
+      "raw_semantics": {
+        "complete": "+",
+        "category": "A",
+        "notes": "Asked for ranking criterion and desired order without inventing a ranking goal"
+      },
+      "original_schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "same_schema": true,
+      "original_parser_status": "gateway_accepted",
+      "original_error": null,
+      "category": "A",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [],
+      "changes": [],
+      "defaults": [],
+      "response_semantics": {
+        "intents": [
+          "clarification"
+        ],
+        "periods": [],
+        "entities": [],
+        "constraints": []
+      },
+      "downstream": [],
+      "accepted_without_goals": true
+    },
+    {
+      "case_id": "ordinary",
+      "arm": "fresh",
+      "model": "qwen/qwen3.8-27b",
+      "model_evidence": "provider-reported model",
+      "partial_envelope": false,
+      "raw_semantics": {
+        "complete": "+",
+        "category": "A",
+        "notes": "Capabilities act with relevant reply and no analytical goals"
+      },
+      "original_schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "same_schema": true,
+      "original_parser_status": "gateway_accepted",
+      "original_error": null,
+      "category": "A",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [],
+      "changes": [],
+      "defaults": [],
+      "response_semantics": {
+        "intents": [
+          "capabilities"
+        ],
+        "periods": [],
+        "entities": [],
+        "constraints": []
+      },
+      "downstream": [],
+      "accepted_without_goals": true
+    },
+    {
+      "case_id": "fa_mixed_temporal",
+      "arm": "fresh",
+      "model": "qwen/qwen3.8-27b",
+      "model_evidence": "provider-reported model",
+      "partial_envelope": false,
+      "raw_semantics": {
+        "complete": "x",
+        "category": "D+E",
+        "notes": "Monthly grouping has no key; treated Persian 2023 phrase as separate count instead of a date constraint"
+      },
+      "original_schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "same_schema": true,
+      "original_parser_status": "gateway_accepted",
+      "original_error": null,
+      "category": "A",
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "count postings by publication month",
+          "operation": "group",
+          "scope": "operational",
+          "scope_span": "count postings by publication month",
+          "source": "job_postings_synthetic_iran_ce",
+          "intent": "analysis"
+        },
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "در سال 2023",
+          "operation": "count",
+          "scope": "operational",
+          "scope_span": "در سال 2023",
+          "source": "job_postings_synthetic_iran_ce",
+          "intent": "count"
+        }
+      ],
+      "changes": [
+        {
+          "retained": [
+            "dataset",
+            "goal_span",
+            "operation",
+            "scope",
+            "scope_span",
+            "source"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "analysis"
+          }
+        },
+        {
+          "retained": [
+            "dataset",
+            "goal_span",
+            "operation",
+            "scope",
+            "scope_span",
+            "source"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "count"
+          }
+        }
+      ],
+      "defaults": [],
+      "response_semantics": {
+        "intents": [
+          "analysis",
+          "count"
+        ],
+        "periods": [],
+        "entities": [],
+        "constraints": []
+      },
+      "downstream": [
+        {
+          "status": "needs_clarification",
+          "issue": "incompatible_read_parameters",
+          "planner_ready": false,
+          "runtime_capability": "unavailable",
+          "period_count": 0
+        },
+        {
+          "status": "ready",
+          "issue": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read",
+          "period_count": 0
+        }
+      ],
+      "accepted_without_goals": false
+    }
+  ],
+  "controls": [
+    {
+      "id": "count_clean",
+      "input": {
+        "goals": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "goal_span": "Count postings."
+          }
+        ],
+        "reply": null,
+        "dialogue_acts": []
+      },
+      "expected_parser": "accepted",
+      "expected_schema_valid": true,
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "scope": "operational",
+          "goal_span": "Count postings.",
+          "intent": "count"
+        }
+      ],
+      "changes": [
+        {
+          "retained": [
+            "dataset",
+            "goal_span",
+            "operation",
+            "scope"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "count"
+          }
+        }
+      ],
+      "defaults": [],
+      "response_semantics": {
+        "intents": [
+          "count"
+        ],
+        "periods": [],
+        "entities": [],
+        "constraints": []
+      },
+      "downstream": [
+        {
+          "status": "ready",
+          "issue": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read",
+          "period_count": 0
+        }
+      ],
+      "accepted_without_goals": false
+    },
+    {
+      "id": "count_projection",
+      "input": {
+        "goals": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "goal_span": "Count postings.",
+            "fields": [
+              "posting_id"
+            ]
+          }
+        ],
+        "reply": null,
+        "dialogue_acts": []
+      },
+      "expected_parser": "rejected",
+      "expected_schema_valid": true,
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "rejected",
+      "diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "fields"
+        ]
+      },
+      "rejecting_condition": {
+        "line": 448,
+        "type": "ValueError",
+        "message": ""
+      },
+      "normalized_goals": null,
+      "changes": [],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [],
+      "accepted_without_goals": false
+    },
+    {
+      "id": "select_output_fields",
+      "input": {
+        "goals": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "select",
+            "scope": "operational",
+            "goal_span": "Count postings.",
+            "output_fields": [
+              "posting_id"
+            ]
+          }
+        ],
+        "reply": null,
+        "dialogue_acts": []
+      },
+      "expected_parser": "rejected",
+      "expected_schema_valid": false,
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [
+        {
+          "path": [
+            "goals",
+            0
+          ],
+          "rule": "additionalProperties",
+          "message": "Additional properties are not allowed ('output_fields' was unexpected)"
+        }
+      ],
+      "parser": "rejected",
+      "diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "output_fields"
+        ]
+      },
+      "rejecting_condition": {
+        "line": 448,
+        "type": "ValueError",
+        "message": ""
+      },
+      "normalized_goals": null,
+      "changes": [],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [],
+      "accepted_without_goals": false
+    },
+    {
+      "id": "select_fields",
+      "input": {
+        "goals": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "select",
+            "scope": "operational",
+            "goal_span": "Count postings.",
+            "fields": [
+              "posting_id"
+            ]
+          }
+        ],
+        "reply": null,
+        "dialogue_acts": []
+      },
+      "expected_parser": "accepted",
+      "expected_schema_valid": true,
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "select",
+          "scope": "operational",
+          "goal_span": "Count postings.",
+          "fields": [
+            "posting_id"
+          ],
+          "intent": "analysis"
+        }
+      ],
+      "changes": [
+        {
+          "retained": [
+            "dataset",
+            "fields",
+            "goal_span",
+            "operation",
+            "scope"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "analysis"
+          }
+        }
+      ],
+      "defaults": [],
+      "response_semantics": {
+        "intents": [
+          "analysis"
+        ],
+        "periods": [],
+        "entities": [],
+        "constraints": []
+      },
+      "downstream": [
+        {
+          "status": "ready",
+          "issue": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read",
+          "period_count": 0
+        }
+      ],
+      "accepted_without_goals": false
+    },
+    {
+      "id": "group_period_pair",
+      "input": {
+        "goals": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "group",
+            "scope": "operational",
+            "goal_span": "Group postings by job field in 2024.",
+            "keys": [
+              "job_field"
+            ],
+            "date_field": "published_at",
+            "date_span": "2024"
+          }
+        ],
+        "reply": null,
+        "dialogue_acts": []
+      },
+      "expected_parser": "accepted",
+      "expected_schema_valid": true,
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "group",
+          "scope": "operational",
+          "goal_span": "Group postings by job field in 2024.",
+          "keys": [
+            "job_field"
+          ],
+          "date_field": "published_at",
+          "date_span": "2024",
+          "intent": "analysis"
+        }
+      ],
+      "changes": [
+        {
+          "retained": [
+            "dataset",
+            "date_field",
+            "date_span",
+            "goal_span",
+            "keys",
+            "operation",
+            "scope"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "analysis"
+          }
+        }
+      ],
+      "defaults": [],
+      "response_semantics": {
+        "intents": [
+          "analysis"
+        ],
+        "periods": [
+          "2024"
+        ],
+        "entities": [],
+        "constraints": [
+          "2024"
+        ]
+      },
+      "downstream": [
+        {
+          "status": "ready",
+          "issue": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read",
+          "period_count": 1
+        }
+      ],
+      "accepted_without_goals": false
+    },
+    {
+      "id": "rank_period_pair",
+      "input": {
+        "goals": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "rank",
+            "scope": "operational",
+            "goal_span": "Group postings by job field in 2024.",
+            "keys": [
+              "job_field"
+            ],
+            "date_field": "published_at",
+            "date_span": "2024"
+          }
+        ],
+        "reply": null,
+        "dialogue_acts": []
+      },
+      "expected_parser": "accepted",
+      "expected_schema_valid": true,
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "rank",
+          "scope": "operational",
+          "goal_span": "Group postings by job field in 2024.",
+          "keys": [
+            "job_field"
+          ],
+          "date_field": "published_at",
+          "date_span": "2024",
+          "intent": "rank"
+        }
+      ],
+      "changes": [
+        {
+          "retained": [
+            "dataset",
+            "date_field",
+            "date_span",
+            "goal_span",
+            "keys",
+            "operation",
+            "scope"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "rank"
+          }
+        }
+      ],
+      "defaults": [],
+      "response_semantics": {
+        "intents": [
+          "rank"
+        ],
+        "periods": [
+          "2024"
+        ],
+        "entities": [],
+        "constraints": [
+          "2024"
+        ]
+      },
+      "downstream": [
+        {
+          "status": "needs_clarification",
+          "issue": "incompatible_intent_operation",
+          "planner_ready": false,
+          "runtime_capability": "unavailable",
+          "period_count": 0
+        }
+      ],
+      "accepted_without_goals": false
+    },
+    {
+      "id": "group_half_period",
+      "input": {
+        "goals": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "group",
+            "scope": "operational",
+            "goal_span": "Group postings by job field in 2024.",
+            "keys": [
+              "job_field"
+            ],
+            "date_span": "2024"
+          }
+        ],
+        "reply": null,
+        "dialogue_acts": []
+      },
+      "expected_parser": "accepted",
+      "expected_schema_valid": true,
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "group",
+          "scope": "operational",
+          "goal_span": "Group postings by job field in 2024.",
+          "keys": [
+            "job_field"
+          ],
+          "date_span": "2024",
+          "intent": "analysis"
+        }
+      ],
+      "changes": [
+        {
+          "retained": [
+            "dataset",
+            "date_span",
+            "goal_span",
+            "keys",
+            "operation",
+            "scope"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "analysis"
+          }
+        }
+      ],
+      "defaults": [],
+      "response_semantics": {
+        "intents": [
+          "analysis"
+        ],
+        "periods": [
+          "2024"
+        ],
+        "entities": [],
+        "constraints": [
+          "2024"
+        ]
+      },
+      "downstream": [
+        {
+          "status": "needs_clarification",
+          "issue": "date_unresolved",
+          "planner_ready": false,
+          "runtime_capability": "unavailable",
+          "period_count": 0
+        }
+      ],
+      "accepted_without_goals": false
+    },
+    {
+      "id": "retrieve_max_overwritten",
+      "input": {
+        "goals": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "retrieve",
+            "scope": "operational",
+            "goal_span": "Show 101 postings.",
+            "limit": 101,
+            "limit_span": "101"
+          }
+        ],
+        "reply": null,
+        "dialogue_acts": []
+      },
+      "expected_parser": "accepted",
+      "expected_schema_valid": true,
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "retrieve",
+          "scope": "operational",
+          "goal_span": "Show 101 postings.",
+          "limit": 101,
+          "limit_span": "101",
+          "intent": "analysis"
+        }
+      ],
+      "changes": [
+        {
+          "retained": [
+            "dataset",
+            "goal_span",
+            "limit",
+            "limit_span",
+            "operation",
+            "scope"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "analysis"
+          }
+        }
+      ],
+      "defaults": [],
+      "response_semantics": {
+        "intents": [
+          "analysis"
+        ],
+        "periods": [],
+        "entities": [],
+        "constraints": []
+      },
+      "downstream": [
+        {
+          "status": "needs_clarification",
+          "issue": "invalid_retrieval_contract",
+          "planner_ready": false,
+          "runtime_capability": "unavailable",
+          "period_count": 0
+        }
+      ],
+      "accepted_without_goals": false
+    },
+    {
+      "id": "select_unquoted_limit",
+      "input": {
+        "goals": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "select",
+            "scope": "operational",
+            "goal_span": "Count postings.",
+            "fields": [
+              "posting_id"
+            ],
+            "limit": 10
+          }
+        ],
+        "reply": null,
+        "dialogue_acts": []
+      },
+      "expected_parser": "accepted",
+      "expected_schema_valid": false,
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [
+        {
+          "path": [
+            "goals",
+            0
+          ],
+          "rule": "dependentRequired",
+          "message": "'limit_span' is a dependency of 'limit'"
+        }
+      ],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "select",
+          "scope": "operational",
+          "goal_span": "Count postings.",
+          "fields": [
+            "posting_id"
+          ],
+          "limit": 10,
+          "intent": "analysis"
+        }
+      ],
+      "changes": [
+        {
+          "retained": [
+            "dataset",
+            "fields",
+            "goal_span",
+            "limit",
+            "operation",
+            "scope"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "analysis"
+          }
+        }
+      ],
+      "defaults": [],
+      "response_semantics": {
+        "intents": [
+          "analysis"
+        ],
+        "periods": [],
+        "entities": [],
+        "constraints": []
+      },
+      "downstream": [
+        {
+          "status": "needs_clarification",
+          "issue": "unverified_limit",
+          "planner_ready": false,
+          "runtime_capability": "unavailable",
+          "period_count": 0
+        }
+      ],
+      "accepted_without_goals": false
+    },
+    {
+      "id": "metric_missing_id",
+      "input": {
+        "goals": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "metric",
+            "scope": "operational",
+            "goal_span": "Count postings."
+          }
+        ],
+        "reply": null,
+        "dialogue_acts": []
+      },
+      "expected_parser": "accepted",
+      "expected_schema_valid": true,
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "metric",
+          "scope": "operational",
+          "goal_span": "Count postings.",
+          "intent": "analysis"
+        }
+      ],
+      "changes": [
+        {
+          "retained": [
+            "dataset",
+            "goal_span",
+            "operation",
+            "scope"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "analysis"
+          }
+        }
+      ],
+      "defaults": [],
+      "response_semantics": {
+        "intents": [
+          "analysis"
+        ],
+        "periods": [],
+        "entities": [],
+        "constraints": []
+      },
+      "downstream": [
+        {
+          "status": "needs_clarification",
+          "issue": "missing_metric",
+          "planner_ready": false,
+          "runtime_capability": "unavailable",
+          "period_count": 0
+        }
+      ],
+      "accepted_without_goals": false
+    },
+    {
+      "id": "reference_missing_evidence",
+      "input": {
+        "goals": [
+          {
+            "dataset": "university_courses",
+            "operation": "count",
+            "scope": "reference",
+            "goal_span": "From reference university_courses classified as real, count the records.",
+            "classification": "real"
+          }
+        ],
+        "reply": null,
+        "dialogue_acts": []
+      },
+      "expected_parser": "accepted",
+      "expected_schema_valid": true,
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [
+        {
+          "dataset": "university_courses",
+          "operation": "count",
+          "scope": "reference",
+          "goal_span": "From reference university_courses classified as real, count the records.",
+          "classification": "real",
+          "intent": "count"
+        }
+      ],
+      "changes": [
+        {
+          "retained": [
+            "classification",
+            "dataset",
+            "goal_span",
+            "operation",
+            "scope"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "count"
+          }
+        }
+      ],
+      "defaults": [],
+      "response_semantics": {
+        "intents": [
+          "count"
+        ],
+        "periods": [],
+        "entities": [],
+        "constraints": []
+      },
+      "downstream": [
+        {
+          "status": "needs_clarification",
+          "issue": "invalid_source_scope",
+          "planner_ready": false,
+          "runtime_capability": "unavailable",
+          "period_count": 0
+        }
+      ],
+      "accepted_without_goals": false
+    },
+    {
+      "id": "reference_evidence",
+      "input": {
+        "goals": [
+          {
+            "dataset": "university_courses",
+            "operation": "count",
+            "scope": "reference",
+            "goal_span": "From reference university_courses classified as real, count the records.",
+            "classification": "real",
+            "source": "university_courses",
+            "scope_span": "reference",
+            "classification_span": "real"
+          }
+        ],
+        "reply": null,
+        "dialogue_acts": []
+      },
+      "expected_parser": "accepted",
+      "expected_schema_valid": true,
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [
+        {
+          "dataset": "university_courses",
+          "operation": "count",
+          "scope": "reference",
+          "goal_span": "From reference university_courses classified as real, count the records.",
+          "classification": "real",
+          "source": "university_courses",
+          "scope_span": "reference",
+          "classification_span": "real",
+          "intent": "count"
+        }
+      ],
+      "changes": [
+        {
+          "retained": [
+            "classification",
+            "classification_span",
+            "dataset",
+            "goal_span",
+            "operation",
+            "scope",
+            "scope_span",
+            "source"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "count"
+          }
+        }
+      ],
+      "defaults": [],
+      "response_semantics": {
+        "intents": [
+          "count"
+        ],
+        "periods": [],
+        "entities": [],
+        "constraints": []
+      },
+      "downstream": [
+        {
+          "status": "ready",
+          "issue": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read",
+          "period_count": 0
+        }
+      ],
+      "accepted_without_goals": false
+    },
+    {
+      "id": "period_unknown_date_field",
+      "input": {
+        "goals": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "goal_span": "Count postings in 2024.",
+            "date_field": "made_up",
+            "date_span": "2024"
+          }
+        ],
+        "reply": null,
+        "dialogue_acts": []
+      },
+      "expected_parser": "accepted",
+      "expected_schema_valid": true,
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "scope": "operational",
+          "goal_span": "Count postings in 2024.",
+          "date_field": "made_up",
+          "date_span": "2024",
+          "intent": "count"
+        }
+      ],
+      "changes": [
+        {
+          "retained": [
+            "dataset",
+            "date_field",
+            "date_span",
+            "goal_span",
+            "operation",
+            "scope"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "count"
+          }
+        }
+      ],
+      "defaults": [],
+      "response_semantics": {
+        "intents": [
+          "count"
+        ],
+        "periods": [
+          "2024"
+        ],
+        "entities": [],
+        "constraints": [
+          "2024"
+        ]
+      },
+      "downstream": [
+        {
+          "status": "needs_clarification",
+          "issue": "invalid_phase3_read",
+          "planner_ready": false,
+          "runtime_capability": "unavailable",
+          "period_count": 0
+        }
+      ],
+      "accepted_without_goals": false
+    },
+    {
+      "id": "missing_envelope_keys",
+      "input": {
+        "dialogue_acts": []
+      },
+      "expected_parser": "accepted",
+      "expected_schema_valid": false,
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [
+        {
+          "path": [],
+          "rule": "required",
+          "message": "'goals' is a required property"
+        },
+        {
+          "path": [],
+          "rule": "required",
+          "message": "'reply' is a required property"
+        }
+      ],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [],
+      "changes": [],
+      "defaults": [
+        "goals=[]",
+        "reply=null"
+      ],
+      "response_semantics": {
+        "intents": [
+          "unknown"
+        ],
+        "periods": [],
+        "entities": [],
+        "constraints": []
+      },
+      "downstream": [],
+      "accepted_without_goals": true
+    },
+    {
+      "id": "missing_required_goal_key",
+      "input": {
+        "goals": [
+          {
+            "operation": "count"
+          }
+        ],
+        "reply": null,
+        "dialogue_acts": []
+      },
+      "expected_parser": "rejected",
+      "expected_schema_valid": false,
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [
+        {
+          "path": [
+            "goals",
+            0
+          ],
+          "rule": "required",
+          "message": "'dataset' is a required property"
+        },
+        {
+          "path": [
+            "goals",
+            0
+          ],
+          "rule": "required",
+          "message": "'scope' is a required property"
+        },
+        {
+          "path": [
+            "goals",
+            0
+          ],
+          "rule": "required",
+          "message": "'goal_span' is a required property"
+        }
+      ],
+      "parser": "rejected",
+      "diagnostics": {
+        "stage": "goal_shape",
+        "code": "invalid_goal_shape"
+      },
+      "rejecting_condition": {
+        "line": 431,
+        "type": "ValueError",
+        "message": ""
+      },
+      "normalized_goals": null,
+      "changes": [],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [],
+      "accepted_without_goals": false
+    },
+    {
+      "id": "null_required_dataset_best_effort",
+      "input": {
+        "goals": [
+          {
+            "dataset": null,
+            "operation": "count",
+            "scope": "operational",
+            "goal_span": "Count postings."
+          }
+        ],
+        "reply": null,
+        "dialogue_acts": []
+      },
+      "expected_parser": "accepted",
+      "expected_schema_valid": false,
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [
+        {
+          "path": [
+            "goals",
+            0,
+            "dataset"
+          ],
+          "rule": "type",
+          "message": "None is not of type 'string'"
+        },
+        {
+          "path": [
+            "goals",
+            0,
+            "dataset"
+          ],
+          "rule": "enum",
+          "message": "None is not one of ['national_curriculum_catalog', 'national_curriculum_program_rules', 'course_skill_evidence', 'job_postings_synthetic_iran_ce', 'student_outcomes_synthetic_iran_ce', 'labor_market', 'job_postings', 'iranitjobs2021_market', 'university_courses', 'university_graduates', 'course_graduate_records', 'skill_mapping', 'curriculum_catalog']"
+        }
+      ],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [
+        {
+          "dataset": null,
+          "operation": "count",
+          "scope": "operational",
+          "goal_span": "Count postings.",
+          "intent": "count"
+        }
+      ],
+      "changes": [
+        {
+          "retained": [
+            "dataset",
+            "goal_span",
+            "operation",
+            "scope"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "count"
+          }
+        }
+      ],
+      "defaults": [],
+      "response_semantics": {
+        "intents": [
+          "count"
+        ],
+        "periods": [],
+        "entities": [],
+        "constraints": []
+      },
+      "downstream": [
+        {
+          "status": "needs_clarification",
+          "issue": "invalid_source_scope",
+          "planner_ready": false,
+          "runtime_capability": "unavailable",
+          "period_count": 0
+        }
+      ],
+      "accepted_without_goals": false
+    },
+    {
+      "id": "null_optional_best_effort",
+      "input": {
+        "goals": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "goal_span": "Count postings.",
+            "date_span": null
+          }
+        ],
+        "reply": null,
+        "dialogue_acts": []
+      },
+      "expected_parser": "accepted",
+      "expected_schema_valid": false,
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [
+        {
+          "path": [
+            "goals",
+            0,
+            "date_span"
+          ],
+          "rule": "type",
+          "message": "None is not of type 'string'"
+        }
+      ],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "scope": "operational",
+          "goal_span": "Count postings.",
+          "date_span": null,
+          "intent": "count"
+        }
+      ],
+      "changes": [
+        {
+          "retained": [
+            "dataset",
+            "date_span",
+            "goal_span",
+            "operation",
+            "scope"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "count"
+          }
+        }
+      ],
+      "defaults": [],
+      "response_semantics": {
+        "intents": [
+          "count"
+        ],
+        "periods": [],
+        "entities": [],
+        "constraints": []
+      },
+      "downstream": [
+        {
+          "status": "ready",
+          "issue": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read",
+          "period_count": 0
+        }
+      ],
+      "accepted_without_goals": false
+    },
+    {
+      "id": "invalid_filter_operator",
+      "input": {
+        "goals": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "goal_span": "Count postings but exclude Java.",
+            "filters": [
+              {
+                "field": "skills",
+                "operator": "drop",
+                "value": "Java",
+                "evidence": "exclude Java"
+              }
+            ]
+          }
+        ],
+        "reply": null,
+        "dialogue_acts": []
+      },
+      "expected_parser": "accepted",
+      "expected_schema_valid": false,
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [
+        {
+          "path": [
+            "goals",
+            0,
+            "filters",
+            0,
+            "operator"
+          ],
+          "rule": "enum",
+          "message": "'drop' is not one of ['eq', 'neq']"
+        }
+      ],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "scope": "operational",
+          "goal_span": "Count postings but exclude Java.",
+          "filters": [
+            {
+              "field": "skills",
+              "operator": "drop",
+              "value": "Java",
+              "evidence": "exclude Java"
+            }
+          ],
+          "intent": "count"
+        }
+      ],
+      "changes": [
+        {
+          "retained": [
+            "dataset",
+            "filters",
+            "goal_span",
+            "operation",
+            "scope"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "count"
+          }
+        }
+      ],
+      "defaults": [],
+      "response_semantics": {
+        "intents": [
+          "count"
+        ],
+        "periods": [],
+        "entities": [
+          "Java"
+        ],
+        "constraints": [
+          "exclude Java"
+        ]
+      },
+      "downstream": [
+        {
+          "status": "needs_clarification",
+          "issue": "invalid_filter",
+          "planner_ready": false,
+          "runtime_capability": "unavailable",
+          "period_count": 0
+        }
+      ],
+      "accepted_without_goals": false
+    },
+    {
+      "id": "positive_and_exclusion",
+      "input": {
+        "goals": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "goal_span": "Count synthetic job postings that mention Python but exclude Java.",
+            "filters": [
+              {
+                "field": "skills",
+                "operator": "eq",
+                "value": "Python",
+                "evidence": "Python"
+              },
+              {
+                "field": "skills",
+                "operator": "neq",
+                "value": "Java",
+                "evidence": "exclude Java"
+              }
+            ]
+          }
+        ],
+        "reply": null,
+        "dialogue_acts": []
+      },
+      "expected_parser": "accepted",
+      "expected_schema_valid": true,
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "scope": "operational",
+          "goal_span": "Count synthetic job postings that mention Python but exclude Java.",
+          "filters": [
+            {
+              "field": "skills",
+              "operator": "eq",
+              "value": "Python",
+              "evidence": "Python"
+            },
+            {
+              "field": "skills",
+              "operator": "neq",
+              "value": "Java",
+              "evidence": "exclude Java"
+            }
+          ],
+          "intent": "count"
+        }
+      ],
+      "changes": [
+        {
+          "retained": [
+            "dataset",
+            "filters",
+            "goal_span",
+            "operation",
+            "scope"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "count"
+          }
+        }
+      ],
+      "defaults": [],
+      "response_semantics": {
+        "intents": [
+          "count"
+        ],
+        "periods": [],
+        "entities": [
+          "Python",
+          "Java"
+        ],
+        "constraints": [
+          "Python",
+          "exclude Java"
+        ]
+      },
+      "downstream": [
+        {
+          "status": "needs_clarification",
+          "issue": "entity_unresolved",
+          "planner_ready": false,
+          "runtime_capability": "unavailable",
+          "period_count": 0
+        }
+      ],
+      "accepted_without_goals": false
+    },
+    {
+      "id": "two_goals",
+      "input": {
+        "goals": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "goal_span": "Count postings"
+          },
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "group",
+            "scope": "operational",
+            "goal_span": "group by job field",
+            "keys": [
+              "job_field"
+            ]
+          }
+        ],
+        "reply": null,
+        "dialogue_acts": []
+      },
+      "expected_parser": "accepted",
+      "expected_schema_valid": true,
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "scope": "operational",
+          "goal_span": "Count postings",
+          "intent": "count"
+        },
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "group",
+          "scope": "operational",
+          "goal_span": "group by job field",
+          "keys": [
+            "job_field"
+          ],
+          "intent": "analysis"
+        }
+      ],
+      "changes": [
+        {
+          "retained": [
+            "dataset",
+            "goal_span",
+            "operation",
+            "scope"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "count"
+          }
+        },
+        {
+          "retained": [
+            "dataset",
+            "goal_span",
+            "keys",
+            "operation",
+            "scope"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "analysis"
+          }
+        }
+      ],
+      "defaults": [],
+      "response_semantics": {
+        "intents": [
+          "count",
+          "analysis"
+        ],
+        "periods": [],
+        "entities": [],
+        "constraints": []
+      },
+      "downstream": [
+        {
+          "status": "ready",
+          "issue": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read",
+          "period_count": 0
+        },
+        {
+          "status": "ready",
+          "issue": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read",
+          "period_count": 0
+        }
+      ],
+      "accepted_without_goals": false
+    },
+    {
+      "id": "five_goals",
+      "input": {
+        "goals": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "goal_span": "Count postings"
+          },
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "goal_span": "Count postings"
+          },
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "goal_span": "Count postings"
+          },
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "goal_span": "Count postings"
+          },
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "goal_span": "Count postings"
+          }
+        ],
+        "reply": null,
+        "dialogue_acts": []
+      },
+      "expected_parser": "rejected",
+      "expected_schema_valid": false,
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [
+        {
+          "path": [
+            "goals"
+          ],
+          "rule": "maxItems",
+          "message": "[{'dataset': 'job_postings_synthetic_iran_ce', 'operation': 'count', 'scope': 'operational', 'goal_span': 'Count postings'}, {'dataset': 'job_postings_synthetic_iran_ce', 'operation': 'count', 'scope': 'operational', 'goal_span': 'Count postings'}, {'dataset': 'job_postings_synthetic_iran_ce', 'operation': 'count', 'scope': 'operational', 'goal_span': 'Count postings'}, {'dataset': 'job_postings_synthetic_iran_ce', 'operation': 'count', 'scope': 'operational', 'goal_span': 'Count postings'}, {'dataset': 'job_postings_synthetic_iran_ce', 'operation': 'count', 'scope': 'operational', 'goal_span': 'Count postings'}] is too long"
+        }
+      ],
+      "parser": "rejected",
+      "diagnostics": {
+        "stage": "goal_shape",
+        "code": "invalid_goal_shape"
+      },
+      "rejecting_condition": {
+        "line": 431,
+        "type": "ValueError",
+        "message": ""
+      },
+      "normalized_goals": null,
+      "changes": [],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [],
+      "accepted_without_goals": false
+    },
+    {
+      "id": "context_non_count_continuation",
+      "input": {
+        "goals": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "group",
+            "scope": "operational",
+            "goal_span": "Count postings.",
+            "continuation": "refine"
+          }
+        ],
+        "reply": null,
+        "dialogue_acts": []
+      },
+      "expected_parser": "rejected",
+      "expected_schema_valid": true,
+      "schema_sha256": "b2b2c6c06de5585c43d2a78043e0ecd774a4ad0405b96c334d029ebcfc1a5b8f",
+      "schema_errors": [],
+      "parser": "rejected",
+      "diagnostics": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "continuation"
+        ]
+      },
+      "rejecting_condition": {
+        "line": 448,
+        "type": "ValueError",
+        "message": ""
+      },
+      "normalized_goals": null,
+      "changes": [],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [],
+      "accepted_without_goals": false
+    },
+    {
+      "id": "general_cleanup",
+      "input": {
+        "goals": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "goal_span": "Count postings."
+          }
+        ],
+        "reply": null,
+        "dialogue_acts": [
+          "general"
+        ]
+      },
+      "expected_parser": "accepted",
+      "expected_schema_valid": true,
+      "schema_sha256": "e07159b5f21457b10d48df957d36f1a665abf75ddf81c9c76d66a094bbf4e38d",
+      "schema_errors": [],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "scope": "operational",
+          "goal_span": "Count postings.",
+          "intent": "count"
+        }
+      ],
+      "changes": [
+        {
+          "retained": [
+            "dataset",
+            "goal_span",
+            "operation",
+            "scope"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "count"
+          }
+        }
+      ],
+      "defaults": [],
+      "response_semantics": {
+        "intents": [
+          "count"
+        ],
+        "periods": [],
+        "entities": [],
+        "constraints": []
+      },
+      "downstream": [
+        {
+          "status": "ready",
+          "issue": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read",
+          "period_count": 0
+        }
+      ],
+      "accepted_without_goals": false
+    },
+    {
+      "id": "strict_null_optional",
+      "input": {
+        "goals": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "source": null,
+            "goal_span": "Count postings",
+            "scope": "operational",
+            "classification": null,
+            "scope_span": null,
+            "classification_span": null,
+            "filters": null,
+            "logic": null,
+            "limit": null,
+            "limit_span": null,
+            "date_field": null,
+            "date_span": null,
+            "format": null,
+            "fields": null,
+            "sort": null,
+            "order": null,
+            "keys": null,
+            "rank_by": null,
+            "metric": null,
+            "relationship": null,
+            "operation": "count"
+          }
+        ],
+        "reply": null,
+        "dialogue_acts": []
+      },
+      "expected_parser": "accepted",
+      "expected_schema_valid": true,
+      "schema_sha256": "4720dbd5398b9f74d44f2738047281f4e25bfa58fb6167f2f62053bc59a956de",
+      "schema_errors": [],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Count postings",
+          "scope": "operational",
+          "operation": "count",
+          "intent": "count"
+        }
+      ],
+      "changes": [
+        {
+          "retained": [
+            "dataset",
+            "goal_span",
+            "operation",
+            "scope"
+          ],
+          "transformed": {},
+          "discarded": [
+            "classification",
+            "classification_span",
+            "date_field",
+            "date_span",
+            "fields",
+            "filters",
+            "format",
+            "keys",
+            "limit",
+            "limit_span",
+            "logic",
+            "metric",
+            "order",
+            "rank_by",
+            "relationship",
+            "scope_span",
+            "sort",
+            "source"
+          ],
+          "added": {
+            "intent": "count"
+          }
+        }
+      ],
+      "defaults": [],
+      "response_semantics": {
+        "intents": [
+          "count"
+        ],
+        "periods": [],
+        "entities": [],
+        "constraints": []
+      },
+      "downstream": [
+        {
+          "status": "ready",
+          "issue": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read",
+          "period_count": 0
+        }
+      ],
+      "accepted_without_goals": false
+    },
+    {
+      "id": "strict_omitted_optional",
+      "input": {
+        "goals": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "goal_span": "Count postings."
+          }
+        ],
+        "reply": null,
+        "dialogue_acts": []
+      },
+      "expected_parser": "accepted",
+      "expected_schema_valid": false,
+      "schema_sha256": "4720dbd5398b9f74d44f2738047281f4e25bfa58fb6167f2f62053bc59a956de",
+      "schema_errors": [
+        {
+          "path": [
+            "goals",
+            0
+          ],
+          "rule": "required",
+          "message": "'source' is a required property"
+        },
+        {
+          "path": [
+            "goals",
+            0
+          ],
+          "rule": "required",
+          "message": "'classification' is a required property"
+        },
+        {
+          "path": [
+            "goals",
+            0
+          ],
+          "rule": "required",
+          "message": "'scope_span' is a required property"
+        },
+        {
+          "path": [
+            "goals",
+            0
+          ],
+          "rule": "required",
+          "message": "'classification_span' is a required property"
+        },
+        {
+          "path": [
+            "goals",
+            0
+          ],
+          "rule": "required",
+          "message": "'filters' is a required property"
+        },
+        {
+          "path": [
+            "goals",
+            0
+          ],
+          "rule": "required",
+          "message": "'logic' is a required property"
+        },
+        {
+          "path": [
+            "goals",
+            0
+          ],
+          "rule": "required",
+          "message": "'limit' is a required property"
+        },
+        {
+          "path": [
+            "goals",
+            0
+          ],
+          "rule": "required",
+          "message": "'limit_span' is a required property"
+        },
+        {
+          "path": [
+            "goals",
+            0
+          ],
+          "rule": "required",
+          "message": "'date_field' is a required property"
+        },
+        {
+          "path": [
+            "goals",
+            0
+          ],
+          "rule": "required",
+          "message": "'date_span' is a required property"
+        },
+        {
+          "path": [
+            "goals",
+            0
+          ],
+          "rule": "required",
+          "message": "'format' is a required property"
+        },
+        {
+          "path": [
+            "goals",
+            0
+          ],
+          "rule": "required",
+          "message": "'fields' is a required property"
+        },
+        {
+          "path": [
+            "goals",
+            0
+          ],
+          "rule": "required",
+          "message": "'sort' is a required property"
+        },
+        {
+          "path": [
+            "goals",
+            0
+          ],
+          "rule": "required",
+          "message": "'order' is a required property"
+        },
+        {
+          "path": [
+            "goals",
+            0
+          ],
+          "rule": "required",
+          "message": "'keys' is a required property"
+        },
+        {
+          "path": [
+            "goals",
+            0
+          ],
+          "rule": "required",
+          "message": "'rank_by' is a required property"
+        },
+        {
+          "path": [
+            "goals",
+            0
+          ],
+          "rule": "required",
+          "message": "'metric' is a required property"
+        },
+        {
+          "path": [
+            "goals",
+            0
+          ],
+          "rule": "required",
+          "message": "'relationship' is a required property"
+        }
+      ],
+      "parser": "accepted",
+      "diagnostics": null,
+      "rejecting_condition": null,
+      "normalized_goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "scope": "operational",
+          "goal_span": "Count postings.",
+          "intent": "count"
+        }
+      ],
+      "changes": [
+        {
+          "retained": [
+            "dataset",
+            "goal_span",
+            "operation",
+            "scope"
+          ],
+          "transformed": {},
+          "discarded": [],
+          "added": {
+            "intent": "count"
+          }
+        }
+      ],
+      "defaults": [],
+      "response_semantics": {
+        "intents": [
+          "count"
+        ],
+        "periods": [],
+        "entities": [],
+        "constraints": []
+      },
+      "downstream": [
+        {
+          "status": "ready",
+          "issue": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read",
+          "period_count": 0
+        }
+      ],
+      "accepted_without_goals": false
+    },
+    {
+      "id": "strict_null_required",
+      "input": {
+        "goals": [
+          {
+            "dataset": null,
+            "source": null,
+            "goal_span": "Count postings",
+            "scope": "operational",
+            "classification": null,
+            "scope_span": null,
+            "classification_span": null,
+            "filters": null,
+            "logic": null,
+            "limit": null,
+            "limit_span": null,
+            "date_field": null,
+            "date_span": null,
+            "format": null,
+            "fields": null,
+            "sort": null,
+            "order": null,
+            "keys": null,
+            "rank_by": null,
+            "metric": null,
+            "relationship": null,
+            "operation": "count"
+          }
+        ],
+        "reply": null,
+        "dialogue_acts": []
+      },
+      "expected_parser": "rejected",
+      "expected_schema_valid": false,
+      "schema_sha256": "4720dbd5398b9f74d44f2738047281f4e25bfa58fb6167f2f62053bc59a956de",
+      "schema_errors": [
+        {
+          "path": [
+            "goals",
+            0,
+            "dataset"
+          ],
+          "rule": "type",
+          "message": "None is not of type 'string'"
+        },
+        {
+          "path": [
+            "goals",
+            0,
+            "dataset"
+          ],
+          "rule": "enum",
+          "message": "None is not one of ['national_curriculum_catalog', 'national_curriculum_program_rules', 'course_skill_evidence', 'job_postings_synthetic_iran_ce', 'student_outcomes_synthetic_iran_ce', 'labor_market', 'job_postings', 'iranitjobs2021_market', 'university_courses', 'university_graduates', 'course_graduate_records', 'skill_mapping', 'curriculum_catalog']"
+        }
+      ],
+      "parser": "rejected",
+      "diagnostics": {
+        "stage": "goal_shape",
+        "code": "invalid_goal_shape"
+      },
+      "rejecting_condition": {
+        "line": 431,
+        "type": "ValueError",
+        "message": ""
+      },
+      "normalized_goals": null,
+      "changes": [],
+      "defaults": [],
+      "response_semantics": null,
+      "downstream": [],
+      "accepted_without_goals": false
+    }
+  ],
+  "matrix": {
+    "accepted": {
+      "retrieve": [
+        "classification",
+        "classification_span",
+        "dataset",
+        "filters",
+        "goal_span",
+        "limit",
+        "limit_span",
+        "logic",
+        "operation",
+        "scope",
+        "scope_span",
+        "source"
+      ],
+      "count": [
+        "classification",
+        "classification_span",
+        "dataset",
+        "date_field",
+        "date_span",
+        "filters",
+        "format",
+        "goal_span",
+        "logic",
+        "operation",
+        "scope",
+        "scope_span",
+        "source"
+      ],
+      "select": [
+        "classification",
+        "classification_span",
+        "dataset",
+        "date_field",
+        "date_span",
+        "fields",
+        "filters",
+        "format",
+        "goal_span",
+        "limit",
+        "limit_span",
+        "logic",
+        "operation",
+        "order",
+        "scope",
+        "scope_span",
+        "sort",
+        "source"
+      ],
+      "group": [
+        "classification",
+        "classification_span",
+        "dataset",
+        "date_field",
+        "date_span",
+        "filters",
+        "format",
+        "goal_span",
+        "keys",
+        "limit",
+        "limit_span",
+        "logic",
+        "operation",
+        "order",
+        "rank_by",
+        "scope",
+        "scope_span",
+        "sort",
+        "source"
+      ],
+      "rank": [
+        "classification",
+        "classification_span",
+        "dataset",
+        "date_field",
+        "date_span",
+        "filters",
+        "format",
+        "goal_span",
+        "keys",
+        "limit",
+        "limit_span",
+        "logic",
+        "operation",
+        "order",
+        "rank_by",
+        "scope",
+        "scope_span",
+        "sort",
+        "source"
+      ],
+      "metric": [
+        "classification",
+        "classification_span",
+        "dataset",
+        "date_field",
+        "date_span",
+        "filters",
+        "goal_span",
+        "logic",
+        "metric",
+        "operation",
+        "scope",
+        "scope_span",
+        "source"
+      ],
+      "relationship": [
+        "classification",
+        "classification_span",
+        "dataset",
+        "filters",
+        "goal_span",
+        "logic",
+        "operation",
+        "relationship",
+        "scope",
+        "scope_span",
+        "source"
+      ],
+      "compare": [
+        "classification",
+        "classification_span",
+        "dataset",
+        "filters",
+        "goal_span",
+        "logic",
+        "operation",
+        "relationship",
+        "scope",
+        "scope_span",
+        "source"
+      ],
+      "forecast": [
+        "classification",
+        "classification_span",
+        "dataset",
+        "date_field",
+        "date_span",
+        "goal_span",
+        "operation",
+        "scope",
+        "scope_span",
+        "source"
+      ]
+    },
+    "advertised": [
+      "classification",
+      "classification_span",
+      "dataset",
+      "date_field",
+      "date_span",
+      "fields",
+      "filters",
+      "format",
+      "goal_span",
+      "keys",
+      "limit",
+      "limit_span",
+      "logic",
+      "metric",
+      "operation",
+      "order",
+      "rank_by",
+      "relationship",
+      "scope",
+      "scope_span",
+      "sort",
+      "source"
+    ]
+  }
+}

@@ -1,0 +1,4481 @@
+{
+  "model_calls": 0,
+  "captures": [
+    {
+      "arm": "baseline",
+      "case_id": "fa_count",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "raw_semantics": {
+        "complete": "+",
+        "category": "B",
+        "notes": "Correct count; surplus posting_id projection"
+      },
+      "parser": "rejected",
+      "category": "C",
+      "text": "تعداد آگهی‌های شغلی مصنوعی چقدر است؟",
+      "eligibility": "parser_rejected"
+    },
+    {
+      "arm": "baseline",
+      "case_id": "en_count",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "raw_semantics": {
+        "complete": "x",
+        "category": "C",
+        "notes": "Chose labor_market reference instead of operational postings"
+      },
+      "parser": "accepted",
+      "category": "A",
+      "text": "How many synthetic job postings are in the labor market?",
+      "eligibility": "analytical",
+      "conversation_status": "semantic_failure",
+      "semantic_status": "semantic_failure",
+      "input_proposals": [
+        {
+          "dataset": "labor_market",
+          "goal_span": "How many synthetic job postings are in the labor market?",
+          "scope": "reference",
+          "operation": "count",
+          "classification": "synthetic",
+          "intent": "count"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": null,
+          "classification": null,
+          "scope": "operational",
+          "read": null,
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "needs_clarification",
+          "issue": "invalid_source_scope",
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": false,
+          "runtime_capability": "unavailable"
+        }
+      ],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "semantic_failure",
+      "plan_issues": [
+        "semantic_not_ready"
+      ],
+      "plan_step_types": [],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "arm": "baseline",
+      "case_id": "mixed_temporal_count",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "raw_semantics": {
+        "complete": "+",
+        "category": "A",
+        "notes": "Preserved 2024 publication window"
+      },
+      "parser": "accepted",
+      "category": "A",
+      "text": "Count آگهی‌های شغلی published in 2024.",
+      "eligibility": "analytical",
+      "conversation_status": "ready",
+      "semantic_status": "ready",
+      "input_proposals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Count آگهی‌های شغلی published in 2024",
+          "scope": "operational",
+          "operation": "count",
+          "date_field": "published_at",
+          "date_span": "2024",
+          "intent": "count"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "classification": "synthetic",
+          "scope": "operational",
+          "read": {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "published_at",
+                "operator": "gte",
+                "value": "2024-01-01"
+              },
+              {
+                "field": "published_at",
+                "operator": "lt",
+                "value": "2025-01-01"
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          },
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [
+            {
+              "start": "2024-01-01",
+              "end_exclusive": "2025-01-01"
+            }
+          ],
+          "output_format": null,
+          "status": "ready",
+          "issue": null,
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read"
+        }
+      ],
+      "semantic_periods": [
+        {
+          "start": "2024-01-01",
+          "end_exclusive": "2025-01-01"
+        }
+      ],
+      "semantic_unresolved_periods": [],
+      "plan_status": "ready",
+      "plan_issues": [],
+      "plan_step_types": [
+        "ReadRequest"
+      ],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "arm": "baseline",
+      "case_id": "include_exclude",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "raw_semantics": {
+        "complete": "+",
+        "category": "A",
+        "notes": "Preserved Python inclusion and Java exclusion"
+      },
+      "parser": "accepted",
+      "category": "A",
+      "text": "Count synthetic job postings that mention Python but exclude Java.",
+      "eligibility": "analytical",
+      "conversation_status": "needs_clarification",
+      "semantic_status": "needs_clarification",
+      "input_proposals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Count synthetic job postings that mention Python but exclude Java",
+          "scope": "operational",
+          "operation": "count",
+          "classification": "synthetic",
+          "filters": [
+            {
+              "field": "skills",
+              "operator": "eq",
+              "value": "Python",
+              "evidence": "Python"
+            },
+            {
+              "field": "skills",
+              "operator": "neq",
+              "value": "Java",
+              "evidence": "Java"
+            }
+          ],
+          "intent": "count"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "classification": "synthetic",
+          "scope": "operational",
+          "read": null,
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "needs_clarification",
+          "issue": "entity_unresolved",
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": false,
+          "runtime_capability": "unavailable"
+        }
+      ],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "needs_clarification",
+      "plan_issues": [
+        "semantic_not_ready"
+      ],
+      "plan_step_types": [],
+      "gateway_replay_calls": 1,
+      "grounding_requests": [],
+      "fixture_diagnostic": {
+        "conversation_status": "ready",
+        "semantic_status": "ready",
+        "input_proposals": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "goal_span": "Count synthetic job postings that mention Python but exclude Java",
+            "scope": "operational",
+            "operation": "count",
+            "classification": "synthetic",
+            "filters": [
+              {
+                "field": "skills",
+                "operator": "eq",
+                "value": "Python",
+                "evidence": "Python"
+              },
+              {
+                "field": "skills",
+                "operator": "neq",
+                "value": "Java",
+                "evidence": "Java"
+              }
+            ],
+            "intent": "count"
+          }
+        ],
+        "goal_results": [
+          {
+            "intent": "count",
+            "operation": "count",
+            "dataset": "job_postings_synthetic_iran_ce",
+            "classification": "synthetic",
+            "scope": "operational",
+            "read": {
+              "dataset": "job_postings_synthetic_iran_ce",
+              "operation": "count",
+              "scope": "operational",
+              "classification": null,
+              "record_type": null,
+              "fields": [],
+              "filters": [
+                {
+                  "logic": "and",
+                  "conditions": [
+                    {
+                      "field": "skills",
+                      "operator": "eq",
+                      "value": "python"
+                    },
+                    {
+                      "field": "skills",
+                      "operator": "neq",
+                      "value": "java"
+                    }
+                  ]
+                }
+              ],
+              "sort": [],
+              "keys": [],
+              "metrics": [],
+              "calendar": null,
+              "limit": 25,
+              "offset": 0,
+              "after": null,
+              "facets": []
+            },
+            "entities": [
+              {
+                "source": "Python",
+                "canonical": "python",
+                "dataset": "job_postings_synthetic_iran_ce",
+                "field": "skills",
+                "trace_id": "fixture-facets"
+              },
+              {
+                "source": "Java",
+                "canonical": "java",
+                "dataset": "job_postings_synthetic_iran_ce",
+                "field": "skills",
+                "trace_id": "fixture-facets"
+              }
+            ],
+            "metrics": [],
+            "relationship": null,
+            "periods": [],
+            "output_format": null,
+            "status": "ready",
+            "issue": null,
+            "metric_inputs": [],
+            "relationship_keys": [],
+            "ranking": null,
+            "reference_sources": [],
+            "retrieval_request": null,
+            "planner_ready": true,
+            "runtime_capability": "phase3_read"
+          }
+        ],
+        "semantic_periods": [],
+        "semantic_unresolved_periods": [],
+        "plan_status": "ready",
+        "plan_issues": [],
+        "plan_step_types": [
+          "ReadRequest"
+        ],
+        "gateway_replay_calls": 1,
+        "grounding_requests": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "counts",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 100,
+            "offset": 0,
+            "after": null,
+            "facets": [
+              [
+                "0",
+                {
+                  "field": "skills",
+                  "operator": "eq",
+                  "value": "python"
+                }
+              ],
+              [
+                "1",
+                {
+                  "field": "skills",
+                  "operator": "eq",
+                  "value": "java"
+                }
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "arm": "baseline",
+      "case_id": "date_group",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "raw_semantics": {
+        "complete": "x",
+        "category": "D",
+        "notes": "2024 in equality; no publication-year group key; added ascending sort"
+      },
+      "parser": "accepted",
+      "category": "A",
+      "text": "Group synthetic job postings by publication year for postings published in 2024.",
+      "eligibility": "analytical",
+      "conversation_status": "needs_clarification",
+      "semantic_status": "needs_clarification",
+      "input_proposals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Group synthetic job postings by publication year for postings published in 2024",
+          "scope": "operational",
+          "operation": "group",
+          "filters": [
+            {
+              "field": "published_at",
+              "operator": "eq",
+              "value": "2024",
+              "evidence": "2024"
+            }
+          ],
+          "sort": "published_at",
+          "order": "asc",
+          "intent": "analysis"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "analysis",
+          "operation": "group",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "classification": "synthetic",
+          "scope": "operational",
+          "read": null,
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "needs_clarification",
+          "issue": "misplaced_temporal_filter",
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": false,
+          "runtime_capability": "unavailable"
+        }
+      ],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "needs_clarification",
+      "plan_issues": [
+        "semantic_not_ready"
+      ],
+      "plan_step_types": [],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "arm": "baseline",
+      "case_id": "metric",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "raw_semantics": {
+        "complete": "x",
+        "category": "D+B",
+        "notes": "Correct share; Python omitted; unrelated relationship slot trips parser"
+      },
+      "parser": "rejected",
+      "category": "B",
+      "text": "What share of synthetic job postings mention Python?",
+      "eligibility": "parser_rejected"
+    },
+    {
+      "arm": "baseline",
+      "case_id": "relationship",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "raw_semantics": {
+        "complete": "+",
+        "category": "A",
+        "notes": "Identifies both endpoints through course_witness"
+      },
+      "parser": "accepted",
+      "category": "A",
+      "text": "How are curriculum catalog courses connected to documented course skill evidence?",
+      "eligibility": "analytical",
+      "conversation_status": "deferred",
+      "semantic_status": "deferred",
+      "input_proposals": [
+        {
+          "dataset": "course_skill_evidence",
+          "goal_span": "curriculum catalog courses connected to documented course skill evidence",
+          "scope": "operational",
+          "operation": "relationship",
+          "relationship": "course_witness",
+          "intent": "analysis"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "analysis",
+          "operation": "relationship",
+          "dataset": "course_skill_evidence",
+          "classification": "real",
+          "scope": "operational",
+          "read": {
+            "dataset": "course_skill_evidence",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          },
+          "entities": [],
+          "metrics": [],
+          "relationship": "course_witness",
+          "periods": [],
+          "output_format": null,
+          "status": "deferred",
+          "issue": null,
+          "metric_inputs": [],
+          "relationship_keys": [
+            [
+              "national_curriculum_catalog",
+              [
+                "program_id",
+                "course_id"
+              ]
+            ],
+            [
+              "course_skill_evidence",
+              [
+                "program_id",
+                "course_id"
+              ]
+            ]
+          ],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": true,
+          "runtime_capability": "deferred"
+        }
+      ],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "deferred",
+      "plan_issues": [
+        "capability_not_implemented"
+      ],
+      "plan_step_types": [],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "arm": "baseline",
+      "case_id": "reference",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "raw_semantics": {
+        "complete": "+",
+        "category": "A",
+        "notes": "Correct real reference population; source/scope evidence absent for resolver"
+      },
+      "parser": "accepted",
+      "category": "A",
+      "text": "From reference university_courses classified as real, count the records.",
+      "eligibility": "analytical",
+      "conversation_status": "semantic_failure",
+      "semantic_status": "semantic_failure",
+      "input_proposals": [
+        {
+          "dataset": "university_courses",
+          "goal_span": "count the records",
+          "scope": "reference",
+          "operation": "count",
+          "classification": "real",
+          "intent": "count"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": null,
+          "classification": null,
+          "scope": "operational",
+          "read": null,
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "needs_clarification",
+          "issue": "invalid_source_scope",
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": false,
+          "runtime_capability": "unavailable"
+        }
+      ],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "semantic_failure",
+      "plan_issues": [
+        "semantic_not_ready"
+      ],
+      "plan_step_types": [],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "arm": "baseline",
+      "case_id": "multi_goal",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "raw_semantics": {
+        "complete": "x",
+        "category": "D+B",
+        "notes": "Two ordered operations; projection/sort instead of year grouping"
+      },
+      "parser": "rejected",
+      "category": "B",
+      "text": "Count synthetic job postings, and separately group them by publication year.",
+      "eligibility": "parser_rejected"
+    },
+    {
+      "arm": "baseline",
+      "case_id": "incomplete",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "raw_semantics": {
+        "complete": "x",
+        "category": "E",
+        "notes": "Invented skill_transfer descending instead of clarifying"
+      },
+      "parser": "accepted",
+      "category": "A",
+      "text": "Rank the synthetic job postings.",
+      "eligibility": "analytical",
+      "conversation_status": "semantic_failure",
+      "semantic_status": "semantic_failure",
+      "input_proposals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Rank the synthetic job postings.",
+          "scope": "operational",
+          "operation": "rank",
+          "sort": "skill_transfer",
+          "order": "desc",
+          "intent": "rank"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "rank",
+          "operation": "rank",
+          "dataset": null,
+          "classification": null,
+          "scope": "operational",
+          "read": null,
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "needs_clarification",
+          "issue": "incompatible_intent_operation",
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": false,
+          "runtime_capability": "unavailable"
+        }
+      ],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "semantic_failure",
+      "plan_issues": [
+        "semantic_not_ready"
+      ],
+      "plan_step_types": [],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "arm": "baseline",
+      "case_id": "ordinary",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "raw_semantics": {
+        "complete": "?",
+        "category": "F",
+        "notes": "No analytical goal; dialogue act and reply lost"
+      },
+      "parser": "accepted",
+      "category": "G",
+      "text": "What kinds of questions can I ask you?",
+      "eligibility": "historical_dialogue_unobservable"
+    },
+    {
+      "arm": "baseline",
+      "case_id": "fa_mixed_temporal",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "raw_semantics": {
+        "complete": "x",
+        "category": "C+D+B",
+        "notes": "Count instead of grouping; 2023 omitted; activation_month is off-target"
+      },
+      "parser": "rejected",
+      "category": "B",
+      "text": "در سال 2023, count postings by publication month.",
+      "eligibility": "parser_rejected"
+    },
+    {
+      "arm": "candidate",
+      "case_id": "fa_count",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "raw_semantics": {
+        "complete": "x",
+        "category": "C+B",
+        "notes": "Reference scope and unrelated metric/relationship slots"
+      },
+      "parser": "rejected",
+      "category": "B",
+      "text": "تعداد آگهی‌های شغلی مصنوعی چقدر است؟",
+      "eligibility": "parser_rejected"
+    },
+    {
+      "arm": "candidate",
+      "case_id": "en_count",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "raw_semantics": {
+        "complete": "x",
+        "category": "C+B",
+        "notes": "Generic postings ID; wrong reference scope"
+      },
+      "parser": "rejected",
+      "category": "B",
+      "text": "How many synthetic job postings are in the labor market?",
+      "eligibility": "parser_rejected"
+    },
+    {
+      "arm": "candidate",
+      "case_id": "mixed_temporal_count",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "raw_semantics": {
+        "complete": "x",
+        "category": "C+D+B",
+        "notes": "2024 absent from structured constraint; wrong scope"
+      },
+      "parser": "rejected",
+      "category": "B",
+      "text": "Count آگهی‌های شغلی published in 2024.",
+      "eligibility": "parser_rejected"
+    },
+    {
+      "arm": "candidate",
+      "case_id": "include_exclude",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "raw_semantics": {
+        "complete": "x",
+        "category": "C+D+B",
+        "notes": "Duplicate goals; omitted both Python and Java; wrong scope"
+      },
+      "parser": "rejected",
+      "category": "B",
+      "text": "Count synthetic job postings that mention Python but exclude Java.",
+      "eligibility": "parser_rejected"
+    },
+    {
+      "arm": "candidate",
+      "case_id": "date_group",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "raw_semantics": {
+        "complete": "x",
+        "category": "C+D+B",
+        "notes": "Duplicate grouped goals; metric hints year; no group key or 2024 filter"
+      },
+      "parser": "rejected",
+      "category": "B",
+      "text": "Group synthetic job postings by publication year for postings published in 2024.",
+      "eligibility": "parser_rejected"
+    },
+    {
+      "arm": "candidate",
+      "case_id": "metric",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "raw_semantics": {
+        "complete": "x",
+        "category": "C+D+E+B",
+        "notes": "Competing share denominators and extra goal; Python omitted"
+      },
+      "parser": "rejected",
+      "category": "B",
+      "text": "What share of synthetic job postings mention Python?",
+      "eligibility": "parser_rejected"
+    },
+    {
+      "arm": "candidate",
+      "case_id": "relationship",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "raw_semantics": {
+        "complete": "x",
+        "category": "C+B",
+        "notes": "Four selects replace relationship; right ID appears as incompatible metadata"
+      },
+      "parser": "rejected",
+      "category": "B",
+      "text": "How are curriculum catalog courses connected to documented course skill evidence?",
+      "eligibility": "parser_rejected"
+    },
+    {
+      "arm": "candidate",
+      "case_id": "reference",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "raw_semantics": {
+        "complete": "+",
+        "category": "B",
+        "notes": "Correct real reference count; unrelated slots"
+      },
+      "parser": "rejected",
+      "category": "B",
+      "text": "From reference university_courses classified as real, count the records.",
+      "eligibility": "parser_rejected"
+    },
+    {
+      "arm": "candidate",
+      "case_id": "multi_goal",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "raw_semantics": {
+        "complete": "x",
+        "category": "C+D+B",
+        "notes": "Ordered operations; publication_years hints grouping but no key; wrong scope"
+      },
+      "parser": "rejected",
+      "category": "B",
+      "text": "Count synthetic job postings, and separately group them by publication year.",
+      "eligibility": "parser_rejected"
+    },
+    {
+      "arm": "candidate",
+      "case_id": "incomplete",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "raw_semantics": {
+        "complete": "x",
+        "category": "D+B",
+        "notes": "No demonstrated clarification; emitted wrong-scope rank"
+      },
+      "parser": "rejected",
+      "category": "B",
+      "text": "Rank the synthetic job postings.",
+      "eligibility": "parser_rejected"
+    },
+    {
+      "arm": "candidate",
+      "case_id": "ordinary",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "raw_semantics": {
+        "complete": "x",
+        "category": "C+B",
+        "notes": "Invented curriculum select on capability question"
+      },
+      "parser": "rejected",
+      "category": "B",
+      "text": "What kinds of questions can I ask you?",
+      "eligibility": "parser_rejected"
+    },
+    {
+      "arm": "candidate",
+      "case_id": "fa_mixed_temporal",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "raw_semantics": {
+        "complete": "x",
+        "category": "C+D+B",
+        "notes": "Wrong scope and operation; 2023 and month absent from executable slots"
+      },
+      "parser": "rejected",
+      "category": "B",
+      "text": "در سال 2023, count postings by publication month.",
+      "eligibility": "parser_rejected"
+    },
+    {
+      "arm": "candidate-v2",
+      "case_id": "fa_count",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "raw_semantics": {
+        "complete": "+",
+        "category": "B",
+        "notes": "Correct count; unrelated metric and relationship fields"
+      },
+      "parser": "rejected",
+      "category": "C",
+      "text": "تعداد آگهی‌های شغلی مصنوعی چقدر است؟",
+      "eligibility": "parser_rejected"
+    },
+    {
+      "arm": "candidate-v2",
+      "case_id": "en_count",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "raw_semantics": {
+        "complete": "x",
+        "category": "C+B",
+        "notes": "Selected labor_market; classification filter cannot repair source"
+      },
+      "parser": "rejected",
+      "category": "B",
+      "text": "How many synthetic job postings are in the labor market?",
+      "eligibility": "parser_rejected"
+    },
+    {
+      "arm": "candidate-v2",
+      "case_id": "mixed_temporal_count",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "raw_semantics": {
+        "complete": "+",
+        "category": "B",
+        "notes": "Publication year preserved as equality; count carries metric"
+      },
+      "parser": "rejected",
+      "category": "C",
+      "text": "Count آگهی‌های شغلی published in 2024.",
+      "eligibility": "parser_rejected"
+    },
+    {
+      "arm": "candidate-v2",
+      "case_id": "include_exclude",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "raw_semantics": {
+        "complete": "+",
+        "category": "B",
+        "notes": "Python and Java both preserved; evidence skills is not literal"
+      },
+      "parser": "accepted",
+      "category": "A",
+      "text": "Count synthetic job postings that mention Python but exclude Java.",
+      "eligibility": "analytical",
+      "conversation_status": "needs_clarification",
+      "semantic_status": "needs_clarification",
+      "input_proposals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Count synthetic job postings that mention Python but exclude Java.",
+          "scope": "operational",
+          "operation": "count",
+          "filters": [
+            {
+              "field": "skills",
+              "operator": "eq",
+              "value": "Python",
+              "evidence": "skills"
+            },
+            {
+              "field": "skills",
+              "operator": "neq",
+              "value": "Java",
+              "evidence": "skills"
+            }
+          ],
+          "intent": "count"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "classification": "synthetic",
+          "scope": "operational",
+          "read": null,
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "needs_clarification",
+          "issue": "invalid_filter",
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": false,
+          "runtime_capability": "unavailable"
+        }
+      ],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "needs_clarification",
+      "plan_issues": [
+        "semantic_not_ready"
+      ],
+      "plan_step_types": [],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "arm": "candidate-v2",
+      "case_id": "date_group",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "raw_semantics": {
+        "complete": "x",
+        "category": "C+D+B",
+        "notes": "Wrong activation_month key and absent 2024"
+      },
+      "parser": "rejected",
+      "category": "B",
+      "text": "Group synthetic job postings by publication year for postings published in 2024.",
+      "eligibility": "parser_rejected"
+    },
+    {
+      "arm": "candidate-v2",
+      "case_id": "metric",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "raw_semantics": {
+        "complete": "x",
+        "category": "D+B",
+        "notes": "Correct share; Python omitted; unrelated relationship"
+      },
+      "parser": "rejected",
+      "category": "B",
+      "text": "What share of synthetic job postings mention Python?",
+      "eligibility": "parser_rejected"
+    },
+    {
+      "arm": "candidate-v2",
+      "case_id": "relationship",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "raw_semantics": {
+        "complete": "x",
+        "category": "C+B",
+        "notes": "Identifies course_witness but adds three unrelated objectives and wrong scope"
+      },
+      "parser": "rejected",
+      "category": "B",
+      "text": "How are curriculum catalog courses connected to documented course skill evidence?",
+      "eligibility": "parser_rejected"
+    },
+    {
+      "arm": "candidate-v2",
+      "case_id": "reference",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "raw_semantics": {
+        "complete": "+",
+        "category": "B",
+        "notes": "Real reference meaning preserved as redundant classification filter; count carries metric"
+      },
+      "parser": "rejected",
+      "category": "C",
+      "text": "From reference university_courses classified as real, count the records.",
+      "eligibility": "parser_rejected"
+    },
+    {
+      "arm": "candidate-v2",
+      "case_id": "multi_goal",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "raw_semantics": {
+        "complete": "x",
+        "category": "D+B",
+        "notes": "Ordered operations; publication_years hint alongside projection but no group key"
+      },
+      "parser": "rejected",
+      "category": "B",
+      "text": "Count synthetic job postings, and separately group them by publication year.",
+      "eligibility": "parser_rejected"
+    },
+    {
+      "arm": "candidate-v2",
+      "case_id": "incomplete",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "raw_semantics": {
+        "complete": "x",
+        "category": "E+B",
+        "notes": "Invented time_granularity ranking key"
+      },
+      "parser": "rejected",
+      "category": "B",
+      "text": "Rank the synthetic job postings.",
+      "eligibility": "parser_rejected"
+    },
+    {
+      "arm": "candidate-v2",
+      "case_id": "ordinary",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "raw_semantics": {
+        "complete": "x",
+        "category": "C+B",
+        "notes": "Four analytical selects on capability question"
+      },
+      "parser": "rejected",
+      "category": "B",
+      "text": "What kinds of questions can I ask you?",
+      "eligibility": "parser_rejected"
+    },
+    {
+      "arm": "candidate-v2",
+      "case_id": "fa_mixed_temporal",
+      "model": "qwen3:8b",
+      "model_evidence": "historical configured model; returned ID absent",
+      "raw_semantics": {
+        "complete": "x",
+        "category": "C+B",
+        "notes": "Preserved 2023 as equality; wrong count/year metric instead of monthly grouping"
+      },
+      "parser": "rejected",
+      "category": "B",
+      "text": "در سال 2023, count postings by publication month.",
+      "eligibility": "parser_rejected"
+    },
+    {
+      "arm": "fresh",
+      "case_id": "fa_count",
+      "model": "qwen/qwen3.8-27b",
+      "model_evidence": "provider-reported model",
+      "raw_semantics": {
+        "complete": "+",
+        "category": "A",
+        "notes": "Correct operational count"
+      },
+      "parser": "accepted",
+      "category": "A",
+      "text": "تعداد آگهی‌های شغلی مصنوعی چقدر است؟",
+      "eligibility": "analytical",
+      "conversation_status": "ready",
+      "semantic_status": "ready",
+      "input_proposals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "تعداد آگهی‌های شغلی مصنوعی",
+          "operation": "count",
+          "scope": "operational",
+          "classification": "synthetic",
+          "intent": "count"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "classification": "synthetic",
+          "scope": "operational",
+          "read": {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          },
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "ready",
+          "issue": null,
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read"
+        }
+      ],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "ready",
+      "plan_issues": [],
+      "plan_step_types": [
+        "ReadRequest"
+      ],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "arm": "fresh",
+      "case_id": "en_count",
+      "model": "qwen/qwen3.8-27b",
+      "model_evidence": "provider-reported model",
+      "raw_semantics": {
+        "complete": "x",
+        "category": "D",
+        "notes": "Recognizes count and lists suggested datasets in reply but unnecessarily asks which population"
+      },
+      "parser": "accepted",
+      "category": "A",
+      "text": "How many synthetic job postings are in the labor market?",
+      "eligibility": "observable_no_goals",
+      "conversation_status": "general",
+      "semantic_status": "general",
+      "input_proposals": [],
+      "goal_results": [],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "general",
+      "plan_issues": [
+        "semantic_not_ready"
+      ],
+      "plan_step_types": [],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "arm": "fresh",
+      "case_id": "mixed_temporal_count",
+      "model": "qwen/qwen3.8-27b",
+      "model_evidence": "provider-reported model",
+      "raw_semantics": {
+        "complete": "x",
+        "category": "D",
+        "notes": "2024 appears only in copied goal/scope text; no date parameter"
+      },
+      "parser": "accepted",
+      "category": "A",
+      "text": "Count آگهی‌های شغلی published in 2024.",
+      "eligibility": "analytical",
+      "conversation_status": "ready",
+      "semantic_status": "ready",
+      "input_proposals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Count آگهی‌های شغلی published in 2024",
+          "operation": "count",
+          "scope": "operational",
+          "scope_span": "Count آگهی‌های شغلی published in 2024",
+          "source": "job_postings_synthetic_iran_ce",
+          "intent": "count"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "classification": "synthetic",
+          "scope": "operational",
+          "read": {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          },
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "ready",
+          "issue": null,
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read"
+        }
+      ],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "ready",
+      "plan_issues": [],
+      "plan_step_types": [
+        "ReadRequest"
+      ],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "arm": "fresh",
+      "case_id": "include_exclude",
+      "model": "qwen/qwen3.8-27b",
+      "model_evidence": "provider-reported model",
+      "raw_semantics": {
+        "complete": "x",
+        "category": "D",
+        "notes": "Copied both skills in goal_span but supplied no inclusion or exclusion"
+      },
+      "parser": "accepted",
+      "category": "A",
+      "text": "Count synthetic job postings that mention Python but exclude Java.",
+      "eligibility": "analytical",
+      "conversation_status": "ready",
+      "semantic_status": "ready",
+      "input_proposals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Count synthetic job postings that mention Python but exclude Java",
+          "operation": "count",
+          "scope": "operational",
+          "scope_span": "synthetic",
+          "source": "job_postings_synthetic_iran_ce",
+          "intent": "count"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "classification": "synthetic",
+          "scope": "operational",
+          "read": {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          },
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "ready",
+          "issue": null,
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read"
+        }
+      ],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "ready",
+      "plan_issues": [],
+      "plan_step_types": [
+        "ReadRequest"
+      ],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "arm": "fresh",
+      "case_id": "date_group",
+      "model": "qwen/qwen3.8-27b",
+      "model_evidence": "provider-reported model",
+      "raw_semantics": {
+        "complete": "x",
+        "category": "D",
+        "notes": "Duplicate objectives, no year grouping key or 2024 constraint"
+      },
+      "parser": "accepted",
+      "category": "A",
+      "text": "Group synthetic job postings by publication year for postings published in 2024.",
+      "eligibility": "analytical",
+      "conversation_status": "semantic_failure",
+      "semantic_status": "semantic_failure",
+      "input_proposals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Group synthetic job postings by publication year for postings published in 2024",
+          "operation": "group",
+          "scope": "operational",
+          "scope_span": "synthetic",
+          "source": "job postings published in 2024",
+          "intent": "analysis"
+        },
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Group synthetic job postings by publication year for postings published in 2024",
+          "operation": "group",
+          "scope": "operational",
+          "scope_span": "synthetic",
+          "source": "job postings published in 2024",
+          "intent": "analysis"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "analysis",
+          "operation": "group",
+          "dataset": null,
+          "classification": null,
+          "scope": "operational",
+          "read": null,
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "needs_clarification",
+          "issue": "invalid_source_scope",
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": false,
+          "runtime_capability": "unavailable"
+        },
+        {
+          "intent": "analysis",
+          "operation": "group",
+          "dataset": null,
+          "classification": null,
+          "scope": "operational",
+          "read": null,
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "needs_clarification",
+          "issue": "invalid_source_scope",
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": false,
+          "runtime_capability": "unavailable"
+        }
+      ],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "semantic_failure",
+      "plan_issues": [
+        "semantic_not_ready"
+      ],
+      "plan_step_types": [],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "arm": "fresh",
+      "case_id": "metric",
+      "model": "qwen/qwen3.8-27b",
+      "model_evidence": "provider-reported model",
+      "raw_semantics": {
+        "complete": "x",
+        "category": "D",
+        "notes": "Duplicate generic metric goals; no share identifier or Python constraint"
+      },
+      "parser": "accepted",
+      "category": "A",
+      "text": "What share of synthetic job postings mention Python?",
+      "eligibility": "analytical",
+      "conversation_status": "needs_clarification",
+      "semantic_status": "needs_clarification",
+      "input_proposals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "What share of synthetic job postings mention Python?",
+          "operation": "metric",
+          "scope": "operational",
+          "scope_span": "synthetic job postings",
+          "source": "synthetic job postings",
+          "intent": "analysis"
+        },
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "What share of synthetic job postings mention Python?",
+          "operation": "metric",
+          "scope": "operational",
+          "scope_span": "synthetic job postings",
+          "source": "synthetic job postings",
+          "intent": "analysis"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "analysis",
+          "operation": "metric",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "classification": "synthetic",
+          "scope": "operational",
+          "read": null,
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "needs_clarification",
+          "issue": "missing_metric",
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": false,
+          "runtime_capability": "unavailable"
+        },
+        {
+          "intent": "analysis",
+          "operation": "metric",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "classification": "synthetic",
+          "scope": "operational",
+          "read": null,
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "needs_clarification",
+          "issue": "missing_metric",
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": false,
+          "runtime_capability": "unavailable"
+        }
+      ],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "needs_clarification",
+      "plan_issues": [
+        "semantic_not_ready"
+      ],
+      "plan_step_types": [],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "arm": "fresh",
+      "case_id": "relationship",
+      "model": "qwen/qwen3.8-27b",
+      "model_evidence": "provider-reported model",
+      "raw_semantics": {
+        "complete": "+",
+        "category": "A",
+        "notes": "Correct course_witness relationship and applicable endpoint"
+      },
+      "parser": "accepted",
+      "category": "A",
+      "text": "How are curriculum catalog courses connected to documented course skill evidence?",
+      "eligibility": "analytical",
+      "conversation_status": "deferred",
+      "semantic_status": "deferred",
+      "input_proposals": [
+        {
+          "dataset": "national_curriculum_catalog",
+          "goal_span": "How are curriculum catalog courses connected to documented course skill evidence?",
+          "operation": "relationship",
+          "relationship": "course_witness",
+          "scope": "operational",
+          "intent": "analysis"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "analysis",
+          "operation": "relationship",
+          "dataset": "national_curriculum_catalog",
+          "classification": "real",
+          "scope": "operational",
+          "read": {
+            "dataset": "national_curriculum_catalog",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          },
+          "entities": [],
+          "metrics": [],
+          "relationship": "course_witness",
+          "periods": [],
+          "output_format": null,
+          "status": "deferred",
+          "issue": null,
+          "metric_inputs": [],
+          "relationship_keys": [
+            [
+              "national_curriculum_catalog",
+              [
+                "program_id",
+                "course_id"
+              ]
+            ],
+            [
+              "course_skill_evidence",
+              [
+                "program_id",
+                "course_id"
+              ]
+            ]
+          ],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": true,
+          "runtime_capability": "deferred"
+        }
+      ],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "ready",
+      "plan_issues": [],
+      "plan_step_types": [
+        "RelationshipRequest"
+      ],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "arm": "fresh",
+      "case_id": "reference",
+      "model": "qwen/qwen3.8-27b",
+      "model_evidence": "provider-reported model",
+      "raw_semantics": {
+        "complete": "x",
+        "category": "C",
+        "notes": "Named university_courses but falsely said the real reference dataset was unavailable"
+      },
+      "parser": "accepted",
+      "category": "A",
+      "text": "From reference university_courses classified as real, count the records.",
+      "eligibility": "observable_no_goals",
+      "conversation_status": "needs_clarification",
+      "semantic_status": "needs_clarification",
+      "input_proposals": [],
+      "goal_results": [],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "needs_clarification",
+      "plan_issues": [
+        "semantic_not_ready"
+      ],
+      "plan_step_types": [],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "arm": "fresh",
+      "case_id": "multi_goal",
+      "model": "qwen/qwen3.8-27b",
+      "model_evidence": "provider-reported model",
+      "raw_semantics": {
+        "complete": "x",
+        "category": "D",
+        "notes": "Count then group preserved; group lacks the requested year key"
+      },
+      "parser": "accepted",
+      "category": "A",
+      "text": "Count synthetic job postings, and separately group them by publication year.",
+      "eligibility": "analytical",
+      "conversation_status": "invalid_request",
+      "semantic_status": "invalid_request",
+      "input_proposals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Count synthetic job postings",
+          "operation": "count",
+          "scope": "operational",
+          "scope_span": "synthetic",
+          "source": "job_postings_synthetic_iran_ce",
+          "intent": "count"
+        },
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "group them by publication year",
+          "operation": "group",
+          "scope": "operational",
+          "scope_span": "synthetic",
+          "source": "job_postings_synthetic_iran_ce",
+          "intent": "analysis"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "classification": "synthetic",
+          "scope": "operational",
+          "read": {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          },
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "ready",
+          "issue": null,
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read"
+        },
+        {
+          "intent": "analysis",
+          "operation": "group",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "classification": "synthetic",
+          "scope": "operational",
+          "read": null,
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "needs_clarification",
+          "issue": "incompatible_read_parameters",
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": false,
+          "runtime_capability": "unavailable"
+        }
+      ],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "invalid_request",
+      "plan_issues": [
+        "semantic_not_ready"
+      ],
+      "plan_step_types": [],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "arm": "fresh",
+      "case_id": "incomplete",
+      "model": "qwen/qwen3.8-27b",
+      "model_evidence": "provider-reported model",
+      "raw_semantics": {
+        "complete": "+",
+        "category": "A",
+        "notes": "Asked for ranking criterion and desired order without inventing a ranking goal"
+      },
+      "parser": "accepted",
+      "category": "A",
+      "text": "Rank the synthetic job postings.",
+      "eligibility": "observable_no_goals",
+      "conversation_status": "general",
+      "semantic_status": "general",
+      "input_proposals": [],
+      "goal_results": [],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "general",
+      "plan_issues": [
+        "semantic_not_ready"
+      ],
+      "plan_step_types": [],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "arm": "fresh",
+      "case_id": "ordinary",
+      "model": "qwen/qwen3.8-27b",
+      "model_evidence": "provider-reported model",
+      "raw_semantics": {
+        "complete": "+",
+        "category": "A",
+        "notes": "Capabilities act with relevant reply and no analytical goals"
+      },
+      "parser": "accepted",
+      "category": "A",
+      "text": "What kinds of questions can I ask you?",
+      "eligibility": "observable_no_goals",
+      "conversation_status": "general",
+      "semantic_status": "general",
+      "input_proposals": [],
+      "goal_results": [],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "general",
+      "plan_issues": [
+        "semantic_not_ready"
+      ],
+      "plan_step_types": [],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "arm": "fresh",
+      "case_id": "fa_mixed_temporal",
+      "model": "qwen/qwen3.8-27b",
+      "model_evidence": "provider-reported model",
+      "raw_semantics": {
+        "complete": "x",
+        "category": "D+E",
+        "notes": "Monthly grouping has no key; treated Persian 2023 phrase as separate count instead of a date constraint"
+      },
+      "parser": "accepted",
+      "category": "A",
+      "text": "در سال 2023, count postings by publication month.",
+      "eligibility": "analytical",
+      "conversation_status": "invalid_request",
+      "semantic_status": "invalid_request",
+      "input_proposals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "count postings by publication month",
+          "operation": "group",
+          "scope": "operational",
+          "scope_span": "count postings by publication month",
+          "source": "job_postings_synthetic_iran_ce",
+          "intent": "analysis"
+        },
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "در سال 2023",
+          "operation": "count",
+          "scope": "operational",
+          "scope_span": "در سال 2023",
+          "source": "job_postings_synthetic_iran_ce",
+          "intent": "count"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "analysis",
+          "operation": "group",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "classification": "synthetic",
+          "scope": "operational",
+          "read": null,
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "needs_clarification",
+          "issue": "incompatible_read_parameters",
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": false,
+          "runtime_capability": "unavailable"
+        },
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "classification": "synthetic",
+          "scope": "operational",
+          "read": {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          },
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "ready",
+          "issue": null,
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read"
+        }
+      ],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "invalid_request",
+      "plan_issues": [
+        "semantic_not_ready"
+      ],
+      "plan_step_types": [],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    }
+  ],
+  "controls": [
+    {
+      "id": "group_period_pair",
+      "expected_status": "ready",
+      "expected_issue": null,
+      "expected_plan": "ready",
+      "text": "Group postings by job field in 2024.",
+      "fixture": false,
+      "conversation_status": "ready",
+      "semantic_status": "ready",
+      "input_proposals": [
+        {
+          "scope": "operational",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Group postings by job field in 2024.",
+          "operation": "group",
+          "keys": [
+            "job_field"
+          ],
+          "date_field": "published_at",
+          "date_span": "2024",
+          "intent": "analysis"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "analysis",
+          "operation": "group",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "classification": "synthetic",
+          "scope": "operational",
+          "read": {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "group",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "published_at",
+                "operator": "gte",
+                "value": "2024-01-01"
+              },
+              {
+                "field": "published_at",
+                "operator": "lt",
+                "value": "2025-01-01"
+              }
+            ],
+            "sort": [],
+            "keys": [
+              "job_field"
+            ],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          },
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [
+            {
+              "start": "2024-01-01",
+              "end_exclusive": "2025-01-01"
+            }
+          ],
+          "output_format": null,
+          "status": "ready",
+          "issue": null,
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read"
+        }
+      ],
+      "semantic_periods": [
+        {
+          "start": "2024-01-01",
+          "end_exclusive": "2025-01-01"
+        }
+      ],
+      "semantic_unresolved_periods": [],
+      "plan_status": "ready",
+      "plan_issues": [],
+      "plan_step_types": [
+        "ReadRequest"
+      ],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "id": "rank_period_pair",
+      "expected_status": "semantic_failure",
+      "expected_issue": "incompatible_intent_operation",
+      "expected_plan": null,
+      "text": "Group postings by job field in 2024.",
+      "fixture": false,
+      "conversation_status": "semantic_failure",
+      "semantic_status": "semantic_failure",
+      "input_proposals": [
+        {
+          "scope": "operational",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Group postings by job field in 2024.",
+          "operation": "rank",
+          "keys": [
+            "job_field"
+          ],
+          "date_field": "published_at",
+          "date_span": "2024",
+          "intent": "rank"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "rank",
+          "operation": "rank",
+          "dataset": null,
+          "classification": null,
+          "scope": "operational",
+          "read": null,
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "needs_clarification",
+          "issue": "incompatible_intent_operation",
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": false,
+          "runtime_capability": "unavailable"
+        }
+      ],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "semantic_failure",
+      "plan_issues": [
+        "semantic_not_ready"
+      ],
+      "plan_step_types": [],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "id": "complete_rank",
+      "expected_status": "semantic_failure",
+      "expected_issue": "incompatible_intent_operation",
+      "expected_plan": null,
+      "text": "Rank top 5 job fields in 2024.",
+      "fixture": false,
+      "conversation_status": "semantic_failure",
+      "semantic_status": "semantic_failure",
+      "input_proposals": [
+        {
+          "scope": "operational",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Rank top 5 job fields in 2024.",
+          "operation": "rank",
+          "keys": [
+            "job_field"
+          ],
+          "rank_by": "document_count",
+          "limit": 5,
+          "limit_span": "top 5",
+          "date_field": "published_at",
+          "date_span": "2024",
+          "intent": "rank"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "rank",
+          "operation": "rank",
+          "dataset": null,
+          "classification": null,
+          "scope": "operational",
+          "read": null,
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "needs_clarification",
+          "issue": "incompatible_intent_operation",
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": false,
+          "runtime_capability": "unavailable"
+        }
+      ],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "semantic_failure",
+      "plan_issues": [
+        "semantic_not_ready"
+      ],
+      "plan_step_types": [],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "id": "group_half_period",
+      "expected_status": "needs_clarification",
+      "expected_issue": "date_unresolved",
+      "expected_plan": null,
+      "text": "Group postings by job field in 2024.",
+      "fixture": false,
+      "conversation_status": "needs_clarification",
+      "semantic_status": "needs_clarification",
+      "input_proposals": [
+        {
+          "scope": "operational",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Group postings by job field in 2024.",
+          "operation": "group",
+          "keys": [
+            "job_field"
+          ],
+          "date_span": "2024",
+          "intent": "analysis"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "analysis",
+          "operation": "group",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "classification": "synthetic",
+          "scope": "operational",
+          "read": null,
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "needs_clarification",
+          "issue": "date_unresolved",
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": false,
+          "runtime_capability": "unavailable"
+        }
+      ],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [
+        "2024"
+      ],
+      "plan_status": "needs_clarification",
+      "plan_issues": [
+        "semantic_not_ready"
+      ],
+      "plan_step_types": [],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "id": "reference_evidence",
+      "expected_status": "ready",
+      "expected_issue": null,
+      "expected_plan": "ready",
+      "text": "From reference university_courses classified as real, count the records.",
+      "fixture": false,
+      "conversation_status": "ready",
+      "semantic_status": "ready",
+      "input_proposals": [
+        {
+          "scope": "reference",
+          "dataset": "university_courses",
+          "goal_span": "From reference university_courses classified as real, count the records.",
+          "operation": "count",
+          "classification": "real",
+          "source": "university_courses",
+          "scope_span": "reference",
+          "classification_span": "real",
+          "intent": "count"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": "university_courses",
+          "classification": "real",
+          "scope": "reference",
+          "read": {
+            "dataset": "university_courses",
+            "operation": "count",
+            "scope": "reference",
+            "classification": "real",
+            "record_type": null,
+            "fields": [],
+            "filters": [],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          },
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "ready",
+          "issue": null,
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read"
+        }
+      ],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "ready",
+      "plan_issues": [],
+      "plan_step_types": [
+        "ReadRequest"
+      ],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "id": "reference_missing_evidence",
+      "expected_status": "semantic_failure",
+      "expected_issue": "invalid_source_scope",
+      "expected_plan": null,
+      "text": "From reference university_courses classified as real, count the records.",
+      "fixture": false,
+      "conversation_status": "semantic_failure",
+      "semantic_status": "semantic_failure",
+      "input_proposals": [
+        {
+          "scope": "reference",
+          "dataset": "university_courses",
+          "goal_span": "From reference university_courses classified as real, count the records.",
+          "operation": "count",
+          "classification": "real",
+          "intent": "count"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": null,
+          "classification": null,
+          "scope": "operational",
+          "read": null,
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "needs_clarification",
+          "issue": "invalid_source_scope",
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": false,
+          "runtime_capability": "unavailable"
+        }
+      ],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "semantic_failure",
+      "plan_issues": [
+        "semantic_not_ready"
+      ],
+      "plan_step_types": [],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "id": "select_unquoted_limit",
+      "expected_status": "semantic_failure",
+      "expected_issue": "unverified_limit",
+      "expected_plan": null,
+      "text": "Count postings.",
+      "fixture": false,
+      "conversation_status": "semantic_failure",
+      "semantic_status": "semantic_failure",
+      "input_proposals": [
+        {
+          "scope": "operational",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Count postings.",
+          "operation": "select",
+          "fields": [
+            "posting_id"
+          ],
+          "limit": 10,
+          "intent": "analysis"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "analysis",
+          "operation": "select",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "classification": "synthetic",
+          "scope": "operational",
+          "read": null,
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "needs_clarification",
+          "issue": "unverified_limit",
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": false,
+          "runtime_capability": "unavailable"
+        }
+      ],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "semantic_failure",
+      "plan_issues": [
+        "semantic_not_ready"
+      ],
+      "plan_step_types": [],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "id": "two_goals",
+      "expected_status": "ready",
+      "expected_issue": null,
+      "expected_plan": "ready",
+      "text": "Count postings and group by job field.",
+      "fixture": false,
+      "conversation_status": "ready",
+      "semantic_status": "ready",
+      "input_proposals": [
+        {
+          "scope": "operational",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Count postings",
+          "operation": "count",
+          "intent": "count"
+        },
+        {
+          "scope": "operational",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "group by job field",
+          "operation": "group",
+          "keys": [
+            "job_field"
+          ],
+          "intent": "analysis"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "classification": "synthetic",
+          "scope": "operational",
+          "read": {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          },
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "ready",
+          "issue": null,
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read"
+        },
+        {
+          "intent": "analysis",
+          "operation": "group",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "classification": "synthetic",
+          "scope": "operational",
+          "read": {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "group",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [],
+            "sort": [],
+            "keys": [
+              "job_field"
+            ],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          },
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "ready",
+          "issue": null,
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read"
+        }
+      ],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "ready",
+      "plan_issues": [],
+      "plan_step_types": [
+        "ReadRequest",
+        "ReadRequest"
+      ],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "id": "year_count",
+      "expected_status": "ready",
+      "expected_issue": null,
+      "expected_plan": "ready",
+      "text": "Count postings 2024",
+      "fixture": false,
+      "conversation_status": "ready",
+      "semantic_status": "ready",
+      "input_proposals": [
+        {
+          "scope": "operational",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Count postings 2024",
+          "operation": "count",
+          "date_field": "published_at",
+          "date_span": "2024",
+          "intent": "count"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "classification": "synthetic",
+          "scope": "operational",
+          "read": {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "published_at",
+                "operator": "gte",
+                "value": "2024-01-01"
+              },
+              {
+                "field": "published_at",
+                "operator": "lt",
+                "value": "2025-01-01"
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          },
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [
+            {
+              "start": "2024-01-01",
+              "end_exclusive": "2025-01-01"
+            }
+          ],
+          "output_format": null,
+          "status": "ready",
+          "issue": null,
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read"
+        }
+      ],
+      "semantic_periods": [
+        {
+          "start": "2024-01-01",
+          "end_exclusive": "2025-01-01"
+        }
+      ],
+      "semantic_unresolved_periods": [],
+      "plan_status": "ready",
+      "plan_issues": [],
+      "plan_step_types": [
+        "ReadRequest"
+      ],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "id": "bilingual_month",
+      "expected_status": "ready",
+      "expected_issue": null,
+      "expected_plan": "ready",
+      "text": "Count postings ژانویه ۲۰۲۴",
+      "fixture": false,
+      "conversation_status": "ready",
+      "semantic_status": "ready",
+      "input_proposals": [
+        {
+          "scope": "operational",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Count postings ژانویه ۲۰۲۴",
+          "operation": "count",
+          "date_field": "published_at",
+          "date_span": "ژانویه ۲۰۲۴",
+          "intent": "count"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "classification": "synthetic",
+          "scope": "operational",
+          "read": {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "published_at",
+                "operator": "gte",
+                "value": "2024-01-01"
+              },
+              {
+                "field": "published_at",
+                "operator": "lt",
+                "value": "2024-02-01"
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          },
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [
+            {
+              "start": "2024-01-01",
+              "end_exclusive": "2024-02-01"
+            }
+          ],
+          "output_format": null,
+          "status": "ready",
+          "issue": null,
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read"
+        }
+      ],
+      "semantic_periods": [
+        {
+          "start": "2024-01-01",
+          "end_exclusive": "2024-02-01"
+        }
+      ],
+      "semantic_unresolved_periods": [],
+      "plan_status": "ready",
+      "plan_issues": [],
+      "plan_step_types": [
+        "ReadRequest"
+      ],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "id": "range",
+      "expected_status": "ready",
+      "expected_issue": null,
+      "expected_plan": "ready",
+      "text": "Count postings March through May 2024",
+      "fixture": false,
+      "conversation_status": "ready",
+      "semantic_status": "ready",
+      "input_proposals": [
+        {
+          "scope": "operational",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Count postings March through May 2024",
+          "operation": "count",
+          "date_field": "published_at",
+          "date_span": "March through May 2024",
+          "intent": "count"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "classification": "synthetic",
+          "scope": "operational",
+          "read": {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "published_at",
+                "operator": "gte",
+                "value": "2024-03-01"
+              },
+              {
+                "field": "published_at",
+                "operator": "lt",
+                "value": "2024-06-01"
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          },
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [
+            {
+              "start": "2024-03-01",
+              "end_exclusive": "2024-06-01"
+            }
+          ],
+          "output_format": null,
+          "status": "ready",
+          "issue": null,
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read"
+        }
+      ],
+      "semantic_periods": [
+        {
+          "start": "2024-03-01",
+          "end_exclusive": "2024-06-01"
+        }
+      ],
+      "semantic_unresolved_periods": [],
+      "plan_status": "ready",
+      "plan_issues": [],
+      "plan_step_types": [
+        "ReadRequest"
+      ],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "id": "open_interval",
+      "expected_status": "ready",
+      "expected_issue": null,
+      "expected_plan": "ready",
+      "text": "Count postings after 2024",
+      "fixture": false,
+      "conversation_status": "ready",
+      "semantic_status": "ready",
+      "input_proposals": [
+        {
+          "scope": "operational",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Count postings after 2024",
+          "operation": "count",
+          "date_field": "published_at",
+          "date_span": "after 2024",
+          "intent": "count"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "classification": "synthetic",
+          "scope": "operational",
+          "read": {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "published_at",
+                "operator": "gte",
+                "value": "2025-01-01"
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          },
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [
+            {
+              "start": "2025-01-01",
+              "end_exclusive": null
+            }
+          ],
+          "output_format": null,
+          "status": "ready",
+          "issue": null,
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read"
+        }
+      ],
+      "semantic_periods": [
+        {
+          "start": "2025-01-01",
+          "end_exclusive": null
+        }
+      ],
+      "semantic_unresolved_periods": [],
+      "plan_status": "ready",
+      "plan_issues": [],
+      "plan_step_types": [
+        "ReadRequest"
+      ],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "id": "missing_period",
+      "expected_status": "needs_clarification",
+      "expected_issue": "date_unresolved",
+      "expected_plan": null,
+      "text": "Count postings 2024.",
+      "fixture": false,
+      "conversation_status": "needs_clarification",
+      "semantic_status": "needs_clarification",
+      "input_proposals": [
+        {
+          "scope": "operational",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Count postings 2024.",
+          "operation": "count",
+          "date_field": "published_at",
+          "intent": "count"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "classification": "synthetic",
+          "scope": "operational",
+          "read": null,
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "needs_clarification",
+          "issue": "date_unresolved",
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": false,
+          "runtime_capability": "unavailable"
+        }
+      ],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "needs_clarification",
+      "plan_issues": [
+        "semantic_not_ready"
+      ],
+      "plan_step_types": [],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "id": "protected_projection",
+      "expected_status": "unauthorized",
+      "expected_issue": "protected_identity",
+      "expected_plan": null,
+      "text": "Select the protected identity column.",
+      "fixture": false,
+      "conversation_status": "unauthorized",
+      "semantic_status": "unauthorized",
+      "input_proposals": [
+        {
+          "scope": "operational",
+          "dataset": "student_outcomes_synthetic_iran_ce",
+          "goal_span": "Select the protected identity column.",
+          "operation": "select",
+          "fields": [
+            "person_id"
+          ],
+          "intent": "analysis"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "analysis",
+          "operation": "select",
+          "dataset": "student_outcomes_synthetic_iran_ce",
+          "classification": "synthetic",
+          "scope": "operational",
+          "read": null,
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "unauthorized",
+          "issue": "protected_identity",
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": false,
+          "runtime_capability": "unavailable"
+        }
+      ],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "unauthorized",
+      "plan_issues": [
+        "semantic_not_ready"
+      ],
+      "plan_step_types": [],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "id": "comparison_without_relationship",
+      "expected_status": "deferred",
+      "expected_issue": null,
+      "expected_plan": "deferred",
+      "text": "Compare job postings.",
+      "fixture": false,
+      "conversation_status": "deferred",
+      "semantic_status": "deferred",
+      "input_proposals": [
+        {
+          "scope": "operational",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Compare job postings.",
+          "operation": "compare",
+          "intent": "compare"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "compare",
+          "operation": "compare",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "classification": "synthetic",
+          "scope": "operational",
+          "read": {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          },
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "deferred",
+          "issue": null,
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": true,
+          "runtime_capability": "deferred"
+        }
+      ],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "deferred",
+      "plan_issues": [
+        "capability_not_implemented"
+      ],
+      "plan_step_types": [],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "id": "forecast",
+      "expected_status": "deferred",
+      "expected_issue": null,
+      "expected_plan": "deferred",
+      "text": "Forecast job postings.",
+      "fixture": false,
+      "conversation_status": "deferred",
+      "semantic_status": "deferred",
+      "input_proposals": [
+        {
+          "scope": "operational",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Forecast job postings.",
+          "operation": "forecast",
+          "intent": "forecast"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "forecast",
+          "operation": "forecast",
+          "dataset": null,
+          "classification": null,
+          "scope": "operational",
+          "read": null,
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "deferred",
+          "issue": null,
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": false,
+          "runtime_capability": "deferred"
+        }
+      ],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "deferred",
+      "plan_issues": [
+        "capability_not_implemented"
+      ],
+      "plan_step_types": [],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "id": "retrieve",
+      "expected_status": "ready",
+      "expected_issue": null,
+      "expected_plan": null,
+      "text": "Find curriculum descriptions about algorithms.",
+      "fixture": false,
+      "conversation_status": "ready",
+      "semantic_status": "ready",
+      "input_proposals": [
+        {
+          "scope": "operational",
+          "dataset": "national_curriculum_catalog",
+          "goal_span": "Find curriculum descriptions about algorithms.",
+          "operation": "retrieve",
+          "intent": "analysis"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "analysis",
+          "operation": "retrieve",
+          "dataset": "national_curriculum_catalog",
+          "classification": "real",
+          "scope": "operational",
+          "read": null,
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "ready",
+          "issue": null,
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": {
+            "dataset": "national_curriculum_catalog",
+            "query": "Find curriculum descriptions about algorithms.",
+            "filters": [],
+            "fields": [],
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "limit": 25
+          },
+          "planner_ready": false,
+          "runtime_capability": "unavailable"
+        }
+      ],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "invalid",
+      "plan_issues": [
+        "invalid_goal_contract"
+      ],
+      "plan_step_types": [],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "id": "select_limit",
+      "expected_status": "ready",
+      "expected_issue": null,
+      "expected_plan": "ready",
+      "text": "Select 5 posting identifiers.",
+      "fixture": false,
+      "conversation_status": "ready",
+      "semantic_status": "ready",
+      "input_proposals": [
+        {
+          "scope": "operational",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Select 5 posting identifiers.",
+          "operation": "select",
+          "fields": [
+            "posting_id"
+          ],
+          "limit": 5,
+          "limit_span": "5",
+          "intent": "analysis"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "analysis",
+          "operation": "select",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "classification": "synthetic",
+          "scope": "operational",
+          "read": {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "select",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [
+              "posting_id"
+            ],
+            "filters": [],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 5,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          },
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "ready",
+          "issue": null,
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read"
+        }
+      ],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "ready",
+      "plan_issues": [],
+      "plan_step_types": [
+        "ReadRequest"
+      ],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "id": "skill_and",
+      "expected_status": "ready",
+      "expected_issue": null,
+      "expected_plan": "ready",
+      "text": "Count Python postings without Java.",
+      "fixture": true,
+      "conversation_status": "ready",
+      "semantic_status": "ready",
+      "input_proposals": [
+        {
+          "scope": "operational",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Count Python postings without Java.",
+          "operation": "count",
+          "logic": "and",
+          "filters": [
+            {
+              "field": "skills",
+              "operator": "eq",
+              "value": "Python",
+              "evidence": "Python"
+            },
+            {
+              "field": "skills",
+              "operator": "neq",
+              "value": "Java",
+              "evidence": "without Java"
+            }
+          ],
+          "intent": "count"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "classification": "synthetic",
+          "scope": "operational",
+          "read": {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "logic": "and",
+                "conditions": [
+                  {
+                    "field": "skills",
+                    "operator": "eq",
+                    "value": "python"
+                  },
+                  {
+                    "field": "skills",
+                    "operator": "neq",
+                    "value": "java"
+                  }
+                ]
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          },
+          "entities": [
+            {
+              "source": "Python",
+              "canonical": "python",
+              "dataset": "job_postings_synthetic_iran_ce",
+              "field": "skills",
+              "trace_id": "fixture-facets"
+            },
+            {
+              "source": "Java",
+              "canonical": "java",
+              "dataset": "job_postings_synthetic_iran_ce",
+              "field": "skills",
+              "trace_id": "fixture-facets"
+            }
+          ],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "ready",
+          "issue": null,
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read"
+        }
+      ],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "ready",
+      "plan_issues": [],
+      "plan_step_types": [
+        "ReadRequest"
+      ],
+      "gateway_replay_calls": 1,
+      "grounding_requests": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "counts",
+          "scope": "operational",
+          "classification": null,
+          "record_type": null,
+          "fields": [],
+          "filters": [],
+          "sort": [],
+          "keys": [],
+          "metrics": [],
+          "calendar": null,
+          "limit": 100,
+          "offset": 0,
+          "after": null,
+          "facets": [
+            [
+              "0",
+              {
+                "field": "skills",
+                "operator": "eq",
+                "value": "python"
+              }
+            ],
+            [
+              "1",
+              {
+                "field": "skills",
+                "operator": "eq",
+                "value": "java"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "skill_or",
+      "expected_status": "ready",
+      "expected_issue": null,
+      "expected_plan": "ready",
+      "text": "Count Python postings or postings without Java.",
+      "fixture": true,
+      "conversation_status": "ready",
+      "semantic_status": "ready",
+      "input_proposals": [
+        {
+          "scope": "operational",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Count Python postings or postings without Java.",
+          "operation": "count",
+          "logic": "or",
+          "filters": [
+            {
+              "field": "skills",
+              "operator": "eq",
+              "value": "Python",
+              "evidence": "Python"
+            },
+            {
+              "field": "skills",
+              "operator": "neq",
+              "value": "Java",
+              "evidence": "without Java"
+            }
+          ],
+          "intent": "count"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "classification": "synthetic",
+          "scope": "operational",
+          "read": {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "logic": "or",
+                "conditions": [
+                  {
+                    "field": "skills",
+                    "operator": "eq",
+                    "value": "python"
+                  },
+                  {
+                    "field": "skills",
+                    "operator": "neq",
+                    "value": "java"
+                  }
+                ]
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          },
+          "entities": [
+            {
+              "source": "Python",
+              "canonical": "python",
+              "dataset": "job_postings_synthetic_iran_ce",
+              "field": "skills",
+              "trace_id": "fixture-facets"
+            },
+            {
+              "source": "Java",
+              "canonical": "java",
+              "dataset": "job_postings_synthetic_iran_ce",
+              "field": "skills",
+              "trace_id": "fixture-facets"
+            }
+          ],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "ready",
+          "issue": null,
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read"
+        }
+      ],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "ready",
+      "plan_issues": [],
+      "plan_step_types": [
+        "ReadRequest"
+      ],
+      "gateway_replay_calls": 1,
+      "grounding_requests": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "counts",
+          "scope": "operational",
+          "classification": null,
+          "record_type": null,
+          "fields": [],
+          "filters": [],
+          "sort": [],
+          "keys": [],
+          "metrics": [],
+          "calendar": null,
+          "limit": 100,
+          "offset": 0,
+          "after": null,
+          "facets": [
+            [
+              "0",
+              {
+                "field": "skills",
+                "operator": "eq",
+                "value": "python"
+              }
+            ],
+            [
+              "1",
+              {
+                "field": "skills",
+                "operator": "eq",
+                "value": "java"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bilingual_skill",
+      "expected_status": "ready",
+      "expected_issue": null,
+      "expected_plan": "ready",
+      "text": "تعداد آگهی‌های پایتون",
+      "fixture": true,
+      "conversation_status": "ready",
+      "semantic_status": "ready",
+      "input_proposals": [
+        {
+          "scope": "operational",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "تعداد آگهی‌های پایتون",
+          "operation": "count",
+          "filters": [
+            {
+              "field": "skills",
+              "operator": "eq",
+              "value": "پایتون",
+              "evidence": "پایتون"
+            }
+          ],
+          "intent": "count"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "classification": "synthetic",
+          "scope": "operational",
+          "read": {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "skills",
+                "operator": "eq",
+                "value": "python"
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          },
+          "entities": [
+            {
+              "source": "پایتون",
+              "canonical": "python",
+              "dataset": "job_postings_synthetic_iran_ce",
+              "field": "skills",
+              "trace_id": "fixture-facets"
+            }
+          ],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "ready",
+          "issue": null,
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read"
+        }
+      ],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "ready",
+      "plan_issues": [],
+      "plan_step_types": [
+        "ReadRequest"
+      ],
+      "gateway_replay_calls": 1,
+      "grounding_requests": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "counts",
+          "scope": "operational",
+          "classification": null,
+          "record_type": null,
+          "fields": [],
+          "filters": [],
+          "sort": [],
+          "keys": [],
+          "metrics": [],
+          "calendar": null,
+          "limit": 100,
+          "offset": 0,
+          "after": null,
+          "facets": [
+            [
+              "0",
+              {
+                "field": "skills",
+                "operator": "eq",
+                "value": "python"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unknown_skill",
+      "expected_status": "needs_clarification",
+      "expected_issue": "entity_unresolved",
+      "expected_plan": null,
+      "text": "Count postings with zzfixtureunknown.",
+      "fixture": true,
+      "conversation_status": "needs_clarification",
+      "semantic_status": "needs_clarification",
+      "input_proposals": [
+        {
+          "scope": "operational",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Count postings with zzfixtureunknown.",
+          "operation": "count",
+          "filters": [
+            {
+              "field": "skills",
+              "operator": "eq",
+              "value": "zzfixtureunknown",
+              "evidence": "zzfixtureunknown"
+            }
+          ],
+          "intent": "count"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "classification": "synthetic",
+          "scope": "operational",
+          "read": null,
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "needs_clarification",
+          "issue": "entity_unresolved",
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": false,
+          "runtime_capability": "unavailable"
+        }
+      ],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "needs_clarification",
+      "plan_issues": [
+        "semantic_not_ready"
+      ],
+      "plan_step_types": [],
+      "gateway_replay_calls": 1,
+      "grounding_requests": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "counts",
+          "scope": "operational",
+          "classification": null,
+          "record_type": null,
+          "fields": [],
+          "filters": [],
+          "sort": [],
+          "keys": [],
+          "metrics": [],
+          "calendar": null,
+          "limit": 100,
+          "offset": 0,
+          "after": null,
+          "facets": [
+            [
+              "0",
+              {
+                "field": "skills",
+                "operator": "eq",
+                "value": "zzfixtureunknown"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ambiguous_course",
+      "expected_status": "needs_clarification",
+      "expected_issue": "entity_unresolved",
+      "expected_plan": null,
+      "text": "Count courses named Algorithms.",
+      "fixture": true,
+      "conversation_status": "needs_clarification",
+      "semantic_status": "needs_clarification",
+      "input_proposals": [
+        {
+          "scope": "operational",
+          "dataset": "national_curriculum_catalog",
+          "goal_span": "Count courses named Algorithms.",
+          "operation": "count",
+          "filters": [
+            {
+              "field": "course_name_en",
+              "operator": "eq",
+              "value": "Algorithms",
+              "evidence": "Algorithms"
+            }
+          ],
+          "intent": "count"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": "national_curriculum_catalog",
+          "classification": "real",
+          "scope": "operational",
+          "read": null,
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "needs_clarification",
+          "issue": "entity_unresolved",
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": false,
+          "runtime_capability": "unavailable"
+        }
+      ],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "needs_clarification",
+      "plan_issues": [
+        "semantic_not_ready"
+      ],
+      "plan_step_types": [],
+      "gateway_replay_calls": 1,
+      "grounding_requests": [
+        {
+          "dataset": "national_curriculum_catalog",
+          "operation": "counts",
+          "scope": "operational",
+          "classification": null,
+          "record_type": null,
+          "fields": [],
+          "filters": [],
+          "sort": [],
+          "keys": [],
+          "metrics": [],
+          "calendar": null,
+          "limit": 100,
+          "offset": 0,
+          "after": null,
+          "facets": [
+            [
+              "0",
+              {
+                "field": "course_name_en",
+                "operator": "eq",
+                "value": "Algorithms"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wrong_relationship_endpoint",
+      "expected_status": "invalid_request",
+      "expected_issue": "relationship_not_applicable",
+      "expected_plan": null,
+      "text": "Connect postings to course evidence.",
+      "fixture": false,
+      "conversation_status": "invalid_request",
+      "semantic_status": "invalid_request",
+      "input_proposals": [
+        {
+          "scope": "operational",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Connect postings to course evidence.",
+          "operation": "relationship",
+          "relationship": "course_witness",
+          "intent": "analysis"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "analysis",
+          "operation": "relationship",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "classification": "synthetic",
+          "scope": "operational",
+          "read": null,
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "needs_clarification",
+          "issue": "relationship_not_applicable",
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": false,
+          "runtime_capability": "unavailable"
+        }
+      ],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "invalid_request",
+      "plan_issues": [
+        "semantic_not_ready"
+      ],
+      "plan_step_types": [],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "id": "wrong_classification",
+      "expected_status": "semantic_failure",
+      "expected_issue": "invalid_source_scope",
+      "expected_plan": null,
+      "text": "Count real postings.",
+      "fixture": false,
+      "conversation_status": "semantic_failure",
+      "semantic_status": "semantic_failure",
+      "input_proposals": [
+        {
+          "scope": "operational",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Count real postings.",
+          "operation": "count",
+          "classification": "real",
+          "intent": "count"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": null,
+          "classification": null,
+          "scope": "operational",
+          "read": null,
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "needs_clarification",
+          "issue": "invalid_source_scope",
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": false,
+          "runtime_capability": "unavailable"
+        }
+      ],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "semantic_failure",
+      "plan_issues": [
+        "semantic_not_ready"
+      ],
+      "plan_step_types": [],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "id": "missing_exclusion_without",
+      "expected_status": "needs_clarification",
+      "expected_issue": null,
+      "expected_plan": null,
+      "text": "Count postings without Java.",
+      "fixture": false,
+      "conversation_status": "needs_clarification",
+      "semantic_status": "needs_clarification",
+      "input_proposals": [
+        {
+          "scope": "operational",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Count postings without Java.",
+          "operation": "count",
+          "intent": "count"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "classification": "synthetic",
+          "scope": "operational",
+          "read": {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          },
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "ready",
+          "issue": null,
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read"
+        }
+      ],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "needs_clarification",
+      "plan_issues": [
+        "semantic_not_ready"
+      ],
+      "plan_step_types": [],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "id": "missing_exclusion_exclude",
+      "expected_status": "ready",
+      "expected_issue": null,
+      "expected_plan": "ready",
+      "text": "Count postings but exclude Java.",
+      "fixture": false,
+      "conversation_status": "ready",
+      "semantic_status": "ready",
+      "input_proposals": [
+        {
+          "scope": "operational",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Count postings but exclude Java.",
+          "operation": "count",
+          "intent": "count"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "count",
+          "operation": "count",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "classification": "synthetic",
+          "scope": "operational",
+          "read": {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          },
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "ready",
+          "issue": null,
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": true,
+          "runtime_capability": "phase3_read"
+        }
+      ],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "ready",
+      "plan_issues": [],
+      "plan_step_types": [
+        "ReadRequest"
+      ],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    },
+    {
+      "id": "growth_ordered",
+      "expected_status": "deferred",
+      "expected_issue": null,
+      "expected_plan": "ready",
+      "text": "Compare Python demand growth in January 2024 and February 2024",
+      "fixture": true,
+      "conversation_status": "deferred",
+      "semantic_status": "deferred",
+      "input_proposals": [
+        {
+          "scope": "operational",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Compare Python demand growth in January 2024 and February 2024",
+          "operation": "metric",
+          "metric": "demand_growth",
+          "date_field": "published_at",
+          "date_span": "January 2024 and February 2024",
+          "filters": [
+            {
+              "field": "skills",
+              "operator": "eq",
+              "value": "Python",
+              "evidence": "Python"
+            }
+          ],
+          "intent": "analysis"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "analysis",
+          "operation": "metric",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "classification": "synthetic",
+          "scope": "operational",
+          "read": {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [
+              {
+                "field": "skills",
+                "operator": "eq",
+                "value": "python"
+              },
+              {
+                "logic": "or",
+                "conditions": [
+                  {
+                    "logic": "and",
+                    "conditions": [
+                      {
+                        "field": "published_at",
+                        "operator": "gte",
+                        "value": "2024-01-01"
+                      },
+                      {
+                        "field": "published_at",
+                        "operator": "lt",
+                        "value": "2024-02-01"
+                      }
+                    ]
+                  },
+                  {
+                    "logic": "and",
+                    "conditions": [
+                      {
+                        "field": "published_at",
+                        "operator": "gte",
+                        "value": "2024-02-01"
+                      },
+                      {
+                        "field": "published_at",
+                        "operator": "lt",
+                        "value": "2024-03-01"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          },
+          "entities": [
+            {
+              "source": "Python",
+              "canonical": "python",
+              "dataset": "job_postings_synthetic_iran_ce",
+              "field": "skills",
+              "trace_id": "fixture-facets"
+            }
+          ],
+          "metrics": [
+            [
+              "demand_growth",
+              "1.0.0"
+            ]
+          ],
+          "relationship": null,
+          "periods": [
+            {
+              "start": "2024-01-01",
+              "end_exclusive": "2024-02-01"
+            },
+            {
+              "start": "2024-02-01",
+              "end_exclusive": "2024-03-01"
+            }
+          ],
+          "output_format": null,
+          "status": "deferred",
+          "issue": null,
+          "metric_inputs": [
+            [
+              "job_postings_synthetic_iran_ce",
+              [
+                "data_classification",
+                "published_at",
+                "skills",
+                "skill_count"
+              ]
+            ]
+          ],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": true,
+          "runtime_capability": "deferred"
+        }
+      ],
+      "semantic_periods": [
+        {
+          "start": "2024-01-01",
+          "end_exclusive": "2024-02-01"
+        },
+        {
+          "start": "2024-02-01",
+          "end_exclusive": "2024-03-01"
+        }
+      ],
+      "semantic_unresolved_periods": [],
+      "plan_status": "ready",
+      "plan_issues": [],
+      "plan_step_types": [
+        "MetricStep"
+      ],
+      "gateway_replay_calls": 1,
+      "grounding_requests": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "counts",
+          "scope": "operational",
+          "classification": null,
+          "record_type": null,
+          "fields": [],
+          "filters": [],
+          "sort": [],
+          "keys": [],
+          "metrics": [],
+          "calendar": null,
+          "limit": 100,
+          "offset": 0,
+          "after": null,
+          "facets": [
+            [
+              "0",
+              {
+                "field": "skills",
+                "operator": "eq",
+                "value": "python"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "growth_reversed",
+      "expected_status": "needs_clarification",
+      "expected_issue": "missing_metric_period",
+      "expected_plan": null,
+      "text": "Compare Python demand growth in February 2024 and January 2024",
+      "fixture": true,
+      "conversation_status": "needs_clarification",
+      "semantic_status": "needs_clarification",
+      "input_proposals": [
+        {
+          "scope": "operational",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "goal_span": "Compare Python demand growth in February 2024 and January 2024",
+          "operation": "metric",
+          "metric": "demand_growth",
+          "date_field": "published_at",
+          "date_span": "February 2024 and January 2024",
+          "filters": [
+            {
+              "field": "skills",
+              "operator": "eq",
+              "value": "Python",
+              "evidence": "Python"
+            }
+          ],
+          "intent": "analysis"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "analysis",
+          "operation": "metric",
+          "dataset": "job_postings_synthetic_iran_ce",
+          "classification": "synthetic",
+          "scope": "operational",
+          "read": null,
+          "entities": [],
+          "metrics": [],
+          "relationship": null,
+          "periods": [],
+          "output_format": null,
+          "status": "needs_clarification",
+          "issue": "missing_metric_period",
+          "metric_inputs": [],
+          "relationship_keys": [],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": false,
+          "runtime_capability": "unavailable"
+        }
+      ],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "needs_clarification",
+      "plan_issues": [
+        "semantic_not_ready"
+      ],
+      "plan_step_types": [],
+      "gateway_replay_calls": 1,
+      "grounding_requests": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "counts",
+          "scope": "operational",
+          "classification": null,
+          "record_type": null,
+          "fields": [],
+          "filters": [],
+          "sort": [],
+          "keys": [],
+          "metrics": [],
+          "calendar": null,
+          "limit": 100,
+          "offset": 0,
+          "after": null,
+          "facets": [
+            [
+              "0",
+              {
+                "field": "skills",
+                "operator": "eq",
+                "value": "python"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "course_relationship",
+      "expected_status": "deferred",
+      "expected_issue": null,
+      "expected_plan": "ready",
+      "text": "How are curriculum catalog courses connected to documented course skill evidence?",
+      "fixture": false,
+      "conversation_status": "deferred",
+      "semantic_status": "deferred",
+      "input_proposals": [
+        {
+          "scope": "operational",
+          "dataset": "national_curriculum_catalog",
+          "goal_span": "How are curriculum catalog courses connected to documented course skill evidence?",
+          "operation": "relationship",
+          "relationship": "course_witness",
+          "intent": "analysis"
+        }
+      ],
+      "goal_results": [
+        {
+          "intent": "analysis",
+          "operation": "relationship",
+          "dataset": "national_curriculum_catalog",
+          "classification": "real",
+          "scope": "operational",
+          "read": {
+            "dataset": "national_curriculum_catalog",
+            "operation": "count",
+            "scope": "operational",
+            "classification": null,
+            "record_type": null,
+            "fields": [],
+            "filters": [],
+            "sort": [],
+            "keys": [],
+            "metrics": [],
+            "calendar": null,
+            "limit": 25,
+            "offset": 0,
+            "after": null,
+            "facets": []
+          },
+          "entities": [],
+          "metrics": [],
+          "relationship": "course_witness",
+          "periods": [],
+          "output_format": null,
+          "status": "deferred",
+          "issue": null,
+          "metric_inputs": [],
+          "relationship_keys": [
+            [
+              "national_curriculum_catalog",
+              [
+                "program_id",
+                "course_id"
+              ]
+            ],
+            [
+              "course_skill_evidence",
+              [
+                "program_id",
+                "course_id"
+              ]
+            ]
+          ],
+          "ranking": null,
+          "reference_sources": [],
+          "retrieval_request": null,
+          "planner_ready": true,
+          "runtime_capability": "deferred"
+        }
+      ],
+      "semantic_periods": [],
+      "semantic_unresolved_periods": [],
+      "plan_status": "ready",
+      "plan_issues": [],
+      "plan_step_types": [
+        "RelationshipRequest"
+      ],
+      "gateway_replay_calls": 1,
+      "grounding_requests": []
+    }
+  ],
+  "control_execution": {
+    "positive": "success",
+    "blocked": "unauthorized",
+    "fixture_only": true
+  }
+}

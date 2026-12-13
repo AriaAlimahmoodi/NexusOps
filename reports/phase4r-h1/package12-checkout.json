@@ -1,0 +1,357 @@
+[
+  {
+    "provider": "groq",
+    "context": null,
+    "context_size": [
+      0,
+      0
+    ],
+    "system": [
+      17357,
+      17364
+    ],
+    "prompt_sha256": "cabb8f7fecc8f3677101bac58c9d6df3979de17355014ba84a42dd1ab4dbb1d2",
+    "catalogs": {
+      "otherwise use operational scope): ": [
+        1686,
+        1686
+      ],
+      "Data contracts: ": [
+        4677,
+        4677
+      ],
+      "Metric catalog: ": [
+        4580,
+        4587
+      ],
+      "Relationship catalog: ": [
+        1170,
+        1170
+      ]
+    },
+    "wire_bytes": 30865,
+    "properties": 29,
+    "required": 11,
+    "enums": {
+      "$.properties.dialogue_acts.items": 11,
+      "$.properties.goals.items.properties.dataset": 13,
+      "$.properties.goals.items.properties.scope": 2,
+      "$.properties.goals.items.properties.classification": 2,
+      "$.properties.goals.items.properties.filters.items.properties.field": 156,
+      "$.properties.goals.items.properties.filters.items.properties.operator": 2,
+      "$.properties.goals.items.properties.logic": 2,
+      "$.properties.goals.items.properties.format": 3,
+      "$.properties.goals.items.properties.fields.items": 165,
+      "$.properties.goals.items.properties.sort": 35,
+      "$.properties.goals.items.properties.order": 2,
+      "$.properties.goals.items.properties.keys.items": 104,
+      "$.properties.goals.items.properties.rank_by": 1,
+      "$.properties.goals.items.properties.metric": 21,
+      "$.properties.goals.items.properties.relationship": 7,
+      "$.properties.goals.items.properties.operation": 9
+    },
+    "schema": [
+      11789,
+      11789
+    ],
+    "operations": [
+      "retrieve",
+      "count",
+      "select",
+      "group",
+      "rank",
+      "metric",
+      "relationship",
+      "compare",
+      "forecast"
+    ],
+    "strict_offline": {
+      "wire_bytes": 31276,
+      "properties": 29,
+      "required": 29,
+      "enums": {
+        "$.properties.dialogue_acts.items": 11,
+        "$.properties.goals.items.properties.dataset": 13,
+        "$.properties.goals.items.properties.scope": 2,
+        "$.properties.goals.items.properties.classification": 3,
+        "$.properties.goals.items.properties.filters.items.properties.field": 156,
+        "$.properties.goals.items.properties.filters.items.properties.operator": 2,
+        "$.properties.goals.items.properties.logic": 3,
+        "$.properties.goals.items.properties.format": 4,
+        "$.properties.goals.items.properties.fields.items": 165,
+        "$.properties.goals.items.properties.sort": 36,
+        "$.properties.goals.items.properties.order": 3,
+        "$.properties.goals.items.properties.keys.items": 104,
+        "$.properties.goals.items.properties.rank_by": 2,
+        "$.properties.goals.items.properties.metric": 22,
+        "$.properties.goals.items.properties.relationship": 8,
+        "$.properties.goals.items.properties.operation": 9
+      },
+      "schema": [
+        12201,
+        12201
+      ],
+      "operations": [
+        "retrieve",
+        "count",
+        "select",
+        "group",
+        "rank",
+        "metric",
+        "relationship",
+        "compare",
+        "forecast"
+      ]
+    }
+  },
+  {
+    "provider": "ollama",
+    "context": null,
+    "context_size": [
+      0,
+      0
+    ],
+    "system": [
+      17357,
+      17364
+    ],
+    "prompt_sha256": "cabb8f7fecc8f3677101bac58c9d6df3979de17355014ba84a42dd1ab4dbb1d2",
+    "catalogs": {
+      "otherwise use operational scope): ": [
+        1686,
+        1686
+      ],
+      "Data contracts: ": [
+        4677,
+        4677
+      ],
+      "Metric catalog: ": [
+        4580,
+        4587
+      ],
+      "Relationship catalog: ": [
+        1170,
+        1170
+      ]
+    },
+    "wire_bytes": 30786,
+    "properties": 29,
+    "required": 11,
+    "enums": {
+      "$.properties.dialogue_acts.items": 11,
+      "$.properties.goals.items.properties.dataset": 13,
+      "$.properties.goals.items.properties.scope": 2,
+      "$.properties.goals.items.properties.classification": 2,
+      "$.properties.goals.items.properties.filters.items.properties.field": 156,
+      "$.properties.goals.items.properties.filters.items.properties.operator": 2,
+      "$.properties.goals.items.properties.logic": 2,
+      "$.properties.goals.items.properties.format": 3,
+      "$.properties.goals.items.properties.fields.items": 165,
+      "$.properties.goals.items.properties.sort": 35,
+      "$.properties.goals.items.properties.order": 2,
+      "$.properties.goals.items.properties.keys.items": 104,
+      "$.properties.goals.items.properties.rank_by": 1,
+      "$.properties.goals.items.properties.metric": 21,
+      "$.properties.goals.items.properties.relationship": 7,
+      "$.properties.goals.items.properties.operation": 9
+    },
+    "schema": [
+      11789,
+      11789
+    ],
+    "operations": [
+      "retrieve",
+      "count",
+      "select",
+      "group",
+      "rank",
+      "metric",
+      "relationship",
+      "compare",
+      "forecast"
+    ]
+  },
+  {
+    "provider": "groq",
+    "context": {
+      "dataset": "job_postings",
+      "operation": "count",
+      "filter_fields": []
+    },
+    "context_size": [
+      70,
+      70
+    ],
+    "system": [
+      17761,
+      17768
+    ],
+    "prompt_sha256": "8f70dbbf98f79bef4f9e7de832cc01849be9a7935ffb94875230dd1d52fb7e59",
+    "catalogs": {
+      "otherwise use operational scope): ": [
+        1686,
+        1686
+      ],
+      "Data contracts: ": [
+        4677,
+        4677
+      ],
+      "Metric catalog: ": [
+        4580,
+        4587
+      ],
+      "Relationship catalog: ": [
+        1170,
+        1170
+      ]
+    },
+    "wire_bytes": 31337,
+    "properties": 30,
+    "required": 11,
+    "enums": {
+      "$.properties.dialogue_acts.items": 11,
+      "$.properties.goals.items.properties.dataset": 13,
+      "$.properties.goals.items.properties.scope": 2,
+      "$.properties.goals.items.properties.classification": 2,
+      "$.properties.goals.items.properties.filters.items.properties.field": 156,
+      "$.properties.goals.items.properties.filters.items.properties.operator": 2,
+      "$.properties.goals.items.properties.logic": 2,
+      "$.properties.goals.items.properties.format": 3,
+      "$.properties.goals.items.properties.fields.items": 165,
+      "$.properties.goals.items.properties.sort": 35,
+      "$.properties.goals.items.properties.order": 2,
+      "$.properties.goals.items.properties.keys.items": 104,
+      "$.properties.goals.items.properties.rank_by": 1,
+      "$.properties.goals.items.properties.metric": 21,
+      "$.properties.goals.items.properties.relationship": 7,
+      "$.properties.goals.items.properties.continuation": 1,
+      "$.properties.goals.items.properties.operation": 9
+    },
+    "schema": [
+      11845,
+      11845
+    ],
+    "operations": [
+      "retrieve",
+      "count",
+      "select",
+      "group",
+      "rank",
+      "metric",
+      "relationship",
+      "compare",
+      "forecast"
+    ],
+    "strict_offline": {
+      "wire_bytes": 31780,
+      "properties": 30,
+      "required": 30,
+      "enums": {
+        "$.properties.dialogue_acts.items": 11,
+        "$.properties.goals.items.properties.dataset": 13,
+        "$.properties.goals.items.properties.scope": 2,
+        "$.properties.goals.items.properties.classification": 3,
+        "$.properties.goals.items.properties.filters.items.properties.field": 156,
+        "$.properties.goals.items.properties.filters.items.properties.operator": 2,
+        "$.properties.goals.items.properties.logic": 3,
+        "$.properties.goals.items.properties.format": 4,
+        "$.properties.goals.items.properties.fields.items": 165,
+        "$.properties.goals.items.properties.sort": 36,
+        "$.properties.goals.items.properties.order": 3,
+        "$.properties.goals.items.properties.keys.items": 104,
+        "$.properties.goals.items.properties.rank_by": 2,
+        "$.properties.goals.items.properties.metric": 22,
+        "$.properties.goals.items.properties.relationship": 8,
+        "$.properties.goals.items.properties.continuation": 2,
+        "$.properties.goals.items.properties.operation": 9
+      },
+      "schema": [
+        12289,
+        12289
+      ],
+      "operations": [
+        "retrieve",
+        "count",
+        "select",
+        "group",
+        "rank",
+        "metric",
+        "relationship",
+        "compare",
+        "forecast"
+      ]
+    }
+  },
+  {
+    "provider": "ollama",
+    "context": {
+      "dataset": "job_postings",
+      "operation": "count",
+      "filter_fields": []
+    },
+    "context_size": [
+      70,
+      70
+    ],
+    "system": [
+      17761,
+      17768
+    ],
+    "prompt_sha256": "8f70dbbf98f79bef4f9e7de832cc01849be9a7935ffb94875230dd1d52fb7e59",
+    "catalogs": {
+      "otherwise use operational scope): ": [
+        1686,
+        1686
+      ],
+      "Data contracts: ": [
+        4677,
+        4677
+      ],
+      "Metric catalog: ": [
+        4580,
+        4587
+      ],
+      "Relationship catalog: ": [
+        1170,
+        1170
+      ]
+    },
+    "wire_bytes": 31258,
+    "properties": 30,
+    "required": 11,
+    "enums": {
+      "$.properties.dialogue_acts.items": 11,
+      "$.properties.goals.items.properties.dataset": 13,
+      "$.properties.goals.items.properties.scope": 2,
+      "$.properties.goals.items.properties.classification": 2,
+      "$.properties.goals.items.properties.filters.items.properties.field": 156,
+      "$.properties.goals.items.properties.filters.items.properties.operator": 2,
+      "$.properties.goals.items.properties.logic": 2,
+      "$.properties.goals.items.properties.format": 3,
+      "$.properties.goals.items.properties.fields.items": 165,
+      "$.properties.goals.items.properties.sort": 35,
+      "$.properties.goals.items.properties.order": 2,
+      "$.properties.goals.items.properties.keys.items": 104,
+      "$.properties.goals.items.properties.rank_by": 1,
+      "$.properties.goals.items.properties.metric": 21,
+      "$.properties.goals.items.properties.relationship": 7,
+      "$.properties.goals.items.properties.continuation": 1,
+      "$.properties.goals.items.properties.operation": 9
+    },
+    "schema": [
+      11845,
+      11845
+    ],
+    "operations": [
+      "retrieve",
+      "count",
+      "select",
+      "group",
+      "rank",
+      "metric",
+      "relationship",
+      "compare",
+      "forecast"
+    ]
+  }
+]
