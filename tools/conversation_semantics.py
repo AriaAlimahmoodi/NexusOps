@@ -12,6 +12,7 @@ from tools.metric_registry import METRIC_REGISTRY
 if TYPE_CHECKING:
     from tools.analytical_access import ReadRequest
     from tools.analytics_engine.models import FilterCondition, FilterGroup
+    from tools.retrieval_contract import RetrievalRequest
 
 @dataclass(frozen=True)
 class Period:
@@ -239,6 +240,7 @@ class ValidatedGoal:
     relationship_keys: tuple[tuple[str, tuple[str, ...]], ...] = ()
     ranking: Ranking | None = None
     reference_sources: tuple[tuple[str, str], ...] = ()
+    retrieval_request: RetrievalRequest | None = None
 
 
     @property
@@ -275,9 +277,9 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False, pre
             "rank": {"group", "metric"},
             "compare": {"compare", "relationship"},
             "forecast": {"forecast"},
-            "analysis": {"count", "select", "group", "metric", "relationship", "compare"},
+            "analysis": {"count", "select", "group", "metric", "relationship", "compare", "retrieve"},
         }
-        if operation not in {"count", "select", "group", "metric", "relationship", "compare", "forecast", "rank"}:
+        if operation not in {"count", "select", "group", "metric", "relationship", "compare", "forecast", "rank", "retrieve"}:
             raise ValueError("unsupported_operation")
         if operation not in compatible_operations.get(intent, set()):
             raise ValueError("incompatible_intent_operation")
@@ -453,6 +455,19 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False, pre
                 if len(matching) != 1:
                     raise ValueError("unverified_limit")
                 literal = matching[0]
+        if operation == "retrieve":
+            stage = "retrieval_contract"
+            if scope != "operational" or proposal.get("date_span") or proposal.get("date_field"):
+                raise ValueError("invalid_source_scope")
+            if fields or keys or sort_field or proposal.get("metric") or proposal.get("relationship"):
+                raise ValueError("incompatible_read_parameters")
+            from tools.retrieval_contract import RetrievalRequest, prepare_retrieval
+            goal_clause = source_span(message, proposal.get("goal_span", ""))
+            typed = RetrievalRequest(dataset=dataset, query=goal_clause, filters=tuple(filters),
+                                     scope="operational", limit=limit)
+            prepared = prepare_retrieval(typed)
+            return replace(goal, dataset=dataset, classification=prepared.classification, scope=scope,
+                           retrieval_request=typed, entities=tuple(grounded), status="ready")
         stage = "registry"
         metric = proposal.get("metric")
         from tools.metric_registry import METRIC_ALIASES

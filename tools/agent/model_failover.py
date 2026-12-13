@@ -28,6 +28,51 @@ class HybridModelGateway:
     def classify_with_context(self, text, context):
         return self.classify(text, context=context)
 
+    @property
+    def settings(self):
+        return self.primary.settings
+
+    def generate_structured(self, messages, response_format):
+        self.last_attempts = ()
+        self.last_rate_limit = False
+        self.retry_after_seconds = 0.0
+
+        def invoke(gateway, reason):
+            attempt = {"provider": gateway.settings.provider, "model": gateway.settings.model,
+                       "reason": reason}
+            try:
+                result = gateway.generate_structured(messages, response_format)
+            except ModelRateLimitError:
+                self.last_attempts += ({**attempt, "outcome": "rate_limited"},)
+                raise
+            except ModelTransportUnavailable:
+                self.last_attempts += ({**attempt, "outcome": "transport_unavailable"},)
+                raise
+            except RuntimeError:
+                self.last_attempts += ({**attempt, "outcome": "provider_error"},)
+                raise
+            self.last_attempts += ({**attempt, "outcome": "model_response"},)
+            return result
+
+        if self.primary.retry_after_seconds > 0:
+            reason = "primary_cooldown"
+        elif self.clock() < self._transport_until:
+            reason = "primary_transport_cooldown"
+        else:
+            try:
+                return invoke(self.primary, "primary")
+            except ModelRateLimitError:
+                reason = "primary_rate_limited"
+            except ModelTransportUnavailable:
+                self._transport_until = self.clock() + self.transport_cooldown
+                reason = "primary_transport_unavailable"
+        try:
+            return invoke(self.fallback, reason)
+        except ModelRateLimitError as exc:
+            self.last_rate_limit = True
+            self.retry_after_seconds = max(0, exc.retry_after or 0)
+            raise
+
     def classify(self, text, *, context=None):
         self.last_attempts = ()
         self.last_rate_limit = False

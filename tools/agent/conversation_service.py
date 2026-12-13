@@ -23,12 +23,40 @@ class SerializedGateway:
         self.delegate = delegate
         self.lock = Lock()
 
+    @property
+    def settings(self):
+        return getattr(self.delegate, "settings", None)
+
     def classify(self, text):
         return self._invoke(self.delegate.classify, text)
 
     def classify_with_context(self, text, context):
         method = getattr(self.delegate, "classify_with_context", None)
         return self._invoke(method, text, context) if method else self.classify(text)
+
+    def generate_structured(self, messages, response_format):
+        method = getattr(self.delegate, "generate_structured", None)
+        if method is None:
+            raise RuntimeError("Structured model generation is unavailable.")
+        return self._invoke(method, messages, response_format)
+
+    def generate_structured_with_metadata(self, messages, response_format):
+        method = getattr(self.delegate, "generate_structured", None)
+        if method is None:
+            raise RuntimeError("Structured model generation is unavailable.")
+
+        def invoke():
+            content = method(messages, response_format)
+            attempts = getattr(self.delegate, "last_attempts", ())
+            if not attempts:
+                settings = getattr(self.delegate, "settings", None)
+                attempts = (({"provider": settings.provider, "model": settings.model,
+                              "outcome": "model_response"},) if settings else ())
+            metadata = tuple({key: attempt[key] for key in ("provider", "model", "reason", "outcome")
+                              if key in attempt} for attempt in attempts if isinstance(attempt, dict))
+            return content, metadata
+
+        return self._invoke(invoke)
 
     def _invoke(self, method, *args):
         if not self.lock.acquire(timeout=1):

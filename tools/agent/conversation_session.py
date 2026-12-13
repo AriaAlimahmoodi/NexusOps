@@ -2,6 +2,8 @@
 from collections import deque
 from copy import deepcopy
 from dataclasses import dataclass, replace
+import asyncio
+import json
 import sqlite3
 from time import monotonic
 from uuid import uuid4
@@ -24,6 +26,8 @@ class SessionReply:
     turn: Turn
     execution: ExecutionOutcome | None = None
     source_request_id: str | None = None
+    retrieval_context: object | None = None
+    generation: tuple[dict, ...] = ()
 
 
 class ConversationSession:
@@ -58,7 +62,10 @@ class ConversationSession:
 
     def _record_verified(self, reply):
         recorded = self._clock()
-        self._last_verified = deepcopy(reply)
+        # RAG context is returned only with its current HTTP turn; explicit
+        # result recall keeps the rendered reply, never a reusable evidence packet.
+        retained = replace(reply, retrieval_context=None)
+        self._last_verified = deepcopy(retained)
         self._verified_at = recorded
         self._recent_results.append((recorded, self._last_verified))
 
@@ -140,6 +147,19 @@ class ConversationSession:
         if turn.intent == "cancel" or turn.semantic and "cancel" in turn.semantic.intents:
             self.clear()
             return SessionReply(turn)
+        retrieval_goals = tuple(goal for goal in (turn.semantic.resolved_goals if turn.semantic else ())
+                                if goal.operation == "retrieve")
+        if retrieval_goals:
+            if (len(retrieval_goals) != len(turn.semantic.resolved_goals)
+                    or turn.status != "ready"
+                    or any(goal.retrieval_request is None for goal in retrieval_goals)):
+                self.clear()
+                rejected = replace(turn, status="invalid_request",
+                                   response=("درخواست بازیابی شواهد مبهم یا ناسازگار است."
+                                             if turn.message.language == "fa" else
+                                             "The evidence retrieval request is ambiguous or incompatible."))
+                return SessionReply(rejected)
+            return self._respond_retrieval(turn, retrieval_goals)
         if turn.status == "verified" and turn.evidence is not None:
             style = self._stored_style()
             if style:
@@ -198,3 +218,116 @@ class ConversationSession:
             self._record_verified(reply)
             self.conversation.state.result_trace = outcome.trace_id
         return reply
+
+    def _respond_retrieval(self, turn, goals):
+        from tools.analytical_access import ReadBudget
+        from tools.agent.analysis_reasoning import (
+            retrieval_analysis_response_format, critic_response_format, run_analysis_loop,
+        )
+        from tools.conversation_gateway import ModelRateLimitError, ModelTransportUnavailable
+        from tools.retrieval_context import validate_retrieval_candidate
+        from tools.retrieval_contract import RetrievalRequest
+
+        gateway = self.conversation.gateway
+        access = self.conversation.access
+        requests = tuple(goal.retrieval_request for goal in goals)
+        if (access is None or gateway is None or any(not isinstance(item, RetrievalRequest) for item in requests)
+                or not hasattr(gateway, "generate_structured")):
+            self.clear()
+            response = ("سرویس بازیابی یا تولید پاسخ در دسترس نیست؛ نتیجه‌ای تأیید نشد."
+                        if turn.message.language == "fa" else
+                        "Retrieval or answer generation is unavailable; no result was verified.")
+            return SessionReply(replace(turn, status="backend_failure", response=response))
+        try:
+            # The trace is generated inside AnalyticalAccess and is never accepted from the request.
+            context = access.retrieve_context(turn.message.original, requests,
+                                              limit=min(100, sum(item.limit for item in requests)),
+                                              budget=ReadBudget())
+        except (ValueError, PermissionError):
+            self.clear()
+            response = ("درخواست بازیابی مجاز نیست؛ نتیجه‌ای تأیید نشد."
+                        if turn.message.language == "fa" else
+                        "The retrieval request is not authorized; no result was verified.")
+            return SessionReply(replace(turn, status="invalid_request", response=response))
+        except Exception:
+            self.clear()
+            response = ("بازیابی شواهد انجام نشد؛ نتیجه‌ای تأیید نشد."
+                        if turn.message.language == "fa" else
+                        "Evidence retrieval failed; no result was verified.")
+            return SessionReply(replace(turn, status="backend_failure", response=response))
+        if context.status != "ready" or not context.citations:
+            self.clear()
+            status = "insufficient_data" if context.status in {
+                "no_matches", "no_eligible_evidence", "context_budget_exhausted"} else "backend_failure"
+            response = ("شواهد واجد شرایط کافی در این بازیابی در دسترس نیست."
+                        if turn.message.language == "fa" else
+                        "No eligible evidence is available for a grounded answer.")
+            return SessionReply(replace(turn, status=status, response=response), retrieval_context=context)
+
+        settings = getattr(gateway, "settings", None)
+        if settings is None:
+            self.clear()
+            return SessionReply(replace(turn, status="backend_failure",
+                                        response="Structured model settings are unavailable."),
+                                retrieval_context=context)
+        analyst_format = retrieval_analysis_response_format(settings.provider, settings.model)
+        critic_format = critic_response_format(settings.provider, settings.model)
+
+        generation_calls = []
+
+        async def call_model(messages, response_format):
+            content, metadata = await asyncio.to_thread(
+                gateway.generate_structured_with_metadata, messages, response_format,
+            )
+            generation_calls.extend(metadata)
+            return content
+
+        async def analyst(messages):
+            return await call_model(messages, analyst_format)
+
+        async def critic(messages):
+            return await call_model(messages, critic_format)
+
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            try:
+                result = asyncio.run(run_analysis_loop(
+                    turn.message.original, context, analyst, review=critic,
+                    max_repairs=1, require_classification=True,
+                ))
+            except ModelRateLimitError as exc:
+                self.clear()
+                response = ("سهمیهٔ مدل برای تأیید پاسخ کافی نیست؛ نتیجه‌ای ارائه نشد."
+                            if turn.message.language == "fa" else
+                            "The model quota is exhausted; no answer was verified.")
+                return SessionReply(replace(turn, status="infrastructure_failure", response=response,
+                                            rate_limited=True, retry_after_seconds=exc.retry_after),
+                                    retrieval_context=context)
+            except ModelTransportUnavailable:
+                self.clear()
+                response = ("مدل پاسخ‌گویی در دسترس نیست؛ نتیجه‌ای ارائه نشد."
+                            if turn.message.language == "fa" else
+                            "The model provider is unavailable; no answer was verified.")
+                return SessionReply(replace(turn, status="backend_failure", response=response),
+                                    retrieval_context=context)
+            except Exception:
+                result = {"status": "rejected", "issues": ["model_generation_failed"]}
+        else:
+            result = {"status": "rejected", "issues": ["nested_event_loop_not_allowed"]}
+        candidate = result.get("candidate")
+        issues = validate_retrieval_candidate(candidate, context) if result.get("status") == "verified" else [
+            "analysis_validation_failed"]
+        if result.get("status") == "verified" and not issues:
+            answer = result["answer"]
+            reply = SessionReply(replace(turn, status="verified", response=answer),
+                                 retrieval_context=context, generation=tuple(generation_calls))
+            self._record_verified(reply)
+            self.conversation.state.result_trace = json.loads(context.data_json)["trace_id"]
+            return reply
+        self.clear()
+        response = ("نتوانستم پاسخ را با شواهد همین نوبت تأیید کنم؛ از ارائهٔ نتیجهٔ تأییدنشده خودداری می‌کنم."
+                    if turn.message.language == "fa" else
+                    "I could not verify the response against this turn's evidence, so I am withholding it.")
+        return SessionReply(replace(turn, status="rejected", response=response), retrieval_context=context,
+                            generation=tuple(generation_calls))

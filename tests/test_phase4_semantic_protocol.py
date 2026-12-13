@@ -33,7 +33,7 @@ def test_common_catalog_json_protocol_and_multigoal_budget():
     goal_schema=model.payload["format"]["properties"]["goals"]["items"]
     properties=goal_schema["properties"]
     assert "intent" not in properties
-    assert set(properties["operation"]["enum"])=={"count","select","group","rank","metric","relationship","compare","forecast"}
+    assert set(properties["operation"]["enum"])=={"count","select","group","rank","metric","relationship","compare","forecast","retrieve"}
     assert {"fields","keys","metric","relationship"} <= set(properties)
     assert "person_id" not in properties["fields"]["items"]["enum"]
     assert goal_schema["dependentRequired"]=={"limit":["limit_span"],"limit_span":["limit"]}

@@ -203,6 +203,8 @@ class ModelGateway:
         # the approved local provider's constrained JSON mode misapplies nested
         # oneOf branches; enforce operation-specific slots immediately below.
         branches = {
+            "retrieve": {"filters": filters_schema, "logic": {"type":"string","enum":["and","or"]},
+                         "limit": {"type":"integer","minimum":1,"maximum":100}, "limit_span": string},
             "count": {"filters": filters_schema, "logic": {"type":"string","enum":["and","or"]},
                       "date_field": {"type":"string","enum":sorted(field_names["sort"])}, "date_span": string, "format": output_format_schema},
             "select": {"fields": array(sorted(field_names["select"]), nonempty=True), "filters": filters_schema, "logic": {"type":"string","enum":["and","or"]},
@@ -357,7 +359,7 @@ class ModelGateway:
             ):
                 self.last_semantic_diagnostics = {"stage":"goal_shape", "code":"invalid_goal_shape"}
                 raise ValueError()
-            operation_intents = {"count":"count", "select":"analysis", "group":"analysis", "rank":"rank",
+            operation_intents = {"count":"count", "select":"analysis", "group":"analysis", "retrieve":"analysis", "rank":"rank",
                                  "metric":"analysis", "relationship":"analysis", "compare":"compare", "forecast":"forecast"}
             for index, goal in enumerate(goals):
                 operation = goal.get("operation")
@@ -402,10 +404,68 @@ class ModelGateway:
                 self.last_semantic_diagnostics = {"stage":stage, "code":"invalid_model_output"}
             raise ValueError("Model semantic output failed validation.") from None
 
+    def generate_structured(self, messages, response_format):
+        """Use this gateway's configured, quota-governed client for a JSON response."""
+        if (not isinstance(messages, list) or not 1 <= len(messages) <= 8
+                or any(not isinstance(item, dict) or set(item) != {"role", "content"}
+                       or item["role"] not in {"system", "user"}
+                       or not isinstance(item["content"], str) for item in messages)
+                or sum(len(item["content"].encode("utf-8")) for item in messages) > 24000
+                or not isinstance(response_format, dict)):
+            raise ValueError("Invalid structured generation request.")
+        schema = None
+        if response_format.get("type") == "json_schema":
+            schema = (response_format.get("json_schema") or {}).get("schema")
+            if not isinstance(schema, dict):
+                raise ValueError("Invalid structured response schema.")
+        native = self.settings.provider == "ollama" and self.settings.base_url.endswith("/v1")
+        if native:
+            url = self.settings.base_url[:-3] + "/api/chat"
+            payload = {"model": self.settings.model, "messages": messages, "stream": False,
+                       "think": False, "format": schema or "json", "options": {
+                           "num_predict": 4096, "temperature": 0}}
+        else:
+            url = self.settings.base_url + "/chat/completions"
+            payload = {"model": self.settings.model, "messages": messages, "max_tokens": 4096,
+                       "temperature": 0, "response_format": response_format}
+        if self.retry_after_seconds > 0:
+            self.last_rate_limit = True
+            raise ModelRateLimitError(self.retry_after_seconds)
+        self.last_rate_limit = False
+        try:
+            raw = self._send(url, payload, timeout_seconds=min(180, self.settings.timeout_seconds))
+        except ModelRateLimitError as exc:
+            self.last_rate_limit = True
+            if exc.retry_after is not None:
+                self._retry_not_before = monotonic() + exc.retry_after
+            if self.quota is not None:
+                self.quota.observe(self.quota_headers, limited=True, retry_after=exc.retry_after,
+                                   dimension=self.quota_dimension)
+            raise
+        try:
+            if len(raw) > 65536:
+                raise ValueError()
+            result = json.loads(raw)
+            usage = result.get("usage") or {}
+            if self.quota is not None:
+                tokens = ((usage.get("prompt_tokens") or result.get("prompt_eval_count") or 0)
+                          + (usage.get("completion_tokens") or result.get("eval_count") or 0))
+                self.quota.observe(self.quota_headers, used_tokens=tokens)
+            message = result["message"] if native else result["choices"][0]["message"]
+            if (result.get("done_reason") == "length" if native else
+                    result["choices"][0].get("finish_reason") == "length"):
+                raise ValueError()
+            content = message.get("content")
+            if not isinstance(content, str) or not content.strip() or len(content) > 60000:
+                raise ValueError()
+            return content
+        except (ValueError, TypeError, KeyError, IndexError, AttributeError):
+            raise ValueError("Model structured output failed validation.") from None
 
 
 
-    def _send(self, url, payload):
+
+    def _send(self, url, payload, *, timeout_seconds=None):
         from tools.agent.model_quota import quota_headers, _DIMENSIONS
         self.quota_headers = {}
         self.quota_dimension = None
@@ -414,7 +474,8 @@ class ModelGateway:
                           headers={"Authorization": "Bearer " + self.settings.api_key,
                                    "Content-Type": "application/json", "User-Agent": "NexusOps-V1/1"})
         try:
-            with build_opener(NoRedirect()).open(request, timeout=min(45, self.settings.timeout_seconds)) as response:
+            timeout = min(45, self.settings.timeout_seconds) if timeout_seconds is None else timeout_seconds
+            with build_opener(NoRedirect()).open(request, timeout=timeout) as response:
                 self.quota_headers = quota_headers(response.headers)
                 return response.read(65537)
         except HTTPError as exc:

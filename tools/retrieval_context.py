@@ -236,8 +236,17 @@ def validate_retrieval_candidate(candidate, context: RetrievalContext) -> list[s
     if set(candidate) != {"answer", "claims", "limitations", "insufficient_evidence"}:
         issues.append("Unexpected response fields.")
     for number, claim in enumerate(candidate["claims"], start=1):
-        if set(claim) != {"text", "evidence_ids", "classification"}:
+        if not isinstance(claim, dict):
+            issues.append(f"Claim {number} is not an object.")
+            continue
+        legacy = {"text", "evidence_ids", "classification"}
+        unified = legacy | {"kind"}
+        if set(claim) not in (legacy, unified):
             issues.append(f"Claim {number} has unexpected or missing attribution fields.")
+        if "kind" in claim:
+            from tools.agent.analysis_reasoning import CLAIM_KINDS
+            if claim["kind"] not in CLAIM_KINDS:
+                issues.append(f"Claim {number} has an unsupported claim kind.")
         references = claim["evidence_ids"]
         if len(set(references)) != len(references):
             issues.append(f"Claim {number} repeats a citation.")

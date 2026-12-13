@@ -785,8 +785,14 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                 evidence.append(dict(dataset=result.dataset, scope=result.scope, classification=result.classification,
                                      trace_id=result.trace_id, count_unit=result.count_unit, status=result.status,
                                      complete=result.complete, source=result.source, limitations=result.limitations, data=result.data if result.status == "success" else {}))
+            retrieval_context = None
+            if reply.retrieval_context is not None and reply.retrieval_context.data_json:
+                import json
+                retrieval_context = json.loads(reply.retrieval_context.data_json)
             return {"session_id":turn.conversation_id, "request_id":turn.request_id, "status":turn.status,
                     "answer":turn.response, "source_request_id":reply.source_request_id, "evidence":evidence,
+                    "retrieval_context":retrieval_context,
+                    "generation_models":list(reply.generation),
                     "model": ({"provider": turn.model_call.provider, "model": turn.model_call.model,
                                "routing_reason": turn.model_call.routing_reason}
                               if turn.model_call and reply.source_request_id is None else None)}

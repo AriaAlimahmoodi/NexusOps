@@ -35,6 +35,7 @@ ANALYSIS_RESPONSE_SCHEMA = {
                 "kind": {"type": "string", "enum": list(CLAIM_KINDS)},
                 "text": {"type": "string", "minLength": 1},
                 "evidence_ids": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+                "classification": {"type": "string", "enum": ["real", "synthetic"]},
             },
             "required": ["kind", "text", "evidence_ids"],
             "additionalProperties": False,
@@ -89,13 +90,19 @@ def _numbers(value: Any) -> set[Decimal]:
     return found
 
 
-def validate_analysis_candidate(candidate: Any, valid_ids: set[str], packet: dict[str, Any]) -> list[str]:
+def validate_analysis_candidate(candidate: Any, valid_ids: set[str], packet: dict[str, Any], *,
+                                 require_classification: bool = False) -> list[str]:
     """Apply typed-claim and literal-number checks to analyst output."""
     issues = validate_candidate(candidate, valid_ids)
     if not isinstance(candidate, dict):
         return issues
     if set(candidate) != {"answer", "claims", "limitations", "insufficient_evidence"}:
         issues.append("analysis response must contain exactly the contracted top-level fields")
+    retrieval_sources = packet.get("retrieval_sources", []) if isinstance(packet, dict) else []
+    degraded = any(isinstance(source, dict) and source.get("status") not in {"success_bounded", "no_matches"}
+                   for source in retrieval_sources)
+    if degraded and not candidate.get("limitations"):
+        issues.append("response must disclose partial or unavailable retrieval sources")
     records = packet.get("records", []) if isinstance(packet, dict) else []
     records_by_id = {row.get("evidence_id"): row for row in records if isinstance(row, dict)}
     source_values = [row.get("data") for row in records_by_id.values()
@@ -106,14 +113,24 @@ def validate_analysis_candidate(candidate: Any, valid_ids: set[str], packet: dic
         for index, claim in enumerate(claims):
             if not isinstance(claim, dict):
                 continue
-            if set(claim) != {"kind", "text", "evidence_ids"}:
-                issues.append(f"claim {index + 1} must contain exactly kind, text, and evidence_ids")
+            required = {"kind", "text", "evidence_ids"}
+            allowed = required | {"classification"}
+            if not required <= set(claim) or set(claim) - allowed or (require_classification and "classification" not in claim):
+                issues.append(f"claim {index + 1} must contain exactly kind, text, evidence_ids, and the required classification")
                 continue
             if claim.get("kind") not in CLAIM_KINDS:
                 issues.append(f"claim {index + 1} has an unsupported kind")
             references = claim.get("evidence_ids", [])
             if not isinstance(references, list):
                 continue
+            if "classification" in claim:
+                classifications = {
+                    records_by_id[ref].get("classification", (records_by_id[ref].get("data") or {}).get("classification"))
+                    for ref in references if isinstance(ref, str) and ref in records_by_id
+                }
+                if (claim.get("classification") not in {"real", "synthetic"}
+                        or len(classifications) != 1 or claim.get("classification") not in classifications):
+                    issues.append(f"claim {index + 1} has a classification mismatch")
             cited_values = [records_by_id[ref].get("data") for ref in references
                             if isinstance(ref, str) and ref in records_by_id and records_by_id[ref].get("kind")
                             in {"result_row", "source_result"}]
@@ -145,6 +162,13 @@ def analysis_response_format(provider: str, model: str) -> dict[str, Any]:
     return _response_format(provider, model, "nexusops_analysis", ANALYSIS_RESPONSE_SCHEMA)
 
 
+def retrieval_analysis_response_format(provider: str, model: str) -> dict[str, Any]:
+    """Require Phase 6 source classification on Phase 7A typed claims."""
+    schema = json.loads(json.dumps(ANALYSIS_RESPONSE_SCHEMA))
+    schema["properties"]["claims"]["items"]["required"].append("classification")
+    return _response_format(provider, model, "nexusops_retrieval_analysis", schema)
+
+
 def critic_response_format(provider: str, model: str) -> dict[str, Any]:
     """Use the distinct review-verdict schema on the same existing clients."""
     return _response_format(provider, model, "nexusops_analysis_review", CRITIC_RESPONSE_SCHEMA)
@@ -170,6 +194,9 @@ def _result_envelopes(evidence: Any) -> list[dict[str, Any]]:
 
 def build_evidence_packet(evidence: Any) -> tuple[dict[str, Any], set[str]]:
     """Assign stable, row-level citation IDs without altering source values."""
+    from tools.retrieval_context import RetrievalContext
+    if isinstance(evidence, RetrievalContext):
+        return _build_retrieval_evidence_packet(evidence)
     records: list[dict[str, Any]] = []
     valid_ids: set[str] = set()
     for source_number, envelope in enumerate(_result_envelopes(evidence), start=1):
@@ -208,6 +235,57 @@ def build_evidence_packet(evidence: Any) -> tuple[dict[str, Any], set[str]]:
             valid_ids.add(source_id)
             records.append({"evidence_id": source_id, "kind": "source_result", "data": payload})
     return {"records": records}, valid_ids
+
+
+def _build_retrieval_evidence_packet(context) -> tuple[dict[str, Any], set[str]]:
+    """Translate trusted Phase 6 context while retaining its citation IDs."""
+    if context.status != "ready" or not context.data_json or not context.citations:
+        return {"records": [], "retrieval_sources": []}, set()
+    try:
+        payload = json.loads(context.data_json)
+    except (TypeError, json.JSONDecodeError):
+        return {"records": [], "retrieval_sources": []}, set()
+    citation_map = dict(context.citations)
+    if (len(citation_map) != len(context.citations) or not citation_map
+            or any(value not in {"real", "synthetic"} for value in citation_map.values())):
+        return {"records": [], "retrieval_sources": []}, set()
+    records, sources, seen = [], [], set()
+    if (not isinstance(payload, dict) or not isinstance(payload.get("trace_id"), str)
+            or not payload["trace_id"].strip() or not isinstance(payload.get("sources"), dict)):
+        return {"records": [], "retrieval_sources": []}, set()
+    for classification in ("real", "synthetic"):
+        groups = payload["sources"].get(classification)
+        if not isinstance(groups, list):
+            return {"records": [], "retrieval_sources": []}, set()
+        for summary in groups:
+            if (not isinstance(summary, dict) or summary.get("classification") != classification
+                    or not isinstance(summary.get("dataset"), str) or not isinstance(summary.get("alias"), str)
+                    or not isinstance(summary.get("status"), str) or not isinstance(summary.get("evidence"), list)):
+                return {"records": [], "retrieval_sources": []}, set()
+            sources.append({key: summary.get(key) for key in
+                            ("dataset", "alias", "status", "scope", "classification", "record_type",
+                             "filters", "limitations", "omitted", "error_code") if key in summary})
+            for item in summary["evidence"]:
+                if (not isinstance(item, dict) or not isinstance(item.get("evidence_id"), str)
+                        or item.get("evidence_id") not in citation_map
+                        or citation_map[item["evidence_id"]] != classification
+                        or item["evidence_id"] in seen or not isinstance(item.get("source_data"), dict)
+                        or not isinstance(item.get("document_id"), str) or not isinstance(item.get("index"), str)):
+                    return {"records": [], "retrieval_sources": []}, set()
+                identifier = item["evidence_id"]
+                seen.add(identifier)
+                records.append({
+                    "evidence_id": identifier, "kind": "result_row", "classification": classification,
+                    "dataset": summary["dataset"], "source_alias": summary["alias"],
+                    "document_id": item["document_id"], "physical_index": item["index"],
+                    "score": item.get("score"), "source_limitations": summary.get("limitations", []),
+                    "retrieval_status": summary["status"], "record_limitations": item.get("limitations", []),
+                    "review_status": item["source_data"].get("review_status"), "data": item["source_data"],
+                })
+    if seen != set(citation_map):
+        return {"records": [], "retrieval_sources": []}, set()
+    return {"records": records, "retrieval_sources": sources,
+            "trace_id": payload.get("trace_id"), "limitations": payload.get("limitations", [])}, seen
 
 
 def validate_candidate(candidate: Any, valid_ids: set[str]) -> list[str]:
@@ -255,7 +333,9 @@ def render_verified_analysis(candidate: dict[str, Any]) -> str:
         for claim in claims:
             citations = ", ".join(claim["evidence_ids"])
             kind = claim.get("kind", "verified_fact")
-            chunks.append(f"- `{kind}`: {claim['text']} [{citations}]")
+            classification = claim.get("classification")
+            label = f"{kind}; {classification}" if classification else kind
+            chunks.append(f"- `{label}`: {claim['text']} [{citations}]")
     limitations = candidate.get("limitations", [])
     if limitations:
         chunks.extend(["", "**محدودیت‌ها**"])
@@ -270,6 +350,7 @@ async def run_analysis_loop(
     *,
     review: Callable[[list[dict[str, str]]], Awaitable[str]] | None = None,
     max_repairs: int = 1,
+    require_classification: bool = False,
 ) -> dict[str, Any]:
     """Generate, audit, and optionally repair one analytical answer."""
     if max_repairs not in (0, 1):
@@ -296,7 +377,8 @@ async def run_analysis_loop(
             {"role": "user", "content": json.dumps(instruction, ensure_ascii=False)},
         ])
         candidate = parse_json_object(raw)
-        last_issues = validate_analysis_candidate(candidate, valid_ids, packet)
+        last_issues = validate_analysis_candidate(candidate, valid_ids, packet,
+                                                  require_classification=require_classification)
 
         critic_payload = {
             "question": question,
