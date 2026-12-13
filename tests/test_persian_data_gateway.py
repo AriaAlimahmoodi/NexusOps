@@ -787,6 +787,8 @@ def test_semantic_mapping_endpoint_is_owner_bound_and_receives_value_free_schema
         headers={"content-type": "application/octet-stream"},
     )
     assert uploaded.status_code == 200, uploaded.text
+    physical_schema = uploaded.json()["schema_discovery"]["physical_schema"]
+    assert physical_schema["complete"] is True
     draft_id = uploaded.json()["draft_id"]
     captured = {}
 

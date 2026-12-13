@@ -31,3 +31,10 @@ No sample or raw source values are sent to the model. The report stays in the ow
 In the current development executor, Python syntax compilation passed for the changed Python modules and tests, JavaScript syntax checking passed, the mocked frontend ownership/mapping selection test passed (**1 passed**), and a direct accepted/rejected mapping validation check passed. The full ASGI/Pytest selections were not run because this executor has neither Pytest nor the Elasticsearch Python client installed. No live Groq/Ollama request, Elasticsearch operation, or publication was performed. The tests added for the authenticated ASGI route and invalid mapping proposals therefore still require execution in the project environment.
 
 **DI.4 remains PARTIAL.** This is an integration increment, not full acceptance; live approved-provider behavior and the full committed-tree test selection remain open.
+
+
+## DI.4-T1 correction after ASGI execution
+
+The owner-reported ASGI run exposed that file and API draft records returned structural discovery to the client but did not retain it in the owner-bound draft. The semantic endpoint therefore correctly failed closed with HTTP 409. Both draft construction paths now retain the same bounded DI.3 structural summary; the endpoint still requires that summary to be complete. The ASGI test now asserts completeness in the intake response before exercising the semantic route.
+
+This correction is committed separately after the first integration commit. Its ASGI/Pytest rerun is still pending in the project environment; do not treat the initial failing run as a pass.

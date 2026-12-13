@@ -521,6 +521,7 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                 synthetic_stage = await run_in_threadpool(posting_stage.PostingStage.from_records, rows, source)
             draft = {"gateway": True, "rows": rows, "columns": columns, "source": source,
                      "actual_format": kind, "inference": inference, "mapping": mapping,
+                     "schema_discovery": schema_discovery,
                      "extraction_errors": extraction_errors, "posting_stage": synthetic_stage}
             draft_id = gateway_drafts.put(draft, owner=owner)
         except HTTPException:
@@ -571,6 +572,7 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
             mapping = data_gateway.suggested_mapping(dataset_id, columns)
             draft = {"gateway": True, "rows": rows, "columns": columns, "source": source,
                      "actual_format": "json", "inference": inference, "mapping": mapping,
+                     "schema_discovery": schema_discovery,
                      "extraction_errors": [], "posting_stage": None}
             if dataset_id == "job_postings_synthetic_iran_ce":
                 draft["posting_stage"] = posting_stage.PostingStage.from_records(rows, source)
