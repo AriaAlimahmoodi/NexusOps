@@ -459,6 +459,27 @@ Shared adapter همچنان ویرایش محلی دارد؛ اجرای typed re
 
 در host، تنظیمات task-specific API مدل وجود نداشت. فهرست و تنظیمات Phase 7B `openai/gpt-oss-120b` روی Groq را به‌عنوان نامزد API قوی‌تر ذکر می‌کنند، اما اجرای API در آن گزارش به‌دلیل خطای provider نامعلوم متوقف شده و سیاست آن گزارش تکرار درخواست را منع می‌کند؛ این مدل در این تکمیل دوباره فراخوانی نشد. fallback محلی مجاز `qwen3:8b` بود و مسیر failover با outage کنترل‌شدهٔ primary آزمایش شد؛ analyst و critic به fallback رسیدند.
 
+## نتیجهٔ اصلاح نگهداشت شاهد و پذیرش زنده — ۲۰۲۶-۱۲-۱۳
+
+اصلاح انتخاب excerpt بومی Elasticsearch و metadata دقیق source در commit `6eb6273c697caf8b37c6fcb1778ca121f965cc00` ثبت شد. شش درخواست، شامل پنج مورد مثبت چندمنبعی که پیش از ranking ثبت شده بودند و canary قبلی FPGA، از archive همان commit در یک فرایند موقت روی reader موجود اجرا شدند. هر درخواست مسیر `AnalyticalAccess.retrieve_context()` را پیمود؛ برای هرکدام سه درخواست transport، یک backing یکتای تأییدشده، وضعیت `success_bounded` و context `ready` ثبت شد. جدول، شناسهٔ سند یا متن منبع را افشا نمی‌کند.
+
+| مورد | خام/نرمال‌شده | ربط در سه نتیجه | P@3 | Recall@3 | RR | واجدشرایط/استناد | excerpt | بایت context |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | --- | ---: |
+| `F6F-LIVE-CAT-FA-01` | ۳/۳ | هر سه مرتبط | ۱٫۰۰ | ۰٫۵۰ | ۱٫۰۰ | ۳/۳ | ۳ سند، ۹ قطعه، ۶۲۷۶ نویسه | ۱۵۲۶۶ |
+| `F6F-LIVE-CAT-EN-01` | ۳/۳ | هر سه مرتبط | ۱٫۰۰ | ۰٫۰۷۹ | ۱٫۰۰ | ۳/۳ | لازم نشد | ۱۶۳۲۱ |
+| `F6F-LIVE-RULE-EN-01` | ۱/۱ | یک مرتبط | ۱٫۰۰ | ۱٫۰۰ | ۱٫۰۰ | ۱/۱ | لازم نشد | ۱۸۴۵ |
+| `F6F-LIVE-SKILL-MIX-01` | ۳/۳ | مرتبط، نامرتبط، نامرتبط | ۰٫۳۳ | ۱٫۰۰ | ۱٫۰۰ | ۳/۳ | لازم نشد | ۵۲۲۵ |
+| `F6F-LIVE-MARKET-STRUCT-01` | ۳/۳ | هر سه منطبق با شرط ساختاری | ۱٫۰۰ | ۰٫۰۰۲۵ | ۱٫۰۰ | ۳/۳ | لازم نشد | ۲۸۹۵ |
+| `F6F-CAT-POS-01` | ۳/۳ | هر سه مرتبط | ۱٫۰۰ | گزارش نمی‌شود | ۱٫۰۰ | ۳/۳ | ۲ سند، ۲ قطعه، ۱۷۸۶ نویسه | ۱۲۸۳۳ |
+
+Recall از qrels کامل پیش‌ثبت‌شده محاسبه شد: به‌ترتیب ۶، ۳۸، ۱، ۱ و ۱۲۰۰ سند مرتبط در پنج مورد نخست. در مورد ساختاری بازار، نتیجه فقط انطباق فیلتر و صلاحیت طبقهٔ synthetic را نشان می‌دهد و score یا کیفیت ranking متنی ادعا نمی‌شود. برای canary، qrels کامل نیستند؛ تنها دقت و رتبهٔ اولین شاهد مثبت گزارش شده است. در هر شش اجرا تعداد واجدشرایط و citation برابر بود و `omitted.context_budget=0`؛ هیچ hit مرتبطی از سه نتیجهٔ بازیابی‌شده به‌علت متن بلند از context حذف نشد.
+
+Excerptهای فارسی و canary از highlighter بومی با tagهای محدود و encoder HTML گرفته شدند. متن پاک‌شده باید عیناً زیررشتهٔ `_source` باشد؛ metadata برای هر قطعه offset نویسه و SHA-256 دارد. بررسی خروجی اجرای زنده وجود hash و بازهٔ مثبت را برای تمام قطعات تأیید کرد. دادهٔ کامل برای متن‌های کوتاه حفظ شد. همهٔ packetها زیر سقف ۲۴۰۰۰ بایت بودند و حدود ۴۰۰۰ نویسه برای متن هر شاهد و ۲۰ شاهد تغییر نکرد.
+
+نتیجهٔ قدیمی canary با دو حذف `text_limit` در بخش پیشین به‌عنوان سابقهٔ اجرای revision قبلی دست‌نخورده می‌ماند؛ این اجرای دقیق commit اصلاح‌شده هر سه سند را در context نگه داشت. اجرای موقت، archive و دسترسی serving فقط‌خواندنی بودند؛ هیچ index، سند، alias، mapping، credential یا سرویس تغییر نکرد. شش اجرا هیچ inference مدل یا پاسخ factual زنده انجام ندادند؛ به همین دلیل معیار پذیرش پاسخ مدل/نشست زنده و وضعیت نهایی Phase 6 همچنان باز می‌مانند.
+
+آزمون نهایی مرتبط پس از اصلاح parser tagهای highlighter: **۱۰۴ قبول**. اجرای اولیهٔ pytest به مسیر temp ویندوز دسترسی نداشت؛ تکرار با `--basetemp` داخل workspace بدون خطا گذشت.
+
 ## آزمون‌ها، runtime و وضعیت پذیرش
 
 مجموعهٔ مرتبط Phase 4، Phase 5، Phase 6، Phase 7A و اتصال تازه **۳۱۳ آزمون** را با موفقیت گذراند. مجموعهٔ integration اخیر، owner/session isolation، مسیر HTTP، retrieval واقعی از adapter کنترل‌شده، packet و citation ثابت، mixed-classification rejection، partial source، insufficient evidence، prompt injection، invalid/prior-turn citation، number grounding، invalid JSON، model unavailable و fallback را پوشش داد. pytest یک هشدار cache مربوط به ایجاد هم‌زمان `.pytest_cache` نشان داد؛ assertionها همگی موفق بودند. هیچ index، document، mapping، alias، credential، workflow یا سرویس تغییر نکرد.

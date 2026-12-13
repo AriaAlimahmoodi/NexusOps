@@ -158,6 +158,16 @@ def test_invalid_or_missing_highlight_is_not_promoted_and_unknown_highlight_fiel
         "highlight": {"syllabus_text_fa": ["<nexusops-hit>fabricated FPGA passage</nexusops-hit>"]},
     }))
     assert invalid.data["records"][0]["highlights"] == []
+    for malformed in (
+        "</nexusops-hit>FPGA<nexusops-hit>",
+        "<nexusops-hit><nexusops-hit>FPGA</nexusops-hit></nexusops-hit>",
+    ):
+        rejected = result(source, reply({
+            "_id": "doc-1", "_index": "catalog-backing", "_score": 1.0,
+            "_source": {"syllabus_text_fa": original},
+            "highlight": {"syllabus_text_fa": [malformed]},
+        }))
+        assert rejected.data["records"][0]["highlights"] == []
     missing = result(source, reply(hit(syllabus_text_fa="FPGA")))
     assert missing.data["records"][0]["highlights"] == []
     unauthorized = result(source, reply({
