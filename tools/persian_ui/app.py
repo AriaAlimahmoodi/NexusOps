@@ -29,6 +29,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from elasticsearch.helpers import scan
 
+from tools.persian_ui.temporary_storage import TemporaryBytes
 from tools.computational_engine.skill_ids import canonical
 from tools.dataset_registry import get_dataset_index
 from tools.computational_engine.service import answer, uses_local_evidence
@@ -386,7 +387,7 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
             if not POSTING_UPLOADS.acquire(blocking=False):
                 raise HTTPException(429, "Posting upload capacity is busy.")
             try:
-                with tempfile.TemporaryDirectory(prefix="nexusops-ui-posting-upload-") as temp_dir:
+                with TemporaryBytes() as budget, tempfile.TemporaryDirectory(prefix="nexusops-ui-posting-upload-") as temp_dir:
                     path = Path(temp_dir) / "source.csv"
                     total = 0
                     digest = hashlib.sha256()
@@ -395,7 +396,7 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                             total += len(chunk)
                             if total > posting_stage.MAX_BYTES:
                                 raise HTTPException(413, "حداکثر اندازهٔ فایل ۵۰۰ مگابایت (۵۲۴٬۲۸۸٬۰۰۰ بایت) است.")
-                            raw.write(chunk)
+                            budget.write(raw, chunk)
                             digest.update(chunk)
                     from tools.adapters.base import SourceSpec
                     from tools.adapters.registry import create_default_adapter_registry
@@ -423,7 +424,7 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                     "sample": stage.sample[:3], "source": stage.source, **stage.totals()}
         safe_name = filename.replace("\\", "/").rsplit("/", 1)[-1][:200]
         try:
-            with tempfile.TemporaryDirectory(prefix="nexusops-ui-legacy-intake-") as temp_dir:
+            with TemporaryBytes() as budget, tempfile.TemporaryDirectory(prefix="nexusops-ui-legacy-intake-") as temp_dir:
                 path = Path(temp_dir) / ("source." + kind)
                 total = 0
                 with path.open("wb") as raw:
@@ -431,7 +432,7 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                         total += len(chunk)
                         if total > datasets.MAX_BYTES:
                             raise HTTPException(413, "حداکثر اندازهٔ فایل ۵۰۰ مگابایت (۵۲۴٬۲۸۸٬۰۰۰ بایت) است.")
-                        raw.write(chunk)
+                        budget.write(raw, chunk)
                 from tools.adapters.base import SourceSpec
                 options = {"mode": "array", "records_path": records_path[:200]} if kind == "json" else {}
                 source_spec = SourceSpec(str(path), options=options, source_name=safe_name)
@@ -469,7 +470,7 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
             raise HTTPException(415, "فایل را از بخش دریافت داده انتخاب کنید.")
         safe_name = filename.replace("\\", "/").rsplit("/", 1)[-1][:200]
         try:
-            with tempfile.TemporaryDirectory(prefix="nexusops-ui-intake-") as temp_dir:
+            with TemporaryBytes() as budget, tempfile.TemporaryDirectory(prefix="nexusops-ui-intake-") as temp_dir:
                 path = Path(temp_dir) / ("source." + kind)
                 total = 0
                 digest = hashlib.sha256()
@@ -482,7 +483,7 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                                 data_gateway.enforce_byte_budget(total)
                             except ValueError:
                                 raise HTTPException(413, "حداکثر اندازهٔ فایل ۵۰۰ مگابایت (۵۲۴٬۲۸۸٬۰۰۰ بایت) است.") from None
-                            raw.write(block)
+                            budget.write(raw, block)
                             digest.update(block)
                 if total == 0:
                     raise HTTPException(422, "ورودی در محدودهٔ اندازه است اما رکورد قابل انتشار ندارد.")

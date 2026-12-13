@@ -5,6 +5,8 @@ const get = (id) => document.getElementById(id);
 let draftId = null;
 let reviewId = null;
 let revision = 0;
+let identityGeneration = 0;
+let intakeVisible = false;
 let v1SessionId = "";
 let chatGeneration = 0;
 const v1Mode = get("v1-chat-mode");
@@ -17,10 +19,30 @@ function resetVisibleConversation() {
 }
 v1Mode.addEventListener("change", () => {
   get("source-form").hidden = v1Mode.checked;
-  if (!v1Mode.checked) v1Token.value = "";
+  updateCredentialVisibility();
   resetVisibleConversation();
 });
-v1Token.addEventListener("input", resetVisibleConversation);
+function updateCredentialVisibility() {
+  get("owner-credential").hidden = !intakeVisible && !v1Mode.checked;
+}
+
+function invalidateIdentity() {
+  identityGeneration++;
+  resetVisibleConversation();
+  invalidateReview();
+  draftId = null;
+  get("mapping-form").hidden = true;
+  get("raw-preview").hidden = true;
+  for (const id of ["raw-json", "mapped-json", "detected-contract"]) get(id).textContent = "";
+  get("collection-batch").value = "";
+  get("file").value = "";
+  get("url").value = "";
+  get("records-path").value = "";
+  status("", "received");
+}
+
+v1Token.addEventListener("input", invalidateIdentity);
+v1Token.addEventListener("change", invalidateIdentity);
 
 async function discoverV1Chat() {
   const response = await fetch("/api/v1/chat/capabilities", { cache: "no-store" });
@@ -31,10 +53,16 @@ async function discoverV1Chat() {
 discoverV1Chat().catch(() => {});
 
 
-async function request(path, body, type = "application/json") {
+async function request(path, body, type = "application/json", authenticated = false) {
+  const headers = { "Content-Type": type };
+  if (authenticated) {
+    const credential = v1Token.value.trim();
+    if (!credential) throw new Error("توکن مالک نشست را وارد کنید.");
+    headers.Authorization = "Bearer " + credential;
+  }
   const response = await fetch(path, {
     method: "POST",
-    headers: { "Content-Type": type },
+    headers,
     body: type === "application/json" ? JSON.stringify(body) : body,
   });
   const data = await response.json();
@@ -45,6 +73,8 @@ async function request(path, body, type = "application/json") {
 }
 
 function show(panel) {
+  intakeVisible = panel === "intake";
+  updateCredentialVisibility();
   for (const name of ["chat", "intake"]) {
     const active = panel === name;
     get(name + "-panel").hidden = !active;
@@ -59,11 +89,12 @@ function submit(formId, handler, errorTarget) {
     event.preventDefault();
     const button = form.querySelector('button[type="submit"]');
     if (button.disabled) return;
+    const identity = identityGeneration;
     button.disabled = true;
     try {
       await handler();
     } catch (error) {
-      errorTarget(error.message);
+      if (identity === identityGeneration) errorTarget(error.message);
     } finally {
       button.disabled = false;
     }
@@ -242,18 +273,20 @@ submit("intake-form", async () => {
   draftId = null;
   get("mapping-form").hidden = true;
   get("raw-preview").hidden = true;
+  const identity = identityGeneration;
   status("در حال دریافت داده…", "received");
   const kind = get("kind").value;
   const records_path = kind === "api" ? get("records-path").value.trim() : "";
   let result;
   if (kind === "api") {
-    result = await request("/api/gateway/source", { url: get("url").value.trim(), records_path });
+    result = await request("/api/gateway/source", { url: get("url").value.trim(), records_path }, "application/json", true);
   } else {
     const file = get("file").files[0];
     if (!file) throw new Error("یک فایل انتخاب کنید.");
     const query = new URLSearchParams({ kind, records_path, filename: file.name });
-    result = await request("/api/gateway/intake?" + query, file, "application/octet-stream");
+    result = await request("/api/gateway/intake?" + query, file, "application/octet-stream", true);
   }
+  if (identity !== identityGeneration) return;
   draftId = result.draft_id;
   if (!get("collection-batch").value) get("collection-batch").value = "ui-" + crypto.randomUUID();
   get("detected-contract").textContent = JSON.stringify({
@@ -280,7 +313,7 @@ submit("mapping-form", async () => {
   const result = await request("/api/gateway/review", {
     draft_id: draftId,
     collection_batch: get("collection-batch").value.trim(),
-  });
+  }, "application/json", true);
   if (current !== revision) return;
   if (!result.review_id) {
     get("mapped-json").textContent = JSON.stringify({ destination: result.destination_alias, mapping: result.mapping, missing_fields: result.missing_fields, conflicting_fields: result.conflicting_fields, errors: result.errors, extraction_errors: result.extraction_errors, sample: result.sample, diagnostics: result.diagnostics }, null, 2);
@@ -297,7 +330,9 @@ submit("mapping-form", async () => {
 submit("publish-form", async () => {
   if (!reviewId || !get("approved").checked) return;
   status("در حال انتشار…", "ready_for_review");
-  const result = await request("/api/gateway/publish", { review_id: reviewId, approved: true });
+  const identity = identityGeneration;
+  const result = await request("/api/gateway/publish", { review_id: reviewId, approved: true }, "application/json", true);
+  if (identity !== identityGeneration) return;
   invalidateReview();
   get("dataset").value = result.dataset_type;
   get("question").placeholder = "سؤالی دربارهٔ داده‌های منتشرشده بنویسید";

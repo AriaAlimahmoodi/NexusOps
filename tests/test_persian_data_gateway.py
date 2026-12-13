@@ -659,3 +659,18 @@ def test_gateway_100k_synthetic_market_upload_reviews_and_publishes_to_fake_targ
                                                          "approved": True})
     assert receipt.status_code == 200, receipt.text
     assert receipt.json()["verified_record_count"] == 100_000
+
+
+def test_upload_and_snapshot_charge_the_same_temporary_budget(monkeypatch):
+    from tools.persian_ui import temporary_storage
+    from tools.persian_ui.app import create_app
+
+    payload = b"column\nvalue\n"
+    client = authenticated_client(create_app())
+    before = temporary_storage.usage()
+    monkeypatch.setattr(temporary_storage, "MAX_TEMPORARY_BYTES", before + len(payload))
+    rejected = client.post("/api/gateway/intake?kind=csv", content=payload,
+                           headers={"content-type": "application/octet-stream"})
+    assert rejected.status_code == 422
+    assert "Temporary staging storage is full" in rejected.json()["detail"]
+    assert temporary_storage.usage() == before

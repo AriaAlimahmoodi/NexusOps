@@ -95,3 +95,16 @@ def test_configured_api_page_and_raw_reader_stream_records_with_bounded_peak(tmp
 
     assert count == page_size
     assert peak < 16 * 1024 * 1024
+
+
+def test_configured_response_spool_releases_budget_on_exhaustion(monkeypatch):
+    from io import BytesIO
+    from tools.persian_ui import temporary_storage
+    from tools.source_engine import runner
+
+    before = temporary_storage.usage()
+    monkeypatch.setattr(temporary_storage, "MAX_TEMPORARY_BYTES", before + 65536)
+    monkeypatch.setattr(runner, "_open_url", lambda *args, **kwargs: BytesIO(b"x" * 65537))
+    with pytest.raises(ValueError, match="Temporary staging storage is full"):
+        runner._request({"request": {}}, "https://example.test", response_evidence={})
+    assert temporary_storage.usage() == before

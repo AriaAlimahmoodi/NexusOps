@@ -7,6 +7,7 @@ from typing import Any
 from urllib.error import HTTPError,URLError
 from urllib.parse import urlencode,urljoin,urlsplit,urlunsplit,parse_qsl
 from urllib.request import Request
+from tools.persian_ui.temporary_storage import TemporaryBytes
 from tools.source_engine.checkpoint import read_checkpoint,write_bytes_atomic,write_stream_atomic,write_json_atomic
 from tools.source_engine.safe_http import DestinationPolicy, DestinationPolicyError, _SameOriginRedirectHandler as _RedirectHandler, safe_urlopen
 from tools.adapters.base import MAX_SOURCE_BYTES
@@ -82,6 +83,21 @@ def _add_params(url,params):
         if value is not None: query.append((key,str(value)))
     return urlunsplit((p.scheme,p.netloc,p.path,urlencode(query),p.fragment))
 
+class _ResponseSpool(tempfile.SpooledTemporaryFile):
+    def __init__(self):
+        self.budget = TemporaryBytes()
+        super().__init__(max_size=8 * 1024 * 1024, mode="w+b")
+
+    def write(self, block):
+        self.budget.write(super(), block)
+
+    def close(self):
+        try:
+            super().close()
+        finally:
+            self.budget.close()
+
+
 def _request(config,url,*,max_bytes=MAX_SOURCE_BYTES,response_evidence=None):
     q=config["request"]; rel=config.get("reliability",{}); method=q.get("method","GET")
     headers={"Accept":"application/json","User-Agent":"NexusOps-API-Engine/1.0"}; headers.update(q.get("headers",{}))
@@ -94,23 +110,26 @@ def _request(config,url,*,max_bytes=MAX_SOURCE_BYTES,response_evidence=None):
         try:
             with _open_url(req,timeout=float(q.get("timeout",30))) as response:
                 if response_evidence is not None:
-                    sink = tempfile.SpooledTemporaryFile(max_size=8 * 1024 * 1024, mode="w+b")
-                    digest = hashlib.sha256()
-                    total = 0
-                    while True:
-                        block = response.read(min(64 * 1024, max_bytes - total + 1))
-                        if not block:
-                            break
-                        total += len(block)
-                        if total > max_bytes:
-                            sink.close()
-                            raise APIAcquisitionError(
-                                f"API response exceeds the configured {max_bytes}-byte limit."
-                            )
-                        sink.write(block)
-                        digest.update(block)
-                    sink.seek(0)
-                    response_evidence.update({"stream": sink, "sha256": digest.hexdigest(), "bytes": total})
+                    sink = _ResponseSpool()
+                    try:
+                        digest = hashlib.sha256()
+                        total = 0
+                        while True:
+                            block = response.read(min(64 * 1024, max_bytes - total + 1))
+                            if not block:
+                                break
+                            total += len(block)
+                            if total > max_bytes:
+                                raise APIAcquisitionError(
+                                    f"API response exceeds the configured {max_bytes}-byte limit."
+                                )
+                            sink.write(block)
+                            digest.update(block)
+                        sink.seek(0)
+                        response_evidence.update({"stream": sink, "sha256": digest.hexdigest(), "bytes": total})
+                    except BaseException:
+                        sink.close()
+                        raise
                     return None
                 payload=response.read(max_bytes+1)
                 if len(payload)>max_bytes:
@@ -316,9 +335,6 @@ def acquire_api_source(config: dict[str,Any], *, output_root="data/raw/api_sourc
             state["status"]="partial"
             if storage.get("checkpoint",True): write_json_atomic(checkpoint,state)
     except Exception as exc:
-        evidence_stream = locals().get("response_evidence", {}).get("stream")
-        if evidence_stream is not None:
-            evidence_stream.close()
         # Roll back in-memory pagination state to the last committed page.
         state=before_page
         state["status"]="failed"
@@ -330,6 +346,10 @@ def acquire_api_source(config: dict[str,Any], *, output_root="data/raw/api_sourc
         if storage.get("manifest",True): write_json_atomic(manifest_path,failure)
         if isinstance(exc,(APIAcquisitionError,ValueError)): raise
         raise APIAcquisitionError(f"API acquisition failed ({type(exc).__name__}).") from None
+    finally:
+        evidence_stream = locals().get("response_evidence", {}).get("stream")
+        if evidence_stream is not None:
+            evidence_stream.close()
     result={"source_id":sid,"source_name":config.get("name",sid),"status":"completed" if complete else "partial",
             "started_at":started,"finished_at":_now(),"pages_completed_this_run":state["pages_completed"]-initial_pages,
             "pages_completed_total":state["pages_completed"],"records_saved_total":state["records_saved"],"bytes_saved_total":state["bytes_saved"],

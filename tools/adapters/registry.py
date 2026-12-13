@@ -15,6 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from tools.persian_ui.temporary_storage import TemporaryBytes
 from tools.adapters.api_adapter import APISourceAdapter
 from tools.adapters.base import (
     RawRecord,
@@ -85,7 +86,7 @@ def _record_shape(record: RawRecord, *, max_depth: int, max_bytes: int) -> None:
         raise ValueError(f"Source record exceeds the {max_bytes}-byte record-size limit.")
 
 
-def _snapshot_file(format_name: str, source: SourceSpec, directory: str) -> SourceSpec:
+def _snapshot_file(format_name: str, source: SourceSpec, directory: str, budget: TemporaryBytes) -> SourceSpec:
     path = Path(source.uri)
     if not path.is_file():
         raise FileNotFoundError("Source file does not exist or is not a regular file.")
@@ -102,7 +103,7 @@ def _snapshot_file(format_name: str, source: SourceSpec, directory: str) -> Sour
                 source.receipt.bytes_processed = processed
                 raise ValueError(f"Source file exceeds the configured {source.max_bytes}-byte limit.")
             digest.update(block)
-            frozen.write(block)
+            budget.write(frozen, block)
     detected = _detect_file_format(snapshot)
     accepted = {
         "csv": {"csv"},
@@ -214,8 +215,8 @@ class SourceAdapterRegistry:
         try:
             with _ACQUISITION_SLOTS:
                 if format_name in _FILE_FORMATS:
-                    with tempfile.TemporaryDirectory(prefix="nexusops-source-snapshot-") as temp_dir:
-                        parser_source = _snapshot_file(format_name, source, temp_dir)
+                    with TemporaryBytes() as budget, tempfile.TemporaryDirectory(prefix="nexusops-source-snapshot-") as temp_dir:
+                        parser_source = _snapshot_file(format_name, source, temp_dir, budget)
                         record_count = 0
                         records = iter(adapter.iter_records(parser_source))
                         try:

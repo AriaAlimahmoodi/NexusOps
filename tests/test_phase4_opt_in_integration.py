@@ -1,5 +1,6 @@
 from dataclasses import asdict
 import json
+from types import SimpleNamespace
 
 import httpx2
 from fastapi.testclient import TestClient
@@ -10,6 +11,7 @@ from tests.test_phase3_analytical_access import Client, catalog, read
 from tools.agent.v1_mcp_access import MCPAnalyticalAccess, parse_read_request, register_v1_read
 from tools.analytical_access import ReadBudget, ReadRequest
 from tools.analytics_engine.models import FilterCondition, FilterOperator
+from tools.conversation_memory import ConversationOwners
 from tools.persian_ui.app import create_app
 from tools.semantic_relationships import CATALOG
 
@@ -18,7 +20,8 @@ def test_v1_feature_discovery_is_opt_in(monkeypatch, tmp_path):
     monkeypatch.setenv("NEXUSOPS_UI_STATE_FILE", str(tmp_path / "ui.sqlite"))
     with TestClient(create_app()) as client:
         assert client.get("/api/v1/chat/capabilities").status_code == 404
-    with TestClient(create_app(v1_conversation_service=object())) as client:
+    service = SimpleNamespace(owners=ConversationOwners(tmp_path / "ui.sqlite"))
+    with TestClient(create_app(v1_conversation_service=service)) as client:
         result = client.get("/api/v1/chat/capabilities")
         assert result.json() == {"available": True, "authentication": "bearer"}
         assert result.headers["cache-control"] == "no-store"
