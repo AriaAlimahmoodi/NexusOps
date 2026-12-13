@@ -104,3 +104,7 @@ The shared worktree regression evidence from that continuation is 290 passed, 0 
 ## Current acceptance state and next work
 
 Phase 4 recovery is **OPEN / NOT ACCEPTED**. This baseline does not claim that any prior A–N run passed after reopening. The initial recovery increment is the validated-goal handoff correction described above; it fixes a proven omission between Phase 4 and Phase 7 but does not reduce the number of execution stages. Preserve historical reports; add independently labeled evidence for restored conversational-memory and multi-goal requirements; simplify one demonstrated source of redundant intent/handoff representation under parity tests; then run the approved-model hybrid acceptance in fresh reports when provider availability permits. Keep Phase 6 changes untouched and keep all reads read-only.
+
+## Record delivery
+
+The Phase 4 scope/baseline record was committed separately from the concurrent Phase 6 and Phase 7 working-tree edits as `0a91f9c24726ad7ac24a20cd5dcccc06d1525674` (`Reopen Phase 4 scope and record recovery baseline`). It was pushed with a normal fast-forward to `nexusops-v1`; `git ls-remote` independently returned that same SHA. This record commit contains documentation only and does not claim runtime implementation or full Phase 4 acceptance.
