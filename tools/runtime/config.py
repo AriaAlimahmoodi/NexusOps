@@ -22,13 +22,7 @@ ELASTICSEARCH_USERNAME = os.getenv(
     "elastic",
 )
 
-ELASTICSEARCH_PASSWORD = os.getenv("ELASTICSEARCH_PASSWORD")
 ELASTICSEARCH_CA_CERTS = os.getenv("ELASTICSEARCH_CA_CERTS") or None
-
-if not ELASTICSEARCH_PASSWORD:
-    raise RuntimeError(
-        "ELASTICSEARCH_PASSWORD is missing from the .env file."
-    )
 
 ELASTICSEARCH_REQUEST_TIMEOUT = float(
     os.getenv("ELASTICSEARCH_REQUEST_TIMEOUT", "15")
@@ -188,11 +182,16 @@ def get_elasticsearch_client(*, client_type=Elasticsearch) -> Elasticsearch:
     transient transport failures and overload responses are safe.
     Callers remain responsible for closing the returned client.
     """
+    # Importing parsing, review and routing modules does not require a live
+    # database. Every actual client creation must still fail closed.
+    password = os.getenv("ELASTICSEARCH_PASSWORD")
+    if not password or not password.strip():
+        raise RuntimeError("ELASTICSEARCH_PASSWORD is missing from the environment.")
     return client_type(
         elasticsearch_hosts(ELASTICSEARCH_URL, verify_certs=ELASTICSEARCH_VERIFY_CERTS),
         basic_auth=(
             ELASTICSEARCH_USERNAME,
-            ELASTICSEARCH_PASSWORD,
+            password,
         ),
         verify_certs=ELASTICSEARCH_VERIFY_CERTS,
         ca_certs=ELASTICSEARCH_CA_CERTS,

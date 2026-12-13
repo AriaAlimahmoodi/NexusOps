@@ -142,24 +142,32 @@ def test_skill_mapping_rejects_invalid_gap_tolerance():
 
 
 def test_all_dataset_profiles_register_provenance_contracts():
-    from tools.dataset_registry import DATASET_PROFILES
-
-    required_fields = {
-        "source",
-        "observed_at",
-        "collection_batch",
-        "time_granularity",
-    }
-    optional_fields = {
-        "published_at",
-        "valid_from",
-        "valid_until",
-    }
+    from tools.data_governance import REQUIRED_PROVENANCE_FIELDS, OPTIONAL_PROVENANCE_FIELDS
+    from tools.dataset_registry import DATASET_PROFILES, canonical_mapping
 
     for dataset_id, profile in DATASET_PROFILES.items():
         contract = profile["provenance_contract"]
-        assert required_fields <= set(contract["required_fields"]), dataset_id
-        assert optional_fields <= set(contract["optional_fields"]), dataset_id
+        required = set(contract["required_fields"])
+        optional = set(contract["optional_fields"])
+        properties = canonical_mapping(dataset_id)["properties"]
+        assert required and "collection_batch" in required, dataset_id
+        assert not required & optional, dataset_id
+        assert required | optional <= set(properties), dataset_id
+        # The generic real normalizer requires traceable source and timestamps;
+        # synthetic-only schemas can declare their own provenance contract.
+        if "real" in profile.get("supported_classifications", ("synthetic", "real")):
+            assert set(REQUIRED_PROVENANCE_FIELDS) <= required, dataset_id
+            assert set(OPTIONAL_PROVENANCE_FIELDS) <= optional, dataset_id
+
+
+def test_academic_synthetic_provenance_preserves_generator_lineage():
+    from tools.datasets.student_outcomes import DATASET_ID, academic_v2_mapping
+    from tools.dataset_registry import get_dataset_profile
+
+    profile = get_dataset_profile(DATASET_ID)
+    required = set(profile["provenance_contract"]["required_fields"])
+    assert {"observed_on", "collection_batch", "generator", "generator_version"} <= required
+    assert required <= set(academic_v2_mapping()["properties"])
 
 
 def test_synthetic_audit_marks_records_as_synthetic_not_unverified():

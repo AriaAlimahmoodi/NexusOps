@@ -206,9 +206,12 @@ def normalize_real_record(
                 record_id=record_id,
             ))
 
-    for field in profile.get("validation", {}).get("required_fields", []):
+    validation = profile.get("validation", {})
+    allow_empty_arrays = set(validation.get("allow_empty_arrays", ()))
+    for field in validation.get("required_fields", []):
         value = normalized.get(field)
-        if value is None or (isinstance(value, str) and not value.strip()) or (isinstance(value, list) and not value):
+        if (value is None or (isinstance(value, str) and not value.strip())
+                or (isinstance(value, list) and not value and field not in allow_empty_arrays)):
             issues.append(_issue(
                 "MISSING_DATA_FIELD",
                 f"Required dataset field '{field}' is missing or empty.",

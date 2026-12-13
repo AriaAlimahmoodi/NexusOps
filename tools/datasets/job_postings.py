@@ -29,6 +29,8 @@ JOB_POSTINGS_PROFILE = {
     "synthetic_only_query_fields": ["country"],
     "validation": {
         "required_fields": ["posting_id", "job_field", "activation_month", "skills", "skill_count"],
+        # A posting may explicitly list zero software skills. Missing is not zero.
+        "allow_empty_arrays": ["skills"],
         "expected_numeric_ranges": {"skill_count": {"min": 0}},
     },
     "synthetic_validation": {

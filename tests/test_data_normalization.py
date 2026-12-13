@@ -195,3 +195,22 @@ def test_di5_real_normalizer_uses_registered_object_shape():
     )
     assert any(issue["code"] == "INVALID_FIELD_TYPE" and issue["field"] == "source_reference"
                for issue in issues)
+
+
+def test_required_array_empty_only_when_registered():
+    from tools.data_normalization import normalize_real_record
+
+    posting = {
+        "posting_id": "p1", "job_field": "software", "activation_month": "2024-01",
+        "skills": [], "skill_count": 0, "source": "fixture", "collection_batch": "batch",
+        "observed_at": "2026-01-01T00:00:00Z", "time_granularity": "month",
+    }
+    normalized, issues = normalize_real_record("job_postings", posting)
+    assert not issues
+    assert normalized["skills"] == []
+    for value in (None, ""):
+        _, issues = normalize_real_record("job_postings", {**posting, "skills": value})
+        assert any(issue["field"] == "skills" for issue in issues)
+    del posting["skills"]
+    _, issues = normalize_real_record("job_postings", posting)
+    assert any(issue["field"] == "skills" for issue in issues)

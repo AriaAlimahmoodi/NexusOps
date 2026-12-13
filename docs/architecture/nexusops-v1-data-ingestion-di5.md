@@ -1,6 +1,6 @@
 # NexusOps V1 — DI.5 validation, quality and provenance
 
-Status: IN PROGRESS — DI.5-A through D scoped owner regression passed; DI.5-E acceptance pending.
+Status: CLOSED — scoped engineering acceptance for existing registered ingestion contracts passed; DI.6 may begin. Operational E2E and release acceptance remain at DI.9.
 
 DI.4 live primary-provider evidence is recorded at 3adbfeba5de1527189561358ca21e3edfa92260a. The scope for DI.5 is existing registered contracts, with no new registry or operational mutation.
 
@@ -87,3 +87,22 @@ At `3d062aae005684132b796f7a3b308a23927b3b08` the owner reported 121 passed in 2
 For the existing registered-contract workflow, DI.5 is an engineering acceptance candidate after the exact-revision ingestion regression. A collision-free future persisted identity migration, broader cross-dataset relational rules, provenance authenticity beyond declared metadata, process-wide resource quotas, and artifact digest/alias publication coordination are not established by these tests. Existing synthetic specialized publishers and national-catalog reference scope remain unchanged; arbitrary unseen contracts require DI.7. Full release and operational E2E acceptance remain at DI.9.
 
 Controlled verification in the development executor: all six changed Python files compiled, all 14 existing/new normalization test functions executed directly with the actual registry modules and mapping fixture, and five controlled preflight/prepare assertions passed. Pytest is unavailable here. The broader acceptance command should run from a temporary `git archive` extraction at the exact implementation SHA, preserving the owner's dirty worktree and test modifications.
+
+## DI.5-E final engineering acceptance — 2026-12-14 (owner local date)
+
+The owner-reported baseline at `d8c584ca4ed8c5f2bc59a31e3b1cdfe39c46d575` was 241 Python tests passed, 24 failed, and one frontend test passed, one failed. The failures were traced to import-time credential validation and the generic provenance assertion applied to the synthetic academic contract. Expanded regression also found that explicitly empty software-skill arrays were rejected by the real posting normalizer.
+
+Root-cause corrections:
+
+- Elasticsearch client construction reads the password at operation time and fails closed for missing, empty or whitespace-only credentials. Importing non-database modules does not require a live credential; no default password or authentication bypass is introduced. Tests cover clean imports, fail-closed creation and current credential resolution.
+- Registry-wide provenance checks use classification support and the registered mapping. All contracts retain their required batch lineage, real-capable contracts retain the full real provenance metadata, and specialized synthetic academic generator lineage is explicitly tested against its active mapping. No stored fields or index mapping were altered.
+- Required empty arrays are permitted only by an explicit Registry policy. The reviewed posting contract allows an explicitly empty skills array; missing, null and invalid values remain rejected. The shared real normalizer applies this policy to all its callers without dataset-specific branching.
+
+Verification on the final implementation working tree based on the above SHA, using Python 3.12 with locked development dependencies and no ELASTICSEARCH_PASSWORD:
+
+- 352 passed in 41.94 seconds across 34 files: the ingestion, normalization, governance, reference, gateway, publication, source mapping, source adapter/discovery, retained source, registry and credential/preflight acceptance/regression suites.
+- 25 additional runtime reliability/acceptance tests passed (1.86 seconds).
+- Both Node frontend tests passed, including the real ASGI authentication boundary; changed Python files compiled and git diff --check passed.
+- All verification was controlled; no operational Elasticsearch publication, alias mutation, credential disclosure or model request was performed.
+
+DI.5 is closed for existing registered contracts. Remaining boundaries stated above are not waived: DI.6 owns approval/artifact binding, coordinated publication and recovery, DI.7 owns new contracts, and DI.9 owns full operational end-to-end release acceptance.
