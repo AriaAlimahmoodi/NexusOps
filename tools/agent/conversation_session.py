@@ -33,8 +33,9 @@ class SessionReply:
 class ConversationSession:
     """One trusted caller owns one session. Evidence stays local and transient."""
 
-    def __init__(self, conversation: Conversation, *, evidence_ttl=300, clock=monotonic):
+    def __init__(self, conversation: Conversation, *, analysis_gateway=None, evidence_ttl=300, clock=monotonic):
         self.conversation = conversation
+        self.analysis_gateway = analysis_gateway or conversation.gateway
         self._last_verified: SessionReply | None = None
         self._clock = clock
         self._evidence_ttl = evidence_ttl
@@ -264,6 +265,7 @@ class ConversationSession:
                         "No eligible evidence is available for a grounded answer.")
             return SessionReply(replace(turn, status=status, response=response), retrieval_context=context)
 
+        gateway = self.analysis_gateway
         settings = getattr(gateway, "settings", None)
         if settings is None:
             self.clear()
@@ -275,18 +277,17 @@ class ConversationSession:
 
         generation_calls = []
 
-        async def call_model(messages, response_format):
-            content, metadata = await asyncio.to_thread(
-                gateway.generate_structured_with_metadata, messages, response_format,
-            )
-            generation_calls.extend(metadata)
+        async def call_model(messages, response_format, role):
+            call = gateway.generate_structured_with_metadata
+            content, metadata = await asyncio.to_thread(call, messages, response_format)
+            generation_calls.extend({**item, "task": "reasoning", "role": role} for item in metadata)
             return content
 
         async def analyst(messages):
-            return await call_model(messages, analyst_format)
+            return await call_model(messages, analyst_format, "analyst")
 
         async def critic(messages):
-            return await call_model(messages, critic_format)
+            return await call_model(messages, critic_format, "critic")
 
         try:
             asyncio.get_running_loop()

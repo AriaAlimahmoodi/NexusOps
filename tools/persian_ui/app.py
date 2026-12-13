@@ -815,7 +815,6 @@ def create_v1_app():
     from tools.agent.llm_settings import load_v1_settings, load_v1_fallback_settings
     from tools.agent.model_quota import QuotaSchedule
     from tools.analytical_access import AnalyticalAccess
-    from tools.conversation_gateway import ModelGateway
     from tools.conversation_memory import ConversationOwners
 
     state_setting = os.getenv("NEXUSOPS_UI_STATE_FILE")
@@ -823,6 +822,7 @@ def create_v1_app():
     if not state_setting or not Path(state_setting).is_file() or not quota_setting:
         raise ValueError("Configure existing UI state and the scoped V1 quota checkpoint before enabling V1.")
     settings = load_v1_settings()
+    reasoning_settings = load_v1_settings("reasoning")
     quota = QuotaSchedule(Path(quota_setting))
     owners = ConversationOwners(Path(state_setting))
     mcp_endpoint = os.getenv("NEXUSOPS_V1_MCP_URL")
@@ -832,11 +832,13 @@ def create_v1_app():
     else:
         access = AnalyticalAccess()
     try:
-        gateway = ModelGateway(settings, quota=quota)
-        if settings.provider == "groq":
-            from tools.agent.model_failover import HybridModelGateway
-            gateway = HybridModelGateway(gateway, ModelGateway(load_v1_fallback_settings()))
-        service = ConversationService(owners, access=access, gateway=gateway)
+        gateway = build_v1_model_gateway(settings, quota=quota,
+                                         fallback_settings=load_v1_fallback_settings())
+        analysis_gateway = build_v1_model_gateway(
+            reasoning_settings, quota=quota,
+            fallback_settings=load_v1_fallback_settings("reasoning"))
+        service = ConversationService(owners, access=access, gateway=gateway,
+                                      analysis_gateway=analysis_gateway)
         relay = None
         if relay_url := os.getenv("NEXUSOPS_V1_N8N_RENDEZVOUS_URL"):
             from tools.persian_ui.v1_n8n_relay import V1N8NRelay
@@ -849,3 +851,17 @@ def create_v1_app():
         raise
     app.add_event_handler("shutdown", access.close)
     return app
+
+
+def build_v1_model_gateway(settings=None, *, task="understanding", quota=None, fallback_settings=None):
+    """Build one task's existing quota-governed primary/fallback gateway."""
+    from tools.agent.llm_settings import load_v1_settings, load_v1_fallback_settings
+    from tools.conversation_gateway import ModelGateway
+
+    settings = settings or load_v1_settings(task)
+    primary = ModelGateway(settings, quota=quota)
+    if settings.provider != "groq":
+        return primary
+    from tools.agent.model_failover import HybridModelGateway
+    fallback = ModelGateway(fallback_settings or load_v1_fallback_settings(task))
+    return HybridModelGateway(primary, fallback)

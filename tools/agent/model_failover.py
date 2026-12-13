@@ -38,7 +38,8 @@ class HybridModelGateway:
         self.retry_after_seconds = 0.0
 
         def invoke(gateway, reason):
-            attempt = {"provider": gateway.settings.provider, "model": gateway.settings.model,
+            model = gateway.settings.model
+            attempt = {"provider": gateway.settings.provider, "model": model,
                        "reason": reason}
             try:
                 result = gateway.generate_structured(messages, response_format)
@@ -51,6 +52,11 @@ class HybridModelGateway:
             except RuntimeError:
                 self.last_attempts += ({**attempt, "outcome": "provider_error"},)
                 raise
+            usage = getattr(gateway, "last_structured_usage", {})
+            if isinstance(usage, dict):
+                attempt.update({key: value for key, value in usage.items()
+                                if key in {"input_tokens", "output_tokens"}
+                                and type(value) is int and value >= 0})
             self.last_attempts += ({**attempt, "outcome": "model_response"},)
             return result
 

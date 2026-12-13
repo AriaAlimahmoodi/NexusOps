@@ -52,26 +52,30 @@ class SerializedGateway:
                 settings = getattr(self.delegate, "settings", None)
                 attempts = (({"provider": settings.provider, "model": settings.model,
                               "outcome": "model_response"},) if settings else ())
-            metadata = tuple({key: attempt[key] for key in ("provider", "model", "reason", "outcome")
+            metadata = tuple({key: attempt[key] for key in ("provider", "model", "reason", "outcome",
+                                                             "input_tokens", "output_tokens")
                               if key in attempt} for attempt in attempts if isinstance(attempt, dict))
             return content, metadata
 
         return self._invoke(invoke)
 
-    def _invoke(self, method, *args):
+    def _invoke(self, method, *args, **kwargs):
         if not self.lock.acquire(timeout=1):
             raise RuntimeError("The language service is busy.")
         try:
-            return method(*args)
+            return method(*args, **kwargs)
         finally:
             self.lock.release()
 
 
 class ConversationService:
-    def __init__(self, owners: ConversationOwners, *, access, gateway=None, ttl=1800, capacity=128, clock=monotonic):
+    def __init__(self, owners: ConversationOwners, *, access, gateway=None, analysis_gateway=None,
+                 ttl=1800, capacity=128, clock=monotonic):
         self.owners = owners
         self.access = access
         self.gateway = SerializedGateway(gateway) if gateway is not None else None
+        self.analysis_gateway = (SerializedGateway(analysis_gateway)
+                                 if analysis_gateway is not None else self.gateway)
         self.ttl = ttl
         self.capacity = capacity
         self.clock = clock
@@ -109,7 +113,9 @@ class ConversationService:
                     raise OverflowError("Conversation capacity reached.")
                 conversation = Conversation(self.gateway, self.access)
                 conversation.memory = memory
-                active = ActiveConversation(owner, ConversationSession(conversation, clock=self.clock), now + self.ttl)
+                active = ActiveConversation(
+                    owner, ConversationSession(conversation, analysis_gateway=self.analysis_gateway,
+                                               clock=self.clock), now + self.ttl)
                 self._active[conversation.conversation_id] = active
             if not active.lock.acquire(blocking=False):
                 raise BlockingIOError("Conversation is busy.")

@@ -112,6 +112,7 @@ class ModelGateway:
         self.quota_dimension = None
         self._retry_not_before = 0.0
         self.last_rate_limit = False
+        self.last_structured_usage = {}
         self.last_semantic_error = None
         self.last_structured_proposal = None
         self.last_semantic_diagnostics = None
@@ -413,6 +414,8 @@ class ModelGateway:
                 or sum(len(item["content"].encode("utf-8")) for item in messages) > 24000
                 or not isinstance(response_format, dict)):
             raise ValueError("Invalid structured generation request.")
+        selected_model = self.settings.model
+        self.last_structured_usage = {}
         schema = None
         if response_format.get("type") == "json_schema":
             schema = (response_format.get("json_schema") or {}).get("schema")
@@ -421,12 +424,12 @@ class ModelGateway:
         native = self.settings.provider == "ollama" and self.settings.base_url.endswith("/v1")
         if native:
             url = self.settings.base_url[:-3] + "/api/chat"
-            payload = {"model": self.settings.model, "messages": messages, "stream": False,
+            payload = {"model": selected_model, "messages": messages, "stream": False,
                        "think": False, "format": schema or "json", "options": {
                            "num_predict": 4096, "temperature": 0}}
         else:
             url = self.settings.base_url + "/chat/completions"
-            payload = {"model": self.settings.model, "messages": messages, "max_tokens": 4096,
+            payload = {"model": selected_model, "messages": messages, "max_tokens": 4096,
                        "temperature": 0, "response_format": response_format}
         if self.retry_after_seconds > 0:
             self.last_rate_limit = True
@@ -447,6 +450,12 @@ class ModelGateway:
                 raise ValueError()
             result = json.loads(raw)
             usage = result.get("usage") or {}
+            input_tokens = usage.get("prompt_tokens", result.get("prompt_eval_count"))
+            output_tokens = usage.get("completion_tokens", result.get("eval_count"))
+            self.last_structured_usage = {
+                key: value for key, value in (("input_tokens", input_tokens), ("output_tokens", output_tokens))
+                if type(value) is int and value >= 0
+            }
             if self.quota is not None:
                 tokens = ((usage.get("prompt_tokens") or result.get("prompt_eval_count") or 0)
                           + (usage.get("completion_tokens") or result.get("eval_count") or 0))
