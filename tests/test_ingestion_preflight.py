@@ -136,3 +136,14 @@ def test_preflight_rejects_unknown_dataset_before_consuming_stream():
             "unknown_dataset", records(), valid_manifest()
         )
     assert consumed is False
+
+
+def test_di5_preflight_reports_nonadjacent_duplicate():
+    report = audit_canonical_record_stream(
+        "labor_market",
+        (valid_record(f"LM-{index}") for index in [1, *range(2, 1002), 1]),
+        valid_manifest(),
+    )
+    assert report["decision"] == "rejected"
+    assert report["total_records"] == 1002
+    assert report["issue_counts_by_code"]["DUPLICATE_PRIMARY_KEY"] == 1

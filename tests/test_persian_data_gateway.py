@@ -806,3 +806,25 @@ def test_semantic_mapping_endpoint_is_owner_bound_and_receives_value_free_schema
     assert captured["dataset_id"] == "course_skill_evidence"
     assert "Private skill value" not in repr(captured["discovery"])
     assert "Private skill value" not in response.text
+
+
+@pytest.mark.parametrize("extra, mapped, expected", [
+    ({"data_classification": ["real"]}, {}, "CLASSIFICATION_CONFLICT"),
+    ({"data_classification": "unknown"}, {}, "CLASSIFICATION_CONFLICT"),
+    ({"classification_column": "synthetic"}, {"classification_column": "data_classification"}, "CLASSIFICATION_CONFLICT"),
+    ({"collection_batch": "different"}, {}, "COLLECTION_BATCH_MISMATCH"),
+    ({"batch_column": "different"}, {"batch_column": "collection_batch"}, "COLLECTION_BATCH_MISMATCH"),
+])
+def test_di5_review_rejects_contradictory_source_metadata(extra, mapped, expected):
+    row = {"program_id": "p1", "course_id": "c1", "term_status": "not_stated",
+           "skill_id": "python", "source_phrase": "Python"}
+    mapping = {key: key for key in row}
+    row.update(extra)
+    mapping.update(mapped)
+    result = gateway.review_records(
+        [row], dataset_id="course_skill_evidence", field_mapping=mapping,
+        source={"name": "fixture.csv"}, collection_batch="batch", classification="real",
+    )
+    assert result["status"] == "failed"
+    assert not result["records"]
+    assert any(issue["code"] == expected for issue in result["errors"])

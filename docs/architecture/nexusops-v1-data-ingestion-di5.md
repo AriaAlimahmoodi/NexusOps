@@ -20,3 +20,12 @@ DI.4 live primary-provider evidence is recorded at 3adbfeba5de1527189561358ca21e
 6. Verify with controlled positive and negative fixtures and existing ingestion regression tests on a recorded revision. No operational Elasticsearch write or live model call is required for this stage.
 
 DI.6 remains separate: artifact digest approval, publication coordination, replay, recovery and alias verification. DI.7 owns unseen contract registration and authorized analytical availability.
+
+
+## DI.5-A — deterministic rejection and identity alignment
+
+- Generic registered UI review rejects explicit unrecognized/contradictory source classification (including non-string values), mapped classification conflicts, and raw/mapped batch conflicts before the selected metadata can overwrite them.
+- Generic UI review requires scalar nonempty document identity components and uses the existing publisher's exact composite document ID for duplicate detection, including legacy delimiter collisions. No persisted identity encoding changes; a collision-free migration remains a separate compatibility decision.
+- Streaming preflight uses temporary SQLite uniqueness instead of an unbounded in-memory identity set; closes on iteration failure. This is not a host-wide disk quota.
+- Normalization rejects empty required keyword arrays.
+- Added controlled regression cases for metadata conflicts and nonadjacent duplicates. Scoped project test execution is pending in the owner environment. DI.5 remains IN PROGRESS; specialized synthetic contracts, unified diagnostics and reference checks require further work.

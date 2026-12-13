@@ -6,6 +6,8 @@ manifest. It never writes to Elasticsearch or publishes an index alias.
 from __future__ import annotations
 
 from collections import Counter
+from contextlib import closing
+import sqlite3
 from collections.abc import Iterable, Mapping
 from typing import Any
 
@@ -48,7 +50,6 @@ def audit_canonical_record_stream(
     issue_counts: Counter[str] = Counter()
     issue_samples: list[dict[str, str]] = []
     total_records = valid_records = invalid_records = 0
-    seen_ids: set[str] = set()
 
     def record_issue(issue: Mapping[str, Any]) -> None:
         code = str(issue.get("code", "UNKNOWN_ISSUE"))
@@ -63,75 +64,77 @@ def audit_canonical_record_stream(
     for issue in manifest_issues:
         record_issue(issue)
 
-    for position, source_record in enumerate(records):
-        total_records += 1
-        row_issues: list[dict[str, str]] = []
+    with closing(sqlite3.connect("")) as keys_db:
+        keys_db.execute("CREATE TABLE seen_ids (identity TEXT PRIMARY KEY)")
+        for position, source_record in enumerate(records):
+            total_records += 1
+            row_issues: list[dict[str, str]] = []
 
-        if not isinstance(source_record, Mapping):
-            row_issues.append({
-                "code": "INVALID_RECORD",
-                "record_id": str(position),
-                "message": "Each record must be a mapping.",
-            })
-        else:
-            identity_values = [source_record.get(field) for field in id_fields]
-            source_record_id = (
-                "::".join(
-                    str(value).strip()
-                    for value in identity_values
-                    if value is not None and str(value).strip()
-                )
-                or str(position)
-            )
-
-            if source_record.get("collection_batch") != batch_id:
+            if not isinstance(source_record, Mapping):
                 row_issues.append({
-                    "code": "COLLECTION_BATCH_MISMATCH",
-                    "field": "collection_batch",
-                    "record_id": source_record_id,
-                    "message": "Record collection_batch must match the manifest.",
+                    "code": "INVALID_RECORD",
+                    "record_id": str(position),
+                    "message": "Each record must be a mapping.",
                 })
-
-            normalized, normalization_issues = normalize_real_record(
-                dataset_id, source_record, record_id=source_record_id
-            )
-            row_issues.extend(normalization_issues)
-
-            if id_fields:
-                key_values = [normalized.get(field) for field in id_fields]
-                valid_identity = all(
-                    isinstance(value, (str, int))
-                    and not isinstance(value, bool)
-                    and bool(str(value).strip())
-                    for value in key_values
-                )
-                if not valid_identity:
-                    row_issues.append({
-                        "code": "MISSING_PRIMARY_KEY",
-                        "field": ",".join(id_fields),
-                        "record_id": source_record_id,
-                        "message": "Registered document identity fields are required.",
-                    })
-                else:
-                    document_id = "::".join(
-                        str(value).strip() for value in key_values
+            else:
+                identity_values = [source_record.get(field) for field in id_fields]
+                source_record_id = (
+                    "::".join(
+                        str(value).strip()
+                        for value in identity_values
+                        if value is not None and str(value).strip()
                     )
-                    if document_id in seen_ids:
+                    or str(position)
+                )
+
+                if source_record.get("collection_batch") != batch_id:
+                    row_issues.append({
+                        "code": "COLLECTION_BATCH_MISMATCH",
+                        "field": "collection_batch",
+                        "record_id": source_record_id,
+                        "message": "Record collection_batch must match the manifest.",
+                    })
+
+                normalized, normalization_issues = normalize_real_record(
+                    dataset_id, source_record, record_id=source_record_id
+                )
+                row_issues.extend(normalization_issues)
+
+                if id_fields:
+                    key_values = [normalized.get(field) for field in id_fields]
+                    valid_identity = all(
+                        isinstance(value, (str, int))
+                        and not isinstance(value, bool)
+                        and bool(str(value).strip())
+                        for value in key_values
+                    )
+                    if not valid_identity:
                         row_issues.append({
-                            "code": "DUPLICATE_PRIMARY_KEY",
+                            "code": "MISSING_PRIMARY_KEY",
                             "field": ",".join(id_fields),
-                            "record_id": document_id,
-                            "message": "Duplicate document identity in the stream.",
+                            "record_id": source_record_id,
+                            "message": "Registered document identity fields are required.",
                         })
                     else:
-                        seen_ids.add(document_id)
+                        document_id = "::".join(
+                            str(value).strip() for value in key_values
+                        )
+                        try:
+                            keys_db.execute("INSERT INTO seen_ids(identity) VALUES (?)", (document_id,))
+                        except sqlite3.IntegrityError:
+                            row_issues.append({
+                                "code": "DUPLICATE_PRIMARY_KEY",
+                                "field": ",".join(id_fields),
+                                "record_id": document_id,
+                                "message": "Duplicate document identity in the stream.",
+                            })
 
-        if row_issues:
-            invalid_records += 1
-            for issue in row_issues:
-                record_issue(issue)
-        else:
-            valid_records += 1
+            if row_issues:
+                invalid_records += 1
+                for issue in row_issues:
+                    record_issue(issue)
+            else:
+                valid_records += 1
 
     issue_total = sum(issue_counts.values())
     return {

@@ -393,7 +393,7 @@ def review_records(
                 normalized = {}
             else:
                 declared_classification = row.get("data_classification")
-                if declared_classification in {"real", "synthetic"} and declared_classification != classification:
+                if declared_classification is not None and declared_classification != "" and declared_classification != classification:
                     row_errors.append({"code": "CLASSIFICATION_CONFLICT", "field": "data_classification",
                                        "record_id": str(position), "message": "Selected classification conflicts with source record metadata."})
                 projected = {target: row.get(source_name) for source_name, target in field_mapping.items()}
@@ -411,6 +411,15 @@ def review_records(
                             "collection_batch": collection_batch,
                             "time_granularity": "source_record",
                         }[field]
+                for declared in (row.get("collection_batch"), projected.get("collection_batch")):
+                    if declared is not None and declared != "" and declared != collection_batch:
+                        row_errors.append({"code": "COLLECTION_BATCH_MISMATCH", "field": "collection_batch",
+                                           "record_id": str(position), "message": "Source batch differs from the reviewed batch."})
+                        break
+                mapped_classification = projected.get("data_classification")
+                if mapped_classification is not None and mapped_classification != "" and mapped_classification != classification:
+                    row_errors.append({"code": "CLASSIFICATION_CONFLICT", "field": "data_classification",
+                                       "record_id": str(position), "message": "Mapped classification differs from the reviewed classification."})
                 projected["data_classification"] = classification
                 normalized, issues = normalize_real_record(dataset_id, projected, record_id=str(position))
                 row_errors.extend(issues)
@@ -420,11 +429,14 @@ def review_records(
                                            "record_id": str(position),
                                            "message": f"Required field '{field}' is missing."})
                 key = tuple(normalized.get(field) for field in identity)
-                if not identity or any(value in (None, "") for value in key):
+                if not identity or any(
+                    not isinstance(value, (str, int)) or isinstance(value, bool) or not str(value).strip()
+                    for value in key
+                ):
                     row_errors.append({"code": "MISSING_REFERENCE_KEY", "field": ",".join(identity),
                                        "record_id": str(position), "message": "Registered document identity is incomplete."})
                 else:
-                    key_json = json.dumps(key, ensure_ascii=False, separators=(",", ":"))
+                    key_json = "::".join(str(value).strip() for value in key)  # Same ID as atomic publisher.
                     try:
                         keys_db.execute("INSERT INTO seen(identity) VALUES (?)", (key_json,))
                     except sqlite3.IntegrityError:
