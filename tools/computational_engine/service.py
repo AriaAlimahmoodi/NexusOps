@@ -582,3 +582,38 @@ def read_monthly_demand(access, skill, start, end, *, budget=None):
             )),
         },
     }
+
+
+def read_peak_year(access, start, end, *, budget=None):
+    """Derive the registered peak-year metric from verified publication-year counts."""
+    from tools.metric_registry import get_metric
+
+    contract = get_metric("peak_year", V1)
+    years = read_publication_years(access, start, end, budget=budget)
+    base = {
+        "computation_id": "peak_year", "metric_version": V1,
+        "formula": contract.definition.formula, "unit": contract.definition.unit,
+        "scope": contract.scope, "classification": years.get("classification"),
+        "source": years.get("source"), "window": years.get("window"),
+        "limitation": contract.limitation, "evidence": years.get("evidence"),
+    }
+    if years.get("status") != "computed":
+        return {**base, "status": years.get("status", "unavailable"), "result": None,
+                "reason": years.get("reason", "unverified_year_counts")}
+    counts = years.get("result")
+    if not isinstance(counts, dict) or any(
+        not isinstance(year, str) or not year.isdigit() or type(count) is not int or count < 0
+        for year, count in counts.items()
+    ):
+        return {**base, "status": "unavailable", "result": None,
+                "reason": "malformed_year_counts"}
+    if not counts or max(counts.values()) == 0:
+        peak = None
+        status = "not_computable"
+    else:
+        peak = min(year for year, count in counts.items() if count == max(counts.values()))
+        status = "computed"
+    return {**base, "status": status, "result": peak, "year_counts": counts,
+            "window_documents": years["window_documents"],
+            "population_documents": years["population_documents"],
+            "missing_publication_date_documents": years["missing_publication_date_documents"]}
