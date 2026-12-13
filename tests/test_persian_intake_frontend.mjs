@@ -82,7 +82,7 @@ test("gateway forms use the session owner and discard results after identity cha
   const select = element("semantic-candidates").children[0].children[1];
   select.value = "skill_id";
   select.handlers.change();
-  respond = () => response({ review_id: "review-a" });
+  respond = () => response({ review_id: "review-a", artifact_digest: "a".repeat(64) });
   await submit("mapping-form");
   assert.equal(element("publish-form").hidden, false);
   assert.equal(JSON.parse(requests.at(-1).options.body).draft_id, "draft-a");
@@ -93,6 +93,7 @@ test("gateway forms use the session owner and discard results after identity cha
   element("approved").checked = true;
   const publishing = submit("publish-form");
   assert.equal(JSON.parse(requests.at(-1).options.body).review_id, "review-a");
+  assert.equal(JSON.parse(requests.at(-1).options.body).artifact_digest, "a".repeat(64));
   assert.deepEqual(requests.slice(1, 5).map(({ options }) => options.headers.Authorization),
     ["Bearer owner-a", "Bearer owner-a", "Bearer owner-a", "Bearer owner-a"]);
   switchOwner("owner-b");

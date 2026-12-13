@@ -331,12 +331,16 @@ def test_intake_and_duplicate_approval_are_idempotently_rejected(monkeypatch):
         "draft_id": intake.json()["draft_id"], "collection_batch": "app-test-v1",
     })
     assert reviewed.status_code == 200
-    approval = {"review_id": reviewed.json()["review_id"], "approved": True}
+    approval = {"review_id": reviewed.json()["review_id"],
+                "artifact_digest": reviewed.json()["artifact_digest"], "approved": True}
+    rejected = client.post("/api/gateway/publish", json={**approval, "artifact_digest": "0" * 64})
+    assert rejected.status_code == 409
     first = client.post("/api/gateway/publish", json=approval)
     second = client.post("/api/gateway/publish", json=approval)
     assert first.status_code == 200
     assert first.json()["verified_record_count"] == 1
-    assert second.status_code == 409
+    assert second.status_code == 200
+    assert second.json() == first.json()
 
 
 def _tiny_pdf(text):
@@ -660,7 +664,7 @@ def test_gateway_100k_synthetic_market_upload_reviews_and_publishes_to_fake_targ
                                                        "collection_batch": "pilot"})
     assert review.status_code == 200, review.text
     assert review.json()["status"] == "ready_for_review"
-    receipt = client.post("/api/gateway/publish", json={"review_id": review.json()["review_id"],
+    receipt = client.post("/api/gateway/publish", json={"review_id": review.json()["review_id"], "artifact_digest": review.json()["artifact_digest"],
                                                          "approved": True})
     assert receipt.status_code == 200, receipt.text
     assert receipt.json()["verified_record_count"] == 100_000
@@ -883,6 +887,6 @@ def test_di5_gateway_rechecks_references_before_publication(monkeypatch):
         "draft_id": intake.json()["draft_id"], "collection_batch": "batch",
     })
     assert review.status_code == 200 and review.json()["review_id"]
-    result = client.post("/api/gateway/publish", json={"review_id": review.json()["review_id"], "approved": True})
+    result = client.post("/api/gateway/publish", json={"review_id": review.json()["review_id"], "artifact_digest": review.json()["artifact_digest"], "approved": True})
     assert result.status_code == 409
     assert len(lookups) == 2 and not published

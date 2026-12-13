@@ -8,6 +8,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from datetime import datetime, timezone
 import json
+import hashlib
 from tempfile import TemporaryFile
 from threading import RLock
 from typing import Any
@@ -561,6 +562,42 @@ def review_academic2_records(rows, *, field_mapping, source, collection_batch, c
             "collection_batch": collection_batch, "error_count": error_count, "errors": errors,
             "sample": sample, "records": prepared if not error_count else [],
             "publication_blocked": "The pinned academic2 publisher derives a deterministic release from active national curriculum/rules inputs; it does not accept generic outcome snapshots."}
+
+
+def review_artifact_digest(review: Mapping[str, Any]) -> str:
+    """Bind the exact reviewed publication inputs, using bounded streaming."""
+    if review.get("status") != "ready_for_review":
+        raise ValueError("Only a validated review has an approval artifact.")
+    metadata = {key: review[key] for key in (
+        "dataset_type", "classification", "destination_alias", "source", "mapping",
+        "row_count", "collection_batch", "retrieved_at",
+    )}
+    posting = review.get("posting_document")
+    if posting is not None:
+        metadata["posting"] = {
+            "schema": posting["schema"], "classification": posting["classification"],
+            "title": posting["title"], "row_count": posting["row_count"],
+            "source": posting["data"]["source"], "mapping": posting["data"]["mapping"],
+        }
+        rows = posting["data"]["stage"].records()
+    else:
+        rows = review["records"]
+    digest = hashlib.sha256(b"nexusops:di6:approval:v1\n")
+
+    def add(value):
+        encoded = json.dumps(value, sort_keys=True, ensure_ascii=False,
+                             separators=(",", ":"), allow_nan=False).encode("utf-8")
+        digest.update(len(encoded).to_bytes(8, "big"))
+        digest.update(encoded)
+
+    add(metadata)
+    count = 0
+    for row in rows:
+        add(row)
+        count += 1
+    if count != review["row_count"] or count == 0:
+        raise ValueError("Reviewed artifact record count changed.")
+    return digest.hexdigest()
 
 
 def publish_review(client: Any, review: Mapping[str, Any]) -> dict[str, Any]:
