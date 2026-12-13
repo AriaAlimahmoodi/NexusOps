@@ -507,6 +507,7 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                 raise ValueError("Input is within the byte limit but contains no publishable records.")
             columns = sorted(rows.columns)
             source = {"kind": kind, "name": safe_name, "sha256": fingerprint}
+            schema_discovery = await run_in_threadpool(data_gateway.discover_intake_schema, rows)
             inference = data_gateway.infer_dataset_type(columns, rows)
             dataset_id = inference.get("dataset_type")
             mapping = data_gateway.suggested_mapping(dataset_id, columns)
@@ -524,6 +525,7 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
         missing_fields = data_gateway.contract_missing_fields(dataset_id, mapping) if dataset_id else []
         return {"draft_id": draft_id, "columns": columns, "row_count": len(rows),
                 "sample": rows.sample, "source": source, "actual_format": kind,
+                "schema_discovery": schema_discovery,
                 "inference_status": inference["status"], "dataset_type": dataset_id,
                 "classification": inference.get("classification"),
                 "destination_alias": data_gateway.SUPPORTED_DATASETS.get(dataset_id),
@@ -557,6 +559,7 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                       "url": SourceSpec(request.url, source_kind="api").receipt.source_location,
                       **receipt}
             columns = sorted(rows.columns)
+            schema_discovery = data_gateway.discover_intake_schema(rows)
             inference = data_gateway.infer_dataset_type(columns, rows)
             dataset_id = inference.get("dataset_type")
             mapping = data_gateway.suggested_mapping(dataset_id, columns)
@@ -573,6 +576,7 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
         missing_fields = data_gateway.contract_missing_fields(dataset_id, mapping) if dataset_id else []
         return {"draft_id": draft_id, "columns": columns, "row_count": len(rows),
                 "sample": rows.sample, "source": source, "actual_format": "json",
+                "schema_discovery": schema_discovery,
                 "inference_status": inference["status"], "dataset_type": dataset_id,
                 "classification": inference.get("classification"),
                 "destination_alias": data_gateway.SUPPORTED_DATASETS.get(dataset_id),

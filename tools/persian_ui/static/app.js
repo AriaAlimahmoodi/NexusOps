@@ -297,6 +297,7 @@ submit("intake-form", async () => {
     missing_fields: result.missing_fields,
     conflicting_fields: result.conflicting_fields,
     candidates: result.diagnostics,
+    schema_discovery: result.schema_discovery,
     extraction_errors: result.extraction_errors,
   }, null, 2);
   get("raw-json").textContent = JSON.stringify(result.sample, null, 2);

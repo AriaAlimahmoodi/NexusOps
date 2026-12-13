@@ -707,3 +707,29 @@ def test_legacy_upload_avoids_duplicate_snapshot(monkeypatch):
                            headers={"content-type": "application/octet-stream"})
     assert response.status_code == 200, response.text
     assert response.json()["row_count"] == 1
+
+
+def test_gateway_discovers_unseen_nested_schema_without_publication():
+    from tools.persian_ui.app import create_app
+
+    def no_database():
+        pytest.fail("Schema discovery must not access Elasticsearch")
+
+    client = authenticated_client(create_app(client_factory=no_database))
+    payload = b'[{"station_code":"001","measurements":[{"temp_c":21.5}]},{"station_code":"002","measurements":[{"temp_c":null}]}]'
+    uploaded = client.post("/api/gateway/intake?kind=json", content=payload,
+                           headers={"content-type": "application/octet-stream"})
+    assert uploaded.status_code == 200, uploaded.text
+    result = uploaded.json()
+    discovery = result["schema_discovery"]
+    assert discovery["physical_schema"]["complete"]
+    assert discovery["physical_schema"]["row_count"] == 2
+    assert any(f["path"] == [{"field": "measurements"}, {"items": True}, {"field": "temp_c"}]
+               and f["null_occurrences"] == 1 for f in discovery["physical_schema"]["fields"])
+    assert discovery["contract_proposals"]["selected_dataset"] is None
+    assert not discovery["contract_proposals"]["publication_authorized"]
+    assert result["dataset_type"] is None
+    review = client.post("/api/gateway/review", json={"draft_id": result["draft_id"],
+                                                     "collection_batch": "di3-unknown"})
+    assert review.status_code == 200, review.text
+    assert review.json()["publication_blocked"]

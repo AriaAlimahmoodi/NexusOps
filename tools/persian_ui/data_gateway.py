@@ -116,6 +116,15 @@ class RecordSpool:
             pass
 
 
+def discover_intake_schema(rows) -> dict[str, Any]:
+    """Read-only DI.3 discovery over the existing replayable record spool."""
+    from tools.source_discovery import discover_record_schema
+    from tools.source_compatibility import propose_schema_contracts
+
+    schema = discover_record_schema(rows)
+    return {"physical_schema": schema, "contract_proposals": propose_schema_contracts(schema)}
+
+
 def infer_dataset_type(columns: Sequence[str], rows=()) -> dict[str, Any]:
     """Infer only from parsed fields and content; return diagnostics on uncertainty."""
     observed = set(columns)

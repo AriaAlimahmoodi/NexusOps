@@ -412,3 +412,189 @@ def profile_csv_file(
         )
     profile["file_size_bytes"] = source_path.stat().st_size
     return profile
+
+
+# DI.3: structural discovery complements the historical value profiler. It
+# preserves native types and provides bounded, value-free evidence for review.
+MAX_DISCOVERY_FIELDS = 1024
+MAX_DISCOVERY_DEPTH = 32
+MAX_DISCOVERY_NODES_PER_ROW = 100_000
+MAX_DISCOVERY_FIELD_NAME_BYTES = 1024
+
+
+def _structural_type(value: Any) -> str:
+    from collections.abc import Mapping
+
+    if value is None:
+        return "null"
+    if isinstance(value, bool):
+        return "boolean"
+    if isinstance(value, int):
+        return "integer"
+    if isinstance(value, float):
+        return "number" if math.isfinite(value) else "non_finite"
+    if isinstance(value, datetime):
+        return "datetime"
+    if isinstance(value, date):
+        return "date"
+    if isinstance(value, str):
+        return "string"
+    if isinstance(value, Mapping):
+        return "object"
+    if isinstance(value, (list, tuple)):
+        return "array"
+    return "unsupported"
+
+
+def discover_record_schema(
+    records,
+    *,
+    max_fields: int = MAX_DISCOVERY_FIELDS,
+    max_depth: int = MAX_DISCOVERY_DEPTH,
+    max_nodes_per_row: int = MAX_DISCOVERY_NODES_PER_ROW,
+) -> dict[str, Any]:
+    """Discover physical shapes, without values, mappings, or write authority.
+
+    Paths consist of explicit field and array-item segments, not dotted strings.
+    Occurrence counts include each array member; presence and missing counts
+    refer to root records. Incomplete traversal is explicitly marked and never
+    considered a complete proposal.
+    """
+    from collections.abc import Mapping
+
+    for name, value, ceiling in (
+        ("max_fields", max_fields, MAX_DISCOVERY_FIELDS),
+        ("max_depth", max_depth, MAX_DISCOVERY_DEPTH),
+        ("max_nodes_per_row", max_nodes_per_row, MAX_DISCOVERY_NODES_PER_ROW),
+    ):
+        if type(value) is not int or not 1 <= value <= ceiling:
+            raise ValueError(f"{name} must be between 1 and {ceiling}.")
+
+    fields: dict[tuple, dict] = {}
+    limitations: set[str] = set()
+    row_count = 0
+    for record in records:
+        if not isinstance(record, Mapping):
+            raise ValueError("Schema discovery requires mapping records.")
+        row_count += 1
+        visited = 0
+
+        def observe(value, path):
+            nonlocal visited
+            if visited >= max_nodes_per_row:
+                limitations.add("node_limit")
+                return
+            visited += 1
+            if len(path) > max_depth:
+                limitations.add("depth_limit")
+                return
+            stats = fields.get(path)
+            if stats is None:
+                if len(fields) >= max_fields:
+                    limitations.add("field_limit")
+                    return
+                stats = fields[path] = {
+                    "types": Counter(), "text_hints": Counter(),
+                    "rows_present": 0, "last_row": 0, "blank_strings": 0,
+                }
+            kind = _structural_type(value)
+            stats["types"][kind] += 1
+            if stats["last_row"] != row_count:
+                stats["last_row"] = row_count
+                stats["rows_present"] += 1
+            if kind in {"non_finite", "unsupported"}:
+                limitations.add("unsupported_value")
+            elif kind == "string":
+                if not value.strip():
+                    stats["blank_strings"] += 1
+                elif len(value) <= 256 and not value.lstrip().startswith(("{", "[")):
+                    # Lexical hints are not conversions. IDs and leading zeros
+                    # remain physical strings, regardless of the hint.
+                    hint, _ = _infer_scalar_type(value)
+                    stats["text_hints"][hint] += 1
+            elif kind == "object":
+                observe_object(value, path)
+            elif kind == "array":
+                for item in value:
+                    if visited >= max_nodes_per_row:
+                        limitations.add("node_limit")
+                        break
+                    observe(item, path + (("items", ""),))
+
+        def observe_object(obj, parent):
+            nonlocal visited
+            for name, value in obj.items():
+                if visited >= max_nodes_per_row:
+                    limitations.add("node_limit")
+                    break
+                if not isinstance(name, str) or not name.strip():
+                    limitations.add("invalid_field_name")
+                    visited += 1
+                    continue
+                if len(name) > MAX_DISCOVERY_FIELD_NAME_BYTES or len(name.encode("utf-8", errors="replace")) > MAX_DISCOVERY_FIELD_NAME_BYTES:
+                    limitations.add("field_name_limit")
+                    visited += 1
+                    continue
+                observe(value, parent + (("field", name),))
+
+        observe_object(record, ())
+
+    result_fields = []
+    for path, stats in sorted(fields.items()):
+        types = dict(sorted(stats["types"].items()))
+        non_null = set(types) - {"null"}
+        if not non_null:
+            proposed = "unknown"
+        elif non_null <= {"integer", "number"}:
+            proposed = "number" if "number" in non_null else "integer"
+        elif len(non_null) == 1:
+            proposed = next(iter(non_null))
+        else:
+            proposed = "mixed"
+        result_fields.append({
+            "path": [{"field": name} if kind == "field" else {"items": True}
+                     for kind, name in path],
+            "observed_types": types,
+            "proposed_physical_type": proposed,
+            "occurrences": sum(types.values()),
+            "rows_present": stats["rows_present"],
+            "rows_missing": row_count - stats["rows_present"],
+            "null_occurrences": types.get("null", 0),
+            "blank_string_occurrences": stats["blank_strings"],
+            "text_type_hints": dict(sorted(stats["text_hints"].items())),
+            "requires_type_review": proposed in {"mixed", "unknown", "non_finite", "unsupported"},
+        })
+    complete = not limitations
+    return {
+        "schema_version": 1,
+        "status": "empty" if not row_count else "complete" if complete else "partial",
+        "complete": complete,
+        "row_count": row_count,
+        "fields": result_fields,
+        "field_count": len(result_fields),
+        "limitations": sorted(limitations),
+        "decision": "manual_review_required",
+        "semantic_mapping_performed": False,
+        "ingestion_authorized": False,
+    }
+
+
+def discover_source_schema(format_name: str, source, *, adapter_registry=None, **limits):
+    """Acquire through the existing registry; no publication, index, or model."""
+    from tools.adapters.registry import create_default_adapter_registry
+    from contextlib import closing
+
+    registry = adapter_registry or create_default_adapter_registry()
+    with closing(registry.iter_records(format_name, source)) as records:
+        result = discover_record_schema(records, **limits)
+    if not source.receipt.complete:
+        result["complete"] = False
+        result["status"] = "partial"
+        result["limitations"] = sorted(set(result["limitations"]) | {"acquisition_incomplete"})
+    result["source_receipt"] = {
+        "source_id": source.receipt.source_id,
+        "sha256": source.receipt.sha256,
+        "record_count": source.receipt.record_count,
+        "status": source.receipt.status,
+    }
+    return result

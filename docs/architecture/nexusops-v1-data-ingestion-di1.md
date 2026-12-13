@@ -286,3 +286,7 @@ Proceed next with **DI.2 only: unify intake contracts and secure parsing for exi
 - Model policy: `tools/ollama_semantic_assist.py`, `tools/semantic_mapping_workflow.py`, `tools/agent/llm_settings.py`, `tools/conversation_gateway.py`, `tools/agent/model_failover.py`, `tools/persian_ui/app.py:build_v1_model_gateway`.
 - Historical records: `docs/phase9-source-agnostic-ingestion.md`, `docs/architecture/source-discovery-and-semantic-ingestion-fa.md`, `docs/architecture/nexusops-v1-phase2.md`, `docs/architecture/nexusops-v1-phase3.md`, `docs/architecture/nexusops-v1-phase5-computational-engine.md`, `docs/architecture/nexusops-v1-phase6-retrieval-rag.md`, `docs/architecture/nexusops-v1-phase7a-analysis-foundation.md`, `docs/architecture/nexusops-v1-phase7b-model-evaluation.md`.
 - Relevant tests: the 18 paths in the exact command in §10. Existing mock/fake tests are source evidence only, not production acceptance.
+
+## Owner-approved scoped closure — 2026-12-13
+
+The owner accepted the DI.1 architectural audit with the explicit replacement evidence baseline at DI.2 implementation revision `86444e514de71146ff2f26123a412d801112e33f` and verification record `2beab8d3a5a72f39774378a9c9e182997492bdfb`. This is scoped engineering acceptance. It does not retroactively represent the historical DI.1 dirty worktree as a pristine test baseline, supersede the failing exact-commit full suite, or waive any operational release requirement. DI.1 is CLOSED for the approved scope.

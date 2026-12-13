@@ -7,7 +7,6 @@ from __future__ import annotations
 
 from typing import Any
 
-from tools.dataset_registry import get_dataset_profile
 from tools.source_discovery import profile_source
 
 
@@ -71,6 +70,8 @@ def assess_source_compatibility(
 
     if not isinstance(source, SourceSpec):
         raise TypeError("source must be a SourceSpec instance.")
+
+    from tools.dataset_registry import get_dataset_profile
 
     dataset_profile = get_dataset_profile(dataset_id)
     source_profile = profile_source(
@@ -137,4 +138,67 @@ def assess_source_compatibility(
         "semantic_mapping_performed": False,
         "ingestion_authorized": False,
         "decision": "manual_review_required",
+    }
+
+
+def propose_schema_contracts(schema: dict[str, Any], *, profiles=None) -> dict[str, Any]:
+    """Exact-name/type candidates only; never select or register a contract.
+
+    Profiles can be supplied as registry-shaped records for controlled tests.
+    Source field names/shape are evidence, not claims of semantic identity.
+    """
+    if profiles is None:
+        from tools.dataset_registry import list_registered_datasets, get_dataset_profile
+        profiles = (get_dataset_profile(entry["dataset_id"])
+                    for entry in list_registered_datasets())
+    top = {
+        field["path"][0]["field"]: field
+        for field in schema["fields"]
+        if len(field["path"]) == 1 and "field" in field["path"][0]
+    }
+    compatible = {
+        "keyword": {"string"}, "text": {"string"},
+        "byte": {"integer"}, "short": {"integer"}, "integer": {"integer"},
+        "long": {"integer"}, "unsigned_long": {"integer"},
+        "float": {"integer", "number"}, "double": {"integer", "number"},
+        "half_float": {"integer", "number"}, "scaled_float": {"integer", "number"},
+        "boolean": {"boolean"}, "date": {"date", "datetime"},
+        "object": {"object"}, "nested": {"object", "array"},
+    }
+    candidates = []
+    for profile in profiles:
+        declared = profile.get("fields", {})
+        provenance = profile.get("provenance_contract", {})
+        required = set(profile.get("validation", {}).get("required_fields", ()))
+        required.update(provenance.get("required_fields", ()))
+        supported = set(declared) | required | set(provenance.get("optional_fields", ()))
+        matched = sorted(set(top) & supported)
+        if not matched:
+            continue
+        review = []
+        for name in matched:
+            physical = top[name]["proposed_physical_type"]
+            expected = _expected_type(name, declared.get(name))
+            if physical not in compatible.get(expected, set()):
+                review.append({"field": name, "observed_type": physical, "expected_type": expected})
+        candidates.append({
+            "dataset_id": profile["dataset_id"],
+            "exact_field_matches": matched,
+            "missing_required_fields": sorted(required - set(top)),
+            "required_fields_with_missing_or_null": sorted(
+                name for name in required & set(top)
+                if top[name]["rows_missing"] or top[name]["null_occurrences"] or top[name]["blank_string_occurrences"]
+            ),
+            "unmapped_source_fields": sorted(set(top) - supported),
+            "type_review_required": review,
+        })
+    candidates.sort(key=lambda item: (-len(item["exact_field_matches"]), item["dataset_id"]))
+    return {
+        "status": ("incomplete_schema" if not schema["complete"] else
+                   "empty_schema" if not schema["row_count"] else
+                   "review_existing_or_new" if candidates else "new_contract_proposal"),
+        "candidates": candidates,
+        "selected_dataset": None,
+        "registration_authorized": False,
+        "publication_authorized": False,
     }
