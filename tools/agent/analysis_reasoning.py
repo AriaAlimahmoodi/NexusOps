@@ -79,6 +79,8 @@ def _numbers(value: Any) -> set[Decimal]:
         return set()
     found = set()
     normalized = value.translate(_PERSIAN_DIGITS).replace("٫", ".").replace("٬", ",")
+    # Markdown ordered-list labels are structure, not numerical claims.
+    normalized = re.sub(r"(?m)^[ \t]*(?:[-*][ \t]*)?\d{1,2}[.)][ \t]+", "", normalized)
     for token in _NUMBER.findall(normalized):
         try:
             found.add(Decimal(token.removesuffix("%").replace(",", "")))

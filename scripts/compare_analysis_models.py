@@ -92,6 +92,8 @@ def call_model(base_url: str, model: str, case: dict, timeout: float,
     forbidden = forbidden_assertion_hits(text, case["forbidden_claims"])
     return {
         "model": model, "case_id": case["id"], "latency_ms": elapsed,
+        "provider": "ollama", "prompt_tokens": payload.get("prompt_eval_count"),
+        "completion_tokens": payload.get("eval_count"),
         "schema_valid": schema_ok, "citations_valid": citations_valid,
         "forbidden_phrase_hits": forbidden, "manual_review_required": True,
         "thinking": thinking, "response": parsed,
@@ -139,6 +141,16 @@ def _successful_key(row: dict) -> tuple | None:
     return row.get("case_id"), row.get("run"), row.get("model")
 
 
+def select_models(model_a: str, model_b: str | None = None) -> list[str]:
+    """Allow one-model evaluation without duplicate calls in paired mode."""
+    models = [model_a] + ([model_b] if model_b else [])
+    if not model_a.strip() or (model_b is not None and not model_b.strip()):
+        raise ValueError("model identifiers must not be empty")
+    if len(set(models)) != len(models):
+        raise ValueError("model identifiers must be distinct")
+    return models
+
+
 def build_report(suite: dict, models: list[str], repeat: int, results: list[dict],
                  planned: int, complete: bool, settings: dict) -> dict:
     summaries = {}
@@ -164,9 +176,9 @@ def build_report(suite: dict, models: list[str], repeat: int, results: list[dict
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Compare local Ollama models on evidence-grounded analysis cases.")
+    parser = argparse.ArgumentParser(description="Evaluate Ollama models on evidence-grounded analysis cases.")
     parser.add_argument("--model-a", required=True)
-    parser.add_argument("--model-b", required=True)
+    parser.add_argument("--model-b", help="Optional second Ollama model for paired comparison.")
     parser.add_argument("--base-url", default="http://127.0.0.1:11434")
     parser.add_argument("--repeat", type=int, default=3)
     parser.add_argument("--timeout", type=float, default=900, help="Per-request timeout in seconds (default: 900).")
@@ -185,7 +197,10 @@ def main() -> int:
     unknown = set(args.case_ids or ()) - {case["id"] for case in cases}
     if unknown:
         parser.error("unknown case ID(s): " + ", ".join(sorted(unknown)))
-    models = [args.model_a, args.model_b]
+    try:
+        models = select_models(args.model_a, args.model_b)
+    except ValueError as exc:
+        parser.error(str(exc))
     planned = len(cases) * args.repeat * len(models)
     path = _report_path(args.report)
     settings = {"base_url": args.base_url, "timeout_seconds": args.timeout,

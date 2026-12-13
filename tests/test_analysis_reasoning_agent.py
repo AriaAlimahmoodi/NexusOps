@@ -1,5 +1,6 @@
 import asyncio
 import json
+from decimal import Decimal
 
 from tools.agent.analysis_reasoning import (
     ANALYSIS_RESPONSE_SCHEMA,
@@ -82,6 +83,11 @@ def test_phase7_literal_number_check_accepts_persian_digits_and_scoped_citations
     assert validate_analysis_candidate(candidate, ids, packet) == []
     candidate["claims"][0]["evidence_ids"] = ["S1_META"]
     assert any("cited evidence" in issue for issue in validate_analysis_candidate(candidate, ids, packet))
+
+
+def test_numeric_grounding_ignores_ordered_list_labels_but_keeps_claim_values():
+    from tools.agent.analysis_reasoning import _numbers
+    assert _numbers("1. first item\n2) second item\n- 3. third item with 4.82%") == {Decimal("4.82")}
 
 
 def test_native_schema_mode_is_scoped_to_existing_supported_providers():

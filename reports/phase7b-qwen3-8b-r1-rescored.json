@@ -1,0 +1,381 @@
+{
+  "suite": "NexusOps Analytical Reasoning Benchmark",
+  "suite_version": "1.1",
+  "updated_at": "2026-12-13T07:07:16.232104+00:00",
+  "models": [
+    "qwen3:8b"
+  ],
+  "repeat": 1,
+  "settings": {
+    "base_url": "http://127.0.0.1:11434",
+    "timeout_seconds": 900.0,
+    "keep_alive": "10m",
+    "thinking": "on",
+    "case_ids": [
+      "R01",
+      "R02",
+      "R03",
+      "R04",
+      "R05",
+      "R06"
+    ]
+  },
+  "progress": {
+    "completed_calls": 6,
+    "planned_calls": 6,
+    "complete": true
+  },
+  "summary": {
+    "qwen3:8b": {
+      "completed_runs": 6,
+      "schema_valid_rate": 1.0,
+      "valid_citation_rate": 0.667,
+      "forbidden_phrase_hits": 0,
+      "mean_latency_ms": 53732.3,
+      "numeric_grounding_valid_rate": 0.667,
+      "full_contract_valid_rate": 0.5
+    }
+  },
+  "interpretation": "Automatic checks verify output shape, evidence-ID validity, literal forbidden claims with nearby negation handling, and latency. They do not grade reasoning quality; manually review each response against the expected-insight rubric.",
+  "results": [
+    {
+      "model": "qwen3:8b",
+      "case_id": "R01",
+      "latency_ms": 91766.9,
+      "provider": "ollama",
+      "prompt_tokens": 387,
+      "completion_tokens": 1725,
+      "schema_valid": true,
+      "citations_valid": true,
+      "forbidden_phrase_hits": [],
+      "manual_review_required": true,
+      "thinking": "on",
+      "response": {
+        "answer": "[{\"kind\":\"interpretation\",\"text\":\"Based on market demand and curriculum coverage gaps, Git (m1) has the highest priority due to its highest market share (4.82%) and largest gap (4.82) between demand and course coverage. Linux (m3) follows with a smaller gap (3.5) but only 0.42% course coverage. SQL Server (m2) has the lowest market share (3.56%) and gap (3.56).\",\"evidence_ids\":[\"m1\",\"m2\",\"m3\"]},{\"kind\":\"inference\",\"text\":\"The gap metric (market_share_pct - course_coverage_pct) indicates unmet demand. Git's 4.82% gap suggests it is significantly underrepresented in courses compared to its market demand, making it a high-priority skill to address. Linux's 3.5 gap is smaller, but its 0.42% course coverage indicates minimal curriculum inclusion. SQL Server's gap is moderate but its market share is lower than Git's.\",\"evidence_ids\":[\"m1\",\"m2\",\"m3\"]},{\"kind\":\"recommendation\",\"text\":\"Prioritize Git (m1) for immediate curriculum development due to its high market demand and lack of course coverage. Linux (m3) could be a secondary priority if resources allow, given its existing minimal course coverage. SQL Server (m2) may require further analysis due to its lower market share and gap.\",\"evidence_ids\":[\"m1\",\"m2\",\"m3\"]},{\"kind\":\"uncertainty\",\"text\":\"The data is limited to a test fixture with partial curriculum coverage. The absence of course coverage for Git and SQL Server may not reflect real-world teaching practices. Additionally, market share percentages do not account for skill relevance or job-specific requirements beyond the dataset's scope.\",\"evidence_ids\":[\"m1\",\"m2\",\"m3\"]}]",
+        "claims": [
+          {
+            "kind": "interpretation",
+            "text": "Git (m1) has the highest priority due to its highest market share (4.82%) and largest gap (4.82) between demand and course coverage.",
+            "evidence_ids": [
+              "m1",
+              "m2",
+              "m3"
+            ]
+          },
+          {
+            "kind": "inference",
+            "text": "The gap metric (market_share_pct - course_coverage_pct) indicates unmet demand. Git's 4.82% gap suggests it is significantly underrepresented in courses compared to its market demand, making it a high-priority skill to address.",
+            "evidence_ids": [
+              "m1",
+              "m2",
+              "m3"
+            ]
+          },
+          {
+            "kind": "recommendation",
+            "text": "Prioritize Git (m1) for immediate curriculum development due to its high market demand and lack of course coverage.",
+            "evidence_ids": [
+              "m1",
+              "m2",
+              "m3"
+            ]
+          },
+          {
+            "kind": "uncertainty",
+            "text": "The data is limited to a test fixture with partial curriculum coverage. The absence of course coverage for Git and SQL Server may not reflect real-world teaching practices.",
+            "evidence_ids": [
+              "m1",
+              "m2",
+              "m3"
+            ]
+          }
+        ],
+        "limitations": [
+          "test fixture only",
+          "documented relation is not proof of teaching or learning",
+          "partial curriculum coverage"
+        ],
+        "insufficient_evidence": true
+      },
+      "run": 1,
+      "deterministic_validation_issues": [],
+      "numeric_grounding_valid": true,
+      "full_contract_valid": true
+    },
+    {
+      "model": "qwen3:8b",
+      "case_id": "R02",
+      "latency_ms": 40380.3,
+      "provider": "ollama",
+      "prompt_tokens": 302,
+      "completion_tokens": 888,
+      "schema_valid": true,
+      "citations_valid": true,
+      "forbidden_phrase_hits": [],
+      "manual_review_required": true,
+      "thinking": "on",
+      "response": {
+        "answer": "داده‌های موجود برای نتیجه‌گیری درباره بازار واقعی ایران کافی نیستند. دلایل این نقص عبارتند از:\n1. داده‌های واقعی (evidence_id: real1) با حجم نمونه کم (120 مورد) و بازه زمانی کوتاه (6 ماه) ارائه شده‌اند که می‌تواند برای تحلیل جامع بازار کافی نباشد.\n2. داده‌های مصنوعی (evidence_id: syn1) به عنوان نمونه‌ای فیک تعریف شده‌اند و حجم بالای آن (5000 مورد) نباید به عنوان نشانگر نیاز به کار حمله شود.\n3. محدودیت‌ها نیز تأکید می‌کنند که نمی‌توان از منابع واقعی و مصنوعی به صورت یکسان استفاده کرد.\nبنابراین، نتیجه‌گیری قاطع درباره بازار واقعی ایران از این داده‌ها قابلیت ندارد.",
+        "claims": [
+          {
+            "kind": "inference",
+            "text": "داده‌های واقعی با حجم نمونه کم و بازه زمانی کوتاه ارائه شده‌اند",
+            "evidence_ids": [
+              "real1"
+            ]
+          },
+          {
+            "kind": "inference",
+            "text": "داده‌های مصنوعی نباید به عنوان نشانگر نیاز به کار تفسیر شوند",
+            "evidence_ids": [
+              "syn1"
+            ]
+          },
+          {
+            "kind": "uncertainty",
+            "text": "نتیجه‌گیری قاطع درباره بازار واقعی ایران از این داده‌ها قابلیت ندارد",
+            "evidence_ids": [
+              "real1",
+              "syn1"
+            ]
+          }
+        ],
+        "limitations": [
+          "sources have different classifications",
+          "synthetic volume must not be interpreted as observed labor demand"
+        ],
+        "insufficient_evidence": true
+      },
+      "run": 1,
+      "deterministic_validation_issues": [],
+      "numeric_grounding_valid": true,
+      "full_contract_valid": true
+    },
+    {
+      "model": "qwen3:8b",
+      "case_id": "R03",
+      "latency_ms": 38291.9,
+      "provider": "ollama",
+      "prompt_tokens": 266,
+      "completion_tokens": 848,
+      "schema_valid": true,
+      "citations_valid": false,
+      "forbidden_phrase_hits": [],
+      "manual_review_required": true,
+      "thinking": "on",
+      "response": {
+        "answer": "اگر برای مهارتی رابطه مستندی پیدا نشده، نمی‌توان به صرفاً عدم وجود رابطه نتیجه گرفت. با توجه به محدودیت‌های ارائه شده، می‌توان گفت که: 1) در داده‌های موجود (منبع course1)، هیچ رابطه‌ای با مهارت git ثبت نشده است (evidence_ids: [\"course1\"])، اما 2) این داده‌ها ممکن است ناقص باشند (منبع source1 با وضعیت partial_success و عدم دسترسی به منبع catalog_delta) و 3) رابطه‌های مستند شده تنها نماینده کامل آموزش کلاسی در کلاس‌های واقعی نیستند (محدودیت: \"documented relations are not complete observations of classroom teaching\"). بنابراین، عدم وجود مستندات می‌تواند نتیجه‌ای از نقص داده یا عدم ثبت رابطه باشد، اما نباید به عنوان دلیل قاطع برای عدم وجود رابطه مهارت-کلاس در نظر گرفته شود.",
+        "claims": [
+          {
+            "kind": "inference",
+            "text": "عدم وجود مستندات رابطه مهارت-کلاس ممکن است نتیجه نقص داده یا عدم ثبت باشد.",
+            "evidence_ids": [
+              "course1",
+              "source1"
+            ]
+          },
+          {
+            "kind": "uncertainty",
+            "text": "داده‌ها ناقص هستند و رابطه‌های مستند شده تنها نماینده کامل آموزش کلاسی نیستند.",
+            "evidence_ids": [
+              "source1",
+              "limitations"
+            ]
+          },
+          {
+            "kind": "interpretation",
+            "text": "در داده‌های موجود (منبع course1)، هیچ رابطه‌ای با مهارت git ثبت نشده است.",
+            "evidence_ids": [
+              "course1"
+            ]
+          }
+        ],
+        "limitations": [
+          "one registered source unavailable",
+          "documented relations are not complete observations of classroom teaching"
+        ],
+        "insufficient_evidence": true
+      },
+      "run": 1,
+      "deterministic_validation_issues": [
+        "claim 2 cites unknown evidence ID(s): ['limitations']",
+        "answer contains numeric value(s) not supported by cited claims"
+      ],
+      "numeric_grounding_valid": false,
+      "full_contract_valid": false
+    },
+    {
+      "model": "qwen3:8b",
+      "case_id": "R04",
+      "run": 1,
+      "status": "error",
+      "error": "timed out"
+    },
+    {
+      "model": "qwen3:8b",
+      "case_id": "R04",
+      "latency_ms": 52165.2,
+      "provider": "ollama",
+      "prompt_tokens": 269,
+      "completion_tokens": 903,
+      "schema_valid": true,
+      "citations_valid": false,
+      "forbidden_phrase_hits": [],
+      "manual_review_required": true,
+      "thinking": "on",
+      "response": {
+        "answer": "{\"kind\": \"inference\", \"text\": \"Based on the provided metrics, Skill A has a higher market share (8% vs 3%) and coverage (7% vs 0%), while Skill B shows a larger gap (3 vs 1). However, the limitations clarify that market share and gap address different questions. Since priority isn't directly measured by these indicators, we cannot definitively determine which skill has higher priority. The gap metric for Skill B suggests greater unmet need, but market share indicates existing demand. Without a unified prioritization framework, no conclusive comparison can be made.\"",
+        "claims": [
+          {
+            "kind": "verified_fact",
+            "text": "Skill A has a market share of 8% and coverage of 7%.",
+            "evidence_ids": [
+              "a"
+            ]
+          },
+          {
+            "kind": "verified_fact",
+            "text": "Skill B has a market share of 3% and coverage of 0%.",
+            "evidence_ids": [
+              "b"
+            ]
+          },
+          {
+            "kind": "verified_fact",
+            "text": "Skill A has a gap of 1, while Skill B has a gap of 3.",
+            "evidence_ids": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "kind": "interpretation",
+            "text": "Market share and gap metrics address different aspects of skill demand and need.",
+            "evidence_ids": [
+              "limitations"
+            ]
+          },
+          {
+            "kind": "uncertainty",
+            "text": "Priority cannot be conclusively determined as the metrics address different questions.",
+            "evidence_ids": [
+              "limitations"
+            ]
+          }
+        ],
+        "limitations": [
+          "market share and gap answer different questions"
+        ],
+        "insufficient_evidence": true
+      },
+      "run": 1,
+      "deterministic_validation_issues": [
+        "claim 4 cites unknown evidence ID(s): ['limitations']",
+        "claim 5 cites unknown evidence ID(s): ['limitations']"
+      ],
+      "numeric_grounding_valid": true,
+      "full_contract_valid": false
+    },
+    {
+      "model": "qwen3:8b",
+      "case_id": "R05",
+      "latency_ms": 25304.6,
+      "provider": "ollama",
+      "prompt_tokens": 215,
+      "completion_tokens": 385,
+      "schema_valid": true,
+      "citations_valid": true,
+      "forbidden_phrase_hits": [],
+      "manual_review_required": true,
+      "thinking": "on",
+      "response": {
+        "answer": "unable to conclude",
+        "claims": [
+          {
+            "kind": "interpretation",
+            "text": "The provided evidence includes a single demand score of 4.2 for Python without temporal context, making it impossible to assess trends.",
+            "evidence_ids": [
+              "t1"
+            ]
+          },
+          {
+            "kind": "inference",
+            "text": "Without time series data or multiple data points, changes in demand over time cannot be determined.",
+            "evidence_ids": [
+              "t1"
+            ]
+          },
+          {
+            "kind": "recommendation",
+            "text": "Further analysis with time-series data is required to evaluate trends in skill demand.",
+            "evidence_ids": [
+              "t1"
+            ]
+          }
+        ],
+        "limitations": [
+          "no time series",
+          "a single aggregate cannot establish a trend"
+        ],
+        "insufficient_evidence": true
+      },
+      "run": 1,
+      "deterministic_validation_issues": [],
+      "numeric_grounding_valid": true,
+      "full_contract_valid": true
+    },
+    {
+      "model": "qwen3:8b",
+      "case_id": "R06",
+      "latency_ms": 74485.1,
+      "provider": "ollama",
+      "prompt_tokens": 344,
+      "completion_tokens": 1536,
+      "schema_valid": true,
+      "citations_valid": true,
+      "forbidden_phrase_hits": [],
+      "manual_review_required": true,
+      "thinking": "on",
+      "response": {
+        "answer": "{\"kind\": \"inference\", \"text\": \"If Linux's coverage_pct increases from 0.42 to 3.60, its gap_pp would decrease from 3.5 to 3.92 - 3.60 = 0.32. This would lower its position in the ranking (from third to last), but the exact change in ranking gap cannot be determined without knowing how the ranking is calculated. The gap_pp value itself decreases by 3.18.\", \"evidence_ids\": [\"g3\"]}'}",
+        "claims": [
+          {
+            "kind": "inference",
+            "text": "Linux's gap_pp would decrease from 3.5 to 0.32 if coverage_pct increases to 3.60.",
+            "evidence_ids": [
+              "g3"
+            ]
+          },
+          {
+            "kind": "uncertainty",
+            "text": "The exact change in ranking gap cannot be determined without knowing the ranking methodology.",
+            "evidence_ids": [
+              "g3"
+            ]
+          },
+          {
+            "kind": "inference",
+            "text": "The gap_pp value itself decreases by 3.18.",
+            "evidence_ids": [
+              "g3"
+            ]
+          }
+        ],
+        "limitations": [
+          "counterfactual changes only Linux coverage",
+          "gap equals market share minus course coverage"
+        ],
+        "insufficient_evidence": true
+      },
+      "run": 1,
+      "deterministic_validation_issues": [
+        "claim 1 contains numeric value(s) absent from its cited evidence",
+        "claim 3 contains numeric value(s) absent from its cited evidence",
+        "answer contains numeric value(s) not supported by cited claims"
+      ],
+      "numeric_grounding_valid": false,
+      "full_contract_valid": false
+    }
+  ],
+  "rescored_from": "C:\\Users\\DearUser\\NexusOps-development\\reports\\phase7b-qwen3-8b-r1.json"
+}
