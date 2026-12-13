@@ -108,3 +108,39 @@ Phase 4 recovery is **OPEN / NOT ACCEPTED**. This baseline does not claim that a
 ## Record delivery
 
 The Phase 4 scope/baseline record was committed separately from the concurrent Phase 6 and Phase 7 working-tree edits as `0a91f9c24726ad7ac24a20cd5dcccc06d1525674` (`Reopen Phase 4 scope and record recovery baseline`). It was pushed with a normal fast-forward to `nexusops-v1`; `git ls-remote` independently returned that same SHA. This record commit contains documentation only and does not claim runtime implementation or full Phase 4 acceptance.
+
+## Phase 4R-B: semantic request assembly reduction
+
+This increment keeps the existing `ModelGateway` structured-output contract, `resolve_goal()`, `ValidatedGoal`, `SemanticRequest`, and `SemanticExecution`. It does not add a parser, agent framework, or provider abstraction. The accepted provider feature remains the existing JSON Schema structured response over Ollama's native API; the Groq-compatible structured response path was not changed. Pydantic/JSON Schema and the framework decisions above remain unchanged.
+
+### Change and measured complexity
+
+Previously, `Conversation.respond()` built a provisional `SemanticRequest` before resolving the model's goals. `resolve_goal()` then interpreted the same date span, after which the provisional request was replaced with resolved goals and replaced again with goal-derived status, dataset, scope, classification, filters, metrics, and periods. A successful single-goal path therefore performed **three `SemanticRequest` construction/replacement steps** and interpreted a proposed date span in **two separate places**. The path now resolves goals first and creates the final `SemanticRequest` once from those validated goals. The semantic period is taken from `ValidatedGoal.periods`; unresolved date spans remain unresolved.
+
+| Measure | Before | After |
+|---|---:|---:|
+| Coarse request stages (normalize/security, structured understanding, deterministic resolution, typed request assembly, typed handoff, deterministic/retrieval response) | 6 | 6 |
+| SemanticRequest assembly/replacement steps on a successful single-goal path | 3 | 1 |
+| Interpretations of the same resolved date span | 2 | 1 |
+| Understanding-model calls per ordinary request | 1 | 1 |
+
+The transformation reduction is 67% for the successful single-goal path; the coarse stage count and model-call count did not change. The reliability property is that semantic request periods and resolved-goal periods now have one validated source, instead of independently reinterpreting one model-proposed span. A deterministic regression test asserts one interpretation and parity with the validated period. This is a bounded internal consistency improvement, not evidence that model-level semantic accuracy improved.
+
+### Frozen model comparison
+
+`tests/phase4r_b_semantic_subset.json` references 13 existing cases by their original labels and verifies the source fixture hashes. `scripts/phase4r_b_semantic_compare.py` runs those cases through the real `Conversation`/`ConversationSession` and selected provider, while using only in-memory fixture evidence for read execution. The baseline and after reports are kept separately at `reports/phase4r-b-ollama-before.json` and `reports/phase4r-b-ollama-after.json`. The comparison checks the original expected status and complete goal projection, including scope, classification, filters, dates, metrics, relationship and ordering; the only normalization is the frozen null-goal/zero-goals boundary rule.
+
+| Provider/model | Cases | Full semantic matches | User turns | Valid Classification objects | Outcome |
+|---|---:|---:|---:|---:|---|
+| Ollama `qwen3:8b`, before | 13 | 5 (38.5%) | 15 | 10 | 8 cases failed |
+| Ollama `qwen3:8b`, after | 13 | 5 (38.5%) | 15 | 10 | 8 cases failed |
+
+The 14 model-response attempts in each run comprise 10 valid `Classification` objects and four structured-output validation failures; one boundary turn is answered locally without a model call. The after evaluator preserves the proposal and gateway diagnostics for failed classification; the baseline evaluator did not capture those diagnostics, so no retrospective baseline diagnostic comparison is claimed. Four after-run parser failures report `operation_incompatible_fields`; the other failures include wrong date-as-filter extraction, wrong operational/reference source selection, an unsupported endpoint dataset for a registered relationship, and follow-up/clarification intent misses. These results show **no case-level accuracy change** from this request-assembly-only refactor. The subset is small and is not the 300-case acceptance suite.
+
+Only the approved Ollama fallback was run. A host Groq configuration probe found `NEXUSOPS_V1_UNDERSTANDING_PROVIDER` and `NEXUSOPS_V1_UNDERSTANDING_MODEL` are not configured, so primary Groq comparison is **blocked/unexecuted** in this environment. No claim is made for Groq or hybrid model acceptance. Token totals for rejected outputs are unavailable from the pre-change baseline; the after report contains response proposals and diagnostics, and successful classifications include provider token usage where exposed. Model quality, language rubric, memory recall, and end-to-end live evidence remain unaccepted.
+
+### Regression evidence and status
+
+The focused Phase 4/semantic-execution/authenticated-RAG selection passed **170 tests, 0 failures, 0 skips**. The broader selected Phase 2–7 regression run passed **483 tests, 0 failures, 0 skips**. The frozen Ollama comparison completed **13 cases: 5 matches, 8 failures**, with no skipped cases; this is evaluation evidence, not a passing regression suite. Live Elasticsearch was not used. No data, mapping, alias, index, template, service, workflow, route, or provider configuration was modified.
+
+Phase 4 remains **OPEN / NOT ACCEPTED**. The next recovery work must address the measured model/schema failure families with a separate frozen comparison, obtain the approved Groq and hybrid-path evidence when the existing primary runtime is available, and complete the restored A–N, memory, evidence, and language-quality acceptance requirements. Do not interpret the unchanged 5/13 result as semantic improvement.

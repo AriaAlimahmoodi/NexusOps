@@ -1,0 +1,37 @@
+{
+  "suite": "NexusOps Phase 4R-B fixed semantic comparison subset",
+  "version": "1.0",
+  "frozen_at": "2026-12-13",
+  "purpose": "Compare the same approved-model semantic proposals before and after the goal-span schema simplification. All expectations are referenced from existing frozen fixtures and are not edited here.",
+  "fixture_hashes_sha256_lf": {
+    "tests/phase4a_architecture_cases.json": "02684bff72ee206ca544ab870e68b1a0449d5aab5ff3a2cdc25e4ce60e3abb01",
+    "tests/phase4a_stabilization_cases.json": "3f791731c00384da5add20c5fbeb2b32459f1fc2812eb25b90d4d84e5e47b47d",
+    "tests/phase4_an_remaining_v1.json": "83a51bae9301b7e2e8e61121dcfc326578344e3594ba7697a3ec500637bb5179"
+  },
+  "cases": [
+    {"fixture": "tests/phase4a_architecture_cases.json", "id": "en-01"},
+    {"fixture": "tests/phase4a_architecture_cases.json", "id": "fa-02"},
+    {"fixture": "tests/phase4a_architecture_cases.json", "id": "mixed-03"},
+    {"fixture": "tests/phase4a_architecture_cases.json", "id": "fa-04"},
+    {"fixture": "tests/phase4a_architecture_cases.json", "id": "en-05"},
+    {"fixture": "tests/phase4a_architecture_cases.json", "id": "mixed-14"},
+    {"fixture": "tests/phase4a_architecture_cases.json", "id": "fa-19"},
+    {"fixture": "tests/phase4a_architecture_cases.json", "id": "en-20"},
+    {"fixture": "tests/phase4a_stabilization_cases.json", "id": "en-05"},
+    {"fixture": "tests/phase4a_stabilization_cases.json", "id": "fa-06"},
+    {"fixture": "tests/phase4a_stabilization_cases.json", "id": "mixed-06"},
+    {"fixture": "tests/phase4_an_remaining_v1.json", "id": "F16"},
+    {"fixture": "tests/phase4_an_remaining_v1.json", "id": "G01"}
+  ],
+  "coverage": [
+    "Persian, English, and mixed-language proposals",
+    "positive and negative filters",
+    "date periods",
+    "grouping",
+    "registered metrics and relationships",
+    "multiple goals and explicit reference scope",
+    "protected identity and unsupported requests",
+    "follow-up refinement and contextual clarification"
+  ],
+  "canonicalization": "Use each referenced fixture's exact goal and status semantics. For boundary cases whose source fixture has goal=null, zero resolved goals is equivalent to null. Do not normalize away field/operator/value, goal order, scope, classification, metric version, relationship identity, date bounds, or clarification differences. Provider or transport blocks are not passes."
+}

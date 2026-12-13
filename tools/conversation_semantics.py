@@ -650,27 +650,57 @@ class SemanticRequest:
                       "analytical" if goal in analytical else "unsupported", goal) for goal in self.intents)
 
     @classmethod
-    def from_turn(cls, turn, now):
+    def from_turn(cls, turn, now, *, resolved_goals=()):
         model = turn.model_call
+        resolved_goals = tuple(resolved_goals)
         periods, unresolved = [], []
-        for span in model.periods if model else ():
-            try:
-                period = interpret_period(span, now)
-            except (ValueError, OverflowError):
-                period = None
-            if period:
-                periods.append(period)
-            else:
-                unresolved.append(span)
-        text = turn.message.normalized.casefold()
+        if resolved_goals:
+            periods = list(dict.fromkeys(period for goal in resolved_goals for period in goal.periods))
+            if any(goal.issue == "date_unresolved" for goal in resolved_goals) and model:
+                unresolved = list(model.periods)
+        else:
+            for span in model.periods if model else ():
+                try:
+                    period = interpret_period(span, now)
+                except (ValueError, OverflowError):
+                    period = None
+                if period:
+                    periods.append(period)
+                else:
+                    unresolved.append(span)
         analytical = model and any(goal in {"analysis", "count", "rank", "compare"} for goal in model.intents)
-        metrics = tuple(pair for pair, contract in METRIC_REGISTRY.items()
-                        if analytical and pair[0] in model.metrics and contract.scope == "operational")
-        from tools.semantic_relationships import list_relationships
-        relationships = tuple(name for name in list_relationships()
-                              if analytical and name in model.relationships)
+        if resolved_goals:
+            metrics = tuple(dict.fromkeys(pair for goal in resolved_goals for pair in goal.metrics))
+            relationships = tuple(dict.fromkeys(goal.relationship for goal in resolved_goals if goal.relationship))
+        else:
+            metrics = tuple(pair for pair, contract in METRIC_REGISTRY.items()
+                            if analytical and pair[0] in model.metrics and contract.scope == "operational")
+            from tools.semantic_relationships import list_relationships
+            relationships = tuple(name for name in list_relationships()
+                                  if analytical and name in model.relationships)
+        dataset = turn.handoff.dataset if turn.handoff else None
+        scope = turn.handoff.scope if turn.handoff else "operational"
+        classification = None
+        filters = ()
+        grounded_entities = ()
+        if turn.handoff:
+            if turn.handoff.scope == "operational":
+                from tools.dataset_registry import get_operational_contract
+                classification = get_operational_contract(turn.handoff.dataset)["classification"]
+            else:
+                classification = turn.handoff.classification
+            filters = turn.handoff.filters
+        if len(resolved_goals) == 1:
+            goal = resolved_goals[0]
+            dataset, scope, classification = goal.dataset, goal.scope, goal.classification
+            filters = goal.read.filters if goal.read else ()
+            grounded_entities = goal.entities
+        elif len(resolved_goals) > 1:
+            dataset = classification = None
+            scope = "operational"
         return cls("1.0", turn.conversation_id, turn.request_id, turn.message.language,
-                   model.intents if model else (turn.intent,), turn.status, "operational",
-                   turn.handoff.dataset if turn.handoff else None, model.entities if model else (),
+                   model.intents if model else (turn.intent,), turn.status, scope,
+                   dataset, model.entities if model else (),
                    model.constraints if model else (), metrics, relationships,
-                   tuple(periods), tuple(unresolved))
+                   tuple(periods), tuple(unresolved), grounded_entities=grounded_entities,
+                   classification=classification, filters=filters, resolved_goals=resolved_goals)

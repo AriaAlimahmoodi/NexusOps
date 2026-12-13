@@ -38,6 +38,35 @@ def test_common_catalog_json_protocol_and_multigoal_budget():
     assert "person_id" not in properties["fields"]["items"]["enum"]
     assert goal_schema["dependentRequired"]=={"limit":["limit_span"],"limit_span":["limit"]}
 
+
+def test_semantic_request_uses_resolved_period_without_interpreting_it_twice(monkeypatch):
+    import tools.conversation_semantics as semantics
+    from tools.conversation import Conversation
+    from tools.conversation_gateway import Classification
+
+    text = "Count job postings published in 2021."
+    proposal = {"intent": "count", "operation": "count", "dataset": MARKET,
+                "scope": "operational", "goal_span": text,
+                "date_field": "published_at", "date_span": "2021"}
+
+    class Gateway:
+        def classify(self, _text):
+            return Classification("count", "fixture", 0, 0, 0, ("count",), (), ("2021",),
+                                  ("2021",), (), (), (proposal,), None)
+
+    original = semantics.interpret_period
+    calls = []
+
+    def counted(span, now):
+        calls.append(span)
+        return original(span, now)
+
+    monkeypatch.setattr(semantics, "interpret_period", counted)
+    turn = Conversation(Gateway()).respond(text)
+    assert turn.status == "ready"
+    assert turn.semantic.periods == turn.semantic.resolved_goals[0].periods
+    assert calls == ["2021"]
+
 def test_canonical_plan_derives_redundant_intent_and_metric_slots():
     goal={"operation":"metric","dataset":"job_postings_synthetic_iran_ce",
           "goal_span":"Peak publication year of job postings","scope":"operational","metric":"peak_year"}

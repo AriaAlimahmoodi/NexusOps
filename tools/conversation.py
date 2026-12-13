@@ -221,21 +221,18 @@ class Conversation:
                        "filter_fields":sorted({condition.field for condition in read.filters})}
         turn = self._respond(raw, context=context)
         now = self.clock()
-        semantic = SemanticRequest.from_turn(turn, now)
-        if turn.handoff:
-            from tools.dataset_registry import get_operational_contract
-            classification = get_operational_contract(turn.handoff.dataset)["classification"]
-            semantic = replace(semantic, classification=classification)
+        resolved_goals = ()
         if turn.model_call and "unsupported" in turn.model_call.intents:
             response = _authoritative_dialogue("abstain", turn.message.language, reader_available=False)
-            return replace(turn, status="unsupported", response=response, handoff=None,
-                           semantic=replace(semantic, status="unsupported"))
+            turn = replace(turn, status="unsupported", response=response, handoff=None)
+            return replace(turn, semantic=SemanticRequest.from_turn(turn, now))
         if turn.model_call and turn.model_call.goals:
             scoped_multi_goal = len(turn.model_call.goals) > 1
             goals = tuple(resolve_goal(proposal, turn.message.original, now, self.access,
                                        require_goal_span=scoped_multi_goal,
                                        previous_goal=previous_goal if len(turn.model_call.goals) == 1 else None)
                           for proposal in turn.model_call.goals)
+            resolved_goals = goals
             analytical = {"analysis", "count", "rank", "compare", "forecast"}
             covered_values = {item.get("value") for proposal in turn.model_call.goals
                               for item in proposal.get("filters", ()) if isinstance(item, dict)
@@ -282,17 +279,15 @@ class Conversation:
                 return any(_literal_span_covers(literal, span) for literal in evidence)
             consistent = (not (len(_EXCLUSION_CUE.findall(turn.message.normalized)) > negative_markers
                                and any(goal.planner_ready for goal in goals))
-                          and {goal.intent for goal in goals} == analytical.intersection(semantic.intents)
+                          and {goal.intent for goal in goals} == analytical.intersection(turn.model_call.intents)
                           and set(turn.model_call.entities) <=
                               (covered_values | covered_sources | covered_schema_mentions)
                           and all(any(_literal_span_covers(literal, span) for literal in covered_periods)
                                   for span in turn.model_call.periods)
                           and all(covered_constraint(span) for span in turn.model_call.constraints))
-            semantic = replace(semantic, resolved_goals=goals)
             if any(goal.status == "unauthorized" for goal in goals):
                 turn = replace(turn, status="unauthorized", handoff=None,
                                response=_boundary_response("unauthorized", turn.message.language))
-                semantic = replace(semantic, status=turn.status)
             elif consistent and len(goals) == 1:
                 goal, = goals
                 if goal.status == "ready":
@@ -300,18 +295,13 @@ class Conversation:
                     turn = replace(turn, status="ready", handoff=goal.read, response=answer)
                 elif goal.status == "deferred":
                     turn = replace(turn, status="deferred", response=_boundary_response("deferred", turn.message.language))
-                semantic = replace(semantic, status=turn.status, dataset=goal.dataset,
-                                   classification=goal.classification, scope=goal.scope, filters=goal.read.filters if goal.read else (),
-                                   grounded_entities=goal.entities, metric_versions=goal.metrics, periods=goal.periods)
             elif not consistent:
                 turn = replace(turn, status="needs_clarification", handoff=None,
                                response=_boundary_response("semantic_failure", turn.message.language))
-                semantic = replace(semantic, status=turn.status)
             elif all(goal.status in {"ready", "deferred"} for goal in goals):
                 status = "ready" if all(goal.status == "ready" for goal in goals) else "deferred"
                 turn = replace(turn, status=status, response=(
                     "درخواست‌ها تفسیر شدند." if turn.message.language == "fa" else "The analytical requests are prepared."))
-                semantic = replace(semantic, status=status)
             if consistent and turn.status == "needs_clarification":
                 issues = {goal.issue for goal in goals if goal.issue}
                 if "entity_unresolved" in issues:
@@ -327,7 +317,7 @@ class Conversation:
                     status = None
                 if status:
                     turn = replace(turn, status=status, handoff=None, response=_boundary_response(status, turn.message.language))
-                    semantic = replace(semantic, status=status)
+        semantic = SemanticRequest.from_turn(turn, now, resolved_goals=resolved_goals)
         return replace(turn, semantic=semantic)
 
     def _respond(self, raw: str, *, context=None) -> Turn:
