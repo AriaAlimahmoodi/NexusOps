@@ -1,0 +1,103 @@
+[
+  {
+    "id": "heldout-en-01",
+    "text": "Of the advertised vacancies, what's the number that list SQL?",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [
+          [
+            "skills",
+            "eq",
+            "sql"
+          ]
+        ],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": [
+          "sql"
+        ]
+      }
+    }
+  },
+  {
+    "id": "heldout-fa-02",
+    "text": "آگهی‌هایی که پایتون نمی‌خواهند چند تا هستند؟",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [
+          [
+            "skills",
+            "neq",
+            "python"
+          ]
+        ],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": [
+          "python"
+        ]
+      }
+    }
+  },
+  {
+    "id": "heldout-mixed-03",
+    "text": "برای سال 2024 مجموع vacancy listing ها رو بگو.",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "count",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [],
+        "filters": [],
+        "dates": [
+          "2024-01-01",
+          "2025-01-01"
+        ],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    }
+  },
+  {
+    "id": "heldout-fa-04",
+    "text": "برای هر حوزهٔ شغلی جداگانه بگو چند آگهی منتشر شده.",
+    "expected": {
+      "status": "ready",
+      "goal": {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "operation": "group",
+        "classification": "synthetic",
+        "scope": "operational",
+        "fields": [],
+        "keys": [
+          "job_field"
+        ],
+        "filters": [],
+        "dates": [],
+        "metrics": [],
+        "relationship": null,
+        "entities": []
+      }
+    }
+  }
+]

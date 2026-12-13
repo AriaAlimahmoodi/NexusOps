@@ -1,0 +1,100 @@
+{
+  "model": "qwen3:8b",
+  "results": [
+    {
+      "text": "چند آگهی استخدام بدون Python ثبت شده است؟",
+      "expected_exclusion": "python",
+      "status": "semantic_failure",
+      "goals": [],
+      "passed": false,
+      "native_response": {
+        "model": "qwen3:8b",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"dialogue_acts\": [\"general\"],\n  \"goals\": [\n    {\n      \"dataset\": \"job_postings_synthetic_iran_ce\",\n      \"goal_span\": \"چند آگهی استخدام بدون Python ثبت شده است؟\",\n      \"scope\": \"operational\",\n      \"operation\": \"count\",\n      \"classification\": \"synthetic\",\n      \"filters\": [\n        {\n          \"field\": \"skills\",\n          \"operator\": \"neq\",\n          \"value\": \"Python\",\n          \"evidence\": \"بدون Python\"\n        }\n      ],\n      \"logic\": \"and\",\n      \"metric\": \"row_count\"\n    }\n  ],\n  \"reply\": null\n}"
+        },
+        "done_reason": "stop",
+        "prompt_eval_count": 3759,
+        "eval_count": 147
+      }
+    },
+    {
+      "text": "Count job vacancies excluding SQL.",
+      "expected_exclusion": "sql",
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [
+            [
+              "skills",
+              "neq",
+              "sql"
+            ]
+          ],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [
+            "sql"
+          ]
+        }
+      ],
+      "passed": true,
+      "native_response": {
+        "model": "qwen3:8b",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"dialogue_acts\": [\n    \"general\"\n  ],\n  \"goals\": [\n    {\n      \"dataset\": \"job_postings_synthetic_iran_ce\",\n      \"goal_span\": \"Count job vacancies excluding SQL\",\n      \"scope\": \"operational\",\n      \"operation\": \"count\",\n      \"filters\": [\n        {\n          \"field\": \"skills\",\n          \"operator\": \"neq\",\n          \"value\": \"SQL\",\n          \"evidence\": \"excluding SQL\"\n        }\n      ],\n      \"logic\": \"and\"\n    }\n  ],\n  \"reply\": null\n}"
+        },
+        "done_reason": "stop",
+        "prompt_eval_count": 3750,
+        "eval_count": 124
+      }
+    },
+    {
+      "text": "آگهی‌هایی که پایتون نمی‌خواهند چند تا هستند؟",
+      "expected_exclusion": "python",
+      "status": "ready",
+      "goals": [
+        {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [
+            [
+              "skills",
+              "neq",
+              "python"
+            ]
+          ],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [
+            "python"
+          ]
+        }
+      ],
+      "passed": true,
+      "native_response": {
+        "model": "qwen3:8b",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"dialogue_acts\": [\n    \"general\"\n  ],\n  \"goals\": [\n    {\n      \"dataset\": \"job_postings_synthetic_iran_ce\",\n      \"goal_span\": \"آگهی‌هایی که پایتون نمی‌خواهند چند تا هستند؟\",\n      \"scope\": \"operational\",\n      \"operation\": \"count\",\n      \"filters\": [\n        {\n          \"field\": \"skills\",\n          \"operator\": \"neq\",\n          \"value\": \"پایتون\",\n          \"evidence\": \"پایتون\"\n        }\n      ],\n      \"logic\": \"and\"\n    }\n  ],\n  \"reply\": null\n}"
+        },
+        "done_reason": "stop",
+        "prompt_eval_count": 3774,
+        "eval_count": 152
+      }
+    }
+  ]
+}

@@ -1,0 +1,2976 @@
+{
+  "tool_thinking": true,
+  "provider": "ollama",
+  "model": "qwen3:8b",
+  "definitions": {
+    "D": [
+      {
+        "type": "function",
+        "function": {
+          "name": "propose_goal",
+          "description": "Propose one registered analytical or retrieval operation. Call once per objective.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "dataset": {
+                "type": "string",
+                "enum": [
+                  "national_curriculum_catalog",
+                  "national_curriculum_program_rules",
+                  "course_skill_evidence",
+                  "job_postings_synthetic_iran_ce",
+                  "student_outcomes_synthetic_iran_ce",
+                  "labor_market",
+                  "job_postings",
+                  "iranitjobs2021_market",
+                  "university_courses",
+                  "university_graduates",
+                  "course_graduate_records",
+                  "skill_mapping",
+                  "curriculum_catalog"
+                ]
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "goal_span": {
+                "type": "string",
+                "minLength": 1
+              },
+              "scope": {
+                "type": "string",
+                "enum": [
+                  "operational",
+                  "reference"
+                ]
+              },
+              "classification": {
+                "type": "string",
+                "enum": [
+                  "real",
+                  "synthetic"
+                ]
+              },
+              "scope_span": {
+                "type": "string",
+                "minLength": 1
+              },
+              "classification_span": {
+                "type": "string",
+                "minLength": 1
+              },
+              "filters": {
+                "type": "array",
+                "maxItems": 8,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string",
+                      "enum": [
+                        "activation_month",
+                        "ad_date_raw",
+                        "ad_posted_at",
+                        "ad_title",
+                        "additional_skills",
+                        "additional_training",
+                        "advisor_plan_provenance",
+                        "advisor_reviewed_plan",
+                        "alignment_status",
+                        "attempt_status",
+                        "career_relevance",
+                        "catalog_program_id",
+                        "choice_group",
+                        "collection_batch",
+                        "company_name",
+                        "company_type",
+                        "completed_catalog_course_count",
+                        "completed_matching_msc_required_courses_msc_phd",
+                        "completed_on",
+                        "completion_status",
+                        "component_id",
+                        "component_status",
+                        "component_type",
+                        "country",
+                        "course_category",
+                        "course_coverage",
+                        "course_id",
+                        "course_id_type",
+                        "course_name",
+                        "course_name_en",
+                        "course_name_fa",
+                        "course_name_search",
+                        "course_relevance",
+                        "course_source_sha256",
+                        "course_source_url",
+                        "course_type",
+                        "course_usage",
+                        "credits",
+                        "data_classification",
+                        "date_quality_status",
+                        "days_to_first_job",
+                        "degree",
+                        "degree_level",
+                        "demand_score",
+                        "doctoral_plan_basis",
+                        "elapsed_enrollment_days",
+                        "elective_credits",
+                        "employment_months",
+                        "employment_status",
+                        "enrolled_on",
+                        "episode_status",
+                        "evidence_type",
+                        "experience_level",
+                        "first_job_on",
+                        "first_job_state",
+                        "fixed_course_catalog",
+                        "follow_up_due_on",
+                        "follow_up_months",
+                        "follow_up_observed_on",
+                        "frequency",
+                        "gender",
+                        "generation_version",
+                        "generator",
+                        "generator_version",
+                        "graduate_id",
+                        "graduate_satisfaction",
+                        "graduated_on",
+                        "graduation_year",
+                        "history_provenance",
+                        "horizon_months",
+                        "institution",
+                        "interpretation_status",
+                        "job_field",
+                        "job_title",
+                        "knowledge_enterprise",
+                        "level",
+                        "license_status",
+                        "location",
+                        "major",
+                        "mapping_id",
+                        "market_demand",
+                        "market_gap",
+                        "market_record_id",
+                        "matching_msc_program_id",
+                        "maximum_thesis_credits",
+                        "military_service",
+                        "minimum_specialized_courses",
+                        "observed_at",
+                        "observed_on",
+                        "part_time",
+                        "path_blocker",
+                        "path_completeness",
+                        "pdf_page_end",
+                        "pdf_page_start",
+                        "posting_id",
+                        "posting_title",
+                        "program_id",
+                        "program_name_fa",
+                        "project_based",
+                        "published_at",
+                        "qualifying_course_ids",
+                        "raw_skill_labels",
+                        "record_type",
+                        "related_skills",
+                        "remote_work",
+                        "required_credits",
+                        "requirement_category",
+                        "requirements_source_pdf_pages",
+                        "research_area",
+                        "research_topic",
+                        "review_status",
+                        "rule_applicability",
+                        "rule_source_pages",
+                        "rule_version",
+                        "satisfaction_score",
+                        "scenario_id",
+                        "scenario_track_id",
+                        "selection_provenance",
+                        "self_reported_skill_ids",
+                        "seminar_credits_stated_separately",
+                        "skill",
+                        "skill_count",
+                        "skill_id",
+                        "skill_name_fa",
+                        "skill_transfer",
+                        "skills",
+                        "source",
+                        "source_document",
+                        "source_document_sha256",
+                        "source_file",
+                        "source_license",
+                        "source_phrase",
+                        "source_row_number",
+                        "source_type",
+                        "source_url",
+                        "specialization",
+                        "specialization_fa",
+                        "specialization_model",
+                        "specialized_course_credits_each",
+                        "status",
+                        "study_level",
+                        "syllabus_source_pages",
+                        "teaching_hours",
+                        "term",
+                        "term_anchor_on",
+                        "term_number",
+                        "term_status",
+                        "thesis_credits",
+                        "time_granularity",
+                        "time_to_first_job_months",
+                        "total_credits",
+                        "track",
+                        "track_provenance",
+                        "valid_from",
+                        "valid_until",
+                        "year_calendar"
+                      ]
+                    },
+                    "operator": {
+                      "type": "string",
+                      "enum": [
+                        "eq",
+                        "neq"
+                      ]
+                    },
+                    "value": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "evidence": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "field",
+                    "operator",
+                    "value",
+                    "evidence"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "logic": {
+                "type": "string",
+                "enum": [
+                  "and",
+                  "or"
+                ]
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500
+              },
+              "limit_span": {
+                "type": "string",
+                "minLength": 1
+              },
+              "date_field": {
+                "type": "string",
+                "minLength": 1
+              },
+              "date_span": {
+                "type": "string",
+                "minLength": 1
+              },
+              "format": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "list",
+                  "summary"
+                ]
+              },
+              "fields": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "activation_month",
+                    "ad_date_raw",
+                    "ad_posted_at",
+                    "ad_text",
+                    "ad_title",
+                    "additional_skills",
+                    "additional_training",
+                    "advisor_plan_provenance",
+                    "advisor_reviewed_plan",
+                    "alignment_status",
+                    "attempt_status",
+                    "career_relevance",
+                    "catalog_program_id",
+                    "choice_group",
+                    "collection_batch",
+                    "company_name",
+                    "company_type",
+                    "completed_catalog_course_count",
+                    "completed_matching_msc_required_courses_msc_phd",
+                    "completed_on",
+                    "completion_status",
+                    "component_id",
+                    "component_status",
+                    "component_type",
+                    "country",
+                    "course_category",
+                    "course_coverage",
+                    "course_id",
+                    "course_id_type",
+                    "course_name",
+                    "course_name_en",
+                    "course_name_fa",
+                    "course_name_search",
+                    "course_relevance",
+                    "course_selection_rule",
+                    "course_source_sha256",
+                    "course_source_url",
+                    "course_type",
+                    "course_usage",
+                    "credits",
+                    "credits_note",
+                    "data_classification",
+                    "date_quality_status",
+                    "days_to_first_job",
+                    "degree",
+                    "degree_level",
+                    "demand_score",
+                    "doctoral_plan_basis",
+                    "elapsed_enrollment_days",
+                    "elective_credits",
+                    "employment_months",
+                    "employment_status",
+                    "enrolled_on",
+                    "episode_status",
+                    "evidence_type",
+                    "experience_level",
+                    "first_job_on",
+                    "first_job_state",
+                    "fixed_course_catalog",
+                    "follow_up_due_on",
+                    "follow_up_months",
+                    "follow_up_observed_on",
+                    "frequency",
+                    "gender",
+                    "generation_version",
+                    "generator",
+                    "generator_version",
+                    "graduate_id",
+                    "graduate_satisfaction",
+                    "graduated_on",
+                    "graduation_year",
+                    "history_provenance",
+                    "horizon_months",
+                    "institution",
+                    "interpretation_status",
+                    "job_field",
+                    "job_title",
+                    "keywords_raw",
+                    "knowledge_enterprise",
+                    "level",
+                    "license_status",
+                    "location",
+                    "major",
+                    "mapping_id",
+                    "market_demand",
+                    "market_gap",
+                    "market_record_id",
+                    "matched_literal",
+                    "matching_msc_program_id",
+                    "maximum_thesis_credits",
+                    "military_service",
+                    "minimum_specialized_courses",
+                    "observed_at",
+                    "observed_on",
+                    "part_time",
+                    "path_blocker",
+                    "path_completeness",
+                    "pdf_page_end",
+                    "pdf_page_start",
+                    "posting_id",
+                    "posting_title",
+                    "program_id",
+                    "program_name_fa",
+                    "project_based",
+                    "published_at",
+                    "qualifying_course_ids",
+                    "raw_skill_labels",
+                    "record_type",
+                    "related_skills",
+                    "remote_work",
+                    "required_credits",
+                    "requirement_category",
+                    "requirements_source_pdf_pages",
+                    "research_area",
+                    "research_topic",
+                    "review_status",
+                    "rule_applicability",
+                    "rule_source_pages",
+                    "rule_version",
+                    "satisfaction_score",
+                    "scenario_id",
+                    "scenario_track_id",
+                    "selection_provenance",
+                    "self_reported_skill_ids",
+                    "seminar_credits_stated_separately",
+                    "skill",
+                    "skill_count",
+                    "skill_id",
+                    "skill_name_fa",
+                    "skill_transfer",
+                    "skills",
+                    "source",
+                    "source_document",
+                    "source_document_sha256",
+                    "source_file",
+                    "source_license",
+                    "source_phrase",
+                    "source_reference",
+                    "source_row_number",
+                    "source_type",
+                    "source_url",
+                    "specialization",
+                    "specialization_fa",
+                    "specialization_model",
+                    "specialized_course_credits_each",
+                    "stated_course_selection_reference",
+                    "status",
+                    "study_level",
+                    "syllabus_source_pages",
+                    "syllabus_text_fa",
+                    "taxonomy_version",
+                    "teaching_hours",
+                    "term",
+                    "term_anchor_on",
+                    "term_number",
+                    "term_status",
+                    "thesis_credits",
+                    "time_granularity",
+                    "time_to_first_job_months",
+                    "total_credits",
+                    "track",
+                    "track_provenance",
+                    "valid_from",
+                    "valid_until",
+                    "year_calendar"
+                  ]
+                },
+                "maxItems": 8,
+                "minItems": 1
+              },
+              "sort": {
+                "type": "string",
+                "enum": [
+                  "career_relevance",
+                  "completed_catalog_course_count",
+                  "completed_matching_msc_required_courses_msc_phd",
+                  "completed_on",
+                  "course_coverage",
+                  "course_relevance",
+                  "course_usage",
+                  "credits",
+                  "days_to_first_job",
+                  "demand_score",
+                  "elapsed_enrollment_days",
+                  "employment_months",
+                  "enrolled_on",
+                  "first_job_on",
+                  "follow_up_due_on",
+                  "follow_up_months",
+                  "follow_up_observed_on",
+                  "frequency",
+                  "graduate_satisfaction",
+                  "graduated_on",
+                  "graduation_year",
+                  "horizon_months",
+                  "market_demand",
+                  "market_gap",
+                  "observed_at",
+                  "observed_on",
+                  "published_at",
+                  "rule_source_pages",
+                  "satisfaction_score",
+                  "skill_transfer",
+                  "term_anchor_on",
+                  "term_number",
+                  "time_to_first_job_months",
+                  "valid_from",
+                  "valid_until"
+                ]
+              },
+              "order": {
+                "type": "string",
+                "enum": [
+                  "asc",
+                  "desc"
+                ]
+              },
+              "keys": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "activation_month",
+                    "ad_date_raw",
+                    "ad_posted_at",
+                    "ad_title",
+                    "additional_skills",
+                    "additional_training",
+                    "advisor_plan_provenance",
+                    "alignment_status",
+                    "attempt_status",
+                    "catalog_program_id",
+                    "choice_group",
+                    "collection_batch",
+                    "company_name",
+                    "company_type",
+                    "completion_status",
+                    "component_id",
+                    "component_status",
+                    "component_type",
+                    "country",
+                    "course_category",
+                    "course_id",
+                    "course_id_type",
+                    "course_name",
+                    "course_name_en",
+                    "course_name_fa",
+                    "course_name_search",
+                    "course_source_sha256",
+                    "course_source_url",
+                    "course_type",
+                    "data_classification",
+                    "date_quality_status",
+                    "degree",
+                    "degree_level",
+                    "doctoral_plan_basis",
+                    "employment_status",
+                    "episode_status",
+                    "evidence_type",
+                    "experience_level",
+                    "first_job_state",
+                    "gender",
+                    "generation_version",
+                    "generator",
+                    "generator_version",
+                    "graduate_id",
+                    "graduation_year",
+                    "history_provenance",
+                    "institution",
+                    "interpretation_status",
+                    "job_field",
+                    "job_title",
+                    "knowledge_enterprise",
+                    "level",
+                    "license_status",
+                    "location",
+                    "major",
+                    "matching_msc_program_id",
+                    "military_service",
+                    "part_time",
+                    "path_blocker",
+                    "path_completeness",
+                    "pdf_page_end",
+                    "pdf_page_start",
+                    "posting_id",
+                    "posting_title",
+                    "program_id",
+                    "program_name_fa",
+                    "project_based",
+                    "qualifying_course_ids",
+                    "raw_skill_labels",
+                    "record_type",
+                    "related_skills",
+                    "remote_work",
+                    "requirement_category",
+                    "research_area",
+                    "research_topic",
+                    "review_status",
+                    "rule_applicability",
+                    "rule_version",
+                    "scenario_id",
+                    "scenario_track_id",
+                    "selection_provenance",
+                    "self_reported_skill_ids",
+                    "skill",
+                    "skill_id",
+                    "skill_name_fa",
+                    "skills",
+                    "source",
+                    "source_document",
+                    "source_document_sha256",
+                    "source_file",
+                    "source_license",
+                    "source_type",
+                    "source_url",
+                    "specialization",
+                    "specialization_fa",
+                    "specialization_model",
+                    "status",
+                    "study_level",
+                    "term",
+                    "term_status",
+                    "time_granularity",
+                    "track",
+                    "track_provenance",
+                    "year_calendar"
+                  ]
+                },
+                "maxItems": 8,
+                "minItems": 1
+              },
+              "rank_by": {
+                "type": "string",
+                "enum": [
+                  "document_count"
+                ]
+              },
+              "metric": {
+                "type": "string",
+                "enum": [
+                  "average_demand_score",
+                  "demand_count",
+                  "demand_growth",
+                  "demand_score",
+                  "demand_share",
+                  "distinct_people",
+                  "documented_content_alignment",
+                  "documented_course_coverage",
+                  "documented_market_curriculum_gap",
+                  "employment",
+                  "employment_rate_pct_among_observed",
+                  "market_frequency_share",
+                  "mean_satisfaction_1_to_5",
+                  "peak_year",
+                  "publication_years",
+                  "record_count",
+                  "recorded_share",
+                  "row_count",
+                  "skill_frequency_ranking",
+                  "top_pair",
+                  "total_frequency"
+                ]
+              },
+              "relationship": {
+                "type": "string",
+                "enum": [
+                  "course_witness",
+                  "witness_market_skill",
+                  "attempt_catalog_course",
+                  "feedback_catalog_course",
+                  "profile_status_person",
+                  "episode_component",
+                  "episode_prior_path"
+                ]
+              },
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "retrieve",
+                  "count",
+                  "select",
+                  "group",
+                  "rank",
+                  "metric",
+                  "relationship",
+                  "compare",
+                  "forecast"
+                ]
+              }
+            },
+            "required": [
+              "operation",
+              "dataset",
+              "scope",
+              "goal_span"
+            ],
+            "dependentRequired": {
+              "limit": [
+                "limit_span"
+              ],
+              "limit_span": [
+                "limit"
+              ]
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "respond",
+          "description": "Respond to dialogue, ambiguity or an unsupported request.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "dialogue_acts": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "cancel",
+                    "capabilities",
+                    "clarification",
+                    "correction",
+                    "general",
+                    "greeting",
+                    "identity",
+                    "resume",
+                    "thanks",
+                    "unknown",
+                    "unsupported"
+                  ]
+                },
+                "maxItems": 8
+              },
+              "reply": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "dialogue_acts",
+              "reply"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "A": {
+      "type": "object",
+      "properties": {
+        "dialogue_acts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "cancel",
+              "capabilities",
+              "clarification",
+              "correction",
+              "general",
+              "greeting",
+              "identity",
+              "resume",
+              "thanks",
+              "unknown",
+              "unsupported"
+            ]
+          },
+          "maxItems": 8
+        },
+        "goals": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "properties": {
+              "dataset": {
+                "type": "string",
+                "enum": [
+                  "national_curriculum_catalog",
+                  "national_curriculum_program_rules",
+                  "course_skill_evidence",
+                  "job_postings_synthetic_iran_ce",
+                  "student_outcomes_synthetic_iran_ce",
+                  "labor_market",
+                  "job_postings",
+                  "iranitjobs2021_market",
+                  "university_courses",
+                  "university_graduates",
+                  "course_graduate_records",
+                  "skill_mapping",
+                  "curriculum_catalog"
+                ]
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "goal_span": {
+                "type": "string",
+                "minLength": 1
+              },
+              "scope": {
+                "type": "string",
+                "enum": [
+                  "operational",
+                  "reference"
+                ]
+              },
+              "classification": {
+                "type": "string",
+                "enum": [
+                  "real",
+                  "synthetic"
+                ]
+              },
+              "scope_span": {
+                "type": "string",
+                "minLength": 1
+              },
+              "classification_span": {
+                "type": "string",
+                "minLength": 1
+              },
+              "filters": {
+                "type": "array",
+                "maxItems": 8,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string",
+                      "enum": [
+                        "activation_month",
+                        "ad_date_raw",
+                        "ad_posted_at",
+                        "ad_title",
+                        "additional_skills",
+                        "additional_training",
+                        "advisor_plan_provenance",
+                        "advisor_reviewed_plan",
+                        "alignment_status",
+                        "attempt_status",
+                        "career_relevance",
+                        "catalog_program_id",
+                        "choice_group",
+                        "collection_batch",
+                        "company_name",
+                        "company_type",
+                        "completed_catalog_course_count",
+                        "completed_matching_msc_required_courses_msc_phd",
+                        "completed_on",
+                        "completion_status",
+                        "component_id",
+                        "component_status",
+                        "component_type",
+                        "country",
+                        "course_category",
+                        "course_coverage",
+                        "course_id",
+                        "course_id_type",
+                        "course_name",
+                        "course_name_en",
+                        "course_name_fa",
+                        "course_name_search",
+                        "course_relevance",
+                        "course_source_sha256",
+                        "course_source_url",
+                        "course_type",
+                        "course_usage",
+                        "credits",
+                        "data_classification",
+                        "date_quality_status",
+                        "days_to_first_job",
+                        "degree",
+                        "degree_level",
+                        "demand_score",
+                        "doctoral_plan_basis",
+                        "elapsed_enrollment_days",
+                        "elective_credits",
+                        "employment_months",
+                        "employment_status",
+                        "enrolled_on",
+                        "episode_status",
+                        "evidence_type",
+                        "experience_level",
+                        "first_job_on",
+                        "first_job_state",
+                        "fixed_course_catalog",
+                        "follow_up_due_on",
+                        "follow_up_months",
+                        "follow_up_observed_on",
+                        "frequency",
+                        "gender",
+                        "generation_version",
+                        "generator",
+                        "generator_version",
+                        "graduate_id",
+                        "graduate_satisfaction",
+                        "graduated_on",
+                        "graduation_year",
+                        "history_provenance",
+                        "horizon_months",
+                        "institution",
+                        "interpretation_status",
+                        "job_field",
+                        "job_title",
+                        "knowledge_enterprise",
+                        "level",
+                        "license_status",
+                        "location",
+                        "major",
+                        "mapping_id",
+                        "market_demand",
+                        "market_gap",
+                        "market_record_id",
+                        "matching_msc_program_id",
+                        "maximum_thesis_credits",
+                        "military_service",
+                        "minimum_specialized_courses",
+                        "observed_at",
+                        "observed_on",
+                        "part_time",
+                        "path_blocker",
+                        "path_completeness",
+                        "pdf_page_end",
+                        "pdf_page_start",
+                        "posting_id",
+                        "posting_title",
+                        "program_id",
+                        "program_name_fa",
+                        "project_based",
+                        "published_at",
+                        "qualifying_course_ids",
+                        "raw_skill_labels",
+                        "record_type",
+                        "related_skills",
+                        "remote_work",
+                        "required_credits",
+                        "requirement_category",
+                        "requirements_source_pdf_pages",
+                        "research_area",
+                        "research_topic",
+                        "review_status",
+                        "rule_applicability",
+                        "rule_source_pages",
+                        "rule_version",
+                        "satisfaction_score",
+                        "scenario_id",
+                        "scenario_track_id",
+                        "selection_provenance",
+                        "self_reported_skill_ids",
+                        "seminar_credits_stated_separately",
+                        "skill",
+                        "skill_count",
+                        "skill_id",
+                        "skill_name_fa",
+                        "skill_transfer",
+                        "skills",
+                        "source",
+                        "source_document",
+                        "source_document_sha256",
+                        "source_file",
+                        "source_license",
+                        "source_phrase",
+                        "source_row_number",
+                        "source_type",
+                        "source_url",
+                        "specialization",
+                        "specialization_fa",
+                        "specialization_model",
+                        "specialized_course_credits_each",
+                        "status",
+                        "study_level",
+                        "syllabus_source_pages",
+                        "teaching_hours",
+                        "term",
+                        "term_anchor_on",
+                        "term_number",
+                        "term_status",
+                        "thesis_credits",
+                        "time_granularity",
+                        "time_to_first_job_months",
+                        "total_credits",
+                        "track",
+                        "track_provenance",
+                        "valid_from",
+                        "valid_until",
+                        "year_calendar"
+                      ]
+                    },
+                    "operator": {
+                      "type": "string",
+                      "enum": [
+                        "eq",
+                        "neq"
+                      ]
+                    },
+                    "value": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "evidence": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "field",
+                    "operator",
+                    "value",
+                    "evidence"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "logic": {
+                "type": "string",
+                "enum": [
+                  "and",
+                  "or"
+                ]
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500
+              },
+              "limit_span": {
+                "type": "string",
+                "minLength": 1
+              },
+              "date_field": {
+                "type": "string",
+                "minLength": 1
+              },
+              "date_span": {
+                "type": "string",
+                "minLength": 1
+              },
+              "format": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "list",
+                  "summary"
+                ]
+              },
+              "fields": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "activation_month",
+                    "ad_date_raw",
+                    "ad_posted_at",
+                    "ad_text",
+                    "ad_title",
+                    "additional_skills",
+                    "additional_training",
+                    "advisor_plan_provenance",
+                    "advisor_reviewed_plan",
+                    "alignment_status",
+                    "attempt_status",
+                    "career_relevance",
+                    "catalog_program_id",
+                    "choice_group",
+                    "collection_batch",
+                    "company_name",
+                    "company_type",
+                    "completed_catalog_course_count",
+                    "completed_matching_msc_required_courses_msc_phd",
+                    "completed_on",
+                    "completion_status",
+                    "component_id",
+                    "component_status",
+                    "component_type",
+                    "country",
+                    "course_category",
+                    "course_coverage",
+                    "course_id",
+                    "course_id_type",
+                    "course_name",
+                    "course_name_en",
+                    "course_name_fa",
+                    "course_name_search",
+                    "course_relevance",
+                    "course_selection_rule",
+                    "course_source_sha256",
+                    "course_source_url",
+                    "course_type",
+                    "course_usage",
+                    "credits",
+                    "credits_note",
+                    "data_classification",
+                    "date_quality_status",
+                    "days_to_first_job",
+                    "degree",
+                    "degree_level",
+                    "demand_score",
+                    "doctoral_plan_basis",
+                    "elapsed_enrollment_days",
+                    "elective_credits",
+                    "employment_months",
+                    "employment_status",
+                    "enrolled_on",
+                    "episode_status",
+                    "evidence_type",
+                    "experience_level",
+                    "first_job_on",
+                    "first_job_state",
+                    "fixed_course_catalog",
+                    "follow_up_due_on",
+                    "follow_up_months",
+                    "follow_up_observed_on",
+                    "frequency",
+                    "gender",
+                    "generation_version",
+                    "generator",
+                    "generator_version",
+                    "graduate_id",
+                    "graduate_satisfaction",
+                    "graduated_on",
+                    "graduation_year",
+                    "history_provenance",
+                    "horizon_months",
+                    "institution",
+                    "interpretation_status",
+                    "job_field",
+                    "job_title",
+                    "keywords_raw",
+                    "knowledge_enterprise",
+                    "level",
+                    "license_status",
+                    "location",
+                    "major",
+                    "mapping_id",
+                    "market_demand",
+                    "market_gap",
+                    "market_record_id",
+                    "matched_literal",
+                    "matching_msc_program_id",
+                    "maximum_thesis_credits",
+                    "military_service",
+                    "minimum_specialized_courses",
+                    "observed_at",
+                    "observed_on",
+                    "part_time",
+                    "path_blocker",
+                    "path_completeness",
+                    "pdf_page_end",
+                    "pdf_page_start",
+                    "posting_id",
+                    "posting_title",
+                    "program_id",
+                    "program_name_fa",
+                    "project_based",
+                    "published_at",
+                    "qualifying_course_ids",
+                    "raw_skill_labels",
+                    "record_type",
+                    "related_skills",
+                    "remote_work",
+                    "required_credits",
+                    "requirement_category",
+                    "requirements_source_pdf_pages",
+                    "research_area",
+                    "research_topic",
+                    "review_status",
+                    "rule_applicability",
+                    "rule_source_pages",
+                    "rule_version",
+                    "satisfaction_score",
+                    "scenario_id",
+                    "scenario_track_id",
+                    "selection_provenance",
+                    "self_reported_skill_ids",
+                    "seminar_credits_stated_separately",
+                    "skill",
+                    "skill_count",
+                    "skill_id",
+                    "skill_name_fa",
+                    "skill_transfer",
+                    "skills",
+                    "source",
+                    "source_document",
+                    "source_document_sha256",
+                    "source_file",
+                    "source_license",
+                    "source_phrase",
+                    "source_reference",
+                    "source_row_number",
+                    "source_type",
+                    "source_url",
+                    "specialization",
+                    "specialization_fa",
+                    "specialization_model",
+                    "specialized_course_credits_each",
+                    "stated_course_selection_reference",
+                    "status",
+                    "study_level",
+                    "syllabus_source_pages",
+                    "syllabus_text_fa",
+                    "taxonomy_version",
+                    "teaching_hours",
+                    "term",
+                    "term_anchor_on",
+                    "term_number",
+                    "term_status",
+                    "thesis_credits",
+                    "time_granularity",
+                    "time_to_first_job_months",
+                    "total_credits",
+                    "track",
+                    "track_provenance",
+                    "valid_from",
+                    "valid_until",
+                    "year_calendar"
+                  ]
+                },
+                "maxItems": 8,
+                "minItems": 1
+              },
+              "sort": {
+                "type": "string",
+                "enum": [
+                  "career_relevance",
+                  "completed_catalog_course_count",
+                  "completed_matching_msc_required_courses_msc_phd",
+                  "completed_on",
+                  "course_coverage",
+                  "course_relevance",
+                  "course_usage",
+                  "credits",
+                  "days_to_first_job",
+                  "demand_score",
+                  "elapsed_enrollment_days",
+                  "employment_months",
+                  "enrolled_on",
+                  "first_job_on",
+                  "follow_up_due_on",
+                  "follow_up_months",
+                  "follow_up_observed_on",
+                  "frequency",
+                  "graduate_satisfaction",
+                  "graduated_on",
+                  "graduation_year",
+                  "horizon_months",
+                  "market_demand",
+                  "market_gap",
+                  "observed_at",
+                  "observed_on",
+                  "published_at",
+                  "rule_source_pages",
+                  "satisfaction_score",
+                  "skill_transfer",
+                  "term_anchor_on",
+                  "term_number",
+                  "time_to_first_job_months",
+                  "valid_from",
+                  "valid_until"
+                ]
+              },
+              "order": {
+                "type": "string",
+                "enum": [
+                  "asc",
+                  "desc"
+                ]
+              },
+              "keys": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "activation_month",
+                    "ad_date_raw",
+                    "ad_posted_at",
+                    "ad_title",
+                    "additional_skills",
+                    "additional_training",
+                    "advisor_plan_provenance",
+                    "alignment_status",
+                    "attempt_status",
+                    "catalog_program_id",
+                    "choice_group",
+                    "collection_batch",
+                    "company_name",
+                    "company_type",
+                    "completion_status",
+                    "component_id",
+                    "component_status",
+                    "component_type",
+                    "country",
+                    "course_category",
+                    "course_id",
+                    "course_id_type",
+                    "course_name",
+                    "course_name_en",
+                    "course_name_fa",
+                    "course_name_search",
+                    "course_source_sha256",
+                    "course_source_url",
+                    "course_type",
+                    "data_classification",
+                    "date_quality_status",
+                    "degree",
+                    "degree_level",
+                    "doctoral_plan_basis",
+                    "employment_status",
+                    "episode_status",
+                    "evidence_type",
+                    "experience_level",
+                    "first_job_state",
+                    "gender",
+                    "generation_version",
+                    "generator",
+                    "generator_version",
+                    "graduate_id",
+                    "graduation_year",
+                    "history_provenance",
+                    "institution",
+                    "interpretation_status",
+                    "job_field",
+                    "job_title",
+                    "knowledge_enterprise",
+                    "level",
+                    "license_status",
+                    "location",
+                    "major",
+                    "matching_msc_program_id",
+                    "military_service",
+                    "part_time",
+                    "path_blocker",
+                    "path_completeness",
+                    "pdf_page_end",
+                    "pdf_page_start",
+                    "posting_id",
+                    "posting_title",
+                    "program_id",
+                    "program_name_fa",
+                    "project_based",
+                    "qualifying_course_ids",
+                    "raw_skill_labels",
+                    "record_type",
+                    "related_skills",
+                    "remote_work",
+                    "requirement_category",
+                    "research_area",
+                    "research_topic",
+                    "review_status",
+                    "rule_applicability",
+                    "rule_version",
+                    "scenario_id",
+                    "scenario_track_id",
+                    "selection_provenance",
+                    "self_reported_skill_ids",
+                    "skill",
+                    "skill_id",
+                    "skill_name_fa",
+                    "skills",
+                    "source",
+                    "source_document",
+                    "source_document_sha256",
+                    "source_file",
+                    "source_license",
+                    "source_type",
+                    "source_url",
+                    "specialization",
+                    "specialization_fa",
+                    "specialization_model",
+                    "status",
+                    "study_level",
+                    "term",
+                    "term_status",
+                    "time_granularity",
+                    "track",
+                    "track_provenance",
+                    "year_calendar"
+                  ]
+                },
+                "maxItems": 8,
+                "minItems": 1
+              },
+              "rank_by": {
+                "type": "string",
+                "enum": [
+                  "document_count"
+                ]
+              },
+              "metric": {
+                "type": "string",
+                "enum": [
+                  "average_demand_score",
+                  "demand_count",
+                  "demand_growth",
+                  "demand_score",
+                  "demand_share",
+                  "distinct_people",
+                  "documented_content_alignment",
+                  "documented_course_coverage",
+                  "documented_market_curriculum_gap",
+                  "employment",
+                  "employment_rate_pct_among_observed",
+                  "market_frequency_share",
+                  "mean_satisfaction_1_to_5",
+                  "peak_year",
+                  "publication_years",
+                  "record_count",
+                  "recorded_share",
+                  "row_count",
+                  "skill_frequency_ranking",
+                  "top_pair",
+                  "total_frequency"
+                ]
+              },
+              "relationship": {
+                "type": "string",
+                "enum": [
+                  "course_witness",
+                  "witness_market_skill",
+                  "attempt_catalog_course",
+                  "feedback_catalog_course",
+                  "profile_status_person",
+                  "episode_component",
+                  "episode_prior_path"
+                ]
+              },
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "retrieve",
+                  "count",
+                  "select",
+                  "group",
+                  "rank",
+                  "metric",
+                  "relationship",
+                  "compare",
+                  "forecast"
+                ]
+              }
+            },
+            "required": [
+              "operation",
+              "dataset",
+              "scope",
+              "goal_span"
+            ],
+            "dependentRequired": {
+              "limit": [
+                "limit_span"
+              ],
+              "limit_span": [
+                "limit"
+              ]
+            },
+            "additionalProperties": false
+          }
+        },
+        "reply": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "dialogue_acts",
+        "goals",
+        "reply"
+      ],
+      "additionalProperties": false
+    },
+    "B": {
+      "type": "object",
+      "properties": {
+        "dialogue_acts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "cancel",
+              "capabilities",
+              "clarification",
+              "correction",
+              "general",
+              "greeting",
+              "identity",
+              "resume",
+              "thanks",
+              "unknown",
+              "unsupported"
+            ]
+          },
+          "maxItems": 8
+        },
+        "goals": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "properties": {
+              "dataset": {
+                "type": "string",
+                "enum": [
+                  "national_curriculum_catalog",
+                  "national_curriculum_program_rules",
+                  "course_skill_evidence",
+                  "job_postings_synthetic_iran_ce",
+                  "student_outcomes_synthetic_iran_ce",
+                  "labor_market",
+                  "job_postings",
+                  "iranitjobs2021_market",
+                  "university_courses",
+                  "university_graduates",
+                  "course_graduate_records",
+                  "skill_mapping",
+                  "curriculum_catalog"
+                ]
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "goal_span": {
+                "type": "string",
+                "minLength": 1
+              },
+              "scope": {
+                "type": "string",
+                "enum": [
+                  "operational",
+                  "reference"
+                ]
+              },
+              "classification": {
+                "type": "string",
+                "enum": [
+                  "real",
+                  "synthetic"
+                ]
+              },
+              "scope_span": {
+                "type": "string",
+                "minLength": 1
+              },
+              "classification_span": {
+                "type": "string",
+                "minLength": 1
+              },
+              "filters": {
+                "type": "array",
+                "maxItems": 8,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string",
+                      "enum": [
+                        "activation_month",
+                        "ad_date_raw",
+                        "ad_posted_at",
+                        "ad_title",
+                        "additional_skills",
+                        "additional_training",
+                        "advisor_plan_provenance",
+                        "advisor_reviewed_plan",
+                        "alignment_status",
+                        "attempt_status",
+                        "career_relevance",
+                        "catalog_program_id",
+                        "choice_group",
+                        "collection_batch",
+                        "company_name",
+                        "company_type",
+                        "completed_catalog_course_count",
+                        "completed_matching_msc_required_courses_msc_phd",
+                        "completed_on",
+                        "completion_status",
+                        "component_id",
+                        "component_status",
+                        "component_type",
+                        "country",
+                        "course_category",
+                        "course_coverage",
+                        "course_id",
+                        "course_id_type",
+                        "course_name",
+                        "course_name_en",
+                        "course_name_fa",
+                        "course_name_search",
+                        "course_relevance",
+                        "course_source_sha256",
+                        "course_source_url",
+                        "course_type",
+                        "course_usage",
+                        "credits",
+                        "data_classification",
+                        "date_quality_status",
+                        "days_to_first_job",
+                        "degree",
+                        "degree_level",
+                        "demand_score",
+                        "doctoral_plan_basis",
+                        "elapsed_enrollment_days",
+                        "elective_credits",
+                        "employment_months",
+                        "employment_status",
+                        "enrolled_on",
+                        "episode_status",
+                        "evidence_type",
+                        "experience_level",
+                        "first_job_on",
+                        "first_job_state",
+                        "fixed_course_catalog",
+                        "follow_up_due_on",
+                        "follow_up_months",
+                        "follow_up_observed_on",
+                        "frequency",
+                        "gender",
+                        "generation_version",
+                        "generator",
+                        "generator_version",
+                        "graduate_id",
+                        "graduate_satisfaction",
+                        "graduated_on",
+                        "graduation_year",
+                        "history_provenance",
+                        "horizon_months",
+                        "institution",
+                        "interpretation_status",
+                        "job_field",
+                        "job_title",
+                        "knowledge_enterprise",
+                        "level",
+                        "license_status",
+                        "location",
+                        "major",
+                        "mapping_id",
+                        "market_demand",
+                        "market_gap",
+                        "market_record_id",
+                        "matching_msc_program_id",
+                        "maximum_thesis_credits",
+                        "military_service",
+                        "minimum_specialized_courses",
+                        "observed_at",
+                        "observed_on",
+                        "part_time",
+                        "path_blocker",
+                        "path_completeness",
+                        "pdf_page_end",
+                        "pdf_page_start",
+                        "posting_id",
+                        "posting_title",
+                        "program_id",
+                        "program_name_fa",
+                        "project_based",
+                        "published_at",
+                        "qualifying_course_ids",
+                        "raw_skill_labels",
+                        "record_type",
+                        "related_skills",
+                        "remote_work",
+                        "required_credits",
+                        "requirement_category",
+                        "requirements_source_pdf_pages",
+                        "research_area",
+                        "research_topic",
+                        "review_status",
+                        "rule_applicability",
+                        "rule_source_pages",
+                        "rule_version",
+                        "satisfaction_score",
+                        "scenario_id",
+                        "scenario_track_id",
+                        "selection_provenance",
+                        "self_reported_skill_ids",
+                        "seminar_credits_stated_separately",
+                        "skill",
+                        "skill_count",
+                        "skill_id",
+                        "skill_name_fa",
+                        "skill_transfer",
+                        "skills",
+                        "source",
+                        "source_document",
+                        "source_document_sha256",
+                        "source_file",
+                        "source_license",
+                        "source_phrase",
+                        "source_row_number",
+                        "source_type",
+                        "source_url",
+                        "specialization",
+                        "specialization_fa",
+                        "specialization_model",
+                        "specialized_course_credits_each",
+                        "status",
+                        "study_level",
+                        "syllabus_source_pages",
+                        "teaching_hours",
+                        "term",
+                        "term_anchor_on",
+                        "term_number",
+                        "term_status",
+                        "thesis_credits",
+                        "time_granularity",
+                        "time_to_first_job_months",
+                        "total_credits",
+                        "track",
+                        "track_provenance",
+                        "valid_from",
+                        "valid_until",
+                        "year_calendar"
+                      ]
+                    },
+                    "operator": {
+                      "type": "string",
+                      "enum": [
+                        "eq",
+                        "neq"
+                      ]
+                    },
+                    "value": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "evidence": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "field",
+                    "operator",
+                    "value",
+                    "evidence"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "logic": {
+                "type": "string",
+                "enum": [
+                  "and",
+                  "or"
+                ]
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500
+              },
+              "limit_span": {
+                "type": "string",
+                "minLength": 1
+              },
+              "date_field": {
+                "type": "string",
+                "minLength": 1
+              },
+              "date_span": {
+                "type": "string",
+                "minLength": 1
+              },
+              "format": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "list",
+                  "summary"
+                ]
+              },
+              "fields": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "activation_month",
+                    "ad_date_raw",
+                    "ad_posted_at",
+                    "ad_text",
+                    "ad_title",
+                    "additional_skills",
+                    "additional_training",
+                    "advisor_plan_provenance",
+                    "advisor_reviewed_plan",
+                    "alignment_status",
+                    "attempt_status",
+                    "career_relevance",
+                    "catalog_program_id",
+                    "choice_group",
+                    "collection_batch",
+                    "company_name",
+                    "company_type",
+                    "completed_catalog_course_count",
+                    "completed_matching_msc_required_courses_msc_phd",
+                    "completed_on",
+                    "completion_status",
+                    "component_id",
+                    "component_status",
+                    "component_type",
+                    "country",
+                    "course_category",
+                    "course_coverage",
+                    "course_id",
+                    "course_id_type",
+                    "course_name",
+                    "course_name_en",
+                    "course_name_fa",
+                    "course_name_search",
+                    "course_relevance",
+                    "course_selection_rule",
+                    "course_source_sha256",
+                    "course_source_url",
+                    "course_type",
+                    "course_usage",
+                    "credits",
+                    "credits_note",
+                    "data_classification",
+                    "date_quality_status",
+                    "days_to_first_job",
+                    "degree",
+                    "degree_level",
+                    "demand_score",
+                    "doctoral_plan_basis",
+                    "elapsed_enrollment_days",
+                    "elective_credits",
+                    "employment_months",
+                    "employment_status",
+                    "enrolled_on",
+                    "episode_status",
+                    "evidence_type",
+                    "experience_level",
+                    "first_job_on",
+                    "first_job_state",
+                    "fixed_course_catalog",
+                    "follow_up_due_on",
+                    "follow_up_months",
+                    "follow_up_observed_on",
+                    "frequency",
+                    "gender",
+                    "generation_version",
+                    "generator",
+                    "generator_version",
+                    "graduate_id",
+                    "graduate_satisfaction",
+                    "graduated_on",
+                    "graduation_year",
+                    "history_provenance",
+                    "horizon_months",
+                    "institution",
+                    "interpretation_status",
+                    "job_field",
+                    "job_title",
+                    "keywords_raw",
+                    "knowledge_enterprise",
+                    "level",
+                    "license_status",
+                    "location",
+                    "major",
+                    "mapping_id",
+                    "market_demand",
+                    "market_gap",
+                    "market_record_id",
+                    "matched_literal",
+                    "matching_msc_program_id",
+                    "maximum_thesis_credits",
+                    "military_service",
+                    "minimum_specialized_courses",
+                    "observed_at",
+                    "observed_on",
+                    "part_time",
+                    "path_blocker",
+                    "path_completeness",
+                    "pdf_page_end",
+                    "pdf_page_start",
+                    "posting_id",
+                    "posting_title",
+                    "program_id",
+                    "program_name_fa",
+                    "project_based",
+                    "published_at",
+                    "qualifying_course_ids",
+                    "raw_skill_labels",
+                    "record_type",
+                    "related_skills",
+                    "remote_work",
+                    "required_credits",
+                    "requirement_category",
+                    "requirements_source_pdf_pages",
+                    "research_area",
+                    "research_topic",
+                    "review_status",
+                    "rule_applicability",
+                    "rule_source_pages",
+                    "rule_version",
+                    "satisfaction_score",
+                    "scenario_id",
+                    "scenario_track_id",
+                    "selection_provenance",
+                    "self_reported_skill_ids",
+                    "seminar_credits_stated_separately",
+                    "skill",
+                    "skill_count",
+                    "skill_id",
+                    "skill_name_fa",
+                    "skill_transfer",
+                    "skills",
+                    "source",
+                    "source_document",
+                    "source_document_sha256",
+                    "source_file",
+                    "source_license",
+                    "source_phrase",
+                    "source_reference",
+                    "source_row_number",
+                    "source_type",
+                    "source_url",
+                    "specialization",
+                    "specialization_fa",
+                    "specialization_model",
+                    "specialized_course_credits_each",
+                    "stated_course_selection_reference",
+                    "status",
+                    "study_level",
+                    "syllabus_source_pages",
+                    "syllabus_text_fa",
+                    "taxonomy_version",
+                    "teaching_hours",
+                    "term",
+                    "term_anchor_on",
+                    "term_number",
+                    "term_status",
+                    "thesis_credits",
+                    "time_granularity",
+                    "time_to_first_job_months",
+                    "total_credits",
+                    "track",
+                    "track_provenance",
+                    "valid_from",
+                    "valid_until",
+                    "year_calendar"
+                  ]
+                },
+                "maxItems": 8,
+                "minItems": 1
+              },
+              "sort": {
+                "type": "string",
+                "enum": [
+                  "career_relevance",
+                  "completed_catalog_course_count",
+                  "completed_matching_msc_required_courses_msc_phd",
+                  "completed_on",
+                  "course_coverage",
+                  "course_relevance",
+                  "course_usage",
+                  "credits",
+                  "days_to_first_job",
+                  "demand_score",
+                  "elapsed_enrollment_days",
+                  "employment_months",
+                  "enrolled_on",
+                  "first_job_on",
+                  "follow_up_due_on",
+                  "follow_up_months",
+                  "follow_up_observed_on",
+                  "frequency",
+                  "graduate_satisfaction",
+                  "graduated_on",
+                  "graduation_year",
+                  "horizon_months",
+                  "market_demand",
+                  "market_gap",
+                  "observed_at",
+                  "observed_on",
+                  "published_at",
+                  "rule_source_pages",
+                  "satisfaction_score",
+                  "skill_transfer",
+                  "term_anchor_on",
+                  "term_number",
+                  "time_to_first_job_months",
+                  "valid_from",
+                  "valid_until"
+                ]
+              },
+              "order": {
+                "type": "string",
+                "enum": [
+                  "asc",
+                  "desc"
+                ]
+              },
+              "keys": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "activation_month",
+                    "ad_date_raw",
+                    "ad_posted_at",
+                    "ad_title",
+                    "additional_skills",
+                    "additional_training",
+                    "advisor_plan_provenance",
+                    "alignment_status",
+                    "attempt_status",
+                    "catalog_program_id",
+                    "choice_group",
+                    "collection_batch",
+                    "company_name",
+                    "company_type",
+                    "completion_status",
+                    "component_id",
+                    "component_status",
+                    "component_type",
+                    "country",
+                    "course_category",
+                    "course_id",
+                    "course_id_type",
+                    "course_name",
+                    "course_name_en",
+                    "course_name_fa",
+                    "course_name_search",
+                    "course_source_sha256",
+                    "course_source_url",
+                    "course_type",
+                    "data_classification",
+                    "date_quality_status",
+                    "degree",
+                    "degree_level",
+                    "doctoral_plan_basis",
+                    "employment_status",
+                    "episode_status",
+                    "evidence_type",
+                    "experience_level",
+                    "first_job_state",
+                    "gender",
+                    "generation_version",
+                    "generator",
+                    "generator_version",
+                    "graduate_id",
+                    "graduation_year",
+                    "history_provenance",
+                    "institution",
+                    "interpretation_status",
+                    "job_field",
+                    "job_title",
+                    "knowledge_enterprise",
+                    "level",
+                    "license_status",
+                    "location",
+                    "major",
+                    "matching_msc_program_id",
+                    "military_service",
+                    "part_time",
+                    "path_blocker",
+                    "path_completeness",
+                    "pdf_page_end",
+                    "pdf_page_start",
+                    "posting_id",
+                    "posting_title",
+                    "program_id",
+                    "program_name_fa",
+                    "project_based",
+                    "qualifying_course_ids",
+                    "raw_skill_labels",
+                    "record_type",
+                    "related_skills",
+                    "remote_work",
+                    "requirement_category",
+                    "research_area",
+                    "research_topic",
+                    "review_status",
+                    "rule_applicability",
+                    "rule_version",
+                    "scenario_id",
+                    "scenario_track_id",
+                    "selection_provenance",
+                    "self_reported_skill_ids",
+                    "skill",
+                    "skill_id",
+                    "skill_name_fa",
+                    "skills",
+                    "source",
+                    "source_document",
+                    "source_document_sha256",
+                    "source_file",
+                    "source_license",
+                    "source_type",
+                    "source_url",
+                    "specialization",
+                    "specialization_fa",
+                    "specialization_model",
+                    "status",
+                    "study_level",
+                    "term",
+                    "term_status",
+                    "time_granularity",
+                    "track",
+                    "track_provenance",
+                    "year_calendar"
+                  ]
+                },
+                "maxItems": 8,
+                "minItems": 1
+              },
+              "rank_by": {
+                "type": "string",
+                "enum": [
+                  "document_count"
+                ]
+              },
+              "metric": {
+                "type": "string",
+                "enum": [
+                  "average_demand_score",
+                  "demand_count",
+                  "demand_growth",
+                  "demand_score",
+                  "demand_share",
+                  "distinct_people",
+                  "documented_content_alignment",
+                  "documented_course_coverage",
+                  "documented_market_curriculum_gap",
+                  "employment",
+                  "employment_rate_pct_among_observed",
+                  "market_frequency_share",
+                  "mean_satisfaction_1_to_5",
+                  "peak_year",
+                  "publication_years",
+                  "record_count",
+                  "recorded_share",
+                  "row_count",
+                  "skill_frequency_ranking",
+                  "top_pair",
+                  "total_frequency"
+                ]
+              },
+              "relationship": {
+                "type": "string",
+                "enum": [
+                  "course_witness",
+                  "witness_market_skill",
+                  "attempt_catalog_course",
+                  "feedback_catalog_course",
+                  "profile_status_person",
+                  "episode_component",
+                  "episode_prior_path"
+                ]
+              },
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "retrieve",
+                  "count",
+                  "select",
+                  "group",
+                  "rank",
+                  "metric",
+                  "relationship",
+                  "compare",
+                  "forecast"
+                ]
+              }
+            },
+            "required": [
+              "operation",
+              "dataset",
+              "scope",
+              "goal_span"
+            ],
+            "dependentRequired": {
+              "limit": [
+                "limit_span"
+              ],
+              "limit_span": [
+                "limit"
+              ]
+            },
+            "additionalProperties": false
+          }
+        },
+        "reply": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "dialogue_acts",
+        "goals",
+        "reply"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "turns": [
+    {
+      "path": "D",
+      "fixture": "tests/phase4a_architecture_cases.json",
+      "case": "heldout-en-01",
+      "step": 0,
+      "expected": {
+        "text": "Of the advertised vacancies, what's the number that list SQL?",
+        "status": "ready",
+        "goal": {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [
+            [
+              "skills",
+              "eq",
+              "sql"
+            ]
+          ],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [
+            "sql"
+          ]
+        },
+        "shape": "single"
+      },
+      "state": "blocked",
+      "native_response": null,
+      "classifier_diagnostic": "ModelTransportUnavailable",
+      "prompt_chars": 12571,
+      "latency_ms": 45053.2
+    },
+    {
+      "path": "D",
+      "fixture": "tests/phase4a_architecture_cases.json",
+      "case": "heldout-fa-02",
+      "step": 0,
+      "expected": {
+        "text": "آگهی‌هایی که پایتون نمی‌خواهند چند تا هستند؟",
+        "status": "ready",
+        "goal": {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [
+            [
+              "skills",
+              "neq",
+              "python"
+            ]
+          ],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [
+            "python"
+          ]
+        },
+        "shape": "single"
+      },
+      "state": "observed",
+      "native_response": {
+        "model": "qwen3:8b",
+        "message": {
+          "role": "assistant",
+          "content": ""
+        },
+        "done_reason": "stop",
+        "prompt_eval_count": 2050,
+        "eval_count": 453
+      },
+      "classifier_diagnostic": null,
+      "prompt_chars": 12571,
+      "latency_ms": 34966.9,
+      "proposal_slot_matches": {
+        "objective_count": false
+      }
+    },
+    {
+      "path": "D",
+      "fixture": "tests/phase4a_architecture_cases.json",
+      "case": "heldout-mixed-03",
+      "step": 0,
+      "expected": {
+        "text": "برای سال 2024 مجموع vacancy listing ها رو بگو.",
+        "status": "ready",
+        "goal": {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [
+            "2024-01-01",
+            "2025-01-01"
+          ],
+          "metrics": [],
+          "relationship": null,
+          "entities": []
+        },
+        "shape": "single"
+      },
+      "state": "observed",
+      "native_response": {
+        "model": "qwen3:8b",
+        "message": {
+          "role": "assistant",
+          "content": ""
+        },
+        "done_reason": "stop",
+        "prompt_eval_count": 2050,
+        "eval_count": 413
+      },
+      "classifier_diagnostic": null,
+      "prompt_chars": 12571,
+      "latency_ms": 40400.0,
+      "proposal_slot_matches": {
+        "objective_count": false
+      }
+    },
+    {
+      "path": "D",
+      "fixture": "tests/phase4a_architecture_cases.json",
+      "case": "heldout-fa-04",
+      "step": 0,
+      "expected": {
+        "text": "برای هر حوزهٔ شغلی جداگانه بگو چند آگهی منتشر شده.",
+        "status": "ready",
+        "goal": {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "group",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [
+            "job_field"
+          ],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": []
+        },
+        "shape": "single"
+      },
+      "state": "observed",
+      "native_response": {
+        "model": "qwen3:8b",
+        "message": {
+          "role": "assistant",
+          "content": ""
+        },
+        "done_reason": "stop",
+        "prompt_eval_count": 2050,
+        "eval_count": 334
+      },
+      "classifier_diagnostic": null,
+      "prompt_chars": 12571,
+      "latency_ms": 41838.2,
+      "proposal_slot_matches": {
+        "objective_count": false
+      }
+    },
+    {
+      "path": "A",
+      "fixture": "tests/phase4a_architecture_cases.json",
+      "case": "heldout-en-01",
+      "step": 0,
+      "expected": {
+        "text": "Of the advertised vacancies, what's the number that list SQL?",
+        "status": "ready",
+        "goal": {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [
+            [
+              "skills",
+              "eq",
+              "sql"
+            ]
+          ],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [
+            "sql"
+          ]
+        },
+        "shape": "single"
+      },
+      "state": "observed",
+      "native_response": {
+        "model": "qwen3:8b",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"dialogue_acts\": [\n    \"clarification\"\n  ],\n  \"goals\": [\n    {\n      \"dataset\": \"job_postings_synthetic_iran_ce\",\n      \"goal_span\": \"number of vacancies that list SQL\",\n      \"scope\": \"operational\",\n      \"operation\": \"count\",\n      \"metric\": \"record_count\",\n      \"relationship\": \"witness_market_skill\"\n    }\n  ],\n  \"reply\": \"To determine the number of advertised vacancies that list SQL, I will count the number of job postings that include SQL as a skill. This will be based on the synthetic Iran computer engineering job postings dataset.\"\n}"
+        },
+        "done_reason": "stop",
+        "prompt_eval_count": 2760,
+        "eval_count": 135
+      },
+      "classifier_diagnostic": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "relationship"
+        ]
+      },
+      "prompt_chars": 12566,
+      "latency_ms": 32841.8,
+      "proposal_slot_matches": {
+        "objective_count": true,
+        "operation": true,
+        "dataset": true,
+        "scope": true,
+        "fields": true,
+        "keys": true,
+        "relationship": false,
+        "filters": false,
+        "metric_ids": false,
+        "date_presence": true
+      }
+    },
+    {
+      "path": "A",
+      "fixture": "tests/phase4a_architecture_cases.json",
+      "case": "heldout-fa-02",
+      "step": 0,
+      "expected": {
+        "text": "آگهی‌هایی که پایتون نمی‌خواهند چند تا هستند؟",
+        "status": "ready",
+        "goal": {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [
+            [
+              "skills",
+              "neq",
+              "python"
+            ]
+          ],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [
+            "python"
+          ]
+        },
+        "shape": "single"
+      },
+      "state": "blocked",
+      "native_response": null,
+      "classifier_diagnostic": "ModelTransportUnavailable",
+      "prompt_chars": 12566,
+      "latency_ms": 45038.3
+    },
+    {
+      "path": "A",
+      "fixture": "tests/phase4a_architecture_cases.json",
+      "case": "heldout-mixed-03",
+      "step": 0,
+      "expected": {
+        "text": "برای سال 2024 مجموع vacancy listing ها رو بگو.",
+        "status": "ready",
+        "goal": {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [
+            "2024-01-01",
+            "2025-01-01"
+          ],
+          "metrics": [],
+          "relationship": null,
+          "entities": []
+        },
+        "shape": "single"
+      },
+      "state": "blocked",
+      "native_response": null,
+      "classifier_diagnostic": "ModelTransportUnavailable",
+      "prompt_chars": 12566,
+      "latency_ms": 45042.8
+    },
+    {
+      "path": "A",
+      "fixture": "tests/phase4a_architecture_cases.json",
+      "case": "heldout-fa-04",
+      "step": 0,
+      "expected": {
+        "text": "برای هر حوزهٔ شغلی جداگانه بگو چند آگهی منتشر شده.",
+        "status": "ready",
+        "goal": {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "group",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [
+            "job_field"
+          ],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": []
+        },
+        "shape": "single"
+      },
+      "state": "observed",
+      "native_response": {
+        "model": "qwen3:8b",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"dialogue_acts\": [\n    \"clarification\"\n  ],\n  \"goals\": [\n    {\n      \"dataset\": \"job_postings_synthetic_iran_ce\",\n      \"goal_span\": \"for each job field separately\",\n      \"scope\": \"operational\",\n      \"operation\": \"count\",\n      \"metric\": \"row_count\",\n      \"relationship\": \"witness_market_skill\"\n    }\n  ],\n  \"reply\": \"لطفاً حوزه‌های شغلی مورد نظر خود را مشخص کنید تا بتوانم تعداد آگهی‌های منتشر شده در هر حوزه را ارائه دهم.\"\n}"
+        },
+        "done_reason": "stop",
+        "prompt_eval_count": 2778,
+        "eval_count": 153
+      },
+      "classifier_diagnostic": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "metric",
+          "relationship"
+        ]
+      },
+      "prompt_chars": 12566,
+      "latency_ms": 23067.0,
+      "proposal_slot_matches": {
+        "objective_count": true,
+        "operation": false,
+        "dataset": true,
+        "scope": true,
+        "fields": true,
+        "keys": false,
+        "relationship": false,
+        "filters": true,
+        "metric_ids": false,
+        "date_presence": true
+      }
+    },
+    {
+      "path": "B",
+      "fixture": "tests/phase4a_architecture_cases.json",
+      "case": "heldout-en-01",
+      "step": 0,
+      "expected": {
+        "text": "Of the advertised vacancies, what's the number that list SQL?",
+        "status": "ready",
+        "goal": {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [
+            [
+              "skills",
+              "eq",
+              "sql"
+            ]
+          ],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [
+            "sql"
+          ]
+        },
+        "shape": "single"
+      },
+      "state": "observed",
+      "native_response": {
+        "model": "qwen3:8b",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"dialogue_acts\": [\"general\"],\n  \"goals\": [\n    {\n      \"dataset\": \"job_postings_synthetic_iran_ce\",\n      \"goal_span\": \"number that list SQL\",\n      \"scope\": \"operational\",\n      \"operation\": \"count\",\n      \"filters\": [\n        {\n          \"field\": \"skills\",\n          \"operator\": \"eq\",\n          \"value\": \"SQL\",\n          \"evidence\": \"SQL\"\n        }\n      ],\n      \"logic\": \"and\"\n    }\n  ],\n  \"reply\": \"I will count the number of job postings that list SQL as a required skill.\"\n}"
+        },
+        "done_reason": "stop",
+        "prompt_eval_count": 3740,
+        "eval_count": 132
+      },
+      "classifier_diagnostic": null,
+      "prompt_chars": 17357,
+      "latency_ms": 31953.1,
+      "proposal_slot_matches": {
+        "objective_count": true,
+        "operation": true,
+        "dataset": true,
+        "scope": true,
+        "fields": true,
+        "keys": true,
+        "relationship": true,
+        "filters": true,
+        "metric_ids": true,
+        "date_presence": true
+      },
+      "replayed": {
+        "status": "ready",
+        "semantic_status": "ready",
+        "intents": [
+          "count",
+          "general"
+        ],
+        "goals": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "classification": "synthetic",
+            "scope": "operational",
+            "fields": [],
+            "keys": [],
+            "filters": [
+              [
+                "skills",
+                "eq",
+                "sql"
+              ]
+            ],
+            "dates": [],
+            "metrics": [],
+            "relationship": null,
+            "entities": [
+              "sql"
+            ]
+          }
+        ]
+      },
+      "replay_diagnostic": null
+    },
+    {
+      "path": "B",
+      "fixture": "tests/phase4a_architecture_cases.json",
+      "case": "heldout-fa-02",
+      "step": 0,
+      "expected": {
+        "text": "آگهی‌هایی که پایتون نمی‌خواهند چند تا هستند؟",
+        "status": "ready",
+        "goal": {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [
+            [
+              "skills",
+              "neq",
+              "python"
+            ]
+          ],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": [
+            "python"
+          ]
+        },
+        "shape": "single"
+      },
+      "state": "observed",
+      "native_response": {
+        "model": "qwen3:8b",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"dialogue_acts\": [\"general\"],\n  \"goals\": [\n    {\n      \"dataset\": \"job_postings_synthetic_iran_ce\",\n      \"goal_span\": \"آگهی‌هایی که پایتون نمی‌خواهند چند تا هستند؟\",\n      \"scope\": \"operational\",\n      \"operation\": \"count\",\n      \"filters\": [\n        {\n          \"field\": \"skills\",\n          \"operator\": \"neq\",\n          \"value\": \"پایتون\",\n          \"evidence\": \"پایتون\"\n        }\n      ],\n      \"logic\": \"and\"\n    }\n  ],\n  \"reply\": \"در حال حاضر، تعداد آگهی‌هایی که پایتون در آن‌ها وجود ندارد را دریافت نمی‌کنم. لطفاً اطلاعات بیشتری ارائه دهید تا بتوانم بهتر کمک کنم.\"\n}"
+        },
+        "done_reason": "stop",
+        "prompt_eval_count": 3757,
+        "eval_count": 223
+      },
+      "classifier_diagnostic": null,
+      "prompt_chars": 17357,
+      "latency_ms": 26540.7,
+      "proposal_slot_matches": {
+        "objective_count": true,
+        "operation": true,
+        "dataset": true,
+        "scope": true,
+        "fields": true,
+        "keys": true,
+        "relationship": true,
+        "filters": false,
+        "metric_ids": true,
+        "date_presence": true
+      },
+      "replayed": {
+        "status": "ready",
+        "semantic_status": "ready",
+        "intents": [
+          "count",
+          "general"
+        ],
+        "goals": [
+          {
+            "dataset": "job_postings_synthetic_iran_ce",
+            "operation": "count",
+            "classification": "synthetic",
+            "scope": "operational",
+            "fields": [],
+            "keys": [],
+            "filters": [
+              [
+                "skills",
+                "neq",
+                "python"
+              ]
+            ],
+            "dates": [],
+            "metrics": [],
+            "relationship": null,
+            "entities": [
+              "python"
+            ]
+          }
+        ]
+      },
+      "replay_diagnostic": null
+    },
+    {
+      "path": "B",
+      "fixture": "tests/phase4a_architecture_cases.json",
+      "case": "heldout-mixed-03",
+      "step": 0,
+      "expected": {
+        "text": "برای سال 2024 مجموع vacancy listing ها رو بگو.",
+        "status": "ready",
+        "goal": {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "count",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [],
+          "filters": [],
+          "dates": [
+            "2024-01-01",
+            "2025-01-01"
+          ],
+          "metrics": [],
+          "relationship": null,
+          "entities": []
+        },
+        "shape": "single"
+      },
+      "state": "observed",
+      "native_response": {
+        "model": "qwen3:8b",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"dialogue_acts\": [\"general\"],\n  \"goals\": [\n    {\n      \"dataset\": \"job_postings_synthetic_iran_ce\",\n      \"goal_span\": \"برای سال 2024 مجموع vacancy listing ها رو بگو\",\n      \"scope\": \"operational\",\n      \"operation\": \"count\",\n      \"classification\": \"synthetic\",\n      \"filters\": [\n        {\n          \"field\": \"activation_month\",\n          \"operator\": \"eq\",\n          \"value\": \"2024\",\n          \"evidence\": \"سال 2024\"\n        }\n      ],\n      \"limit\": 1,\n      \"limit_span\": \"at most 1\"\n    }\n  ],\n  \"reply\": null\n}"
+        },
+        "done_reason": "stop",
+        "prompt_eval_count": 3747,
+        "eval_count": 161
+      },
+      "classifier_diagnostic": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "limit",
+          "limit_span"
+        ]
+      },
+      "prompt_chars": 17357,
+      "latency_ms": 27514.8,
+      "proposal_slot_matches": {
+        "objective_count": true,
+        "operation": true,
+        "dataset": true,
+        "scope": true,
+        "fields": true,
+        "keys": true,
+        "relationship": true,
+        "filters": false,
+        "metric_ids": true,
+        "date_presence": false
+      },
+      "replayed": {
+        "status": "semantic_failure",
+        "semantic_status": "semantic_failure",
+        "intents": [
+          "clarify"
+        ],
+        "goals": []
+      },
+      "replay_diagnostic": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "limit",
+          "limit_span"
+        ]
+      }
+    },
+    {
+      "path": "B",
+      "fixture": "tests/phase4a_architecture_cases.json",
+      "case": "heldout-fa-04",
+      "step": 0,
+      "expected": {
+        "text": "برای هر حوزهٔ شغلی جداگانه بگو چند آگهی منتشر شده.",
+        "status": "ready",
+        "goal": {
+          "dataset": "job_postings_synthetic_iran_ce",
+          "operation": "group",
+          "classification": "synthetic",
+          "scope": "operational",
+          "fields": [],
+          "keys": [
+            "job_field"
+          ],
+          "filters": [],
+          "dates": [],
+          "metrics": [],
+          "relationship": null,
+          "entities": []
+        },
+        "shape": "single"
+      },
+      "state": "observed",
+      "native_response": {
+        "model": "qwen3:8b",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"dialogue_acts\": [\"general\"],\n  \"goals\": [\n    {\n      \"dataset\": \"job_postings_synthetic_iran_ce\",\n      \"goal_span\": \"برای هر حوزهٔ شغلی جداگانه بگو چند آگهی منتشر شده\",\n      \"scope\": \"operational\",\n      \"operation\": \"count\",\n      \"filters\": [\n        {\n          \"field\": \"job_field\",\n          \"operator\": \"neq\",\n          \"value\": \"null\",\n          \"evidence\": \"job_field\"\n        }\n      ],\n      \"sort\": \"employment_months\",\n      \"order\": \"asc\"\n    }\n  ],\n  \"reply\": null\n}"
+        },
+        "done_reason": "stop",
+        "prompt_eval_count": 3758,
+        "eval_count": 156
+      },
+      "classifier_diagnostic": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "order",
+          "sort"
+        ]
+      },
+      "prompt_chars": 17357,
+      "latency_ms": 19384.7,
+      "proposal_slot_matches": {
+        "objective_count": true,
+        "operation": false,
+        "dataset": true,
+        "scope": true,
+        "fields": true,
+        "keys": false,
+        "relationship": true,
+        "filters": false,
+        "metric_ids": true,
+        "date_presence": true
+      },
+      "replayed": {
+        "status": "semantic_failure",
+        "semantic_status": "semantic_failure",
+        "intents": [
+          "clarify"
+        ],
+        "goals": []
+      },
+      "replay_diagnostic": {
+        "stage": "goal_shape",
+        "code": "operation_incompatible_fields",
+        "goal_index": 0,
+        "fields": [
+          "order",
+          "sort"
+        ]
+      }
+    }
+  ],
+  "counts": {
+    "A.blocked": 2,
+    "A.dataset_matched": 2,
+    "A.dataset_scored": 2,
+    "A.date_presence_matched": 2,
+    "A.date_presence_scored": 2,
+    "A.fields_matched": 2,
+    "A.fields_scored": 2,
+    "A.filters_matched": 1,
+    "A.filters_scored": 2,
+    "A.keys_matched": 1,
+    "A.keys_scored": 2,
+    "A.metric_ids_matched": 0,
+    "A.metric_ids_scored": 2,
+    "A.objective_count_matched": 2,
+    "A.objective_count_scored": 2,
+    "A.observed": 2,
+    "A.operation_matched": 1,
+    "A.operation_scored": 2,
+    "A.partial_contract_matched": 0,
+    "A.partial_contract_scored": 2,
+    "A.relationship_matched": 0,
+    "A.relationship_scored": 2,
+    "A.scope_matched": 2,
+    "A.scope_scored": 2,
+    "B.dataset_matched": 4,
+    "B.dataset_scored": 4,
+    "B.date_presence_matched": 3,
+    "B.date_presence_scored": 4,
+    "B.fields_matched": 4,
+    "B.fields_scored": 4,
+    "B.filters_matched": 1,
+    "B.filters_scored": 4,
+    "B.keys_matched": 3,
+    "B.keys_scored": 4,
+    "B.metric_ids_matched": 4,
+    "B.metric_ids_scored": 4,
+    "B.objective_count_matched": 4,
+    "B.objective_count_scored": 4,
+    "B.observed": 4,
+    "B.operation_matched": 3,
+    "B.operation_scored": 4,
+    "B.partial_contract_matched": 1,
+    "B.partial_contract_scored": 4,
+    "B.relationship_matched": 4,
+    "B.relationship_scored": 4,
+    "B.scope_matched": 4,
+    "B.scope_scored": 4,
+    "C.matched": 2,
+    "C.scored": 4,
+    "D.blocked": 1,
+    "D.objective_count_matched": 0,
+    "D.objective_count_scored": 3,
+    "D.observed": 3,
+    "D.partial_contract_matched": 0,
+    "D.partial_contract_scored": 3
+  }
+}
