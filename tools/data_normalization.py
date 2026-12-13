@@ -6,6 +6,7 @@ This module never expands the Registry schema to accommodate an input source.
 from __future__ import annotations
 
 import math
+import struct
 from collections.abc import Mapping
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
@@ -34,13 +35,22 @@ def _normalize_value(value: Any, field: str, field_type: str) -> tuple[Any, str 
             normalized = value.strip()
             if not normalized:
                 return None, f"Field '{field}' cannot be an empty string."
+            try:
+                size = len(normalized.encode("utf-8"))
+            except UnicodeEncodeError:
+                return None, f"Field '{field}' must contain valid Unicode."
+            if field_type == "keyword" and size > 32766:
+                return None, f"Field '{field}' exceeds the keyword UTF-8 term limit."
             return normalized, None
         if field_type == "keyword" and isinstance(value, list):
             normalized_values = []
             for item in value:
                 if not isinstance(item, str) or not item.strip():
                     return None, f"Every value in '{field}' must be a non-empty string."
-                normalized_values.append(item.strip())
+                normalized_item, error = _normalize_value(item, field, "keyword")
+                if error:
+                    return None, error
+                normalized_values.append(normalized_item)
             return normalized_values, None
         return None, f"Field '{field}' must be a string" + (
             " or an array of strings." if field_type == "keyword" else "."
@@ -65,14 +75,22 @@ def _normalize_value(value: Any, field: str, field_type: str) -> tuple[Any, str 
             return None, f"Field '{field}' must be an integer."
 
     if field_type in {"float", "double", "scaled_float", "half_float"}:
-        if isinstance(value, bool):
-            return None, f"Field '{field}' must be numeric, not a boolean."
+        if isinstance(value, bool) or not isinstance(value, (int, float, str, Decimal)):
+            return None, f"Field '{field}' must be numeric, not a boolean or unsupported value."
         try:
             number = float(value)
         except (TypeError, ValueError, OverflowError):
             return None, f"Field '{field}' must be numeric."
         if not math.isfinite(number):
             return None, f"Field '{field}' must be finite."
+        if field_type in {"float", "half_float"}:
+            fmt = "f" if field_type == "float" else "e"
+            try:
+                converted = struct.unpack(fmt, struct.pack(fmt, number))[0]
+                if not math.isfinite(converted):
+                    raise OverflowError
+            except (OverflowError, struct.error):
+                return None, f"Field '{field}' exceeds the {field_type} range."
         return number, None
 
     if field_type == "boolean":
@@ -103,6 +121,26 @@ def _normalize_value(value: Any, field: str, field_type: str) -> tuple[Any, str 
         return None, f"Field '{field}' must be an object."
 
     return None, f"Registry field '{field}' has unsupported canonical type '{field_type}'."
+
+
+
+def _normalize_field(value: Any, field: str, spec: Mapping[str, Any]) -> tuple[Any, str | None]:
+    """Enforce registered child properties as well as the top-level field type."""
+    field_type = str(spec.get("type", ""))
+    if value is None or field_type not in {"object", "nested"}:
+        return _normalize_value(value, field, field_type)
+    properties = spec.get("properties", {})
+    if not isinstance(value, Mapping):
+        return None, f"Field '{field}' must be an object."
+    normalized = {}
+    for name, child in value.items():
+        if not isinstance(name, str) or name not in properties:
+            return None, f"Field '{field}' contains an unregistered child property."
+        child_value, error = _normalize_field(child, f"{field}.{name}", properties[name])
+        if error:
+            return None, error
+        normalized[name] = child_value
+    return normalized, None
 
 
 def normalize_real_record(
@@ -137,9 +175,7 @@ def normalize_real_record(
     for field, field_config in fields.items():
         if field not in record:
             continue
-        value, error = _normalize_value(
-            record[field], field, str(field_config.get("type", ""))
-        )
+        value, error = _normalize_field(record[field], field, field_config)
         if error:
             issues.append(_issue(
                 "INVALID_FIELD_TYPE", error, field=field, record_id=record_id
@@ -156,7 +192,11 @@ def normalize_real_record(
         if value is None:
             normalized[field] = None
         elif isinstance(value, str) and value.strip():
-            normalized[field] = value.strip()
+            prepared, error = _normalize_value(value, field, "keyword")
+            if error:
+                issues.append(_issue("INVALID_PROVENANCE_TYPE", error, field=field, record_id=record_id))
+            else:
+                normalized[field] = prepared
         else:
             issues.append(_issue(
                 "INVALID_PROVENANCE_TYPE",

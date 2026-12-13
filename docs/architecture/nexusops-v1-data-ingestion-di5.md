@@ -1,6 +1,6 @@
 # NexusOps V1 — DI.5 validation, quality and provenance
 
-Status: IN PROGRESS — DI.5-A scoped verification passed; DI.5-B implementation pending verification.
+Status: IN PROGRESS — DI.5-A scoped verification passed; DI.5-B owner regression reported successful; DI.5-C implementation pending project verification.
 
 DI.4 live primary-provider evidence is recorded at 3adbfeba5de1527189561358ca21e3edfa92260a. The scope for DI.5 is existing registered contracts, with no new registry or operational mutation.
 
@@ -41,3 +41,17 @@ At `bb023708c48899e2a54ee1d6f7ffb28c456eaf17`, the owner reported 93 passed in 1
 - Dedicated posting staging keeps the first collection batch and a mixed-batch flag without storing an unbounded set. Gateway review requires the requested batch to match every posting. The existing legacy review interface retains its multi-batch semantics.
 - Academic2 review rejects conflicting raw classification/batch even when a different source column maps into that field, rejects duplicate mapping destinations and non-scalar required metadata/identity, and releases failed record spools. Generic academic2 publication remains blocked.
 - Controlled tests cover these cases. Full verification is pending in the owner environment. No operational write, model request, alias or identity migration was performed. Source authenticity beyond metadata validity and full unified provenance/quality policy remain open.
+
+
+## DI.5-B owner evidence
+
+The owner reported **113 passed in 25.37 seconds** after the requested merge/stash procedure. The preceding 104-pass run was on DI.5-A because the merge had aborted. The 113-pass output did not repeat HEAD or worktree status, so it is operator-reported scoped regression evidence, not an independently verified clean committed-tree baseline. Local governance-test modifications were previously reported.
+
+## DI.5-C — field quality and registered structure
+
+- Real normalization and academic2 mapped review use a schema-aware field validator. Registered object child fields are recursively normalized; unknown child names, wrong child types and non-object values are rejected. Existing top-level projection remains intentional. No arbitrary or newly inferred schema is registered.
+- Numeric fields reject unsupported input types and values outside float/half-float storage range, in addition to finite and registered numeric domain checks. Integer exactness is preserved.
+- Keyword values and each keyword-array element must be valid UTF-8 and fit the 32,766-byte Lucene term limit. Text fields are checked for Unicode validity without imposing the keyword term limit. Provenance keyword metadata is checked before publication. This is an individual field limit, distinct from the inclusive 0–500 MiB source policy and parser limits.
+- Added regression cases for registered nested property validation, Unicode and byte boundaries, and floating-point storage bounds. Existing specialized posting and synthetic generator contracts remain separate. This does not establish all dataset-specific semantic domains, referential integrity, or scaled-float mapping behavior. No operational writes or model calls.
+
+Controlled local verification: all 14 functions in `tests/test_data_normalization.py` executed directly with the exact registered dataset modules, governance module and mapping fixture; all passed. Pytest was unavailable in this executor. Python compilation of the three changed Python files passed. Full UI and ingestion regression execution remains pending.

@@ -474,7 +474,7 @@ def review_records(
 
 def review_academic2_records(rows, *, field_mapping, source, collection_batch, columns=None):
     """Validate uploads against the active academic2 mapping; this contract has no generic publisher."""
-    from tools.data_normalization import _normalize_value
+    from tools.data_normalization import _normalize_field
 
     mapping = academic_v2_mapping()
     properties = mapping["properties"]
@@ -519,7 +519,7 @@ def review_academic2_records(rows, *, field_mapping, source, collection_batch, c
                     row_errors.append({"code": code, "field": field, "record_id": str(position),
                                        "message": "Raw source metadata conflicts with the reviewed contract."})
             for source_name, target in field_mapping.items():
-                value, issue = _normalize_value(row.get(source_name), target, properties[target]["type"])
+                value, issue = _normalize_field(row.get(source_name), target, properties[target])
                 if issue:
                     row_errors.append({"code": "INVALID_ACADEMIC2_FIELD", "field": target,
                                        "record_id": str(position), "message": issue})

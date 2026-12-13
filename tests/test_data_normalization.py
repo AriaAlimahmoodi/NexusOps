@@ -150,3 +150,48 @@ def test_integer_normalization_preserves_exact_longs_and_rejects_overflow():
                         (-1, "unsigned_long")]:
         result, error = _normalize_value(value, "id", kind)
         assert result is None and error
+
+
+def test_di5_registered_object_rejects_unregistered_children_and_invalid_types():
+    from tools.data_normalization import _normalize_field
+    from tools.datasets.synthetic_education_v2 import SOURCE_REFERENCE
+
+    valid = {"pdf_page": "12", "file": " syllabus.pdf "}
+    normalized, error = _normalize_field(valid, "source_reference", SOURCE_REFERENCE)
+    assert error is None
+    assert normalized == {"pdf_page": 12, "file": "syllabus.pdf"}
+    assert valid["pdf_page"] == "12"
+    for invalid in [{"unknown": "x"}, {"pdf_page": "not a number"}, {"pdf_page": True},
+                    {"file": {"unknown": "x"}}, ["not an object"]]:
+        normalized, error = _normalize_field(invalid, "source_reference", SOURCE_REFERENCE)
+        assert normalized is None and error
+
+
+def test_di5_keyword_byte_range_and_unicode_validity():
+    from tools.data_normalization import _normalize_value
+    boundary = "آ" * 16383
+    assert _normalize_value(boundary, "skill", "keyword") == (boundary, None)
+    for value in [boundary + "a", [boundary + "a"], "\ud800"]:
+        normalized, error = _normalize_value(value, "skill", "keyword")
+        assert normalized is None and error
+    assert _normalize_value(boundary + "a", "description", "text") == (boundary + "a", None)
+    _, issues = normalize_real_record("labor_market", valid_labor_market_record(source=boundary + "a"))
+    assert any(issue["code"] == "INVALID_PROVENANCE_TYPE" for issue in issues)
+
+
+def test_di5_float_storage_range_and_non_numeric_types():
+    from tools.data_normalization import _normalize_value
+    for value, kind in [("1e39", "float"), ("1e5", "half_float"), ("1e309", "double"),
+                        (True, "float"), (b"3.5", "float"), ([], "double")]:
+        normalized, error = _normalize_value(value, "metric", kind)
+        assert normalized is None and error
+    assert _normalize_value("1e39", "double", "double") == (1e39, None)
+    assert _normalize_value("65504", "metric", "half_float") == (65504.0, None)
+
+
+def test_di5_real_normalizer_uses_registered_object_shape():
+    _, issues = normalize_real_record(
+        "university_courses", {"source_reference": {"unregistered": "data"}}
+    )
+    assert any(issue["code"] == "INVALID_FIELD_TYPE" and issue["field"] == "source_reference"
+               for issue in issues)
