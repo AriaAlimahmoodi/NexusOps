@@ -261,7 +261,7 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False, pre
     from tools.analytical_access import ReadRequest, validate_read_request
     from tools.analytics_engine.models import FilterCondition, FilterGroup, FilterLogic, FilterOperator as Op
     from tools.analytics_engine.models import SortSpec, SortOrder
-    from tools.conversation_gateway import ANALYTICAL_INTENTS, source_span
+    from tools.conversation_gateway import ANALYTICAL_INTENTS, OPERATION_CONTRACTS, source_span
     from tools.dataset_registry import get_operational_contract
     from tools.semantic_relationships import CATALOG, get_relationship
 
@@ -272,16 +272,10 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False, pre
     goal = ValidatedGoal(intent, operation)
     stage = "operation"
     try:
-        compatible_operations = {
-            "count": {"count"},
-            "rank": {"group", "metric"},
-            "compare": {"compare", "relationship"},
-            "forecast": {"forecast"},
-            "analysis": {"count", "select", "group", "metric", "relationship", "compare", "retrieve"},
-        }
-        if operation not in {"count", "select", "group", "metric", "relationship", "compare", "forecast", "rank", "retrieve"}:
+        contract = OPERATION_CONTRACTS.get(operation)
+        if contract is None:
             raise ValueError("unsupported_operation")
-        if operation not in compatible_operations.get(intent, set()):
+        if not contract.accepts_intent(intent):
             raise ValueError("incompatible_intent_operation")
         if operation == "forecast":
             return replace(goal, status="deferred")
@@ -321,9 +315,6 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False, pre
                 raise ValueError("invalid_source_scope")
         else:
             raise ValueError("invalid_source_scope")
-
-        if operation == "rank":
-            operation = "group"
 
         goal = replace(goal, operation=operation, dataset=dataset,
                        classification=classification, scope=scope)
@@ -532,7 +523,11 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False, pre
                 endpoint_fields = {field for endpoint in (definition.left, definition.right)
                                    if endpoint.dataset == dataset for field in endpoint.fields}
                 fields = tuple(field for field in fields if field not in endpoint_fields)
-        read_operation = operation
+        read_operation = "group" if operation == "rank" else operation
+        if operation == "rank" and sort:
+            # The ranking order applies to document count. A secondary field
+            # sort has no existing typed execution contract.
+            raise ValueError("unsupported_sort_field")
         if operation in {"metric", "relationship", "compare"}:
             # Validate the anchor's filters and projection without pretending to execute
             # the indicator calculation or the relationship join.
@@ -542,7 +537,7 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False, pre
         validate_read_request(read)
         ranking = None
         if intent == "rank" and not (operation == "metric" and metric == "peak_year"):
-            if operation != "group" or proposal.get("rank_by") != "document_count" or "limit" not in proposal:
+            if operation not in {"group", "rank"} or proposal.get("rank_by") != "document_count" or "limit" not in proposal:
                 raise ValueError("missing_ranking_parameters")
             ranking = Ranking("document_count", SortOrder(proposal.get("order", "desc")).value, limit)
         if operation == "select" and not fields:
@@ -551,7 +546,7 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False, pre
                                              for entry in METRIC_REGISTRY[metric_key].required_fields))
         relationship_keys = tuple((endpoint.dataset, endpoint.fields)
                                   for endpoint in (definition.left, definition.right)) if relationship else ()
-        deferred = operation in {"metric", "relationship", "compare"} or bool(metrics or relationship or ranking)
+        deferred = operation in {"metric", "relationship", "compare"} or bool(metrics or relationship or (ranking and operation != "rank"))
         return replace(goal, read=read, entities=tuple(grounded), metrics=metrics, relationship=relationship,
                        periods=periods, output_format=output, status="deferred" if deferred else "ready",
                        metric_inputs=metric_inputs, relationship_keys=relationship_keys, ranking=ranking)
@@ -563,7 +558,7 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False, pre
                       "relationship_not_applicable", "missing_projection", "missing_metric", "missing_relationship",
                       "missing_metric_skill", "missing_metric_period", "unsupported_filter_operator",
                       "unsupported_output_format", "invalid_filters", "missing_ranking_parameters", "missing_goal_span", "unresolved_continuation",
-                      "incompatible_intent_operation", "misplaced_temporal_filter"}
+                      "incompatible_intent_operation", "misplaced_temporal_filter", "unsupported_sort_field"}
         if stage == "phase3_read" and isinstance(exc, ValueError):
             for prefix, diagnostic in (
                 ("Parameters are incompatible", "incompatible_read_parameters"),

@@ -1,0 +1,273 @@
+{
+  "passed": true,
+  "alias": "job_postings_synthetic_iran_ce",
+  "backings": [
+    "job_postings_synthetic_iran_ce__v_bde694fcf05847c4"
+  ],
+  "alias_unchanged": true,
+  "calls": {
+    "alias_metadata": 2,
+    "independent_search": 3,
+    "typed_search": 5
+  },
+  "cases": {
+    "rank": {
+      "complete": true,
+      "status": "success",
+      "operation": "rank",
+      "source": "job_postings_synthetic_iran_ce",
+      "classification": "synthetic",
+      "scope": "operational",
+      "requests": 1,
+      "trace_id": "da93be788a324706874fe9ff3117befc",
+      "provenance": {
+        "alias": "job_postings_synthetic_iran_ce",
+        "record_fields": [
+          "source",
+          "observed_at",
+          "collection_batch",
+          "time_granularity",
+          "published_at",
+          "valid_from",
+          "valid_until",
+          "generation_version",
+          "generator"
+        ]
+      },
+      "observed": [
+        [
+          "\u062a\u0648\u0633\u0639\u0647\u0654 \u0646\u0631\u0645\u200c\u0627\u0641\u0632\u0627\u0631 \u0648 \u0648\u0628",
+          23000
+        ],
+        [
+          "\u0645\u0647\u0646\u062f\u0633\u06cc \u062f\u0627\u062f\u0647 \u0648 \u067e\u0627\u06cc\u06af\u0627\u0647 \u062f\u0627\u062f\u0647",
+          11000
+        ],
+        [
+          "\u062a\u062d\u0644\u06cc\u0644 \u062f\u0627\u062f\u0647 \u0648 \u0647\u0648\u0634 \u062a\u062c\u0627\u0631\u06cc",
+          9000
+        ]
+      ],
+      "independent": [
+        [
+          "\u062a\u0648\u0633\u0639\u0647\u0654 \u0646\u0631\u0645\u200c\u0627\u0641\u0632\u0627\u0631 \u0648 \u0648\u0628",
+          23000
+        ],
+        [
+          "\u0645\u0647\u0646\u062f\u0633\u06cc \u062f\u0627\u062f\u0647 \u0648 \u067e\u0627\u06cc\u06af\u0627\u0647 \u062f\u0627\u062f\u0647",
+          11000
+        ],
+        [
+          "\u062a\u062d\u0644\u06cc\u0644 \u062f\u0627\u062f\u0647 \u0648 \u0647\u0648\u0634 \u062a\u062c\u0627\u0631\u06cc",
+          9000
+        ]
+      ],
+      "population": 100000,
+      "independent_population": 100000,
+      "matched": true
+    },
+    "dated_rank": {
+      "complete": true,
+      "status": "success",
+      "operation": "rank",
+      "source": "job_postings_synthetic_iran_ce",
+      "classification": "synthetic",
+      "scope": "operational",
+      "requests": 1,
+      "trace_id": "64a0096d92c44b948e9674f7c898e8fb",
+      "provenance": {
+        "alias": "job_postings_synthetic_iran_ce",
+        "record_fields": [
+          "source",
+          "observed_at",
+          "collection_batch",
+          "time_granularity",
+          "published_at",
+          "valid_from",
+          "valid_until",
+          "generation_version",
+          "generator"
+        ]
+      },
+      "observed": [
+        [
+          "\u062a\u0648\u0633\u0639\u0647\u0654 \u0646\u0631\u0645\u200c\u0627\u0641\u0632\u0627\u0631 \u0648 \u0648\u0628",
+          4137
+        ],
+        [
+          "\u0645\u0647\u0646\u062f\u0633\u06cc \u062f\u0627\u062f\u0647 \u0648 \u067e\u0627\u06cc\u06af\u0627\u0647 \u062f\u0627\u062f\u0647",
+          2050
+        ],
+        [
+          "\u062a\u062d\u0644\u06cc\u0644 \u062f\u0627\u062f\u0647 \u0648 \u0647\u0648\u0634 \u062a\u062c\u0627\u0631\u06cc",
+          1658
+        ]
+      ],
+      "independent": [
+        [
+          "\u062a\u0648\u0633\u0639\u0647\u0654 \u0646\u0631\u0645\u200c\u0627\u0641\u0632\u0627\u0631 \u0648 \u0648\u0628",
+          4137
+        ],
+        [
+          "\u0645\u0647\u0646\u062f\u0633\u06cc \u062f\u0627\u062f\u0647 \u0648 \u067e\u0627\u06cc\u06af\u0627\u0647 \u062f\u0627\u062f\u0647",
+          2050
+        ],
+        [
+          "\u062a\u062d\u0644\u06cc\u0644 \u062f\u0627\u062f\u0647 \u0648 \u0647\u0648\u0634 \u062a\u062c\u0627\u0631\u06cc",
+          1658
+        ]
+      ],
+      "population": 18500,
+      "independent_population": 18500,
+      "matched": true
+    },
+    "dated_group": {
+      "complete": true,
+      "status": "success",
+      "operation": "group",
+      "source": "job_postings_synthetic_iran_ce",
+      "classification": "synthetic",
+      "scope": "operational",
+      "requests": 1,
+      "trace_id": "00c7eb1191594f1385e768e850b81a69",
+      "provenance": {
+        "alias": "job_postings_synthetic_iran_ce",
+        "record_fields": [
+          "source",
+          "observed_at",
+          "collection_batch",
+          "time_granularity",
+          "published_at",
+          "valid_from",
+          "valid_until",
+          "generation_version",
+          "generator"
+        ]
+      },
+      "observed": [
+        [
+          "\u0627\u0645\u0646\u06cc\u062a \u0633\u0627\u06cc\u0628\u0631\u06cc",
+          1313
+        ],
+        [
+          "\u062a\u062d\u0644\u06cc\u0644 \u062f\u0627\u062f\u0647 \u0648 \u0647\u0648\u0634 \u062a\u062c\u0627\u0631\u06cc",
+          1658
+        ],
+        [
+          "\u062a\u062d\u0644\u06cc\u0644 \u0633\u06cc\u0633\u062a\u0645 \u0648 \u0641\u0631\u0627\u06cc\u0646\u062f\u0647\u0627\u06cc \u0633\u0627\u0632\u0645\u0627\u0646\u06cc",
+          962
+        ],
+        [
+          "\u062a\u0633\u062a \u0648 \u062a\u0636\u0645\u06cc\u0646 \u06a9\u06cc\u0641\u06cc\u062a \u0646\u0631\u0645\u200c\u0627\u0641\u0632\u0627\u0631",
+          1076
+        ],
+        [
+          "\u062a\u0648\u0633\u0639\u0647\u0654 \u0645\u0648\u0628\u0627\u06cc\u0644",
+          1494
+        ],
+        [
+          "\u062a\u0648\u0633\u0639\u0647\u0654 \u0646\u0631\u0645\u200c\u0627\u0641\u0632\u0627\u0631 \u0648 \u0648\u0628",
+          4137
+        ],
+        [
+          "\u0632\u06cc\u0631\u0633\u0627\u062e\u062a\u060c \u0627\u0628\u0631 \u0648 DevOps",
+          1468
+        ],
+        [
+          "\u0633\u062e\u062a\u200c\u0627\u0641\u0632\u0627\u0631\u060c \u0633\u06cc\u0633\u062a\u0645\u200c\u0647\u0627\u06cc \u0646\u0647\u0641\u062a\u0647 \u0648 FPGA",
+          573
+        ],
+        [
+          "\u0634\u0628\u06a9\u0647 \u0648 \u067e\u0634\u062a\u06cc\u0628\u0627\u0646\u06cc \u0641\u0646\u0627\u0648\u0631\u06cc \u0627\u0637\u0644\u0627\u0639\u0627\u062a",
+          1347
+        ],
+        [
+          "\u0637\u0631\u0627\u062d\u06cc \u0645\u062d\u0635\u0648\u0644 \u0648 \u062a\u062c\u0631\u0628\u0647\u0654 \u06a9\u0627\u0631\u0628\u0631",
+          1150
+        ],
+        [
+          "\u0645\u0647\u0646\u062f\u0633\u06cc \u062f\u0627\u062f\u0647 \u0648 \u067e\u0627\u06cc\u06af\u0627\u0647 \u062f\u0627\u062f\u0647",
+          2050
+        ],
+        [
+          "\u0647\u0648\u0634 \u0645\u0635\u0646\u0648\u0639\u06cc \u0648 \u06cc\u0627\u062f\u06af\u06cc\u0631\u06cc \u0645\u0627\u0634\u06cc\u0646",
+          1272
+        ]
+      ],
+      "independent": [
+        [
+          "\u0627\u0645\u0646\u06cc\u062a \u0633\u0627\u06cc\u0628\u0631\u06cc",
+          1313
+        ],
+        [
+          "\u062a\u062d\u0644\u06cc\u0644 \u062f\u0627\u062f\u0647 \u0648 \u0647\u0648\u0634 \u062a\u062c\u0627\u0631\u06cc",
+          1658
+        ],
+        [
+          "\u062a\u062d\u0644\u06cc\u0644 \u0633\u06cc\u0633\u062a\u0645 \u0648 \u0641\u0631\u0627\u06cc\u0646\u062f\u0647\u0627\u06cc \u0633\u0627\u0632\u0645\u0627\u0646\u06cc",
+          962
+        ],
+        [
+          "\u062a\u0633\u062a \u0648 \u062a\u0636\u0645\u06cc\u0646 \u06a9\u06cc\u0641\u06cc\u062a \u0646\u0631\u0645\u200c\u0627\u0641\u0632\u0627\u0631",
+          1076
+        ],
+        [
+          "\u062a\u0648\u0633\u0639\u0647\u0654 \u0645\u0648\u0628\u0627\u06cc\u0644",
+          1494
+        ],
+        [
+          "\u062a\u0648\u0633\u0639\u0647\u0654 \u0646\u0631\u0645\u200c\u0627\u0641\u0632\u0627\u0631 \u0648 \u0648\u0628",
+          4137
+        ],
+        [
+          "\u0632\u06cc\u0631\u0633\u0627\u062e\u062a\u060c \u0627\u0628\u0631 \u0648 DevOps",
+          1468
+        ],
+        [
+          "\u0633\u062e\u062a\u200c\u0627\u0641\u0632\u0627\u0631\u060c \u0633\u06cc\u0633\u062a\u0645\u200c\u0647\u0627\u06cc \u0646\u0647\u0641\u062a\u0647 \u0648 FPGA",
+          573
+        ],
+        [
+          "\u0634\u0628\u06a9\u0647 \u0648 \u067e\u0634\u062a\u06cc\u0628\u0627\u0646\u06cc \u0641\u0646\u0627\u0648\u0631\u06cc \u0627\u0637\u0644\u0627\u0639\u0627\u062a",
+          1347
+        ],
+        [
+          "\u0637\u0631\u0627\u062d\u06cc \u0645\u062d\u0635\u0648\u0644 \u0648 \u062a\u062c\u0631\u0628\u0647\u0654 \u06a9\u0627\u0631\u0628\u0631",
+          1150
+        ],
+        [
+          "\u0645\u0647\u0646\u062f\u0633\u06cc \u062f\u0627\u062f\u0647 \u0648 \u067e\u0627\u06cc\u06af\u0627\u0647 \u062f\u0627\u062f\u0647",
+          2050
+        ],
+        [
+          "\u0647\u0648\u0634 \u0645\u0635\u0646\u0648\u0639\u06cc \u0648 \u06cc\u0627\u062f\u06af\u06cc\u0631\u06cc \u0645\u0627\u0634\u06cc\u0646",
+          1272
+        ]
+      ],
+      "population": 18500,
+      "independent_population": 18500,
+      "matched": true
+    },
+    "demand_count": {
+      "complete": true,
+      "status": "success",
+      "operation": "metric",
+      "source": "job_postings_synthetic_iran_ce",
+      "classification": "synthetic",
+      "scope": "operational",
+      "requests": 1,
+      "trace_id": "fcdf512182d542048cec286becb4c1dc",
+      "provenance": {
+        "aliases": [
+          "job_postings_synthetic_iran_ce"
+        ]
+      },
+      "observed": 22029,
+      "independent": 22029,
+      "computation_id": "demand_count",
+      "metric_version": "1.0.0",
+      "matched": true
+    }
+  },
+  "model_calls": 0
+}

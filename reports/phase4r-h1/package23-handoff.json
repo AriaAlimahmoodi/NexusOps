@@ -1,0 +1,737 @@
+{
+  "baseline": "42dca9e1253ee29a3b24ec45a432560ef4275df9",
+  "provider_calls": 0,
+  "elasticsearch_calls": 0,
+  "wire_parity": [
+    {
+      "provider": "ollama",
+      "strict": false,
+      "contextual": false,
+      "byte_identical": true,
+      "payload_bytes": 32518
+    },
+    {
+      "provider": "ollama",
+      "strict": false,
+      "contextual": true,
+      "byte_identical": true,
+      "payload_bytes": 32987
+    },
+    {
+      "provider": "groq",
+      "strict": false,
+      "contextual": false,
+      "byte_identical": true,
+      "payload_bytes": 32597
+    },
+    {
+      "provider": "groq",
+      "strict": false,
+      "contextual": true,
+      "byte_identical": true,
+      "payload_bytes": 33066
+    },
+    {
+      "provider": "groq",
+      "strict": true,
+      "contextual": false,
+      "byte_identical": true,
+      "payload_bytes": 30069
+    },
+    {
+      "provider": "groq",
+      "strict": true,
+      "contextual": true,
+      "byte_identical": true,
+      "payload_bytes": 30554
+    }
+  ],
+  "operations": {
+    "count": {
+      "intent": "count",
+      "legacy_intents": [
+        "analysis"
+      ],
+      "slots": [
+        "filters",
+        "logic",
+        "date_field",
+        "date_span",
+        "format",
+        "continuation"
+      ],
+      "semantic_status": "ready",
+      "plan_status": "ready",
+      "step_type": "ReadRequest"
+    },
+    "select": {
+      "intent": "analysis",
+      "legacy_intents": [],
+      "slots": [
+        "date_field",
+        "date_span",
+        "filters",
+        "logic",
+        "sort",
+        "order",
+        "limit",
+        "limit_span",
+        "format",
+        "fields"
+      ],
+      "semantic_status": "ready",
+      "plan_status": "ready",
+      "step_type": "ReadRequest"
+    },
+    "retrieve": {
+      "intent": "analysis",
+      "legacy_intents": [],
+      "slots": [
+        "filters",
+        "logic",
+        "limit",
+        "limit_span"
+      ],
+      "semantic_status": "ready",
+      "plan_status": "invalid",
+      "step_type": "retrieval_request"
+    },
+    "group": {
+      "intent": "analysis",
+      "legacy_intents": [
+        "rank"
+      ],
+      "slots": [
+        "date_field",
+        "date_span",
+        "filters",
+        "logic",
+        "sort",
+        "order",
+        "limit",
+        "limit_span",
+        "format",
+        "keys",
+        "rank_by"
+      ],
+      "semantic_status": "ready",
+      "plan_status": "ready",
+      "step_type": "ReadRequest"
+    },
+    "rank": {
+      "intent": "rank",
+      "legacy_intents": [],
+      "slots": [
+        "date_field",
+        "date_span",
+        "filters",
+        "logic",
+        "sort",
+        "order",
+        "limit",
+        "limit_span",
+        "format",
+        "keys",
+        "rank_by"
+      ],
+      "semantic_status": "ready",
+      "plan_status": "ready",
+      "step_type": "ReadRequest"
+    },
+    "metric": {
+      "intent": "analysis",
+      "legacy_intents": [
+        "rank"
+      ],
+      "slots": [
+        "filters",
+        "logic",
+        "date_field",
+        "date_span",
+        "metric"
+      ],
+      "semantic_status": "deferred",
+      "plan_status": "ready",
+      "step_type": "MetricStep"
+    },
+    "relationship": {
+      "intent": "analysis",
+      "legacy_intents": [
+        "compare"
+      ],
+      "slots": [
+        "filters",
+        "logic",
+        "relationship"
+      ],
+      "semantic_status": "deferred",
+      "plan_status": "ready",
+      "step_type": "RelationshipRequest"
+    },
+    "compare": {
+      "intent": "compare",
+      "legacy_intents": [
+        "analysis"
+      ],
+      "slots": [
+        "filters",
+        "logic",
+        "relationship"
+      ],
+      "semantic_status": "deferred",
+      "plan_status": "deferred",
+      "step_type": null
+    },
+    "forecast": {
+      "intent": "forecast",
+      "legacy_intents": [],
+      "slots": [
+        "date_field",
+        "date_span"
+      ],
+      "semantic_status": "deferred",
+      "plan_status": "deferred",
+      "step_type": null
+    }
+  },
+  "known_rank_control": {
+    "before_issue": "incompatible_intent_operation",
+    "before_plan": "semantic_failure",
+    "after_semantic_operation": "rank",
+    "after_typed_anchor": "group",
+    "after_plan": "ready",
+    "ranking": {
+      "measure": "document_count",
+      "direction": "desc",
+      "limit": 5
+    },
+    "date_conditions": [
+      [
+        "published_at",
+        "gte",
+        "2024-01-01"
+      ],
+      [
+        "published_at",
+        "lt",
+        "2025-01-01"
+      ]
+    ]
+  },
+  "archived_parser_dispositions_reproduced": 48,
+  "archived_resolver_eligibility": {
+    "parser_rejected": 27,
+    "analytical": 16,
+    "historical_dialogue_unobservable": 1,
+    "observable_no_goals": 4
+  },
+  "archived_before_after": [
+    {
+      "arm": "baseline",
+      "case": "fa_count",
+      "parser": "rejected",
+      "before_plan": null,
+      "after_plan": null,
+      "before_issues": [],
+      "after_issues": []
+    },
+    {
+      "arm": "baseline",
+      "case": "en_count",
+      "parser": "accepted",
+      "before_plan": "semantic_failure",
+      "after_plan": "semantic_failure",
+      "before_issues": [
+        "invalid_source_scope"
+      ],
+      "after_issues": [
+        "invalid_source_scope"
+      ]
+    },
+    {
+      "arm": "baseline",
+      "case": "mixed_temporal_count",
+      "parser": "accepted",
+      "before_plan": "ready",
+      "after_plan": "ready",
+      "before_issues": [
+        null
+      ],
+      "after_issues": [
+        null
+      ]
+    },
+    {
+      "arm": "baseline",
+      "case": "include_exclude",
+      "parser": "accepted",
+      "before_plan": "needs_clarification",
+      "after_plan": "needs_clarification",
+      "before_issues": [
+        "entity_unresolved"
+      ],
+      "after_issues": [
+        "entity_unresolved"
+      ]
+    },
+    {
+      "arm": "baseline",
+      "case": "date_group",
+      "parser": "accepted",
+      "before_plan": "needs_clarification",
+      "after_plan": "needs_clarification",
+      "before_issues": [
+        "misplaced_temporal_filter"
+      ],
+      "after_issues": [
+        "misplaced_temporal_filter"
+      ]
+    },
+    {
+      "arm": "baseline",
+      "case": "metric",
+      "parser": "rejected",
+      "before_plan": null,
+      "after_plan": null,
+      "before_issues": [],
+      "after_issues": []
+    },
+    {
+      "arm": "baseline",
+      "case": "relationship",
+      "parser": "accepted",
+      "before_plan": "deferred",
+      "after_plan": "deferred",
+      "before_issues": [
+        null
+      ],
+      "after_issues": [
+        null
+      ]
+    },
+    {
+      "arm": "baseline",
+      "case": "reference",
+      "parser": "accepted",
+      "before_plan": "semantic_failure",
+      "after_plan": "semantic_failure",
+      "before_issues": [
+        "invalid_source_scope"
+      ],
+      "after_issues": [
+        "invalid_source_scope"
+      ]
+    },
+    {
+      "arm": "baseline",
+      "case": "multi_goal",
+      "parser": "rejected",
+      "before_plan": null,
+      "after_plan": null,
+      "before_issues": [],
+      "after_issues": []
+    },
+    {
+      "arm": "baseline",
+      "case": "incomplete",
+      "parser": "accepted",
+      "before_plan": "semantic_failure",
+      "after_plan": "invalid_request",
+      "before_issues": [
+        "incompatible_intent_operation"
+      ],
+      "after_issues": [
+        "unsupported_sort_field"
+      ]
+    },
+    {
+      "arm": "baseline",
+      "case": "ordinary",
+      "parser": "accepted",
+      "before_plan": null,
+      "after_plan": null,
+      "before_issues": [],
+      "after_issues": []
+    },
+    {
+      "arm": "baseline",
+      "case": "fa_mixed_temporal",
+      "parser": "rejected",
+      "before_plan": null,
+      "after_plan": null,
+      "before_issues": [],
+      "after_issues": []
+    },
+    {
+      "arm": "candidate",
+      "case": "fa_count",
+      "parser": "rejected",
+      "before_plan": null,
+      "after_plan": null,
+      "before_issues": [],
+      "after_issues": []
+    },
+    {
+      "arm": "candidate",
+      "case": "en_count",
+      "parser": "rejected",
+      "before_plan": null,
+      "after_plan": null,
+      "before_issues": [],
+      "after_issues": []
+    },
+    {
+      "arm": "candidate",
+      "case": "mixed_temporal_count",
+      "parser": "rejected",
+      "before_plan": null,
+      "after_plan": null,
+      "before_issues": [],
+      "after_issues": []
+    },
+    {
+      "arm": "candidate",
+      "case": "include_exclude",
+      "parser": "rejected",
+      "before_plan": null,
+      "after_plan": null,
+      "before_issues": [],
+      "after_issues": []
+    },
+    {
+      "arm": "candidate",
+      "case": "date_group",
+      "parser": "rejected",
+      "before_plan": null,
+      "after_plan": null,
+      "before_issues": [],
+      "after_issues": []
+    },
+    {
+      "arm": "candidate",
+      "case": "metric",
+      "parser": "rejected",
+      "before_plan": null,
+      "after_plan": null,
+      "before_issues": [],
+      "after_issues": []
+    },
+    {
+      "arm": "candidate",
+      "case": "relationship",
+      "parser": "rejected",
+      "before_plan": null,
+      "after_plan": null,
+      "before_issues": [],
+      "after_issues": []
+    },
+    {
+      "arm": "candidate",
+      "case": "reference",
+      "parser": "rejected",
+      "before_plan": null,
+      "after_plan": null,
+      "before_issues": [],
+      "after_issues": []
+    },
+    {
+      "arm": "candidate",
+      "case": "multi_goal",
+      "parser": "rejected",
+      "before_plan": null,
+      "after_plan": null,
+      "before_issues": [],
+      "after_issues": []
+    },
+    {
+      "arm": "candidate",
+      "case": "incomplete",
+      "parser": "rejected",
+      "before_plan": null,
+      "after_plan": null,
+      "before_issues": [],
+      "after_issues": []
+    },
+    {
+      "arm": "candidate",
+      "case": "ordinary",
+      "parser": "rejected",
+      "before_plan": null,
+      "after_plan": null,
+      "before_issues": [],
+      "after_issues": []
+    },
+    {
+      "arm": "candidate",
+      "case": "fa_mixed_temporal",
+      "parser": "rejected",
+      "before_plan": null,
+      "after_plan": null,
+      "before_issues": [],
+      "after_issues": []
+    },
+    {
+      "arm": "candidate-v2",
+      "case": "fa_count",
+      "parser": "rejected",
+      "before_plan": null,
+      "after_plan": null,
+      "before_issues": [],
+      "after_issues": []
+    },
+    {
+      "arm": "candidate-v2",
+      "case": "en_count",
+      "parser": "rejected",
+      "before_plan": null,
+      "after_plan": null,
+      "before_issues": [],
+      "after_issues": []
+    },
+    {
+      "arm": "candidate-v2",
+      "case": "mixed_temporal_count",
+      "parser": "rejected",
+      "before_plan": null,
+      "after_plan": null,
+      "before_issues": [],
+      "after_issues": []
+    },
+    {
+      "arm": "candidate-v2",
+      "case": "include_exclude",
+      "parser": "accepted",
+      "before_plan": "needs_clarification",
+      "after_plan": "needs_clarification",
+      "before_issues": [
+        "invalid_filter"
+      ],
+      "after_issues": [
+        "invalid_filter"
+      ]
+    },
+    {
+      "arm": "candidate-v2",
+      "case": "date_group",
+      "parser": "rejected",
+      "before_plan": null,
+      "after_plan": null,
+      "before_issues": [],
+      "after_issues": []
+    },
+    {
+      "arm": "candidate-v2",
+      "case": "metric",
+      "parser": "rejected",
+      "before_plan": null,
+      "after_plan": null,
+      "before_issues": [],
+      "after_issues": []
+    },
+    {
+      "arm": "candidate-v2",
+      "case": "relationship",
+      "parser": "rejected",
+      "before_plan": null,
+      "after_plan": null,
+      "before_issues": [],
+      "after_issues": []
+    },
+    {
+      "arm": "candidate-v2",
+      "case": "reference",
+      "parser": "rejected",
+      "before_plan": null,
+      "after_plan": null,
+      "before_issues": [],
+      "after_issues": []
+    },
+    {
+      "arm": "candidate-v2",
+      "case": "multi_goal",
+      "parser": "rejected",
+      "before_plan": null,
+      "after_plan": null,
+      "before_issues": [],
+      "after_issues": []
+    },
+    {
+      "arm": "candidate-v2",
+      "case": "incomplete",
+      "parser": "rejected",
+      "before_plan": null,
+      "after_plan": null,
+      "before_issues": [],
+      "after_issues": []
+    },
+    {
+      "arm": "candidate-v2",
+      "case": "ordinary",
+      "parser": "rejected",
+      "before_plan": null,
+      "after_plan": null,
+      "before_issues": [],
+      "after_issues": []
+    },
+    {
+      "arm": "candidate-v2",
+      "case": "fa_mixed_temporal",
+      "parser": "rejected",
+      "before_plan": null,
+      "after_plan": null,
+      "before_issues": [],
+      "after_issues": []
+    },
+    {
+      "arm": "fresh",
+      "case": "fa_count",
+      "parser": "accepted",
+      "before_plan": "ready",
+      "after_plan": "ready",
+      "before_issues": [
+        null
+      ],
+      "after_issues": [
+        null
+      ]
+    },
+    {
+      "arm": "fresh",
+      "case": "en_count",
+      "parser": "accepted",
+      "before_plan": "general",
+      "after_plan": "general",
+      "before_issues": [],
+      "after_issues": []
+    },
+    {
+      "arm": "fresh",
+      "case": "mixed_temporal_count",
+      "parser": "accepted",
+      "before_plan": "ready",
+      "after_plan": "needs_clarification",
+      "before_issues": [
+        null
+      ],
+      "after_issues": [
+        null
+      ]
+    },
+    {
+      "arm": "fresh",
+      "case": "include_exclude",
+      "parser": "accepted",
+      "before_plan": "ready",
+      "after_plan": "needs_clarification",
+      "before_issues": [
+        null
+      ],
+      "after_issues": [
+        null
+      ]
+    },
+    {
+      "arm": "fresh",
+      "case": "date_group",
+      "parser": "accepted",
+      "before_plan": "semantic_failure",
+      "after_plan": "semantic_failure",
+      "before_issues": [
+        "invalid_source_scope",
+        "invalid_source_scope"
+      ],
+      "after_issues": [
+        "invalid_source_scope",
+        "invalid_source_scope"
+      ]
+    },
+    {
+      "arm": "fresh",
+      "case": "metric",
+      "parser": "accepted",
+      "before_plan": "needs_clarification",
+      "after_plan": "needs_clarification",
+      "before_issues": [
+        "missing_metric",
+        "missing_metric"
+      ],
+      "after_issues": [
+        "missing_metric",
+        "missing_metric"
+      ]
+    },
+    {
+      "arm": "fresh",
+      "case": "relationship",
+      "parser": "accepted",
+      "before_plan": "ready",
+      "after_plan": "ready",
+      "before_issues": [
+        null
+      ],
+      "after_issues": [
+        null
+      ]
+    },
+    {
+      "arm": "fresh",
+      "case": "reference",
+      "parser": "accepted",
+      "before_plan": "needs_clarification",
+      "after_plan": "needs_clarification",
+      "before_issues": [],
+      "after_issues": []
+    },
+    {
+      "arm": "fresh",
+      "case": "multi_goal",
+      "parser": "accepted",
+      "before_plan": "invalid_request",
+      "after_plan": "invalid_request",
+      "before_issues": [
+        null,
+        "incompatible_read_parameters"
+      ],
+      "after_issues": [
+        null,
+        "incompatible_read_parameters"
+      ]
+    },
+    {
+      "arm": "fresh",
+      "case": "incomplete",
+      "parser": "accepted",
+      "before_plan": "general",
+      "after_plan": "general",
+      "before_issues": [],
+      "after_issues": []
+    },
+    {
+      "arm": "fresh",
+      "case": "ordinary",
+      "parser": "accepted",
+      "before_plan": "general",
+      "after_plan": "general",
+      "before_issues": [],
+      "after_issues": []
+    },
+    {
+      "arm": "fresh",
+      "case": "fa_mixed_temporal",
+      "parser": "accepted",
+      "before_plan": "invalid_request",
+      "after_plan": "needs_clarification",
+      "before_issues": [
+        "incompatible_read_parameters",
+        null
+      ],
+      "after_issues": [
+        "incompatible_read_parameters",
+        null
+      ]
+    }
+  ],
+  "package21_controls": 50,
+  "package21_captures": 2,
+  "unchanged_phase5_contracts": 21
+}

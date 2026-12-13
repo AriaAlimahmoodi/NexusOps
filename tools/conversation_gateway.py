@@ -78,7 +78,39 @@ class Classification:
 
 INTENTS = ("greeting", "thanks", "identity", "forecast", "analysis", "general", "capabilities",
            "cancel", "resume", "correction", "clarification", "compare", "rank", "count", "unsupported", "unknown")
-ANALYTICAL_INTENTS = frozenset({"analysis", "count", "rank", "compare", "forecast"})
+@dataclass(frozen=True)
+class OperationContract:
+    intent: str
+    description: str
+    slots: tuple[str, ...]
+    legacy_intents: tuple[str, ...] = ()
+    max_limit: int | None = None
+
+    def accepts_intent(self, intent: str) -> bool:
+        return intent == self.intent or intent in self.legacy_intents
+
+
+_FILTER = ("filters", "logic")
+_PERIOD = ("date_field", "date_span")
+_ORDER = ("sort", "order")
+_LIMIT = ("limit", "limit_span")
+_GROUP = (*_PERIOD, *_FILTER, *_ORDER, *_LIMIT, "format", "keys", "rank_by")
+_RELATED = (*_FILTER, "relationship")
+# Single source for model-facing slots, intent derivation and resolver pairing.
+# Alternate intents are preserved for already validated legacy callers only.
+OPERATION_CONTRACTS = {
+    "retrieve": OperationContract("analysis", "retrieve source evidence", (*_FILTER, *_LIMIT), max_limit=100),
+    "count": OperationContract("count", "count records", (*_FILTER, *_PERIOD, "format", "continuation"), ("analysis",)),
+    "select": OperationContract("analysis", "return requested columns",
+                                (*_PERIOD, *_FILTER, *_ORDER, *_LIMIT, "format", "fields")),
+    "group": OperationContract("analysis", "group by categories", _GROUP, ("rank",)),
+    "rank": OperationContract("rank", "rank requested categories", _GROUP),
+    "metric": OperationContract("analysis", "compute a registered indicator", (*_FILTER, *_PERIOD, "metric"), ("rank",)),
+    "relationship": OperationContract("analysis", "describe a registered connection", _RELATED, ("compare",)),
+    "compare": OperationContract("compare", "compare registered endpoints", _RELATED, ("analysis",)),
+    "forecast": OperationContract("forecast", "future or unobserved values", _PERIOD),
+}
+ANALYTICAL_INTENTS = frozenset(contract.intent for contract in OPERATION_CONTRACTS.values())
 
 CAPABILITIES = {
     "forecast": "deferred", "analysis": "planner_handoff", "compare": "planner_handoff",
@@ -268,37 +300,31 @@ class ModelGateway:
                 "properties": {"field": {"type":"string","enum":sorted(field_names["filter"])}, "operator": {"type":"string","enum":["eq","neq"]}, "value": string, "evidence": string},
                 "required": ["field", "operator", "value", "evidence"], "additionalProperties": False}}
         limit_schema = {"type": "integer", "minimum": 1, "maximum": 500}
-        output_format_schema = {"type": "string", "enum": ["table", "list", "summary"]}
-        temporal_fields = {"date_field": {"type": "string", "enum": sorted(field_names["date"])},
-                           "date_span": string}
-        filtering = {"filters": filters_schema, "logic": {"type": "string", "enum": ["and", "or"]}}
-        ordering = {"sort": {"type": "string", "enum": sorted(field_names["sort"])},
-                    "order": {"type": "string", "enum": ["asc", "desc"]}}
-        limit = {"limit": limit_schema, "limit_span": string}
-        display = {"format": output_format_schema}
-        grouped = {**temporal_fields, **filtering, **ordering, **limit, **display,
-                   "keys": array(sorted(field_names["group_by"]), nonempty=True),
-                   "rank_by": {"type": "string", "enum": ["document_count"]}}
-        related = {**filtering, "relationship": {"type": "string", "enum": relations}}
-        continuation = {"continuation": {"type": "string", "enum": ["refine"]}} if context else {}
-        # The operation table owns proposal slots, the derived legacy intent,
-        # and the operation guide. Readiness remains the resolver's decision.
-        operations = {
-            "retrieve": ("analysis", "retrieve source evidence", {
-                **filtering, **limit, "limit": {**limit_schema, "maximum": 100}}),
-            "count": ("count", "count records", {**filtering, **temporal_fields, **display, **continuation}),
-            "select": ("analysis", "return requested columns", {
-                **temporal_fields, **filtering, **ordering, **limit, **display,
-                "fields": array(sorted(field_names["select"]), nonempty=True)}),
-            "group": ("analysis", "group by categories", grouped),
-            "rank": ("rank", "rank requested categories", grouped),
-            "metric": ("analysis", "compute a registered indicator", {
-                **filtering, **temporal_fields, "metric": {"type": "string", "enum": metrics}}),
-            "relationship": ("analysis", "describe a registered connection", related),
-            "compare": ("compare", "compare registered endpoints", related),
-            "forecast": ("forecast", "future or unobserved values", temporal_fields),
+        slot_schemas = {
+            "filters": filters_schema,
+            "logic": {"type": "string", "enum": ["and", "or"]},
+            "date_field": {"type": "string", "enum": sorted(field_names["date"])},
+            "date_span": string,
+            "sort": {"type": "string", "enum": sorted(field_names["sort"])},
+            "order": {"type": "string", "enum": ["asc", "desc"]},
+            "limit": limit_schema,
+            "limit_span": string,
+            "format": {"type": "string", "enum": ["table", "list", "summary"]},
+            "keys": array(sorted(field_names["group_by"]), nonempty=True),
+            "rank_by": {"type": "string", "enum": ["document_count"]},
+            "relationship": {"type": "string", "enum": relations},
+            "fields": array(sorted(field_names["select"]), nonempty=True),
+            "metric": {"type": "string", "enum": metrics},
         }
-        branches = {op: slots for op, (_, _, slots) in operations.items()}
+        if context:
+            slot_schemas["continuation"] = {"type": "string", "enum": ["refine"]}
+        operations = OPERATION_CONTRACTS
+        branches = {}
+        for op, contract in operations.items():
+            slots = {name: slot_schemas[name] for name in contract.slots if name in slot_schemas}
+            if contract.max_limit is not None:
+                slots["limit"] = {**limit_schema, "maximum": contract.max_limit}
+            branches[op] = slots
         required_goal_fields = ["operation", "dataset", "scope", "goal_span"]
         goal_fields = {**{key: rule for slots in branches.values() for key, rule in slots.items()},
                        **common_goal_fields, "operation": {"type": "string", "enum": list(operations)}}
@@ -321,8 +347,8 @@ class ModelGateway:
             "additionalProperties": False, "allOf": conditions}}
         prompt += " Allowed operation-specific slots (common scope and evidence keys apply to all): "
         prompt += "; ".join(
-            f"{op} ({description}): {', '.join(slots)}"
-            for op, (_, description, slots) in operations.items()
+            f"{op} ({operations[op].description}): {', '.join(slots)}"
+            for op, slots in branches.items()
         ) + ". "
         if context:
             prompt += (" The current turn may refine the last verified count. "
@@ -478,7 +504,7 @@ class ModelGateway:
                 stage = "strict_wire"
                 if not Draft202012Validator(wire_schema).is_valid(obj):
                     raise ValueError()
-            goals = [{**goal, "intent": operations[goal["operation"]][0]} for goal in goals]
+            goals = [{**goal, "intent": operations[goal["operation"]].intent} for goal in goals]
             dialogue_acts, reply = obj["dialogue_acts"], obj["reply"]
             # 'general' is the catch-all dialogue act. With analytical goals
             # and no separate reply, it has no independent meaning. Preserve

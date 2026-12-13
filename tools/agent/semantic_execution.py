@@ -5,12 +5,12 @@ model calls, or fallback to the legacy free-text query planner.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from time import monotonic
 from uuid import uuid4
 
-from tools.analytical_access import AnalyticalAccess, ReadBudget, ReadRequest, ReadResult, validate_read_request
-from tools.conversation_semantics import PROTECTED_IDENTITY_FIELDS, SemanticRequest, ValidatedGoal
+from tools.analytical_access import MAX_PAGE, AnalyticalAccess, ReadBudget, ReadRequest, ReadResult, validate_read_request
+from tools.conversation_semantics import PROTECTED_IDENTITY_FIELDS, Ranking, SemanticRequest, ValidatedGoal
 from tools.analytics_engine.models import FilterCondition, FilterGroup, FilterOperator
 from tools.dataset_registry import get_operational_contract, resolve_scope
 from tools.relationship_access import RelationshipAccess, RelationshipRequest
@@ -24,6 +24,7 @@ class PlanStep:
     goal_position: int
     request: ReadRequest | RelationshipRequest | MetricStep
     output_format: str | None = None
+    ranking: Ranking | None = None
 
 
 @dataclass(frozen=True)
@@ -159,6 +160,15 @@ def _validate_goal(goal: ValidatedGoal) -> ReadRequest | RelationshipRequest | M
         if goal.relationship_keys != expected_keys:
             raise ValueError("inconsistent_relationship_keys")
         return compiler(goal, request, relationship)
+    if goal.operation == "rank":
+        ranking = goal.ranking
+        if (goal.status != "ready" or goal.intent != "rank" or request.operation != "group"
+                or not isinstance(ranking, Ranking) or ranking.measure != "document_count"
+                or ranking.direction not in {"asc", "desc"} or type(ranking.limit) is not int
+                or ranking.limit != request.limit or request.after is not None or request.metrics
+                or goal.metrics or goal.relationship or goal.relationship_keys):
+            raise ValueError("invalid_rank_contract")
+        return request
     if goal.status != "ready" or goal.operation != request.operation:
         raise ValueError("inconsistent_goal_read")
     if goal.metrics or goal.relationship or goal.ranking or request.metrics:
@@ -188,7 +198,7 @@ def compile_semantic_plan(semantic: SemanticRequest) -> SemanticPlan:
             raise ValueError("inconsistent_goal_status")
         if {g.intent for g in semantic.resolved_goals} != set(semantic.analytical_goals):
             raise ValueError("inconsistent_intents")
-        steps = tuple(PlanStep(i, _validate_goal(goal), goal.output_format)
+        steps = tuple(PlanStep(i, _validate_goal(goal), goal.output_format, goal.ranking)
                       for i, goal in enumerate(semantic.resolved_goals))
     except DeferredCapability:
         return SemanticPlan(**base, status="deferred" if semantic.status == "deferred" else "invalid",
@@ -196,6 +206,53 @@ def compile_semantic_plan(semantic: SemanticRequest) -> SemanticPlan:
     except (ValueError, TypeError, KeyError, AttributeError):
         return SemanticPlan(**base, status="invalid", issues=("invalid_goal_contract",))
     return SemanticPlan(**base, status="ready", steps=steps)
+
+
+def _read_ranked_groups(access, request, ranking, budget):
+    """Rank one complete bounded composite read without changing its population."""
+    evidence = access.execute(replace(request, limit=MAX_PAGE), budget=budget)
+    if evidence.status != "success":
+        return replace(evidence, operation="rank", data={}, complete=False)
+
+    def unavailable(reason):
+        return replace(evidence, operation="rank", status="unavailable", complete=False,
+                       data={}, error={"code": reason, "message": "Exact ranking unavailable."})
+
+    alias, = resolve_scope(request.scope, dataset_id=request.dataset, classification=request.classification)
+    classification = (get_operational_contract(request.dataset)["classification"]
+                      if request.scope == "operational" else request.classification)
+    if ((evidence.operation, evidence.dataset, evidence.scope, evidence.classification, evidence.source)
+            != ("group", request.dataset, request.scope, classification, alias)):
+        return unavailable("ranking_source_mismatch")
+    if not evidence.complete or evidence.data.get("next") is not None or evidence.warnings or any(
+        entry.get("approximate") or entry.get("doc_count_error_upper_bound") or entry.get("sum_other_doc_count")
+        for entry in (evidence.data, evidence.diagnostics)
+    ):
+        return unavailable("incomplete_rank_buckets")
+    buckets = evidence.data.get("buckets")
+    total = evidence.data.get("total_documents")
+    if not isinstance(buckets, list) or type(total) is not int or total < 0:
+        return unavailable("invalid_rank_buckets")
+    if len(buckets) >= MAX_PAGE:
+        return unavailable("rank_bucket_limit")
+    keys = set()
+    for bucket in buckets:
+        if not isinstance(bucket, dict):
+            return unavailable("invalid_rank_buckets")
+        key, count = bucket.get("key"), bucket.get("documents")
+        if (not isinstance(key, tuple) or len(key) != len(request.keys)
+                or any(part is not None and type(part) not in {str, int, float, bool} for part in key)
+                or key in keys or type(count) is not int or not 1 <= count <= total):
+            return unavailable("invalid_rank_buckets")
+        keys.add(key)
+    if bool(total) != bool(buckets) or sum(bucket["documents"] for bucket in buckets) < total:
+        return unavailable("invalid_rank_buckets")
+    # Python's stable sort retains the typed composite key order on ties.
+    ordered = sorted(buckets, key=lambda bucket: bucket["documents"], reverse=ranking.direction == "desc")
+    data = {"total_documents": total, "total_group_buckets": len(ordered),
+            "buckets": ordered[:ranking.limit], "ranking": {
+                "measure": ranking.measure, "direction": ranking.direction, "limit": ranking.limit}}
+    return replace(evidence, operation="rank", data=data)
 
 
 class SemanticExecution:
@@ -242,6 +299,8 @@ class SemanticExecution:
                     {"aliases": aliases}, (monotonic() - started) * 1000,
                     uuid4().hex, budget.requests, limitations=(contract.limitation,),
                 )
+            elif step.ranking is not None:
+                result = _read_ranked_groups(self.access, step.request, step.ranking, budget)
             else:
                 result = self.access.execute(step.request, budget=budget)
             outcomes.append(StepOutcome(step.goal_position, result, step.output_format))

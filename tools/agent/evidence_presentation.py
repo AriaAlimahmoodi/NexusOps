@@ -11,7 +11,7 @@ def render_outcome(outcome, *, language, style=None):
         elif evidence.operation == "count" and type(evidence.data.get("total_documents")) is int:
             lines.append(prefix + f": {evidence.data['total_documents']}" +
                          (" سند." if fa else " documents."))
-        elif evidence.operation == "group" and isinstance(evidence.data.get("buckets"), list):
+        elif evidence.operation in {"group", "rank"} and isinstance(evidence.data.get("buckets"), list):
             buckets = evidence.data["buckets"]
             lines.append(prefix + (f": {len(buckets)} گروه در پاسخ." if fa else
                                    f": {len(buckets)} groups returned."))
