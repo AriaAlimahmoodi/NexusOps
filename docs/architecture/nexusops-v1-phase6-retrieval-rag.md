@@ -318,3 +318,20 @@ Shared adapter همچنان ویرایش محلی دارد؛ اجرای typed re
 اصلاح wrapper در unit test ثابت شد، اما نتیجهٔ رتبه‌بندی واقعی پس از اصلاح هنوز اندازه‌گیری نشده است. reader Docker نسخهٔ قبلی کانتینر را اجرا می‌کند و دسترسی Docker میزبان در اجرای معمول sandbox مسدود بود. فرمان Phase 5 verifier بالا مسیر read-only مجاز را برای baseline تأیید کرد، ولی queryهای Phase 6 را اجرا نمی‌کند. ارزیابی اصلاح‌شدهٔ FPGA، computer architecture، معماری کامپیوتر، قواعد برنامه، شاهد مهارت و فیلتر آگهی مصنوعی باید پس از deploy نسخهٔ اصلاحی توسط مسیر مجاز اجرا شود. مجوزهای 403 سرور و Analyze API همچنان محدودیت باقی می‌مانند.
 
 آزمون‌های scoring-aware، retention و lineage **۴۱ از ۴۱** موفق بودند. Verifier زندهٔ Phase 5 با کد صفر و تمام سنجه‌ها و baselineهای گزارش‌شده موفق بود. wrapper زندهٔ جدید، adapter integration و native relevance score اصلاح‌شده هنوز اثبات نشده‌اند. تا اجرای بخش‌های باقیمانده، Phase 6E جزئاً تکمیل و Phase 6F آمادهٔ پذیرش نیست.
+
+## اجرای دقیق checkout به کمک reader موجود
+
+برای اجرای کد متعهدشده، tracked files از `git archive` به مسیر موقت `/tmp/nexusops-phase6-c695e5ef5` در کانتینر reader موجود منتقل و همانجا import شدند. ماژول رجیستری به mapping فایل Outcomes وابسته بود، پس mapping متعهدشده نیز به مسیر موقت افزوده شد. هیچ فایل سرویس مستقر جایگزین یا restart نشد. چهار درخواست متفاوت dataset از `AnalyticalAccess.retrieve_context` عبور کردند و هر کدام همان مسیرهای `retrieve_many`، `retrieve`، adapter مشترک، `_nexusops_scoring`، فیلتر retention، بررسی alias، نرمال‌سازی و context builder را طی کردند.
+
+| dataset | وضعیت | اسناد واجد شرایط و native score |
+|---|---|---|
+| کاتالوگ ملی، FPGA | success_bounded | ۱ سند، ۳٫۷۹۸۶۲۲۱ |
+| قواعد برنامه، انتخاب دروس | no_matches | صفر |
+| شاهد مهارت، FPGA و review_status=approved | success_bounded | ۲ سند، ۶٫۱۰۴۷۷۲۶ و ۵٫۳۶۶۲۵۳۴ |
+| آگهی مصنوعی، فیلتر ساختاریافتهٔ skill=fpga | success_bounded | ۲ سند، امتیازها صفر که برای فیلدهای keyword انتظار می‌رود |
+
+زمینه وضعیت `ready`، پنج استناد و ۱۱۴۱۱ بایت داشت. بودجه ۱۲ درخواست ثبت کرد که metadata/search/metadata را برای چهار alias شامل می‌شود. کل زمان ۷۲۲٫۷ میلی‌ثانیه بود. هر منبع طبقه‌بندی صحیح را حفظ کرد. اجرای تازه، query متنی واقعی را در scoring context اجرا و امتیاز بومی مثبت برای کاتالوگ و شاهد مهارت مشاهده کرد. این مشاهده پذیرش کلی کیفیت رتبه‌بندی نیست. هیچ معیار جامع recall یا relevance سنجیده نشد.
+
+اجرای دقیق checkout باگ import جاافتادهٔ `replace` در مسیر provenance را پیدا کرد. اصلاح یک‌خطی در commit `c695e5ef5533d6d63230fee0e49ed88f9e095921` انجام شد و ۲۵ آزمون context و integration پس از اصلاح گذشتند. همان commit به reader موقت منتقل و اجرای زندهٔ بالا انجام شد. نخستین اجرای batch تکرار alias کاتالوگ را رد کرد و قبل از دسترسی backend تمام شد. batch مجدد هر alias را یک بار درخواست کرد. خطای واقعی موجب تغییر label یا جعل observation نشد.
+
+کد خروج execution زنده صفر بود. بازگردانی داده لازم نبود، چون عملیات همگی read-only بودند. alias metadata در هر دو سوی هر جست‌وجو خوانده و تطبیق شد. محدودیت atomicity snapshotها باقی است. session owner و model generation هنوز متصل نیستند. فایل‌های فعال Phase 7 و import محلی آداپتور دست‌نخورده ماندند. آزمون تأیید مالکیت بین دو نشست واقعی اجرا نشده است. اجرای English/Persian جدا برای همان dataset نیز به Phase 6F موکول است. سرور version و Analyze API به علت محدودیت 403 پیشین خوانده نشدند.
