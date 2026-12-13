@@ -51,6 +51,36 @@
 
 فاز ۶ تا زمانی که runtime مورد تأیید با تنظیمات مصوب در یک پنجرهٔ جداگانه فعال و retrieval مثبت، جداسازی نشست احرازشده و پاسخ مستند زنده اجرا نشوند، **بسته نیست**. اکنون مانع مشخص: runtime فعال، checkout فعلی نیست؛ UI V1 خاموش است؛ تنظیم reasoning مصوب در آن موجود نیست؛ دادهٔ موجود برای موارد ثبت‌شده نتیجهٔ مثبت نداد. هیچ deploy، restart، index/data write یا تغییر داده انجام نشد. Phase 8/9 خارج از این پذیرش‌اند.
 
+## افزودهٔ بررسی تعارض نتایج زنده — ۲۰۲۶-۱۲-۱۳
+
+این افزوده مشاهدهٔ قبلی `F6F-CAT-POS-01: success_bounded / 0 hits` را حذف نمی‌کند؛ علت آن را اصلاح می‌کند. آن عدد از probe گزارش‌گیری آمده بود که `result.data["rows"]` را می‌خواند، درحالی‌که قرارداد واقعی `ReadResult` رکوردها را در `result.data["records"]` می‌گذارد. برنامه وضعیت `success_bounded` را فقط همراه رکورد نرمال‌شده برمی‌گرداند؛ پاسخ معتبر خالی `no_matches` است. در این درخواست هیچ صفر-hit عملیاتی یا نرمال‌شده‌ای رخ نداده بود. این خطای اندازه‌گیری/گزارش بود، نه نقص status، adapter، normalizer، transport، صلاحیت شاهد یا context.
+
+### بازاجرای دقیق و مقایسهٔ منبع
+
+لنگر دقیق درخواست مثبت از canary ثبت‌شده و اجرای تاریخی بازیابی شد: `dataset=national_curriculum_catalog`، `query="FPGA"`، `fields=()` (projection پیش‌فرض قرارداد)، بدون فیلتر، `record_type=None`، سقف خود درخواست ۲۰ (پیش‌فرض `RetrievalRequest`)، سقف تخصیص‌یافتهٔ batch برابر ۳، طبقهٔ واقعی. بازاجرای تک‌منبعی ۳ درخواست بود (`get_alias → search → get_alias`) از بودجهٔ ۶۰تایی. اجرای تاریخی چهارمنبعی ۱۲ درخواست ثبت کرده بود؛ JSON کامل سه درخواست دیگر در گزارش تاریخی حفظ نشده، پس این بازاجرا فقط لنگر کاتالوگ را ادعای معادل آن batch نمی‌کند.
+
+همین درخواست با `git archive` و import موقت منبع دقیق در کانتینر reader موجود، یک بار با `c695e5ef5533d6d63230fee0e49ed88f9e095921` و یک بار با HEAD پذیرش `59591a2c4f68cfe17a61e9d1513450e481d4da33` اجرا شد. هر دو اجرا خروجی یکسان دادند: ۳ hit خام، ۳ رکورد نرمال‌شده، وضعیت `success_bounded` و امتیازهای Elasticsearch برابر `3.7986221`, `3.7986221`, `3.6571398`. هیچ محتوای سند یا شناسهٔ حفاظت‌شده ثبت نشد. replay سوم با reader درون‌حافظه‌ای `_EXACT_SOURCE_WORKER` و `ContainerReader` نیز دقیقاً همان شمار، backing، ترتیب و امتیازها را داد. بنابراین دو سازوکار منبع/transport در این درخواست از نظر نتیجه هم‌ارزند؛ تفاوت گزارش قبلی فقط کلید اشتباه extraction بود.
+
+برای هر دو revision، alias مجاز `curriculum_catalog_national_real` به همان backing `nexusops_migration_c444b86baf04_a94a5a7f__idx__curriculum_catalog_national_real` resolve شد. تعداد خواندنی مجاز کاتالوگ ۳۳۶ بود. policy alias فیلتر، index routing یا search routing نداشت؛ hash policy هر دو بار `b8bbf84b9f6684da85b5e0e9eb2fafdcde5d774e825f4c1acab3824abb37f684` و hash نگاشت `fed25ee758cadeee0bfd7981549c45c526d3cef47ea25daa2995a12bce1a09a8` بود. داده در scope این alias بین دو replay یکسان مشاهده شد. هر دو source archive از همان هویت محدود serving در `nexusops-local-mcp-1` و اتصال زنده استفاده کردند؛ مقدار credential خوانده یا گزارش نشد. شناسهٔ cluster با دسترسی مجاز در دسترس نبود؛ درخواست `info` در بررسی پیشین با 403 رد شده بود و مجوزی تغییر نکرد.
+
+### ردگیری query و context
+
+قرارداد، query متنی `multi_match(FPGA)` را روی فیلد مجاز `syllabus_text_fa` ساخت. گزینهٔ داخلی `_nexusops_scoring=True` به `ServingElasticsearch.search()` رسید؛ پس از retention wrapper، query متن در `bool.must` باقی ماند و در `filter` نبود. محدودیت طبقه‌بندی `real` در filter و exclusion برنامه‌های منتشرنشده در `must_not` حفظ شدند. هر سه hit خام با معیار ازپیش‌ثبت‌شدهٔ canary (وجود لفظی `FPGA` در یکی از فیلدهای مجاز نام یا سرفصل) مرتبط بودند؛ بنابراین برای همین canary `Precision@3=1.0` و `RR=1.0` است. Recall قابل محاسبه نیست، چون qrels کامل نیستند. امتیاز خام فقط درون همین منبع نگه داشته شد.
+
+اجرای کامل `retrieve_context` وضعیت `ready` و یک citation واجدشرایط ساخت. دو رکورد دیگر با علت ثبت‌شدهٔ `text_limit=2` (سقف متن ۴۰۰۰ کاراکتری context) کنار گذاشته شدند؛ خطای backend، alias، classification، serialization یا بودجه رخ نداد. چون دروازهٔ ازپیش‌ثبت‌شده حفظ همهٔ شواهد مرتبط بازیابی‌شده را می‌خواهد، شرط retention برای این canary **قبول نشد**؛ یک citation قابل‌استفاده به‌تنهایی این شرط را پاس نمی‌کند. سقف را برای سبزکردن نتیجه تغییر ندادیم. این مورد، نقص بازیابی رتبه‌دار را رفع می‌کند اما پذیرش کامل retrieval-to-context را ثابت نمی‌کند.
+
+پنج مورد دقیق اصلی همچنان با همان فیلترهای preregisterشده `no_matches` هستند و برچسب‌های آن‌ها دست‌نخورده‌اند. رکورد قبلی «بدون hit» برای canary نیز به‌عنوان مشاهدهٔ گزارشگر حفظ شد و این replay آن را با شمارش واقعی خام/نرمال‌شده تصحیح می‌کند. هیچ benchmark تاریخی یا آستانه‌ای عوض نشد.
+
+### آزمون، مدل و پنجرهٔ اپراتوری
+
+فقط مجموعهٔ مرتبط با قرارداد result، context، integration، retention/lineage و مسیر احرازشده اجرا شد: **۶۷ آزمون قبول**. این پوشش موجود صریحاً `success_bounded` را با `data["records"]` غیرخالی و انتقال آن به context بررسی می‌کند؛ اشکال فقط در probe موقت و commit‌نشدهٔ پذیرش بود، بنابراین کد برنامه یا benchmark تازه‌ای برای workaround تغییر نکرد.
+
+تنظیمات مصوب در source و Compose همچنان `qwen/qwen3.8-27b` برای understanding/reasoning و `qwen3:8b` برای هر دو fallback است. آزمون ترکیب احرازشدهٔ مدل در مجموعهٔ ۶۷تایی گذشت، ولی inference انجام نشد: UI زنده هنوز `NEXUSOPS_V1_UI_ENABLED=0` و image قدیمی دارد، و host مسیر credential/task settings ندارد. دسترسی مدل، نشست واقعی و پاسخ analyst/critic مستقل از این replay باقی می‌مانند.
+
+اگر اپراتور برای آن مرحله مجوز بدهد، کمینهٔ پنجرهٔ فعال‌سازی: پیش از هر تغییر image ID و env فعلی UI/MCP را ثبت کند؛ در محیط secret موجود، revision `59591a2c4f68cfe17a61e9d1513450e481d4da33` و جفت‌های مصوب understanding/reasoning را تنظیم کند و availability کلید Groq را بدون چاپ مقدار تأیید کند؛ image فعلی را از Dockerfile همین Compose بسازد؛ فقط `ui` را با `NEXUSOPS_V1_UI_ENABLED=1` بازآفرینی و سلامت/revision را بررسی کند. اگر `NEXUSOPS_V1_MCP_URL` مسیر فعال باشد، MCP هم باید از همان revision و با token موجود هماهنگ شود؛ در غیر این صورت به آن دست نزند. پس از smoke test احرازشده، rollback با image ID ثبت‌شده، بازگرداندن env قبلی و `NEXUSOPS_V1_UI_ENABLED=0` و بازآفرینی فقط همان serviceها انجام می‌شود. هیچ فرمانی اجرا نشد و این برنامه مجوز deploy نیست.
+
+**ریشهٔ اختلاف:** گزارش‌گیری صفر ساختگی از خواندن `rows` به‌جای `records`؛ جست‌وجو، رتبه‌بندی بومی، پاسخ‌دهی `success_bounded` و normalizer سالم‌اند. **وضعیت Phase 6: PARTIAL**؛ canary رتبه‌دار اکنون شاهد مثبت دارد، اما دو شاهد در سقف text context حذف شده‌اند و نشست احرازشده، inference مصوب و پاسخ grounded زنده هنوز تأیید نشده‌اند.
+
 ## هم‌بندی تنظیمات مدل فازهای ۶ و ۷
 
 مسیر برنامهٔ احراز هویت‌شده، مدل فهم را از `NEXUSOPS_V1_UNDERSTANDING_PROVIDER` و `NEXUSOPS_V1_UNDERSTANDING_MODEL` بارگذاری می‌کند. مقدار مصوب اولیه Groq با `qwen/qwen3.8-27b` و مسیر جایگزین محلی Ollama با `qwen3:8b` است. سازندهٔ درگاه، تنظیمات هر وظیفه را با `load_v1_settings(task)` می‌گیرد و برای مسیر اصلی Groq از `HybridModelGateway` و درگاه‌های موجود استفاده می‌کند. هر دو درگاه فهم و استدلال از همان `QuotaSchedule` برنامه استفاده می‌کنند؛ زمان انتظار و محدودیت سهمیه بین درخواست‌هایشان مشترک است.
