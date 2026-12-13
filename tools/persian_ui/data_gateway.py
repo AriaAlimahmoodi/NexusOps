@@ -35,6 +35,74 @@ SUPPORTED_DATASETS = {
 }
 SUPPORTED_DATASETS["job_postings"] = get_dataset_index("job_postings", "real")
 
+SEMANTIC_MAPPING_DATASETS = frozenset({
+    "national_curriculum_catalog", "national_curriculum_program_rules",
+    "course_skill_evidence", "job_postings",
+})
+
+
+def analyze_intake_semantics(discovery: Mapping[str, Any], dataset_id: str, *, source_name: str):
+    """Run review-only semantics against DI.3 shape evidence and an existing contract."""
+    if dataset_id not in SEMANTIC_MAPPING_DATASETS:
+        raise ValueError("Semantic mapping is enabled only for supported registered contracts.")
+    if not isinstance(discovery, Mapping):
+        raise ValueError("Complete source schema evidence is required.")
+    physical_schema = discovery.get("physical_schema")
+    if not isinstance(physical_schema, Mapping) or physical_schema.get("complete") is not True:
+        raise ValueError("Complete source schema evidence is required.")
+    from tools.semantic_mapping_workflow import analyze_discovered_schema
+    return analyze_discovered_schema(
+        physical_schema, dataset_id, source_name=source_name, use_ollama=True,
+    )
+
+
+def merge_semantic_mapping(
+    base_mapping: Mapping[str, str], selected_mapping: Mapping[str, str],
+    report: Mapping[str, Any] | None, *, dataset_id: str,
+) -> dict[str, str]:
+    """Apply explicit reviewer choices only when present in the report and directly projectable."""
+    if not isinstance(base_mapping, Mapping) or not isinstance(selected_mapping, Mapping):
+        raise ValueError("Field mappings must be objects.")
+    if len(selected_mapping) > 1024:
+        raise ValueError("At most 1024 source fields can be mapped.")
+    if selected_mapping and (
+        not isinstance(report, Mapping)
+        or report.get("semantic_mapping_schema_version") != 1
+        or report.get("dataset_id") != dataset_id
+    ):
+        raise ValueError("Run semantic mapping for this draft and registered contract first.")
+    allowed: dict[str, set[str]] = {}
+    if isinstance(report, Mapping):
+        for field in report.get("fields", []):
+            if not isinstance(field, Mapping) or not isinstance(field.get("source_field"), str):
+                continue
+            targets = set()
+            for candidate in field.get("candidates", []):
+                if (isinstance(candidate, Mapping)
+                        and candidate.get("dataset_id") == dataset_id
+                        and candidate.get("direct_projection_eligible") is True
+                        and isinstance(candidate.get("target_field"), str)):
+                    targets.add(candidate["target_field"])
+            allowed[field["source_field"]] = targets
+    selected: dict[str, str] = {}
+    for source, target in selected_mapping.items():
+        if (not isinstance(source, str) or not source or len(source.encode("utf-8")) > 1024
+                or not isinstance(target, str) or not target or len(target.encode("utf-8")) > 1024
+                or target not in allowed.get(source, set())):
+            raise ValueError("Selected mapping is not a directly projectable candidate for this draft.")
+        selected[source] = target
+    if len(set(selected.values())) != len(selected):
+        raise ValueError("Each registered destination field can be selected only once.")
+    merged = dict(base_mapping)
+    for source in selected:
+        merged.pop(source, None)
+    selected_targets = set(selected.values())
+    merged = {source: target for source, target in merged.items() if target not in selected_targets}
+    merged.update(selected)
+    if len(set(merged.values())) != len(merged):
+        raise ValueError("The resulting mapping assigns a registered field more than once.")
+    return merged
+
 
 def enforce_byte_budget(total: int) -> None:
     if isinstance(total, bool) or not isinstance(total, int) or total < 0:

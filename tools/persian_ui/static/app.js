@@ -9,6 +9,8 @@ let identityGeneration = 0;
 let intakeVisible = false;
 let v1SessionId = "";
 let chatGeneration = 0;
+let semanticReport = null;
+const semanticSelections = Object.create(null);
 const v1Mode = get("v1-chat-mode");
 const v1Token = get("v1-chat-token");
 function resetVisibleConversation() {
@@ -31,6 +33,10 @@ function invalidateIdentity() {
   resetVisibleConversation();
   invalidateReview();
   draftId = null;
+  semanticReport = null;
+  for (const key of Object.keys(semanticSelections)) delete semanticSelections[key];
+  get("semantic-map").hidden = true;
+  get("semantic-candidates").replaceChildren();
   get("mapping-form").hidden = true;
   get("raw-preview").hidden = true;
   for (const id of ["raw-json", "mapped-json", "detected-contract"]) get(id).textContent = "";
@@ -272,6 +278,10 @@ submit("intake-form", async () => {
   invalidateReview();
   draftId = null;
   get("mapping-form").hidden = true;
+  get("semantic-map").hidden = true;
+  get("semantic-candidates").replaceChildren();
+  semanticReport = null;
+  for (const key of Object.keys(semanticSelections)) delete semanticSelections[key];
   get("raw-preview").hidden = true;
   const identity = identityGeneration;
   status("در حال دریافت داده…", "received");
@@ -288,6 +298,7 @@ submit("intake-form", async () => {
   }
   if (identity !== identityGeneration) return;
   draftId = result.draft_id;
+  get("semantic-map").hidden = result.semantic_mapping_available !== true;
   if (!get("collection-batch").value) get("collection-batch").value = "ui-" + crypto.randomUUID();
   get("detected-contract").textContent = JSON.stringify({
     actual_format: result.actual_format,
@@ -307,14 +318,79 @@ submit("intake-form", async () => {
   status(result.row_count + " رکورد دریافت شد؛ " + (unclear ? "قرارداد یکتا از محتوا مشخص نشد؛ فیلدهای ناسازگار و مفقود را ببینید. انتشار مسدود است." : "مقصد از محتوای رکوردها تشخیص داده شد."), "received");
 }, status);
 
+function renderSemanticCandidates(report) {
+  const container = get("semantic-candidates");
+  container.replaceChildren();
+  for (const field of report.fields || []) {
+    const candidates = (field.candidates || []).filter((candidate) =>
+      candidate.dataset_id === report.dataset_id &&
+      candidate.direct_projection_eligible === true &&
+      candidate.requires_human_review === true &&
+      candidate.automatically_accepted === false
+    );
+    if (!candidates.length) continue;
+    const label = document.createElement("label");
+    const title = document.createElement("span");
+    title.textContent = field.source_field + " (" + field.source_type + ")";
+    const select = document.createElement("select");
+    select.setAttribute("aria-label", "نگاشت مقصد برای " + field.source_field);
+    const explanation = document.createElement("small");
+    explanation.textContent = candidates.map((candidate) =>
+      candidate.target_field + ": " + (candidate.rationale || "بدون توضیح") +
+      (typeof candidate.confidence === "number" ? " (" + Math.round(candidate.confidence * 100) + "%)" : "")
+    ).join(" | ");
+    const empty = document.createElement("option");
+    empty.value = "";
+    empty.textContent = "انتخاب دستی مقصد";
+    select.append(empty);
+    for (const candidate of candidates) {
+      const option = document.createElement("option");
+      option.value = candidate.target_field;
+      option.textContent = candidate.target_field + " — " + candidate.relation +
+        " — " + candidate.origin;
+      select.append(option);
+    }
+    select.addEventListener("change", () => {
+      if (select.value) semanticSelections[field.source_field] = select.value;
+      else delete semanticSelections[field.source_field];
+      invalidateReview();
+    });
+    label.append(title, select, explanation);
+    container.append(label);
+  }
+}
+
+get("semantic-map").onclick = async () => {
+  if (!draftId) return;
+  const generation = identityGeneration;
+  const button = get("semantic-map");
+  button.disabled = true;
+  try {
+    const report = await request("/api/gateway/semantic-mapping", { draft_id: draftId }, "application/json", true);
+    if (generation !== identityGeneration) return;
+    semanticReport = report;
+    for (const key of Object.keys(semanticSelections)) delete semanticSelections[key];
+    renderSemanticCandidates(report);
+    status("پیشنهادها آماده‌اند؛ فقط نگاشت‌هایی را که خودتان بررسی و انتخاب می‌کنید وارد بازبینی کنید.", "received");
+  } catch (error) {
+    if (generation === identityGeneration) status(error.message, "failed");
+  } finally {
+    button.disabled = false;
+  }
+};
+
 get("mapping-form").addEventListener("input", invalidateReview);
 submit("mapping-form", async () => {
   invalidateReview();
   const current = revision;
-  const result = await request("/api/gateway/review", {
+  const body = {
     draft_id: draftId,
     collection_batch: get("collection-batch").value.trim(),
-  }, "application/json", true);
+  };
+  const field_mapping = Object.fromEntries(Object.entries(semanticSelections)
+    .filter(([source, target]) => source && target));
+  if (Object.keys(field_mapping).length) body.field_mapping = field_mapping;
+  const result = await request("/api/gateway/review", body, "application/json", true);
   if (current !== revision) return;
   if (!result.review_id) {
     get("mapped-json").textContent = JSON.stringify({ destination: result.destination_alias, mapping: result.mapping, missing_fields: result.missing_fields, conflicting_fields: result.conflicting_fields, errors: result.errors, extraction_errors: result.extraction_errors, sample: result.sample, diagnostics: result.diagnostics }, null, 2);

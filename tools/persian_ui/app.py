@@ -74,6 +74,11 @@ class Approval(BaseModel):
 class GatewayReviewRequest(BaseModel):
     draft_id: str = Field(max_length=32)
     collection_batch: str = Field(min_length=1, max_length=200)
+    field_mapping: dict[str, str] | None = Field(default=None, max_length=1024)
+
+
+class GatewaySemanticMappingRequest(BaseModel):
+    draft_id: str = Field(max_length=32)
 
 
 class GatewayApproval(BaseModel):
@@ -529,6 +534,7 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                 "inference_status": inference["status"], "dataset_type": dataset_id,
                 "classification": inference.get("classification"),
                 "destination_alias": data_gateway.SUPPORTED_DATASETS.get(dataset_id),
+                "semantic_mapping_available": inference["status"] == "detected" and dataset_id in data_gateway.SEMANTIC_MAPPING_DATASETS,
                 "mapping": mapping, "missing_fields": missing_fields,
                 "conflicting_fields": inference.get("conflicting_fields", []),
                 "diagnostics": inference.get("diagnostics", []),
@@ -580,9 +586,36 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                 "inference_status": inference["status"], "dataset_type": dataset_id,
                 "classification": inference.get("classification"),
                 "destination_alias": data_gateway.SUPPORTED_DATASETS.get(dataset_id),
+                "semantic_mapping_available": inference["status"] == "detected" and dataset_id in data_gateway.SEMANTIC_MAPPING_DATASETS,
                 "mapping": mapping, "missing_fields": missing_fields,
                 "conflicting_fields": inference.get("conflicting_fields", []),
                 "diagnostics": inference.get("diagnostics", []), "extraction_errors": []}
+
+    @app.post("/api/gateway/semantic-mapping")
+    async def gateway_semantic_mapping(request: GatewaySemanticMappingRequest, http_request: Request):
+        owner = intake_owner(http_request)
+        draft = gateway_drafts.get(request.draft_id, owner=owner)
+        if not draft.get("gateway"):
+            raise HTTPException(422, "این ورودی از مسیر دریافت قراردادمحور نیامده است.")
+        inference = draft.get("inference", {})
+        dataset_id = inference.get("dataset_type")
+        if inference.get("status") != "detected" or dataset_id not in data_gateway.SEMANTIC_MAPPING_DATASETS:
+            raise HTTPException(409, "برای این ورودی قرارداد ثبت‌شدهٔ یکتا تشخیص داده نشده است.")
+        discovery = draft.get("schema_discovery")
+        physical_schema = discovery.get("physical_schema") if isinstance(discovery, dict) else None
+        if not isinstance(physical_schema, dict) or not physical_schema.get("complete"):
+            raise HTTPException(409, "کشف ساختار کامل نیست؛ پیشنهاد معنایی در دسترس نیست.")
+        try:
+            report = await run_in_threadpool(
+                data_gateway.analyze_intake_semantics,
+                discovery,
+                dataset_id,
+                source_name="user supplied source",
+            )
+        except (ValueError, KeyError) as exc:
+            raise HTTPException(422, str(exc)) from None
+        draft["semantic_mapping_report"] = report
+        return report
 
     @app.post("/api/gateway/review")
     def gateway_review(request: GatewayReviewRequest, http_request: Request):
@@ -607,11 +640,20 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                     "publication_blocked": "PDF template extraction was incomplete."}
         dataset_id = inference["dataset_type"]
         classification = inference.get("classification") or "real"
-        if data_gateway.contract_missing_fields(dataset_id, draft["mapping"]):
-            missing = data_gateway.contract_missing_fields(dataset_id, draft["mapping"])
+        mapping = draft["mapping"]
+        if request.field_mapping is not None:
+            try:
+                mapping = data_gateway.merge_semantic_mapping(
+                    mapping, request.field_mapping,
+                    draft.get("semantic_mapping_report"), dataset_id=dataset_id,
+                )
+            except ValueError as exc:
+                raise HTTPException(422, str(exc)) from None
+        if data_gateway.contract_missing_fields(dataset_id, mapping):
+            missing = data_gateway.contract_missing_fields(dataset_id, mapping)
             return {"status": "failed", "dataset_type": dataset_id,
                     "destination_alias": data_gateway.SUPPORTED_DATASETS[dataset_id],
-                    "row_count": len(draft["rows"]), "mapping": draft["mapping"],
+                    "row_count": len(draft["rows"]), "mapping": mapping,
                     "missing_fields": missing,
                     "errors": [{"code": "MISSING_CONTRACT_FIELDS", "fields": missing}],
                     "publication_blocked": "Required registered fields are not present in the parsed source."}
@@ -621,7 +663,7 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                 result = {"status": "ready_for_review", "dataset_type": dataset_id,
                           "classification": "synthetic", "destination_alias": dataset_id,
                           "backing_index": None, "source": draft["source"],
-                          "mapping": draft["mapping"], "row_count": draft["posting_stage"].count,
+                          "mapping": mapping, "row_count": draft["posting_stage"].count,
                           "collection_batch": request.collection_batch,
                           "retrieved_at": datetime.now().astimezone().isoformat(),
                           "sample": draft["posting_stage"].sample,
@@ -630,7 +672,7 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
             else:
                 result = data_gateway.review_records(
                     draft["rows"], dataset_id=dataset_id,
-                    field_mapping=draft["mapping"], source=draft["source"],
+                    field_mapping=mapping, source=draft["source"],
                     collection_batch=request.collection_batch, classification=classification,
                     columns=draft["columns"],
                 )

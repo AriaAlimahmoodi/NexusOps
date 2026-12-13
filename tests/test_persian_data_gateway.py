@@ -733,3 +733,74 @@ def test_gateway_discovers_unseen_nested_schema_without_publication():
                                                      "collection_batch": "di3-unknown"})
     assert review.status_code == 200, review.text
     assert review.json()["publication_blocked"]
+
+
+
+def test_semantic_mapping_choices_must_be_reported_and_directly_projectable():
+    report = {
+        "semantic_mapping_schema_version": 1,
+        "dataset_id": "course_skill_evidence",
+        "fields": [{
+            "source_field": "skill_label",
+            "candidates": [{
+                "dataset_id": "course_skill_evidence",
+                "target_field": "skill_id",
+                "direct_projection_eligible": True,
+            }, {
+                "dataset_id": "course_skill_evidence",
+                "target_field": "source_phrase",
+                "direct_projection_eligible": False,
+            }],
+        }],
+    }
+    merged = gateway.merge_semantic_mapping(
+        {"program_id": "program_id", "skill_id": "skill_id"},
+        {"skill_label": "skill_id"}, report, dataset_id="course_skill_evidence",
+    )
+    assert merged == {"program_id": "program_id", "skill_label": "skill_id"}
+    with pytest.raises(ValueError, match="directly projectable"):
+        gateway.merge_semantic_mapping(
+            {}, {"skill_label": "source_phrase"}, report,
+            dataset_id="course_skill_evidence",
+        )
+    with pytest.raises(ValueError, match="registered contract first"):
+        gateway.merge_semantic_mapping(
+            {}, {"skill_label": "skill_id"}, None,
+            dataset_id="course_skill_evidence",
+        )
+
+
+def test_semantic_mapping_endpoint_is_owner_bound_and_receives_value_free_schema(monkeypatch):
+    from fastapi.testclient import TestClient
+    from tools.persian_ui import app as ui
+    from tools.persian_ui.app import create_app
+
+    app = create_app(lambda: None)
+    token_a = app.state.intake_owners.provision()
+    token_b = app.state.intake_owners.provision()
+    client_a = TestClient(app, headers={"Authorization": f"Bearer {token_a}"})
+    client_b = TestClient(app, headers={"Authorization": f"Bearer {token_b}"})
+    payload = (b"program_id,course_id,term_status,skill_id,source_phrase\n"
+               b"p1,c1,not_stated,python,Private skill value\n")
+    uploaded = client_a.post(
+        "/api/gateway/intake?kind=csv", content=payload,
+        headers={"content-type": "application/octet-stream"},
+    )
+    assert uploaded.status_code == 200, uploaded.text
+    draft_id = uploaded.json()["draft_id"]
+    captured = {}
+
+    def analyze(discovery, dataset_id, *, source_name):
+        captured.update(discovery=discovery, dataset_id=dataset_id, source_name=source_name)
+        return {"semantic_mapping_schema_version": 1, "dataset_id": dataset_id, "fields": []}
+
+    monkeypatch.setattr(ui.data_gateway, "analyze_intake_semantics", analyze)
+    denied = TestClient(app).post("/api/gateway/semantic-mapping", json={"draft_id": draft_id})
+    assert denied.status_code == 401
+    foreign = client_b.post("/api/gateway/semantic-mapping", json={"draft_id": draft_id})
+    assert foreign.status_code == 404
+    response = client_a.post("/api/gateway/semantic-mapping", json={"draft_id": draft_id})
+    assert response.status_code == 200, response.text
+    assert captured["dataset_id"] == "course_skill_evidence"
+    assert "Private skill value" not in repr(captured["discovery"])
+    assert "Private skill value" not in response.text

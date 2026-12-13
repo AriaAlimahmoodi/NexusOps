@@ -6,26 +6,33 @@ import vm from "node:vm";
 
 function frontend(fetch) {
   const elements = new Map();
+  let generated = 0;
   function element(id) {
     if (!elements.has(id)) {
       const handlers = {};
       const button = {};
-      elements.set(id, {
-        handlers, dataset: {}, value: "", hidden: true,
+      const item = {
+        handlers, dataset: {}, value: "", hidden: true, disabled: false, children: [],
         addEventListener: (event, fn) => { handlers[event] = fn; },
         querySelector: () => button,
         querySelectorAll: () => [],
-        replaceChildren() {},
+        replaceChildren(...children) { this.children = children; },
+        append(...children) { this.children.push(...children); },
         setAttribute() {},
         removeAttribute() {},
-      });
+      };
+      elements.set(id, item);
     }
     return elements.get(id);
   }
 
   vm.runInNewContext(readFileSync("tools/persian_ui/static/app.js", "utf8"), {
     crypto: { randomUUID: () => "fixture-session" },
-    document: { getElementById: element },
+    document: { getElementById: element, createElement: (tag) => {
+      const item = element("generated-" + (++generated));
+      item.tagName = tag;
+      return item;
+    } },
     URLSearchParams,
     fetch,
   });
@@ -60,21 +67,34 @@ test("gateway forms use the session owner and discard results after identity cha
   assert.equal(element("intake-status").textContent, "Unauthorized");
 
   switchOwner("owner-a");
-  respond = () => response({ draft_id: "draft-a", sample: [{ field: "a" }] });
+  respond = () => response({ draft_id: "draft-a", sample: [{ field: "a" }], semantic_mapping_available: true });
   await submit("intake-form");
   assert.equal(element("mapping-form").hidden, false);
+  assert.equal(element("semantic-map").hidden, false);
+  respond = () => response({ dataset_id: "course_skill_evidence", fields: [{
+    source_field: "skill_label", source_type: "string", candidates: [{
+      dataset_id: "course_skill_evidence", target_field: "skill_id", relation: "synonym",
+      origin: "v1_model_gateway", direct_projection_eligible: true,
+      requires_human_review: true, automatically_accepted: false,
+    }],
+  }] });
+  await element("semantic-map").onclick();
+  const select = element("semantic-candidates").children[0].children[1];
+  select.value = "skill_id";
+  select.handlers.change();
   respond = () => response({ review_id: "review-a" });
   await submit("mapping-form");
   assert.equal(element("publish-form").hidden, false);
   assert.equal(JSON.parse(requests.at(-1).options.body).draft_id, "draft-a");
+  assert.deepEqual(JSON.parse(requests.at(-1).options.body).field_mapping, { skill_label: "skill_id" });
 
   let complete;
   respond = () => new Promise((resolve) => { complete = resolve; });
   element("approved").checked = true;
   const publishing = submit("publish-form");
   assert.equal(JSON.parse(requests.at(-1).options.body).review_id, "review-a");
-  assert.deepEqual(requests.slice(1).map(({ options }) => options.headers.Authorization),
-    ["Bearer owner-a", "Bearer owner-a", "Bearer owner-a"]);
+  assert.deepEqual(requests.slice(1, 5).map(({ options }) => options.headers.Authorization),
+    ["Bearer owner-a", "Bearer owner-a", "Bearer owner-a", "Bearer owner-a"]);
   switchOwner("owner-b");
   complete(response({ dataset_type: "old-owner" }));
   await publishing;

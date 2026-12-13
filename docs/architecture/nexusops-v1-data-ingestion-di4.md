@@ -16,3 +16,18 @@ DI.3 scoped verification on the project owner's environment at HEAD 15f617388a48
 Scratch-source controlled tests: three new unittest gateway cases passed, plus 14 pre-existing semantic assistant fixture functions executed directly (no network). Isolated normalization function checks passed for exact 64-bit values, unsigned long bounds and rejected overflow, fractional/boolean values; registry and governance imports were controlled stubs for that isolated function only. Python compilation passed for modified modules and tests. New project tests cover the DI.3 bridge, different-dataset rejection, and exact integer normalization. Full project pytest/semantic mapping regression and live Groq/Ollama evaluation were not executed in this environment. No credentials or operational data were accessed or changed.
 
 Next: verify the complete existing project tests, connect the reviewed mapping workflow to intake, and establish approved live provider behavior when available through the existing project gateway. No dynamic dataset is registered or published. DI.5–DI.9 remain open.
+
+
+## Authenticated intake mapping integration
+
+This follow-up connects the existing review-only semantic workflow to the Persian intake UI. A bearer-owner-authenticated endpoint uses the owner-bound temporary draft and only the complete, value-free DI.3 physical schema. It runs only when a unique supported registered contract was detected. It does not infer a new schema or authorize intake.
+
+The UI renders directly projectable suggestions as manual selections. Each candidate remains review-required; the UI presents the target, relation, origin, rationale, and confidence. The review endpoint accepts only candidates present in that draft's report, matching the detected contract, and compatible with direct projection. Selected destinations must remain one-to-one. The normal deterministic contract validation, reference checks, explicit publication approval, and existing publisher remain downstream.
+
+No sample or raw source values are sent to the model. The report stays in the owner-bound in-memory draft and is discarded with the draft. Unknown or ambiguous contracts, incomplete schema discovery, nested extraction, type conversion, and automatic schema registration remain unsupported.
+
+### Verification status
+
+In the current development executor, Python syntax compilation passed for the changed Python modules and tests, JavaScript syntax checking passed, the mocked frontend ownership/mapping selection test passed (**1 passed**), and a direct accepted/rejected mapping validation check passed. The full ASGI/Pytest selections were not run because this executor has neither Pytest nor the Elasticsearch Python client installed. No live Groq/Ollama request, Elasticsearch operation, or publication was performed. The tests added for the authenticated ASGI route and invalid mapping proposals therefore still require execution in the project environment.
+
+**DI.4 remains PARTIAL.** This is an integration increment, not full acceptance; live approved-provider behavior and the full committed-tree test selection remain open.
