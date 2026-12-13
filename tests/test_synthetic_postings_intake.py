@@ -263,3 +263,16 @@ def test_changed_staged_content_is_rejected():
     stage._file.truncate()
     with pytest.raises(RuntimeError, match="content changed"):
         list(stage.records())
+
+
+@pytest.mark.parametrize("batches,expected", [(["pilot"], "wrong"), (["pilot", "other"], "pilot")])
+def test_di5_posting_review_rejects_mismatched_or_mixed_batch(batches, expected):
+    from tools.persian_ui.posting_stage import PostingStage
+    rows = [dict(POSTING, posting_id=f"p{i}", collection_batch=batch) for i, batch in enumerate(batches)]
+    stage = PostingStage.from_records(rows, {}, columns=list(POSTING))
+    try:
+        with pytest.raises(ValueError, match="collection_batch"):
+            stage.review(postings.IRAN_CE_POSTINGS_ID, "Pilot", collection_batch=expected)
+        assert stage.review(postings.IRAN_CE_POSTINGS_ID, "Legacy")["row_count"] == len(rows)
+    finally:
+        stage._cleanup()

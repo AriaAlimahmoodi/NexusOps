@@ -237,3 +237,15 @@ def test_synthetic_skill_mapping_allows_unavailable_metrics_but_real_does_not():
         issue["code"] == "INVALID_MAPPING_METRIC"
         for issue in real["issues"]
     ) == 3
+
+
+@pytest.mark.parametrize("classification,wrong", [("real", "synthetic"), ("synthetic", "real"),
+                                                 ("real", ["real"]), ("synthetic", "unknown")])
+def test_di5_provenance_audit_rejects_explicit_wrong_classification(classification, wrong):
+    record = {"source": "fixture", "observed_at": "2026-01-01T00:00:00Z",
+              "collection_batch": "batch", "time_granularity": "daily",
+              "data_classification": wrong}
+    report = audit_dataset_provenance([record, None], dataset_id="fixture", classification=classification)
+    assert report["invalid_records"] == 2
+    assert report["verified_records"] == report["synthetic_records"] == 0
+    assert {issue["code"] for issue in report["issues"]} == {"CLASSIFICATION_CONFLICT", "INVALID_RECORD"}

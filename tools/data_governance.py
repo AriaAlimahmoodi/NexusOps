@@ -103,21 +103,40 @@ def audit_dataset_provenance(
     if classification not in {"synthetic", "real"}:
         raise ValueError("classification must be 'synthetic' or 'real'.")
     if classification == "synthetic":
-        total = sum(1 for _ in records)
+        total = synthetic = invalid = 0
+        issues = []
+        for index, record in enumerate(records):
+            total += 1
+            if not isinstance(record, Mapping):
+                invalid += 1
+                issues.append(_issue("INVALID_RECORD", "Record must be an object.", record_id=str(index)))
+            elif record.get("data_classification") not in (None, "synthetic"):
+                invalid += 1
+                issues.append(_issue("CLASSIFICATION_CONFLICT", "Record classification differs from the audit scope.",
+                                     field="data_classification", record_id=str(index)))
+            else:
+                synthetic += 1
         return {
             "dataset_id": dataset_id, "classification": "synthetic",
             "total_records": total, "verified_records": 0,
-            "unverified_records": 0, "invalid_records": 0,
-            "synthetic_records": total, "provenance_coverage": None,
-            "issues": [],
+            "unverified_records": 0, "invalid_records": invalid,
+            "synthetic_records": synthetic, "provenance_coverage": None,
+            "issues": issues,
         }
     total = verified = unverified = invalid = 0
     issues: list[dict[str, str]] = []
 
     for index, record in enumerate(records):
         total += 1
+        if not isinstance(record, Mapping):
+            invalid += 1
+            issues.append(_issue("INVALID_RECORD", "Record must be an object.", record_id=str(index)))
+            continue
         record_id = str(record.get("_id") or record.get("id") or index)
         record_issues = validate_record_provenance(record, record_id=record_id)
+        if record.get("data_classification") not in (None, "real"):
+            record_issues.append(_issue("CLASSIFICATION_CONFLICT", "Record classification differs from the audit scope.",
+                                        field="data_classification", record_id=record_id))
         if not record_issues:
             verified += 1
             continue

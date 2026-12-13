@@ -661,7 +661,9 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                     "publication_blocked": "Required registered fields are not present in the parsed source."}
         try:
             if draft.get("posting_stage") is not None:
-                document = draft["posting_stage"].review(dataset_id, "Persian UI intake")
+                document = draft["posting_stage"].review(
+                    dataset_id, "Persian UI intake", collection_batch=request.collection_batch,
+                )
                 result = {"status": "ready_for_review", "dataset_type": dataset_id,
                           "classification": "synthetic", "destination_alias": dataset_id,
                           "backing_index": None, "source": draft["source"],

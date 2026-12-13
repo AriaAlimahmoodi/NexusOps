@@ -828,3 +828,25 @@ def test_di5_review_rejects_contradictory_source_metadata(extra, mapped, expecte
     assert result["status"] == "failed"
     assert not result["records"]
     assert any(issue["code"] == expected for issue in result["errors"])
+
+
+@pytest.mark.parametrize("field,raw,alternate", [
+    ("data_classification", "real", "synthetic"),
+    ("collection_batch", "other", "batch"),
+    ("record_id", ["outcome-1"], ["outcome-1"]),
+])
+def test_di5_academic2_raw_metadata_and_scalar_identity(field, raw, alternate):
+    row = {"record_id": "outcome-1", "person_id": "person-1", "record_type": "completed_course",
+           "program_id": "ce-bsc", "degree": "bachelor", "data_classification": "synthetic",
+           "collection_batch": "batch", "generator": "fixture", "generator_version": "1",
+           "observed_on": "2026-01-01"}
+    mapping = {key: key for key in row}
+    row[field] = raw
+    if field != "record_id":
+        del mapping[field]
+        row["alternate"] = alternate
+        mapping["alternate"] = field
+    result = gateway.review_academic2_records([row], field_mapping=mapping,
+        source={"name": "fixture"}, collection_batch="batch", columns=list(row))
+    assert result["status"] == "failed"
+    assert not result["records"]

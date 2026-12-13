@@ -33,6 +33,8 @@ class PostingStage:
         self.years = Counter()
         self.job_fields = Counter()
         self.count = 0
+        self.collection_batch = None
+        self.mixed_collection_batches = False
 
     @staticmethod
     def _close(file, budget_state):
@@ -88,6 +90,10 @@ class PostingStage:
     def _spool(self, rows):
         digest = hashlib.sha256()
         for row in rows:
+            if not self.count:
+                self.collection_batch = row["collection_batch"]
+            elif row["collection_batch"] != self.collection_batch:
+                self.mixed_collection_batches = True
             self.count += 1
             line = (json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n").encode()
             reserve_temporary(len(line))
@@ -127,9 +133,11 @@ class PostingStage:
             if digest.hexdigest() != self.digest or count != self.count:
                 raise RuntimeError("Reviewed posting content changed.")
 
-    def review(self, dataset_id, title):
+    def review(self, dataset_id, title, *, collection_batch=None):
         if dataset_id != IRAN_CE_POSTINGS_ID or not title.strip():
             raise ValueError(f"A title and dataset ID {IRAN_CE_POSTINGS_ID} are required.")
+        if collection_batch is not None and (self.mixed_collection_batches or self.collection_batch != collection_batch):
+            raise ValueError("Posting collection_batch differs from the reviewed batch.")
         return {"schema": SCHEMA, "classification": "synthetic", "title": title.strip(),
                 "row_count": self.count, "data": {"source": self.source, "stage": self,
                 "mapping": {field: field for field in self.columns}}}

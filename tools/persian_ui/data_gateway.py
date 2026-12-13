@@ -478,7 +478,7 @@ def review_academic2_records(rows, *, field_mapping, source, collection_batch, c
 
     mapping = academic_v2_mapping()
     properties = mapping["properties"]
-    source_columns = set(columns or (rows[0].keys() if isinstance(rows, Sequence) and rows else ()))
+    source_columns = set(columns or (rows[0].keys() if isinstance(rows, Sequence) and rows and isinstance(rows[0], Mapping) else ()))
     errors = []
     error_count = 0
     sample = []
@@ -486,12 +486,15 @@ def review_academic2_records(rows, *, field_mapping, source, collection_batch, c
     keys_db = __import__("sqlite3").connect("")
     keys_db.execute("CREATE TABLE ids (identity TEXT PRIMARY KEY)")
     count = 0
+    if len(set(field_mapping.values())) != len(field_mapping):
+        errors.append({"code": "INVALID_ACADEMIC2_MAPPING", "message": "Each destination field can be mapped only once."})
     for source_name, target in field_mapping.items():
         if source_name not in source_columns or target not in properties:
             errors.append({"code": "INVALID_ACADEMIC2_MAPPING", "field": target,
                            "message": "Field is absent from the source or active academic2 mapping."})
     if errors:
         keys_db.close()
+        prepared.close()
         return {"status": "failed", "dataset_type": "student_outcomes_synthetic_iran_ce",
                 "classification": "synthetic", "destination_alias": "student_outcomes_synthetic_iran_ce",
                 "source": dict(source), "mapping": dict(field_mapping), "row_count": 0,
@@ -505,6 +508,16 @@ def review_academic2_records(rows, *, field_mapping, source, collection_batch, c
             count = position
             row_errors = []
             normalized = {}
+            if not isinstance(row, Mapping):
+                error_count += 1
+                if len(errors) < 100:
+                    errors.append({"code": "INVALID_RECORD", "record_id": str(position), "message": "Record must be an object."})
+                continue
+            for field, expected, code in (("data_classification", "synthetic", "ACADEMIC2_CLASSIFICATION_CONFLICT"),
+                                          ("collection_batch", collection_batch, "ACADEMIC2_BATCH_CONFLICT")):
+                if row.get(field) not in (None, "", expected):
+                    row_errors.append({"code": code, "field": field, "record_id": str(position),
+                                       "message": "Raw source metadata conflicts with the reviewed contract."})
             for source_name, target in field_mapping.items():
                 value, issue = _normalize_value(row.get(source_name), target, properties[target]["type"])
                 if issue:
@@ -513,7 +526,7 @@ def review_academic2_records(rows, *, field_mapping, source, collection_batch, c
                 elif value is not None:
                     normalized[target] = value
             for field in sorted(required):
-                if field not in normalized or normalized[field] in (None, "", []):
+                if not isinstance(normalized.get(field), str) or not normalized[field].strip():
                     row_errors.append({"code": "MISSING_ACADEMIC2_FIELD", "field": field,
                                        "record_id": str(position), "message": "Required by academic2 contract."})
             if normalized.get("data_classification") != "synthetic":
@@ -523,7 +536,7 @@ def review_academic2_records(rows, *, field_mapping, source, collection_batch, c
                 row_errors.append({"code": "ACADEMIC2_BATCH_CONFLICT", "field": "collection_batch",
                                    "record_id": str(position), "message": "Record batch differs from the reviewed batch."})
             identity = normalized.get("record_id")
-            if identity:
+            if isinstance(identity, str) and identity.strip():
                 try:
                     keys_db.execute("INSERT INTO ids(identity) VALUES (?)", (identity,))
                 except __import__("sqlite3").IntegrityError:
@@ -538,6 +551,9 @@ def review_academic2_records(rows, *, field_mapping, source, collection_batch, c
                     sample.append(normalized)
     finally:
         keys_db.close()
+    if error_count or not count:
+        prepared.close()
+        sample = []
     return {"status": "contract_validated_blocked" if count and not error_count else "failed",
             "dataset_type": "student_outcomes_synthetic_iran_ce", "classification": "synthetic",
             "destination_alias": "student_outcomes_synthetic_iran_ce", "backing_index": None,
