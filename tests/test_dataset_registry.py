@@ -91,6 +91,18 @@ def test_unknown_dataset_is_rejected():
         get_dataset_profile("unknown_dataset")
 
 
+def test_non_operational_profiles_do_not_probe_dynamic_registry():
+    from tools.dataset_registry import get_operational_contract
+
+    class NoRegistryProbe:
+        def __getattr__(self, name):
+            raise AssertionError(f"unexpected Elasticsearch access: {name}")
+
+    for dataset_id in ("labor_market", "*"):
+        with pytest.raises(ValueError, match="not active"):
+            get_operational_contract(dataset_id, client=NoRegistryProbe())
+
+
 def test_registered_profiles_separate_synthetic_and_real_indexes():
     from tools.dataset_registry import get_dataset_index
 

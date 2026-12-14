@@ -1,4 +1,5 @@
 from copy import deepcopy
+import re
 
 from tools.datasets.course_graduate_records import COURSE_GRADUATE_RECORDS_PROFILE
 from tools.datasets.curriculum_catalog import COURSE_EVIDENCE_PROFILE, CURRICULUM_CATALOG_PROFILE
@@ -69,6 +70,8 @@ _DATASET_SEMANTICS = {
     ),
 }
 
+_DYNAMIC_DATASET_ID = re.compile(r"^[a-z][a-z0-9_]{1,62}$")
+
 
 def operational_dataset_ids(*, include_dynamic: bool = False, client=None) -> tuple[str, ...]:
     ids = list(_DATASET_SEMANTICS)
@@ -115,6 +118,12 @@ def resolve_scope(
 def get_operational_contract(dataset_id: str, *, client=None) -> dict:
     """Return one isolated contract for the currently served read schema."""
     if dataset_id not in _DATASET_SEMANTICS:
+        # Profiles outside the operational V1 allowlist are not dynamic
+        # datasets. Reject them before consulting Elasticsearch.
+        if dataset_id in DATASET_PROFILES:
+            raise ValueError(f"Dataset '{dataset_id}' is not active in the Dataset Registry.")
+        if not isinstance(dataset_id, str) or not _DYNAMIC_DATASET_ID.fullmatch(dataset_id):
+            raise ValueError(f"Dataset '{dataset_id}' is not active in the Dataset Registry.")
         active = get_active_dynamic_dataset_contract(dataset_id, client=client)
         if active is None:
             raise ValueError(f"Dataset '{dataset_id}' is not active in the Dataset Registry.")
@@ -267,9 +276,10 @@ def validate_dataset_field(
     required_role: str,
 ) -> bool:
     """Validate whether a field supports a specific analytical role."""
-    if dataset_id in _DATASET_SEMANTICS:
+    if dataset_id in DATASET_PROFILES:
         profile = get_dataset_profile(dataset_id)
-        field_config = get_dataset_query_fields(profile, _DATASET_SEMANTICS[dataset_id][0]).get(field)
+        classification = _DATASET_SEMANTICS.get(dataset_id, (profile["data_classification"],))[0]
+        field_config = get_dataset_query_fields(profile, classification).get(field)
     else:
         field_config = get_operational_contract(dataset_id)["fields"].get(field)
 
