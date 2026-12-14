@@ -1,0 +1,128 @@
+{
+  "id": "4LrG7V023b4xNeHH",
+  "name": "NexusOps-V1-Workflow",
+  "active": false,
+  "nodes": [
+    {
+      "name": "Workflow Chat",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "parameters": {
+        "public": false,
+        "options": {}
+      },
+      "id": "c4255222-611b-4f46-ab84-3f52ad897825",
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "24d0f609-53ed-4f59-8006-0378f9c49221"
+    },
+    {
+      "name": "Question",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6b3187df-82be-4002-baf2-e88ecb5ae2f7",
+              "name": "question",
+              "type": "string",
+              "value": "={{ $json.chatInput }}"
+            }
+          ]
+        }
+      },
+      "id": "bd8d23b8-bff5-4b8a-870f-67dbb042624d",
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "name": "Authenticated V1 Backend",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "http://ui:8018/api/v1/chat",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { question: $json.question } }}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "8097d508-c66b-4ab7-ae16-ecb77414a56d",
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "name": "Answer and Evidence",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "parameters": {
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3b32734b-1308-4127-a6e2-f3fa3693699c",
+              "name": "output",
+              "type": "string",
+              "value": "={{ $json.answer }}"
+            }
+          ]
+        }
+      },
+      "id": "d6ff1416-f6ed-4c5c-9916-70ee9bb496bb",
+      "position": [
+        780,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Workflow Chat": {
+      "main": [
+        [
+          {
+            "node": "Question",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Question": {
+      "main": [
+        [
+          {
+            "node": "Authenticated V1 Backend",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Authenticated V1 Backend": {
+      "main": [
+        [
+          {
+            "node": "Answer and Evidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true
+  }
+}
