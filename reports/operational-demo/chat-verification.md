@@ -68,3 +68,11 @@ The existing authenticated HTTPS endpoint exposes a service-only adapter registe
 The standalone coverage controller expects a skill_id filter on its catalog anchor. The authoritative catalog read contract rejects that field. The independent 13/336 result and the coverage component of the gap do not constitute a standalone workflow pass. Initial outcome executions 893 and 895 failed JSON serialization of tuple-keyed evidence. The adapter now returns those entries as key/value records. No bearer returned forbidden during live verification. All other operational metrics lack demonstrated workflow cases in this update. Other registered relationships remain outside the compiler's public controller allowlist.
 
 The six original structured reads passed again in 900–905. The curriculum page retained next offset 3 and the original bounded result semantics. Chat execution 906 reached the original Chat Trigger and backend, but returned a semantic clarification with no model attribution or count. The successful chat example remains execution 870. Structured results provide no natural-language acceptance.
+
+## Unified Persian form
+
+Open http://localhost:15678/form/nexusops-v1-demo and sign in with an n8n account that can execute workflow 4LrG7V023b4xNeHH. Use localhost because it is the configured n8n authentication origin. Select a numbered preset and submit, or select تنظیم دستی and enter the execution mode and its applicable fields. End dates are exclusive. The date for distinct people is the exclusive observation cutoff. Existing chat and manual triggers remain available in the editor.
+
+The form routes to the existing HTTPS reader, authenticated controller, or V1 chat endpoint and renders their results through Form Ending. Presets encode inputs only. The sanitized export omits credentials and imports inactive. Before publishing a fresh import, bind the existing UI bearer and MCP bearer to the relevant HTTP nodes and keep n8n user authentication and execute-permission enforcement enabled.
+
+Anonymous GET redirected to n8n authorization. All 18 preset mappings were checked locally. The browser reached the localhost n8n sign-in screen, so no signed-in form submission has been accepted or compared to Elasticsearch in this update. Earlier verified execution IDs apply to the original branches.

@@ -146,7 +146,7 @@
               "id": "ff447a35-a84d-41fe-9eb1-6c36d30c7cc0",
               "name": "request",
               "type": "object",
-              "value": "={{ {\"dataset\":\"job_postings_synthetic_iran_ce\",\"operation\":\"count\",\"scope\":\"operational\",\"classification\":null,\"record_type\":null,\"fields\":[],\"filters\":[],\"sort\":[],\"keys\":[],\"metrics\":[],\"calendar\":null,\"limit\":100,\"offset\":0,\"after\":null,\"facets\":[]} }}"
+              "value": "={{ $json.request ?? ({\"dataset\":\"job_postings_synthetic_iran_ce\",\"operation\":\"count\",\"scope\":\"operational\",\"classification\":null,\"record_type\":null,\"fields\":[],\"filters\":[],\"sort\":[],\"keys\":[],\"metrics\":[],\"calendar\":null,\"limit\":100,\"offset\":0,\"after\":null,\"facets\":[]}) }}"
             }
           ]
         }
@@ -324,7 +324,7 @@
               "id": "ff447a35-a84d-41fe-9eb1-6c36d30c7cc0",
               "name": "request",
               "type": "object",
-              "value": "={{ {\"operation\":\"metric\",\"id\":\"demand_count\",\"version\":\"1.0.0\",\"read\":{\"dataset\":\"job_postings_synthetic_iran_ce\",\"operation\":\"count\",\"scope\":\"operational\",\"classification\":null,\"record_type\":null,\"fields\":[],\"filters\":[{\"field\":\"skills\",\"operator\":\"eq\",\"value\":\"python\"}],\"sort\":[],\"keys\":[],\"metrics\":[],\"calendar\":null,\"limit\":25,\"offset\":0,\"after\":null,\"facets\":[]},\"periods\":[]} }}"
+              "value": "={{ $json.request ?? ({\"operation\":\"metric\",\"id\":\"demand_count\",\"version\":\"1.0.0\",\"read\":{\"dataset\":\"job_postings_synthetic_iran_ce\",\"operation\":\"count\",\"scope\":\"operational\",\"classification\":null,\"record_type\":null,\"fields\":[],\"filters\":[{\"field\":\"skills\",\"operator\":\"eq\",\"value\":\"python\"}],\"sort\":[],\"keys\":[],\"metrics\":[],\"calendar\":null,\"limit\":25,\"offset\":0,\"after\":null,\"facets\":[]},\"periods\":[]}) }}"
             }
           ]
         }
@@ -479,6 +479,332 @@
         1250,
         800
       ]
+    },
+    {
+      "name": "Demo Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "parameters": {
+        "authentication": "n8nUserAuth",
+        "requireExecuteAccess": true,
+        "formTitle": "نمایش عملیاتی NexusOps",
+        "formDescription": "سناریوی آماده یا تنظیم دستی را انتخاب کنید. پایان بازه در نتیجه لحاظ نمی‌شود.",
+        "formFields": {
+          "values": [
+            {
+              "fieldName": "preset",
+              "fieldLabel": "سناریوی نمایش",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "تنظیم دستی"
+                  },
+                  {
+                    "option": "01 — شمارش با گفتگو"
+                  },
+                  {
+                    "option": "02 — همه آگهی‌ها"
+                  },
+                  {
+                    "option": "03 — آگهی‌های پایتون"
+                  },
+                  {
+                    "option": "04 — آگهی‌های جاوا"
+                  },
+                  {
+                    "option": "05 — آگهی‌های سال ۲۰۲۴"
+                  },
+                  {
+                    "option": "06 — گروه‌بندی حوزه شغلی"
+                  },
+                  {
+                    "option": "07 — درس‌های برنامه ملی"
+                  },
+                  {
+                    "option": "08 — تعداد تقاضای پایتون"
+                  },
+                  {
+                    "option": "09 — سهم تقاضای پایتون"
+                  },
+                  {
+                    "option": "10 — سهم فراوانی پایتون"
+                  },
+                  {
+                    "option": "11 — شکاف بازار و برنامه درسی"
+                  },
+                  {
+                    "option": "12 — سال اوج انتشار"
+                  },
+                  {
+                    "option": "13 — پرتکرارترین جفت مهارت"
+                  },
+                  {
+                    "option": "14 — تعداد افراد تا پایان ۲۰۲۴"
+                  },
+                  {
+                    "option": "15 — میانگین رضایت درس CSE-112"
+                  },
+                  {
+                    "option": "16 — نرخ اشتغال فارغ‌التحصیلان ۲۰۲۵"
+                  },
+                  {
+                    "option": "17 — رابطه درس و شواهد مهارت"
+                  },
+                  {
+                    "option": "18 — رابطه شواهد مهارت و بازار"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldName": "mode",
+              "fieldLabel": "نوع اجرا",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "گفتگو"
+                  },
+                  {
+                    "option": "خواندن تحلیلی"
+                  },
+                  {
+                    "option": "شاخص محاسباتی"
+                  },
+                  {
+                    "option": "رابطه"
+                  }
+                ]
+              },
+              "requiredField": false
+            },
+            {
+              "fieldName": "operation",
+              "fieldLabel": "عملیات یا قرارداد",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "count"
+                  },
+                  {
+                    "option": "group"
+                  },
+                  {
+                    "option": "select"
+                  },
+                  {
+                    "option": "demand_count"
+                  },
+                  {
+                    "option": "demand_share"
+                  },
+                  {
+                    "option": "market_frequency_share"
+                  },
+                  {
+                    "option": "documented_market_curriculum_gap"
+                  },
+                  {
+                    "option": "peak_year"
+                  },
+                  {
+                    "option": "top_pair"
+                  },
+                  {
+                    "option": "distinct_people"
+                  },
+                  {
+                    "option": "mean_satisfaction_1_to_5"
+                  },
+                  {
+                    "option": "employment_rate_pct_among_observed"
+                  },
+                  {
+                    "option": "course_witness"
+                  },
+                  {
+                    "option": "witness_market_skill"
+                  }
+                ]
+              },
+              "requiredField": false
+            },
+            {
+              "fieldName": "dataset",
+              "fieldLabel": "مجموعه داده",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "job_postings_synthetic_iran_ce"
+                  },
+                  {
+                    "option": "national_curriculum_catalog"
+                  },
+                  {
+                    "option": "student_outcomes_synthetic_iran_ce"
+                  },
+                  {
+                    "option": "course_skill_evidence"
+                  }
+                ]
+              },
+              "requiredField": false
+            },
+            {
+              "fieldName": "skill",
+              "fieldLabel": "شناسه مهارت",
+              "fieldType": "text"
+            },
+            {
+              "fieldName": "program",
+              "fieldLabel": "شناسه برنامه",
+              "fieldType": "text"
+            },
+            {
+              "fieldName": "course",
+              "fieldLabel": "شناسه درس",
+              "fieldType": "text"
+            },
+            {
+              "fieldName": "start",
+              "fieldLabel": "آغاز بازه",
+              "fieldType": "date"
+            },
+            {
+              "fieldName": "end",
+              "fieldLabel": "پایان بازه",
+              "fieldType": "date"
+            },
+            {
+              "fieldName": "limit",
+              "fieldLabel": "حداکثر تعداد نتایج",
+              "fieldType": "number"
+            },
+            {
+              "fieldName": "question",
+              "fieldLabel": "پرسش متنی",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {
+          "path": "nexusops-v1-demo",
+          "includeUserInOutput": false
+        }
+      },
+      "id": "cb811f47-a878-43bd-9832-1a5962046f68",
+      "position": [
+        -750,
+        -400
+      ],
+      "webhookId": "680e385e-dae7-4eed-a835-1b0141939734"
+    },
+    {
+      "name": "Map Demo Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const PRESETS=[[\"01 — شمارش با گفتگو\",\"chat\",\"count\"],[\"02 — همه آگهی‌ها\",\"read\",\"count\"],[\"03 — آگهی‌های پایتون\",\"read\",\"count\",\"job_postings_synthetic_iran_ce\",\"python\"],[\"04 — آگهی‌های جاوا\",\"read\",\"count\",\"job_postings_synthetic_iran_ce\",\"java\"],[\"05 — آگهی‌های سال ۲۰۲۴\",\"read\",\"count\",\"job_postings_synthetic_iran_ce\",\"\",\"\",\"\",\"2024-01-01\",\"2025-01-01\"],[\"06 — گروه‌بندی حوزه شغلی\",\"read\",\"group\"],[\"07 — درس‌های برنامه ملی\",\"read\",\"select\",\"national_curriculum_catalog\",\"\",\"\",\"\",\"\",\"\",3],[\"08 — تعداد تقاضای پایتون\",\"metric\",\"demand_count\",\"job_postings_synthetic_iran_ce\",\"python\"],[\"09 — سهم تقاضای پایتون\",\"metric\",\"demand_share\",\"job_postings_synthetic_iran_ce\",\"python\"],[\"10 — سهم فراوانی پایتون\",\"metric\",\"market_frequency_share\",\"job_postings_synthetic_iran_ce\",\"python\"],[\"11 — شکاف بازار و برنامه درسی\",\"metric\",\"documented_market_curriculum_gap\",\"job_postings_synthetic_iran_ce\",\"python\"],[\"12 — سال اوج انتشار\",\"metric\",\"peak_year\",\"job_postings_synthetic_iran_ce\",\"\",\"\",\"\",\"2020-01-01\",\"2026-01-01\"],[\"13 — پرتکرارترین جفت مهارت\",\"metric\",\"top_pair\"],[\"14 — تعداد افراد تا پایان ۲۰۲۴\",\"metric\",\"distinct_people\",\"student_outcomes_synthetic_iran_ce\",\"\",\"\",\"\",\"\",\"2025-01-01\"],[\"15 — میانگین رضایت درس CSE-112\",\"metric\",\"mean_satisfaction_1_to_5\",\"student_outcomes_synthetic_iran_ce\",\"\",\"iran_national_computer_engineering_bsc\",\"CSE-112\"],[\"16 — نرخ اشتغال فارغ‌التحصیلان ۲۰۲۵\",\"metric\",\"employment_rate_pct_among_observed\",\"student_outcomes_synthetic_iran_ce\",\"\",\"\",\"\",\"2025-01-01\",\"2026-01-01\"],[\"17 — رابطه درس و شواهد مهارت\",\"relationship\",\"course_witness\",\"national_curriculum_catalog\",\"\",\"iran_national_computer_engineering_bsc\",\"CSE-112\"],[\"18 — رابطه شواهد مهارت و بازار\",\"relationship\",\"witness_market_skill\",\"course_skill_evidence\",\"python\"]];\n\nconst d=$input.first().json,p=PRESETS.find(a=>a[0]===d.preset);\ntry{\nconst modes={'گفتگو':'chat','خواندن تحلیلی':'read','شاخص محاسباتی':'metric','رابطه':'relationship'};\nconst market='job_postings_synthetic_iran_ce',catalog='national_curriculum_catalog';\nconst [,m,op,ds=market,skill='',pg='',course='',start='',end='',limit]=p??['',modes[d.mode],d.operation,d.dataset||market,d.skill||'',d.program||'',d.course||'',d.start||'',d.end||'',d.limit||undefined];\nconst q=p?'Count all synthetic job postings.':String(d.question??'').trim();\nif(m==='chat'){if(!q||q.length>2000)throw Error('پرسش معتبر وارد کنید.');return [{json:{route:0,question:q}}];}\nif(!PRESETS.some(a=>a[1]===m&&a[2]===op))throw Error('عملیات برای این حالت مجاز نیست.');\nif(![market,catalog,'student_outcomes_synthetic_iran_ce','course_skill_evidence'].includes(ds))throw Error('مجموعه داده مجاز نیست.');\nfor(const date of [start,end])if(date&&(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date))throw Error('تاریخ نامعتبر است.');\nif(start&&end&&start>=end)throw Error('بازه نامعتبر است.');\nif([skill,pg,course].some(s=>s.length>128))throw Error('شناسه بیش از حد طولانی است.');\nif(limit!==undefined&&(!Number.isInteger(Number(limit))||Number(limit)<1||Number(limit)>100||m!=='read'))throw Error('حد نتایج نامعتبر است.');\nconst read={dataset:ds,operation:m==='read'?op:'count',scope:'operational',classification:null,record_type:null,fields:[],filters:[],sort:[],keys:[],metrics:[],calendar:null,limit:m==='read'?Number(limit??100):25,offset:0,after:null,facets:[]};\nconst add=(field,value,operator='eq')=>read.filters.push({field,operator,value});\nconst dates=field=>{if(start)add(field,start,'gte');if(end)add(field,end,'lt');};\nconst periods=[];\nconst pair=()=>{if(!pg||!course)throw Error('شناسه برنامه و درس لازم است.');add('program_id',pg);add('course_id',course);};\nif(m==='read'){\nif(op==='select'){if(ds!==catalog||skill||start||end)throw Error('پارامتر انتخاب پشتیبانی نمی‌شود.');read.record_type='course_membership';read.fields=['program_id','course_id'];sortRead();if(pg)add('program_id',pg);if(course)add('course_id',course);}\nelse {if(ds!==market||pg||course)throw Error('پارامتر خواندن پشتیبانی نمی‌شود.');if(op==='group')read.keys=['job_field'];if(skill)add('skills',skill);dates('published_at');}\nreturn [{json:{route:1,request:read}}];\n}\nfunction sortRead(){read.sort=[{field:'program_id',order:'asc'},{field:'course_id',order:'asc'}];}\nconst withSkill=['demand_count','demand_share','market_frequency_share','documented_market_curriculum_gap','witness_market_skill'];\nconst withDates=['demand_count','demand_share','peak_year','distinct_people','employment_rate_pct_among_observed'];\nconst withPair=['mean_satisfaction_1_to_5','course_witness'];\nif((!withSkill.includes(op)&&skill)||(!withDates.includes(op)&&(start||end))||(!withPair.includes(op)&&(pg||course)))throw Error('پارامتر برای این قرارداد پشتیبانی نمی‌شود.');\nif(withSkill.includes(op)){if(!skill)throw Error('شناسه مهارت لازم است.');add(op==='witness_market_skill'?'skill_id':'skills',skill);}\nif(withPair.includes(op))pair();\nif(['demand_count','demand_share'].includes(op))dates('published_at');\nif(op==='peak_year'||op==='employment_rate_pct_among_observed'){if(!start||!end)throw Error('آغاز و پایان لازم است.');dates(op==='peak_year'?'published_at':'graduated_on');periods.push([start,end]);}\nif(op==='distinct_people'){if(start||!end)throw Error('فقط تاریخ پایان لازم است.');add('observed_on',end,'lt');periods.push([null,end]);}\nreturn [{json:{route:2,request:{operation:m,id:op,version:m==='metric'?'1.0.0':null,read,periods}}}];\n}catch(e){return [{json:{route:3,status:'invalid_input',message:e.message}}];}\n"
+      },
+      "id": "630d6e66-0b0e-470c-8002-ce3a78389e04",
+      "position": [
+        -500,
+        -400
+      ]
+    },
+    {
+      "name": "Choose Demo Branch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 4,
+        "output": "={{ $json.route }}"
+      },
+      "id": "3ec6a0ab-5529-464d-ba3b-70c2d21644cc",
+      "position": [
+        -250,
+        -400
+      ]
+    },
+    {
+      "name": "Show Only For Form 0",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 2,
+        "output": "={{ $('Demo Form').isExecuted ? 0 : 1 }}"
+      },
+      "id": "6a71ede7-2d51-4eaf-873e-3235f76fd1bd",
+      "position": [
+        1700,
+        0
+      ]
+    },
+    {
+      "name": "Show Only For Form 1",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 2,
+        "output": "={{ $('Demo Form').isExecuted ? 0 : 1 }}"
+      },
+      "id": "97b86ce8-9164-4f4b-aa27-808245899294",
+      "position": [
+        1700,
+        280
+      ]
+    },
+    {
+      "name": "Show Only For Form 2",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 2,
+        "output": "={{ $('Demo Form').isExecuted ? 0 : 1 }}"
+      },
+      "id": "f9ab4605-21ea-47d0-a18c-996f76e31f78",
+      "position": [
+        1700,
+        560
+      ]
+    },
+    {
+      "name": "Present Demo Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "\nconst r=$input.first().json,q=$('Map Demo Request').first().json,b=q.route===0?$('Authenticated V1 Backend').first().json:null;\nconst s=r.steps?.[0]?.read??r;\nconst data=b?{answer:b.answer,status:b.status,operation:'chat',dataset:b.evidence?.[0]?.dataset,classification:b.evidence?.[0]?.classification,evidence:b.evidence,limitations:b.evidence?.flatMap(e=>e.limitations??[]),model:b.model,trace_id:b.request_id}:{answer:s.data?.result??s.data??r.message,status:r.status,operation:q.request?.id??s.operation,dataset:s.dataset??q.request?.read?.dataset,classification:s.classification,evidence:s.data?.evidence??s.provenance,limitations:s.limitations,trace_id:r.trace_id??s.trace_id,complete:s.complete,filters:s.filters,issues:r.issues};\nconst escape=x=>String(x).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'})[c]);\nreturn [{json:{...data,html:'<div dir=\"rtl\"><h2>نتیجه نمایش NexusOps</h2><pre dir=\"auto\" style=\"white-space:pre-wrap\">'+escape(JSON.stringify(data,null,2))+'</pre></div>'}}];\n"
+      },
+      "id": "6425fdfc-f5a0-466c-b84a-102c71aaf4df",
+      "position": [
+        1950,
+        -160
+      ]
+    },
+    {
+      "name": "Demo Form Ending",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "showText",
+        "responseText": "={{ $json.html }}"
+      },
+      "id": "c8761efe-60b1-4447-bcc0-b241aeda977b",
+      "position": [
+        2200,
+        -160
+      ],
+      "webhookId": "95a8a407-00ac-4868-b682-2397d8c01ae6"
     }
   ],
   "connections": {
@@ -641,6 +967,137 @@
         [
           {
             "node": "Controller Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demo Form": {
+      "main": [
+        [
+          {
+            "node": "Map Demo Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map Demo Request": {
+      "main": [
+        [
+          {
+            "node": "Choose Demo Branch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Choose Demo Branch": {
+      "main": [
+        [
+          {
+            "node": "Authenticated V1 Backend",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Structured Analytical Input",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Controller Input",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Present Demo Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answer and Evidence": {
+      "main": [
+        [
+          {
+            "node": "Show Only For Form 0",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Show Only For Form 0": {
+      "main": [
+        [
+          {
+            "node": "Present Demo Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Read Evidence": {
+      "main": [
+        [
+          {
+            "node": "Show Only For Form 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Show Only For Form 1": {
+      "main": [
+        [
+          {
+            "node": "Present Demo Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Controller Result": {
+      "main": [
+        [
+          {
+            "node": "Show Only For Form 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Show Only For Form 2": {
+      "main": [
+        [
+          {
+            "node": "Present Demo Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Present Demo Result": {
+      "main": [
+        [
+          {
+            "node": "Demo Form Ending",
             "type": "main",
             "index": 0
           }
