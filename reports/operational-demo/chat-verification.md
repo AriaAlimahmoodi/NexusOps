@@ -26,3 +26,20 @@ Execution 872 stored infrastructure_failure with no provider error or model iden
 The service-only nexusops_v1_read tool accepts a serialized ReadRequest, remaining request budget and deadline. It validates source contracts and excludes protected identity fields. Its client requires HTTPS for non-loopback transport. The existing MCP Docker listener is HTTP on another container and no trusted HTTPS endpoint for this instance was identified. A structured workflow branch and authenticated tool executions remain blocked on that endpoint and dedicated service activation.
 
 Phase 5 metrics and registered relationships use backend controllers above the typed reader. The typed tool does not expose those controllers as operations. Retrieval and analysis can return results through the conversation response when invoked by a supported question. History uses separate bearer-authenticated routes, and follow-ups require the backend-issued owner-bound session ID. No additional controller, structured or memory demonstrations were verified in this update.
+
+## Structured HTTPS demonstrations
+
+Use the Structured Demo manual trigger. Edit the ReadRequest in Structured Analytical Input to choose the dataset, operation and filters. For operational scope, classification is null in the request because the registry fixes it from the dataset. The response exposes effective filters, classification, source, status, trace ID and evidence.
+
+The opt-in Compose overlay uses nginx on the existing Docker network at https://mcp-tls:8443/mcp with no published host port. Use a protected directory containing server.crt, server.key and ca.crt, with the certificate SAN mcp-tls. Set NEXUSOPS_MCP_TLS_DIR and supply the dedicated NEXUSOPS_V1_MCP_SERVICE_TOKEN through the protected deployment environment. Use the current MCP source image with typed reader registration and attach the matching encrypted Header Auth credential to the three HTTPS request nodes. n8n trusts the dedicated CA through NODE_EXTRA_CA_CERTS. The legacy HTTP listener remains on its original port. The live certificate was issued with 90 days of validity.
+
+| Typed case | Execution | Verified result |
+| --- | ---: | --- |
+| All synthetic postings | 879 | 100,000 |
+| Python | 880 | 22,029 |
+| Java | 881 | 1,180 |
+| Published in 2024 | 882 | 18,500 |
+| Group by job field | 883 | 12 matching buckets covering 100,000 documents |
+| National curriculum projection | 885 | CSE-101, CSE-102, CSE-103 in the national computer engineering BSc. Total 336, next offset 3. |
+
+Each result matched an independent Elasticsearch query. Curriculum execution 884 reached the authorized reader but the original workflow validator rejected pagination. Execution 885 exposes the page with complete=false. These executions used the saved Manual Trigger via n8n CLI and did not invoke a model.

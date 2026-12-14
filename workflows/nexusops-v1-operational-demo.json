@@ -123,6 +123,184 @@
         780,
         0
       ]
+    },
+    {
+      "name": "Structured Demo",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "id": "d8752054-0557-4d98-b5ba-8344df387283",
+      "position": [
+        0,
+        320
+      ]
+    },
+    {
+      "name": "Structured Analytical Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ff447a35-a84d-41fe-9eb1-6c36d30c7cc0",
+              "name": "request",
+              "type": "object",
+              "value": "={{ {\"dataset\":\"job_postings_synthetic_iran_ce\",\"operation\":\"count\",\"scope\":\"operational\",\"classification\":null,\"record_type\":null,\"fields\":[],\"filters\":[],\"sort\":[],\"keys\":[],\"metrics\":[],\"calendar\":null,\"limit\":100,\"offset\":0,\"after\":null,\"facets\":[]} }}"
+            }
+          ]
+        }
+      },
+      "id": "eea15e39-6935-4088-825e-cbc8dedb3ddd",
+      "position": [
+        250,
+        320
+      ]
+    },
+    {
+      "name": "Initialize Typed MCP",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "https://mcp-tls:8443/mcp",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json, text/event-stream"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2024-11-05\",\"capabilities\":{},\"clientInfo\":{\"name\":\"NexusOps n8n demo\",\"version\":\"1\"}}}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "text"
+            }
+          },
+          "timeout": 35000
+        }
+      },
+      "id": "72c49090-7f79-494f-87bf-7b722a204f64",
+      "position": [
+        500,
+        320
+      ]
+    },
+    {
+      "name": "Acknowledge Typed MCP",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "https://mcp-tls:8443/mcp",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json, text/event-stream"
+            },
+            {
+              "name": "Mcp-Session-Id",
+              "value": "={{ $('Initialize Typed MCP').first().json.headers['mcp-session-id'] }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "text"
+            }
+          },
+          "timeout": 35000
+        }
+      },
+      "id": "073bd6b5-4f10-4d4d-9ad1-845097f87299",
+      "position": [
+        750,
+        320
+      ]
+    },
+    {
+      "name": "Execute Typed Read",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "https://mcp-tls:8443/mcp",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json, text/event-stream"
+            },
+            {
+              "name": "Mcp-Session-Id",
+              "value": "={{ $('Initialize Typed MCP').first().json.headers['mcp-session-id'] }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.body }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "text"
+            }
+          },
+          "timeout": 35000
+        }
+      },
+      "id": "6ed32948-017e-45e4-9265-50a557c9cb62",
+      "position": [
+        1000,
+        320
+      ]
+    },
+    {
+      "name": "Validate Read Evidence",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const http=$input.first().json; const body=http.body??http.data;\nconst rpc=typeof body==='object'?body:JSON.parse(String(body).split(/\\r?\\n/).find(line=>line.startsWith('data: '))?.slice(6)??body);\nconst result=rpc.result?.structuredContent;\nconst request=$('Structured Analytical Input').first().json.request;\nif(rpc.id!==2||rpc.error||rpc.result?.isError||!result||result.transport_error) throw new Error('Typed read rejected: '+(result?.transport_error??'invalid MCP response'));\nif(result.status!=='success'||(!result.complete&&!(request.operation==='select'&&Array.isArray(result.data?.records)&&result.data.records.length<=request.limit&&Number.isInteger(result.data.next)&&result.data.next>request.offset))||!result.trace_id||result.dataset!==request.dataset||(request.classification!==null&&result.classification!==request.classification)||result.operation!==request.operation||result.scope!==request.scope) throw new Error('Typed evidence is incomplete or does not match the request');\nreturn [{json:{...result,requested_filters:request.filters}}];"
+      },
+      "id": "1f70e89e-1224-4ca2-a144-66a2a9f1a1ed",
+      "position": [
+        1250,
+        320
+      ]
+    },
+    {
+      "name": "Build Typed Call",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "id": "8647b2ab-2835-43b5-acc6-372a7a2efd90",
+      "position": [
+        1125,
+        480
+      ],
+      "parameters": {
+        "jsCode": "const request=$('Structured Analytical Input').first().json.request; return [{json:{body:JSON.stringify({jsonrpc:'2.0',id:2,method:'tools/call',params:{name:'nexusops_v1_read',arguments:{payload:JSON.stringify(request),remaining:10,seconds:25}}})}}];"
+      }
     }
   ],
   "connections": {
@@ -153,6 +331,72 @@
         [
           {
             "node": "Answer and Evidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Demo": {
+      "main": [
+        [
+          {
+            "node": "Structured Analytical Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Analytical Input": {
+      "main": [
+        [
+          {
+            "node": "Initialize Typed MCP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Initialize Typed MCP": {
+      "main": [
+        [
+          {
+            "node": "Acknowledge Typed MCP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Acknowledge Typed MCP": {
+      "main": [
+        [
+          {
+            "node": "Build Typed Call",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Typed Read": {
+      "main": [
+        [
+          {
+            "node": "Validate Read Evidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Typed Call": {
+      "main": [
+        [
+          {
+            "node": "Execute Typed Read",
             "type": "main",
             "index": 0
           }

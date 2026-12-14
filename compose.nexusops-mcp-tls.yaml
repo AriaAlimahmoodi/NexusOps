@@ -1,0 +1,13 @@
+services:
+  mcp-tls:
+    image: nginx:1.28-alpine
+    restart: unless-stopped
+    volumes:
+      - ./deploy/docker/mcp-tls/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ${NEXUSOPS_MCP_TLS_DIR:?Set the protected MCP TLS directory}/server.crt:/run/mcp-tls/server.crt:ro
+      - ${NEXUSOPS_MCP_TLS_DIR:?Set the protected MCP TLS directory}/server.key:/run/mcp-tls/server.key:ro
+  n8n:
+    environment:
+      NODE_EXTRA_CA_CERTS: /run/mcp-ca/ca.crt
+    volumes:
+      - ${NEXUSOPS_MCP_TLS_DIR:?Set the protected MCP TLS directory}/ca.crt:/run/mcp-ca/ca.crt:ro
