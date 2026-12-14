@@ -171,6 +171,9 @@ if v1_read_secret := os.getenv("NEXUSOPS_V1_MCP_SERVICE_TOKEN"):
     from tools.agent.v1_mcp_access import register_v1_read
 
     register_v1_read(server, v1_read_secret)
+    from tools.agent.v1_controller_mcp import register_v1_controller
+
+    register_v1_controller(server, v1_read_secret)
 
 AnalyticsFilterGroupInput.model_rebuild()
 

@@ -301,6 +301,184 @@
       "parameters": {
         "jsCode": "const request=$('Structured Analytical Input').first().json.request; return [{json:{body:JSON.stringify({jsonrpc:'2.0',id:2,method:'tools/call',params:{name:'nexusops_v1_read',arguments:{payload:JSON.stringify(request),remaining:10,seconds:25}}})}}];"
       }
+    },
+    {
+      "name": "Controller Demo",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "id": "548f3415-94ce-4aeb-8cee-ec93693edda5",
+      "position": [
+        0,
+        800
+      ]
+    },
+    {
+      "name": "Controller Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ff447a35-a84d-41fe-9eb1-6c36d30c7cc0",
+              "name": "request",
+              "type": "object",
+              "value": "={{ {\"operation\":\"metric\",\"id\":\"demand_count\",\"version\":\"1.0.0\",\"read\":{\"dataset\":\"job_postings_synthetic_iran_ce\",\"operation\":\"count\",\"scope\":\"operational\",\"classification\":null,\"record_type\":null,\"fields\":[],\"filters\":[{\"field\":\"skills\",\"operator\":\"eq\",\"value\":\"python\"}],\"sort\":[],\"keys\":[],\"metrics\":[],\"calendar\":null,\"limit\":25,\"offset\":0,\"after\":null,\"facets\":[]},\"periods\":[]} }}"
+            }
+          ]
+        }
+      },
+      "id": "7831b5bd-60ac-46bd-bca9-c28f130e926e",
+      "position": [
+        250,
+        800
+      ]
+    },
+    {
+      "name": "Initialize Controller MCP",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "https://mcp-tls:8443/mcp",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json, text/event-stream"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2024-11-05\",\"capabilities\":{},\"clientInfo\":{\"name\":\"NexusOps n8n demo\",\"version\":\"1\"}}}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "text"
+            }
+          },
+          "timeout": 35000
+        }
+      },
+      "id": "0dab8538-5168-4736-a632-e3093a386aa6",
+      "position": [
+        500,
+        800
+      ]
+    },
+    {
+      "name": "Acknowledge Controller MCP",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "https://mcp-tls:8443/mcp",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json, text/event-stream"
+            },
+            {
+              "name": "Mcp-Session-Id",
+              "value": "={{ $('Initialize Controller MCP').first().json.headers['mcp-session-id'] }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "text"
+            }
+          },
+          "timeout": 35000
+        }
+      },
+      "id": "4b33a46e-a3c5-4859-b3b4-1fb26f8a1751",
+      "position": [
+        750,
+        800
+      ]
+    },
+    {
+      "name": "Build Controller Call",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "id": "7658d618-9629-48d0-8bd9-7f930b47fd09",
+      "position": [
+        1125,
+        960
+      ],
+      "parameters": {
+        "jsCode": "const request=$('Controller Input').first().json.request; return [{json:{body:JSON.stringify({jsonrpc:'2.0',id:2,method:'tools/call',params:{name:'nexusops_v1_controller',arguments:{payload:JSON.stringify(request),remaining:10,seconds:25}}})}}];"
+      }
+    },
+    {
+      "name": "Execute V1 Controller",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "https://mcp-tls:8443/mcp",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json, text/event-stream"
+            },
+            {
+              "name": "Mcp-Session-Id",
+              "value": "={{ $('Initialize Controller MCP').first().json.headers['mcp-session-id'] }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.body }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "text"
+            }
+          },
+          "timeout": 35000
+        }
+      },
+      "id": "68475a40-e29e-4786-9f65-bb67930db878",
+      "position": [
+        1000,
+        800
+      ]
+    },
+    {
+      "name": "Controller Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const http=$input.first().json;\nconst body=http.body??http.data;\nconst rpc=typeof body==='object'?body:JSON.parse(String(body).split(/\\r?\\n/).find(line=>line.startsWith('data: '))?.slice(6)??body);\nconst result=rpc.result?.structuredContent;\nif(rpc.id!==2||rpc.error||rpc.result?.isError||!result||result.transport_error) throw new Error('Controller rejected: '+(result?.transport_error??'invalid MCP response'));\nif(!Array.isArray(result.steps)||!result.trace_id) throw new Error('Invalid controller evidence');\nreturn [{json:result}];"
+      },
+      "id": "631a174e-e7c3-4312-acf5-28330570f307",
+      "position": [
+        1250,
+        800
+      ]
     }
   ],
   "connections": {
@@ -397,6 +575,72 @@
         [
           {
             "node": "Execute Typed Read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Controller Demo": {
+      "main": [
+        [
+          {
+            "node": "Controller Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Controller Input": {
+      "main": [
+        [
+          {
+            "node": "Initialize Controller MCP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Initialize Controller MCP": {
+      "main": [
+        [
+          {
+            "node": "Acknowledge Controller MCP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Acknowledge Controller MCP": {
+      "main": [
+        [
+          {
+            "node": "Build Controller Call",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Controller Call": {
+      "main": [
+        [
+          {
+            "node": "Execute V1 Controller",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute V1 Controller": {
+      "main": [
+        [
+          {
+            "node": "Controller Result",
             "type": "main",
             "index": 0
           }

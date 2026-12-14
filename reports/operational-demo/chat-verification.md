@@ -43,3 +43,28 @@ The opt-in Compose overlay uses nginx on the existing Docker network at https://
 | National curriculum projection | 885 | CSE-101, CSE-102, CSE-103 in the national computer engineering BSc. Total 336, next offset 3. |
 
 Each result matched an independent Elasticsearch query. Curriculum execution 884 reached the authorized reader but the original workflow validator rejected pagination. Execution 885 exposes the page with complete=false. These executions used the saved Manual Trigger via n8n CLI and did not invoke a model.
+
+## Phase 5 controller demonstrations
+
+Run Controller Demo after editing Controller Input. The payload contains the operation, registered ID and version, typed ReadRequest anchor and up to two half-open date periods. Use canonical skill and exact program/course identifiers in the filters. An operational anchor leaves classification null so the registry determines it. Inspect Controller Result for the original controller status, metric version, evidence, limitations and traces. Use the existing encrypted MCP Header Auth binding on the controller branch HTTP nodes after importing the sanitized workflow.
+
+The existing authenticated HTTPS endpoint exposes a service-only adapter registered under the same token gate as the typed reader. It calls SemanticExecution with the existing default shared budget and the registered metric and relationship implementations. Reference scopes have no demo adapter access. The operational execution compiler is authoritative for unsupported combinations. The running demo image uses a local container overlay of the adapter annotation and evidence-serialization fixes. For a reproducible restart or replacement build the MCP image from this committed source.
+
+| Contract or example | Execution | Workflow output | Independent Elasticsearch reference |
+| --- | ---: | --- | --- |
+| Python demand count | 886 | 22,029 | 22,029 |
+| Python demand share | 887 | 22.029% | 22,029 / 100,000 |
+| Python market frequency share | 888 | 6.9419846847% | 22,029 / 317,330 |
+| Python documented market-curriculum gap | 889 | 3.0729370657 percentage points | 100 × (22,029 / 317,330 − 13 / 336) |
+| Python documented course coverage | 890 | Rejected before execution | 13 documented memberships out of 336 |
+| Peak publication year, 2020–2025 | 891 | 2023 | 20,000 postings in the largest year bucket |
+| Top skill pair | 892 | git and rest api, 8,187 | Same pair and count |
+| CSE-112 mean satisfaction | 894 | 3.4281 | 3.4281 from deduplicated feedback |
+| Course to skill evidence | 896 | One CSE-112 membership, circuit_simulation and digital_design | Same membership and two approved skill witnesses |
+| Skill evidence to market | 897 | Python, 13 documented course keys, 22,029 matching postings | 13 distinct approved course keys and 22,029 matching postings |
+| Distinct people as of 2024-12-31 | 898 | 13,222 | 13,222 from latest eligible synthetic status records |
+| Observed employment rate, 2025 cohort | 899 | 44.3% at six months, unavailable at twelve months | Same observed denominators and results |
+
+The standalone coverage controller expects a skill_id filter on its catalog anchor. The authoritative catalog read contract rejects that field. The independent 13/336 result and the coverage component of the gap do not constitute a standalone workflow pass. Initial outcome executions 893 and 895 failed JSON serialization of tuple-keyed evidence. The adapter now returns those entries as key/value records. No bearer returned forbidden during live verification. All other operational metrics lack demonstrated workflow cases in this update. Other registered relationships remain outside the compiler's public controller allowlist.
+
+The six original structured reads passed again in 900–905. The curriculum page retained next offset 3 and the original bounded result semantics. Chat execution 906 reached the original Chat Trigger and backend, but returned a semantic clarification with no model attribution or count. The successful chat example remains execution 870. Structured results provide no natural-language acceptance.
