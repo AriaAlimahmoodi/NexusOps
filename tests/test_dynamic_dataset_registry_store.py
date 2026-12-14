@@ -14,6 +14,7 @@ from tools.datasets.dynamic_contract_store import (
     DynamicDatasetRegistryConflict,
     DynamicDatasetContractStore,
     REGISTRY_MAPPING,
+    dynamic_contract_mapping,
 )
 
 
@@ -37,13 +38,24 @@ class FakeIndices:
 
     def get_mapping(self, *, index):
         self.client.calls.append(("get_mapping", index))
-        return {index: {"mappings": deepcopy(self.client.mappings[index])}}
+        physical = self.client.aliases.get(index, index)
+        if physical not in self.client.mappings:
+            raise FakeElasticsearchError(404, "index_not_found_exception")
+        return {physical: {"mappings": deepcopy(self.client.mappings[physical])}}
+
+    def get_alias(self, *, name):
+        self.client.calls.append(("get_alias", name))
+        physical = self.client.aliases.get(name)
+        if physical is None:
+            raise FakeElasticsearchError(404, "alias_missing_exception")
+        return {physical: {"aliases": {name: {}}}}
 
 
 class FakeElasticsearch:
     def __init__(self):
         self.calls = []
         self.mappings = {}
+        self.aliases = {}
         self.documents = {}
         self.indices = FakeIndices(self)
 
@@ -96,6 +108,13 @@ def contract():
     }
 
 
+def prepare_target(client, contract):
+    alias = contract["storage"]["alias"]
+    physical = contract["storage"]["physical_index"]
+    client.aliases[alias] = physical
+    client.mappings[physical] = dynamic_contract_mapping(contract)
+
+
 def test_draft_persists_unapproved_and_is_not_active(contract):
     client = FakeElasticsearch()
     result = register_dynamic_dataset_draft(contract, submitted_by="owner:42", client=client)
@@ -133,6 +152,14 @@ def test_invalid_draft_is_rejected_before_backend_contact(contract):
     assert client.calls == []
 
 
+def test_registry_reads_never_create_or_modify_the_metadata_index():
+    client = FakeElasticsearch()
+    store = DynamicDatasetContractStore(client)
+    assert store.get_active("not_registered") is None
+    assert store.get_contract_state("not_registered", "1.0.0") is None
+    assert all(call[0] != "create_index" for call in client.calls)
+
+
 def test_approval_is_digest_bound_and_activation_requires_approval(contract):
     client = FakeElasticsearch()
     draft = register_dynamic_dataset_draft(contract, submitted_by="owner:42", client=client)
@@ -160,6 +187,7 @@ def test_approval_is_digest_bound_and_activation_requires_approval(contract):
 
 def test_active_pointer_uses_compare_and_set_and_resolves_approved_digest(contract):
     client = FakeElasticsearch()
+    prepare_target(client, contract)
     draft = register_dynamic_dataset_draft(contract, submitted_by="owner:42", client=client)
     approve_dynamic_dataset_contract(
         contract["dataset_id"], "1.0.0", expected_digest=draft["contract_digest"],
@@ -182,6 +210,7 @@ def test_active_pointer_uses_compare_and_set_and_resolves_approved_digest(contra
 
 def test_stale_active_version_and_registry_mapping_drift_fail_closed(contract):
     client = FakeElasticsearch()
+    prepare_target(client, contract)
     draft = register_dynamic_dataset_draft(contract, submitted_by="owner:42", client=client)
     approve_dynamic_dataset_contract(
         contract["dataset_id"], "1.0.0", expected_digest=draft["contract_digest"],
@@ -202,6 +231,7 @@ def test_stale_active_version_and_registry_mapping_drift_fail_closed(contract):
 
 def test_active_contract_content_tampering_is_detected(contract):
     client = FakeElasticsearch()
+    prepare_target(client, contract)
     draft = register_dynamic_dataset_draft(contract, submitted_by="owner:42", client=client)
     approve_dynamic_dataset_contract(
         contract["dataset_id"], "1.0.0", expected_digest=draft["contract_digest"],
@@ -217,3 +247,27 @@ def test_active_contract_content_tampering_is_detected(contract):
     client.documents[key] = (tampered, seq_no + 1)
     with pytest.raises(DynamicDatasetRegistryError, match="digest"):
         get_active_dynamic_dataset_contract(contract["dataset_id"], client=client)
+
+
+def test_activation_requires_existing_alias_and_exact_contract_mapping(contract):
+    client = FakeElasticsearch()
+    draft = register_dynamic_dataset_draft(contract, submitted_by="owner:42", client=client)
+    approve_dynamic_dataset_contract(
+        contract["dataset_id"], "1.0.0", expected_digest=draft["contract_digest"],
+        approved_by="reviewer:7", client=client,
+    )
+    with pytest.raises(DynamicDatasetRegistryConflict, match="alias does not exist"):
+        activate_dynamic_dataset_contract(
+            contract["dataset_id"], "1.0.0", expected_digest=draft["contract_digest"],
+            activated_by="reviewer:7", expected_active_version=None, client=client,
+        )
+
+    prepare_target(client, contract)
+    client.mappings[contract["storage"]["physical_index"]]["properties"]["skill"] = {
+        "type": "text",
+    }
+    with pytest.raises(DynamicDatasetRegistryConflict, match="does not match"):
+        activate_dynamic_dataset_contract(
+            contract["dataset_id"], "1.0.0", expected_digest=draft["contract_digest"],
+            activated_by="reviewer:7", expected_active_version=None, client=client,
+        )

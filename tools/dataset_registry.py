@@ -292,13 +292,18 @@ def canonical_mapping(dataset_id: str) -> dict:
     return {"dynamic": "strict", "properties": properties}
 
 
-def _dynamic_contract_store(client=None):
+def _dynamic_contract_store(client=None, *, read_only=False):
     """Build the internal persistence adapter behind this Registry API."""
     owns_client = client is None
     if owns_client:
-        from config import get_elasticsearch_client
+        if read_only:
+            from config import get_serving_elasticsearch_client
 
-        client = get_elasticsearch_client()
+            client = get_serving_elasticsearch_client()
+        else:
+            from config import get_elasticsearch_client
+
+            client = get_elasticsearch_client()
     from tools.datasets.dynamic_contract_store import DynamicDatasetContractStore
 
     return DynamicDatasetContractStore(client), client, owns_client
@@ -359,7 +364,7 @@ def activate_dynamic_dataset_contract(
 
 def get_active_dynamic_dataset_contract(dataset_id: str, *, client=None) -> dict | None:
     """Read an active contract only when its pointer and approved digest agree."""
-    store, es_client, owns_client = _dynamic_contract_store(client)
+    store, es_client, owns_client = _dynamic_contract_store(client, read_only=True)
     try:
         return store.get_active(dataset_id)
     finally:
@@ -374,7 +379,7 @@ def get_dynamic_dataset_contract_state(
     client=None,
 ) -> dict | None:
     """Read a draft/approved version without making it analytically discoverable."""
-    store, es_client, owns_client = _dynamic_contract_store(client)
+    store, es_client, owns_client = _dynamic_contract_store(client, read_only=True)
     try:
         return store.get_contract_state(dataset_id, version)
     finally:

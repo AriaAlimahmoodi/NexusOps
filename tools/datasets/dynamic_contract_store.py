@@ -35,6 +35,27 @@ REGISTRY_MAPPING = {
         "contract": {"type": "object", "enabled": False},
     },
 }
+_DATE_FIELDS = frozenset({"observed_at", "published_at", "valid_from", "valid_until"})
+
+
+def dynamic_contract_mapping(contract: dict) -> dict:
+    """Build the exact strict mapping expected for an already-prepared target."""
+    validated = validate_dataset_contract(contract)
+    properties = {
+        name: {"type": spec["type"]}
+        for name, spec in validated["fields"].items()
+    }
+    for name in (
+        validated["provenance"]["required_fields"]
+        + validated["provenance"]["optional_fields"]
+    ):
+        if name in properties or name == "data_classification":
+            raise ValueError(f"Reserved or duplicate field in contract: {name}")
+        properties[name] = {"type": "date" if name in _DATE_FIELDS else "keyword"}
+    if "data_classification" in properties:
+        raise ValueError("data_classification is a reserved registry-managed field")
+    properties["data_classification"] = {"type": "keyword"}
+    return {"dynamic": "strict", "properties": properties}
 
 
 class DynamicDatasetRegistryError(RuntimeError):
@@ -105,12 +126,28 @@ class DynamicDatasetContractStore:
             if _error_name(exc) != "resource_already_exists_exception":
                 raise
         response = _body(self.client.indices.get_mapping(index=self.index))
+        self._verify_mapping(response)
+
+    def _verify_mapping(self, response):
         definition = response.get(self.index)
         mappings = definition.get("mappings") if isinstance(definition, dict) else None
         if mappings != REGISTRY_MAPPING:
             raise DynamicDatasetRegistryError(
                 f"Registry index '{self.index}' does not match the required strict mapping."
             )
+
+    def _require_index(self) -> bool:
+        """Read-only mapping check; return False when the registry is absent."""
+        try:
+            response = _body(self.client.indices.get_mapping(index=self.index))
+        except Exception as exc:
+            if (_status_code(exc) == 404 or _error_name(exc) in {
+                    "index_not_found_exception", "resource_not_found_exception",
+            }):
+                return False
+            raise
+        self._verify_mapping(response)
+        return True
 
     def _read(self, document_id: str):
         try:
@@ -150,7 +187,8 @@ class DynamicDatasetContractStore:
         return contract
 
     def get_contract_state(self, dataset_id: str, version: str):
-        self.ensure_index()
+        if not self._require_index():
+            return None
         hit = self._get_contract_record(dataset_id, version)
         return deepcopy(hit["_source"]) if hit else None
 
@@ -234,6 +272,8 @@ class DynamicDatasetContractStore:
         if (contract_record.get("status") != "approved"
                 or contract_record.get("contract_digest") != expected_digest):
             raise DynamicDatasetRegistryConflict("Only the exact approved contract can be activated.")
+        contract_body = self._verify_contract_record(contract_record, dataset_id, version)
+        self._verify_prepared_target(contract_body)
 
         pointer_id = _active_doc_id(dataset_id)
         pointer_hit = self._read(pointer_id)
@@ -267,8 +307,42 @@ class DynamicDatasetContractStore:
                 raise
         return {**deepcopy(pointer), "idempotent": False}
 
+    def _verify_prepared_target(self, contract: dict):
+        """Require an existing one-to-one alias and exact strict mapping.
+
+        Dataset creation and row ingestion belong to the separate intake path.
+        This step only verifies that a prepared target is safe to activate.
+        """
+        alias = contract["storage"]["alias"]
+        physical_index = contract["storage"]["physical_index"]
+        try:
+            alias_targets = _body(self.client.indices.get_alias(name=alias))
+        except Exception as exc:
+            if _status_code(exc) == 404 or _error_name(exc) in {
+                "alias_missing_exception", "index_not_found_exception",
+            }:
+                raise DynamicDatasetRegistryConflict("Prepared logical alias does not exist.") from exc
+            raise
+        if not isinstance(alias_targets, dict) or set(alias_targets) != {physical_index}:
+            raise DynamicDatasetRegistryConflict(
+                "Prepared alias must resolve to exactly its contracted physical index."
+            )
+        try:
+            mappings = _body(self.client.indices.get_mapping(index=alias))
+        except Exception as exc:
+            if _status_code(exc) == 404:
+                raise DynamicDatasetRegistryConflict("Prepared alias mapping is unavailable.") from exc
+            raise
+        definition = mappings.get(physical_index) if isinstance(mappings, dict) else None
+        mapping = definition.get("mappings") if isinstance(definition, dict) else None
+        if mapping != dynamic_contract_mapping(contract):
+            raise DynamicDatasetRegistryConflict(
+                "Prepared physical mapping does not match the approved dataset contract."
+            )
+
     def get_active(self, dataset_id: str):
-        self.ensure_index()
+        if not self._require_index():
+            return None
         pointer_hit = self._read(_active_doc_id(dataset_id))
         if not pointer_hit:
             return None
