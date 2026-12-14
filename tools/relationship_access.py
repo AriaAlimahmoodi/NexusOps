@@ -11,6 +11,10 @@ from tools.analytical_access import (
 from tools.analytics_engine.models import FilterCondition, FilterGroup, FilterLogic, FilterOperator
 from tools.computational_engine.skill_ids import ALIASES, canonical
 from tools.dataset_registry import get_operational_contract
+from tools.datasets.dynamic_contract_store import (
+    DynamicDatasetRegistryConflict,
+    DynamicDatasetRegistryError,
+)
 from tools.semantic_relationships import SKILL_CROSSWALK, get_relationship, relationship_key
 
 BATCH_KEYS = 25
@@ -47,8 +51,8 @@ def _lookup_filter(endpoint, keys):
     ))
 
 
-def _projection(endpoint, projection, extra=()):
-    contract = get_operational_contract(endpoint.dataset)
+def _projection(endpoint, projection, extra=(), *, client=None):
+    contract = get_operational_contract(endpoint.dataset, client=client)
     provenance = tuple(name for name in contract["provenance_fields"] if name in contract["fields"])
     record_type = ("record_type",) if contract["physical_record_type_field"] else ()
     return tuple(dict.fromkeys((*endpoint.fields, *record_type, *provenance, *extra, *projection)))
@@ -81,26 +85,34 @@ class RelationshipAccess:
         budget = budget if budget is not None else ReadBudget()
         name = request.name if isinstance(request, RelationshipRequest) and isinstance(request.name, str) else None
         status, data, diagnostics, error, provenance, limitations = "success", {}, {}, None, {}, ()
+        client = getattr(getattr(self.access, "adapter", None), "client", None)
+        guard = None
         try:
             if name is None:
                 raise ValueError("Provide a structured relationship request.")
-            relationship = get_relationship(name)
-            if request.anchor not in ("left", "right") or (request.anchor == "right" and name != "episode_component"):
+            relationship = get_relationship(name, client=client)
+            if (request.anchor not in ("left", "right")
+                    or (request.anchor == "right" and name != "episode_component" and not relationship.dynamic)):
                 raise ValueError("This relationship does not support the requested entry endpoint.")
             if any(not isinstance(value, tuple) for value in (request.filters, request.fields, request.related_fields, request.skills)):
                 raise ValueError("Relationship inputs must use structured tuples.")
             provenance = {
-                side: self._describe(getattr(relationship, side))
+                side: self._describe(getattr(relationship, side), client=client)
                 for side in ("left", "right")
             }
             limitations = (relationship.qualification, relationship.unmatched)
-            if name == "witness_market_skill":
+            if relationship.dynamic:
+                guard = (relationship.relationship_id, relationship.contract_version,
+                         relationship.contract_digest, client)
+            if name == "witness_market_skill" and not relationship.dynamic:
                 provenance["catalog"] = self._describe(get_relationship("course_witness").left)
                 data, diagnostics = self._skills(request, relationship, budget, trace)
             else:
-                data, diagnostics = self._join(request, relationship, budget, trace)
+                data, diagnostics = self._join(request, relationship, budget, trace, guard=guard, client=client)
         except (ValueError, TypeError) as exc:
             status, error = "invalid", {"code": "invalid_request", "message": str(exc)}
+        except DynamicDatasetRegistryError as exc:
+            status, error = "failed", {"code": "registry_contract", "message": str(exc)}
         except RelationshipFailure as exc:
             status, error = exc.status, {"code": exc.code, "message": str(exc)}
             diagnostics = exc.diagnostics
@@ -117,12 +129,28 @@ class RelationshipAccess:
         )
 
     @staticmethod
-    def _describe(endpoint):
-        contract = get_operational_contract(endpoint.dataset)
+    def _describe(endpoint, *, client=None):
+        contract = get_operational_contract(endpoint.dataset, client=client)
+        grain = (contract.get("grain_description") if contract.get("dynamic_contract")
+                 else contract["record_types"][endpoint.record_type])
         return {"dataset": endpoint.dataset, "alias": contract["alias"], "classification": contract["classification"],
-                "grain": contract["record_types"][endpoint.record_type], "identity_fields": endpoint.fields}
+                "grain": grain, "identity_fields": endpoint.fields}
 
-    def _read(self, request, budget, trace):
+    def _read(self, request, budget, trace, *, guard=None):
+        if guard is not None:
+            from tools.dataset_registry import verify_active_dynamic_relationship_target
+
+            relationship_id, version, digest, client = guard
+            try:
+                verify_active_dynamic_relationship_target(
+                    relationship_id, expected_version=version, expected_digest=digest, client=client,
+                )
+            except DynamicDatasetRegistryConflict as exc:
+                raise RelationshipFailure("relationship_changed", "The active relationship changed during execution.") from exc
+            except DynamicDatasetRegistryError as exc:
+                raise RelationshipFailure("registry_contract", "The active relationship could not be verified.") from exc
+            except Exception as exc:
+                raise RelationshipFailure("registry_backend", "The relationship registry is unavailable.") from exc
         result = self.access._execute(request, budget, trace)
         if result.status != "success":
             raise RelationshipFailure(result.error["code"], result.error["message"], status=result.status)
@@ -130,23 +158,32 @@ class RelationshipAccess:
             raise RelationshipFailure("expansion_limit", "Relationship exceeded the bounded read window.")
         return result.data
 
-    def _lookup(self, endpoint, keys, fields, filters, budget, trace):
+    def _lookup(self, endpoint, keys, fields, filters, budget, trace, *, guard=None):
         records = []
         for start in range(0, len(keys), BATCH_KEYS):
             clause = _lookup_filter(endpoint, keys[start:start + BATCH_KEYS])
             batch = self._read(ReadRequest(endpoint.dataset, "select", record_type=endpoint.record_type,
-                                           fields=fields, filters=(*filters, clause), limit=500), budget, trace)
+                                           fields=fields, filters=(*filters, clause), limit=500),
+                               budget, trace, guard=guard)
             if batch.get("next") is not None or len(records) + len(batch["records"]) > MAX_MATCHES:
                 raise RelationshipFailure("expansion_limit", "Relationship exceeded the bounded match expansion.")
             records.extend(batch["records"])
         return records
 
-    def _join(self, request, relationship, budget, trace):
+    def _join(self, request, relationship, budget, trace, *, guard=None, client=None):
         anchor_side = request.anchor
         related_side = "right" if anchor_side == "left" else "left"
         left, right = getattr(relationship, anchor_side), getattr(relationship, related_side)
-        unique_anchor = anchor_side == "left" and relationship.cardinality.startswith("one")
-        unique_related = anchor_side == "right" or relationship.cardinality.endswith("one")
+        if relationship.dynamic:
+            unique_sides = {
+                "left": relationship.cardinality in {"one_to_one", "one_to_many"},
+                "right": relationship.cardinality in {"one_to_one", "many_to_one"},
+            }
+            unique_anchor = unique_sides[anchor_side]
+            unique_related = unique_sides[related_side]
+        else:
+            unique_anchor = anchor_side == "left" and relationship.cardinality.startswith("one")
+            unique_related = anchor_side == "right" or relationship.cardinality.endswith("one")
         if request.skills or (request.as_of is not None and request.name not in {"profile_status_person", "feedback_catalog_course"}):
             raise ValueError("Parameters are incompatible with this relationship.")
         left_filters, right_filters = request.filters, ()
@@ -166,28 +203,28 @@ class RelationshipAccess:
                 left_filters = (*left_filters, _condition("observed_on", request.as_of, FilterOperator.LTE))
             if request.offset:
                 raise ValueError("Feedback selection must fit in one bounded cohort.")
-        left_fields = _projection(left, request.fields, left_extra)
-        right_fields = _projection(right, request.related_fields, right_extra)
+        left_fields = _projection(left, request.fields, left_extra, client=client)
+        right_fields = _projection(right, request.related_fields, right_extra, client=client)
         left_query = ReadRequest(left.dataset, "select", record_type=left.record_type, fields=left_fields,
                                  filters=left_filters, limit=request.limit, offset=request.offset)
         right_check = ReadRequest(right.dataset, "select", record_type=right.record_type, fields=right_fields,
                                   filters=right_filters)
-        _plan(right_check, _contract(right_check))
-        selected = self._read(left_query, budget, trace)
+        _plan(right_check, _contract(right_check, client=client))
+        selected = self._read(left_query, budget, trace, guard=guard)
         rows = selected["records"]
         if request.name == "feedback_catalog_course":
             if selected.get("next") is not None:
                 raise RelationshipFailure("expansion_limit", "Feedback selection must fit in one bounded cohort.")
             rows = _latest(rows, ("program_id", "course_id", "person_id"))
-        left_keys = [self._key(request.name, anchor_side, row) for row in rows]
+        left_keys = [self._key(request.name, anchor_side, row, relationship=relationship, client=client) for row in rows]
         keys = sorted({key for key in left_keys if key is not None})
         if unique_anchor:
             # Check all selected keys in the base endpoint to detect duplicates outside the page.
-            check = _projection(left, ())
-            canonical_rows = self._lookup(left, keys, check, (), budget, trace)
-            _require_unique(request.name, anchor_side, self._index(request.name, anchor_side, canonical_rows))
-        related = self._lookup(right, keys, right_fields, right_filters, budget, trace)
-        grouped = self._index(request.name, related_side, related)
+            check = _projection(left, (), client=client)
+            canonical_rows = self._lookup(left, keys, check, (), budget, trace, guard=guard)
+            _require_unique(request.name, anchor_side, self._index(request.name, anchor_side, canonical_rows, relationship=relationship, client=client))
+        related = self._lookup(right, keys, right_fields, right_filters, budget, trace, guard=guard)
+        grouped = self._index(request.name, related_side, related, relationship=relationship, client=client)
         if unique_related:
             _require_unique(request.name, related_side, grouped)
         if request.name == "profile_status_person":
@@ -208,6 +245,11 @@ class RelationshipAccess:
                 continue
             diagnostics[state] += 1
             diagnostics["matched_records"] += len(matches)
+            if relationship.dynamic and state == "unmatched":
+                if relationship.unmatched_policy == "fail":
+                    raise RelationshipFailure("unmatched_endpoint", "Relationship contains an unmatched anchor.", diagnostics=diagnostics)
+                if relationship.unmatched_policy == "exclude_anchor":
+                    continue
             entry = {"key": key, "status": state, "record": row, "matches": matches}
             if request.name == "course_witness":
                 entry["documented_skills"] = sorted({
@@ -221,25 +263,32 @@ class RelationshipAccess:
         return {"rows": results, "total_documents": selected["total_documents"], "next": selected.get("next")}, diagnostics
 
     @staticmethod
-    def _key(name, side, row):
-        endpoint = getattr(get_relationship(name), side)
+    def _key(name, side, row, *, relationship=None, client=None):
+        relationship = relationship or get_relationship(name, client=client)
+        endpoint = getattr(relationship, side)
         for field in endpoint.fields:
             value = row.get(field)
-            if value is not None and (not isinstance(value, str) or not value.strip()):
+            if value is not None and (
+                isinstance(value, bool)
+                or not isinstance(value, (str, int))
+                or (isinstance(value, str) and not value.strip())
+            ):
                 raise RelationshipFailure("malformed_key", "Endpoint returned a malformed relationship key.")
         if any(row.get(field) is None for field in endpoint.fields):
             if name == "episode_prior_path" and side == "left" and row.get("linked_prior_episode_id") is not None:
                 raise RelationshipFailure("missing_key", "An explicit prior link lacks a valid person key.")
             return None
+        if relationship.dynamic:
+            return tuple(row.get(field) for field in endpoint.fields)
         try:
-            return relationship_key(name, side, row)
+            return relationship_key(name, side, row, client=client)
         except ValueError as exc:
             raise RelationshipFailure("malformed_key", str(exc)) from None
 
-    def _index(self, name, side, rows):
+    def _index(self, name, side, rows, *, relationship=None, client=None):
         result = defaultdict(list)
         for row in rows:
-            key = self._key(name, side, row)
+            key = self._key(name, side, row, relationship=relationship, client=client)
             if key is None:
                 raise RelationshipFailure("missing_key", "A fetched relationship endpoint key was absent.")
             result[key].append(row)

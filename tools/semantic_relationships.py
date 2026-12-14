@@ -79,7 +79,7 @@ def entity_key(entity: str, record: dict) -> tuple[str, ...]:
 @dataclass(frozen=True)
 class Endpoint:
     dataset: str
-    record_type: str
+    record_type: str | None
     fields: tuple[str, ...]
 
 
@@ -91,6 +91,11 @@ class Relationship:
     duplicates: str
     unmatched: str
     qualification: str
+    dynamic: bool = False
+    relationship_id: str | None = None
+    contract_version: str | None = None
+    contract_digest: str | None = None
+    unmatched_policy: str = "include_anchor"
 
 
 _RELATIONSHIPS = {
@@ -153,20 +158,36 @@ _RELATIONSHIPS = {
 }
 
 
-def get_relationship(name: str) -> Relationship:
-    try:
+def get_relationship(name: str, *, client=None) -> Relationship:
+    if name in _RELATIONSHIPS:
         return _RELATIONSHIPS[name]
-    except KeyError:
-        raise ValueError(f"Unsupported relationship '{name}'.") from None
+    from tools.dataset_registry import get_active_dynamic_relationship_contract
+
+    active = get_active_dynamic_relationship_contract(name, client=client)
+    if active is None:
+        raise ValueError(f"Unsupported relationship '{name}'.")
+    contract = active["contract"]
+
+    def endpoint(side):
+        value = contract[side]
+        return Endpoint(value["dataset_id"], value.get("record_type"), tuple(value["fields"]))
+
+    return Relationship(
+        endpoint("left"), endpoint("right"), contract["cardinality"],
+        contract["duplicate_policy"], contract["unmatched_policy"], contract["qualification"],
+        dynamic=True, relationship_id=active["relationship_id"],
+        contract_version=active["contract_version"], contract_digest=active["contract_digest"],
+        unmatched_policy=contract["unmatched_policy"],
+    )
 
 
 def list_relationships() -> tuple[str, ...]:
     return tuple(_RELATIONSHIPS)
 
 
-def relationship_key(name: str, side: str, record: dict) -> tuple[str, ...]:
+def relationship_key(name: str, side: str, record: dict, *, client=None) -> tuple[str, ...]:
     """Resolve an exact scalar join key. Skill occurrences have their own normalization."""
-    relationship = get_relationship(name)
+    relationship = get_relationship(name, client=client)
     if side not in ("left", "right"):
         raise ValueError("Relationship side must be left or right.")
     endpoint = getattr(relationship, side)

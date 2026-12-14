@@ -12,6 +12,8 @@ from tools.dataset_registry import (
     register_dynamic_dataset_draft,
     register_dynamic_relationship_draft,
 )
+from tools.adapters.elasticsearch_adapter import ElasticsearchAdapter
+from tools.analytical_access import AnalyticalAccess
 from tools.datasets.dynamic_contract_store import (
     DynamicDatasetRegistryConflict,
     dynamic_contract_mapping,
@@ -20,6 +22,7 @@ from tools.datasets.dynamic_relationship_store import (
     DynamicRelationshipContractStore,
 )
 from tools.dynamic_relationship_contract import relationship_contract_digest
+from tools.relationship_access import RelationshipAccess, RelationshipRequest
 from tests.test_dynamic_dataset_registry_store import FakeElasticsearch
 
 
@@ -50,6 +53,10 @@ def dataset_contract():
 
 @pytest.fixture
 def relationship_contract():
+    return make_relationship_contract()
+
+
+def make_relationship_contract():
     return {
         "relationship_id": "national_course_skill_records",
         "contract_version": "1.0.0",
@@ -83,6 +90,29 @@ def activate_dataset(client, contract):
         expected_digest=draft["contract_digest"], activated_by="reviewer:7",
         expected_active_version=None, client=client,
     )
+
+
+class SearchQueueElasticsearch(FakeElasticsearch):
+    def __init__(self):
+        super().__init__()
+        self.data_responses = []
+
+    def search(self, *, index, **kwargs):
+        if index != "nexusops_dynamic_dataset_registry_v1" and self.data_responses:
+            self.data_search_calls.append(index)
+            return self.data_responses.pop(0)
+        return super().search(index=index, **kwargs)
+
+
+def hits(rows):
+    return {
+        "timed_out": False,
+        "_shards": {"failed": 0},
+        "hits": {
+            "total": {"value": len(rows), "relation": "eq"},
+            "hits": [{"_source": deepcopy(row)} for row in rows],
+        },
+    }
 
 
 def test_relationship_draft_is_persisted_but_not_discoverable(dataset_contract, relationship_contract):
@@ -180,3 +210,50 @@ def test_registry_store_checks_endpoint_contract_again_when_reading_active(datas
     assert DynamicRelationshipContractStore(client).get_active(
         relationship_contract["relationship_id"]
     )["contract_digest"] == draft["contract_digest"]
+
+
+def test_active_dynamic_relationship_executes_bounded_join_against_both_typed_endpoints(dataset_contract):
+    client = SearchQueueElasticsearch()
+    activate_dataset(client, dataset_contract)
+    relation = make_relationship_contract()
+    relation_draft = register_dynamic_relationship_draft(
+        relation, submitted_by="owner:42", client=client,
+    )
+    approve_dynamic_relationship_contract(
+        relation["relationship_id"], "1.0.0",
+        expected_digest=relation_draft["contract_digest"], approved_by="reviewer:7", client=client,
+    )
+    activate_dynamic_relationship_contract(
+        relation["relationship_id"], "1.0.0",
+        expected_digest=relation_draft["contract_digest"], activated_by="reviewer:7",
+        expected_active_version=None, client=client,
+    )
+    client.data_responses = [
+        hits([{"program_id": "P1", "course_id": "C1"},
+              {"program_id": "P1", "course_id": "C2"}]),
+        hits([{"program_id": "P1", "course_id": "C1"},
+              {"program_id": "P1", "course_id": "C2"}]),
+        hits([{"record_id": "r1", "course_id": "C1", "skill": "python"},
+              {"record_id": "r2", "course_id": "C1", "skill": "linux"}]),
+    ]
+
+    result = RelationshipAccess(AnalyticalAccess(ElasticsearchAdapter(client))).execute(
+        RelationshipRequest(
+            relation["relationship_id"], related_fields=("skill",),
+            limit=10,
+        )
+    )
+    assert result.status == "success"
+    assert result.requests == 3
+    assert result.diagnostics["matched"] == 1
+    assert result.diagnostics["unmatched"] == 1
+    assert result.data["rows"][0]["matches"] == [
+        {"record_id": "r1", "course_id": "C1", "skill": "python"},
+        {"record_id": "r2", "course_id": "C1", "skill": "linux"},
+    ]
+    assert result.data["rows"][1]["status"] == "unmatched"
+    assert client.data_search_calls == [
+        "curriculum_catalog_national_real",
+        "curriculum_catalog_national_real",
+        "uploaded_skill_courses_real",
+    ]

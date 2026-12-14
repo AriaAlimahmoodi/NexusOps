@@ -239,3 +239,12 @@ class DynamicRelationshipContractStore:
             "activated_at": pointer.get("activated_at"),
             "contract": deepcopy(contract),
         }
+
+    def verify_active(self, relationship_id, *, expected_version, expected_digest):
+        active = self.get_active(relationship_id)
+        if (active is None or active["contract_version"] != expected_version
+                or active["contract_digest"] != expected_digest):
+            raise DynamicDatasetRegistryConflict(
+                "Active relationship changed after the analytical plan was prepared."
+            )
+        return active

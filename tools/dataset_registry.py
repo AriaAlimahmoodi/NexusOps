@@ -575,6 +575,26 @@ def get_active_dynamic_relationship_contract(relationship_id: str, *, client=Non
             es_client.close()
 
 
+def verify_active_dynamic_relationship_target(
+    relationship_id: str,
+    *,
+    expected_version: str,
+    expected_digest: str,
+    client=None,
+) -> dict:
+    """Recheck the active relationship digest and both endpoint contracts."""
+    store, es_client, owns_client = _dynamic_relationship_store(client, read_only=True)
+    try:
+        return store.verify_active(
+            relationship_id,
+            expected_version=expected_version,
+            expected_digest=expected_digest,
+        )
+    finally:
+        if owns_client:
+            es_client.close()
+
+
 def get_dynamic_relationship_contract_state(
     relationship_id: str,
     version: str,
