@@ -54,6 +54,15 @@
         "jsonBody": "={{ { question: $json.question } }}",
         "options": {
           "timeout": 90000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Host",
+              "value": "localhost"
+            }
+          ]
         }
       },
       "id": "8097d508-c66b-4ab7-ae16-ecb77414a56d",
