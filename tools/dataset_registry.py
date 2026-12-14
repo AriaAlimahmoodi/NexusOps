@@ -385,6 +385,23 @@ def _dynamic_contract_store(client=None, *, read_only=False):
     return DynamicDatasetContractStore(client), client, owns_client
 
 
+def _dynamic_relationship_store(client=None, *, read_only=False):
+    """Build the internal persistence adapter for reviewed relationship contracts."""
+    owns_client = client is None
+    if owns_client:
+        if read_only:
+            from config import get_serving_elasticsearch_client
+
+            client = get_serving_elasticsearch_client()
+        else:
+            from config import get_elasticsearch_client
+
+            client = get_elasticsearch_client()
+    from tools.datasets.dynamic_relationship_store import DynamicRelationshipContractStore
+
+    return DynamicRelationshipContractStore(client), client, owns_client
+
+
 def register_dynamic_dataset_draft(contract: dict, *, submitted_by: str, client=None) -> dict:
     """Persist one validated, unapproved dynamic contract version."""
     store, es_client, owns_client = _dynamic_contract_store(client)
@@ -488,6 +505,86 @@ def get_dynamic_dataset_contract_state(
     store, es_client, owns_client = _dynamic_contract_store(client, read_only=True)
     try:
         return store.get_contract_state(dataset_id, version)
+    finally:
+        if owns_client:
+            es_client.close()
+
+
+def register_dynamic_relationship_draft(
+    contract: dict, *, submitted_by: str, client=None,
+) -> dict:
+    """Persist a validated, unapproved relationship contract version."""
+    store, es_client, owns_client = _dynamic_relationship_store(client)
+    try:
+        return store.register_draft(contract, submitted_by=submitted_by)
+    finally:
+        if owns_client:
+            es_client.close()
+
+
+def approve_dynamic_relationship_contract(
+    relationship_id: str,
+    version: str,
+    *,
+    expected_digest: str,
+    approved_by: str,
+    client=None,
+) -> dict:
+    """Approve one relationship version by its exact contract digest."""
+    store, es_client, owns_client = _dynamic_relationship_store(client)
+    try:
+        return store.approve(
+            relationship_id, version,
+            expected_digest=expected_digest, approved_by=approved_by,
+        )
+    finally:
+        if owns_client:
+            es_client.close()
+
+
+def activate_dynamic_relationship_contract(
+    relationship_id: str,
+    version: str,
+    *,
+    expected_digest: str,
+    activated_by: str,
+    expected_active_version: str | None,
+    client=None,
+) -> dict:
+    """Activate a reviewed relationship version with compare-and-set semantics."""
+    store, es_client, owns_client = _dynamic_relationship_store(client)
+    try:
+        return store.activate(
+            relationship_id, version,
+            expected_digest=expected_digest,
+            activated_by=activated_by,
+            expected_active_version=expected_active_version,
+        )
+    finally:
+        if owns_client:
+            es_client.close()
+
+
+def get_active_dynamic_relationship_contract(relationship_id: str, *, client=None) -> dict | None:
+    """Return one active relationship only while both endpoints remain valid."""
+    store, es_client, owns_client = _dynamic_relationship_store(client, read_only=True)
+    try:
+        return store.get_active(relationship_id)
+    finally:
+        if owns_client:
+            es_client.close()
+
+
+def get_dynamic_relationship_contract_state(
+    relationship_id: str,
+    version: str,
+    *,
+    client=None,
+) -> dict | None:
+    """Read a relationship draft/approval record without activating it."""
+    store, es_client, owns_client = _dynamic_relationship_store(client, read_only=True)
+    try:
+        return store.get_contract_state(relationship_id, version)
     finally:
         if owns_client:
             es_client.close()
