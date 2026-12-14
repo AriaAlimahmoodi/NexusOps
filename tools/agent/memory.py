@@ -210,7 +210,7 @@ class StructuredMemory:
 
             results.append(record)
 
-            return results
+        return results
     def active_records(self) -> list[MemoryRecord]:
             return [
               record
