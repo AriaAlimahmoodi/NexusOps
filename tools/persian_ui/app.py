@@ -246,7 +246,7 @@ def ask_n8n(url, question, dataset_id="", session_id=""):
 
 
 def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=None, v1_n8n_relay=None,
-               state_file=None):
+               v1_model_gateway=None, v1_model_adapter_token=None, state_file=None):
     n8n_url = os.getenv("NEXUSOPS_N8N_CHAT_URL", "").strip()
     if n8n_url:
         endpoint = urlsplit(n8n_url)
@@ -255,7 +255,11 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                 or not endpoint.path.startswith("/webhook/") or not endpoint.path.endswith("/chat")):
             raise ValueError("NEXUSOPS_N8N_CHAT_URL must be a Production chat URL.")
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "[::1]", "testserver"])
+    app.add_middleware(TrustedHostMiddleware,
+                       allowed_hosts=["localhost", "127.0.0.1", "[::1]", "testserver", "ui"])
+    if v1_model_gateway is not None and v1_model_adapter_token:
+        from tools.persian_ui.v1_n8n_model_gateway import build_router
+        app.include_router(build_router(v1_model_gateway, v1_model_adapter_token))
 
     @app.middleware("http")
     async def request_observability(http_request: Request, call_next):
@@ -1140,7 +1144,10 @@ def create_v1_app():
             if not mcp_endpoint:
                 raise ValueError("Configure V1 MCP before enabling the n8n rendezvous.")
             relay = V1N8NRelay(service, relay_url)
-        app = create_app(v1_conversation_service=service, v1_n8n_relay=relay)
+        adapter_token = os.getenv("NEXUSOPS_V1_N8N_MODEL_ADAPTER_TOKEN", "").strip()
+        app = create_app(v1_conversation_service=service, v1_n8n_relay=relay,
+                         v1_model_gateway=service.gateway,
+                         v1_model_adapter_token=adapter_token or None)
     except Exception:
         access.close()
         raise

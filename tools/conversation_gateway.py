@@ -74,6 +74,7 @@ class Classification:
     reply: str | None = None
     provider: str | None = None
     routing_reason: str | None = None
+    proposal: dict | None = None
 
 
 INTENTS = ("greeting", "thanks", "identity", "forecast", "analysis", "general", "capabilities",
@@ -515,6 +516,11 @@ class ModelGateway:
                 stage = "strict_wire"
                 if not Draft202012Validator(wire_schema).is_valid(obj):
                     raise ValueError()
+            proposal = {
+                "dialogue_acts": list(obj["dialogue_acts"]),
+                "goals": json.loads(json.dumps(goals[:4], ensure_ascii=False)),
+                "reply": obj["reply"],
+            }
             goals = [{**goal, "intent": operations[goal["operation"]].intent} for goal in goals]
             dialogue_acts, reply = obj["dialogue_acts"], obj["reply"]
             # 'general' is the catch-all dialogue act. With analytical goals
@@ -534,7 +540,7 @@ class ModelGateway:
                                   result.get("prompt_eval_count", usage.get("prompt_tokens")),
                                   result.get("eval_count", usage.get("completion_tokens")), intents,
                                   entities, constraints, periods, proposed_metrics, proposed_relationships,
-                                  tuple(goals), reply, self.settings.provider)
+                                  tuple(goals), reply, self.settings.provider, proposal=proposal)
         except (ValueError, TypeError, KeyError, IndexError, AttributeError):
             self.last_semantic_error = stage
             if self.last_semantic_diagnostics is None:

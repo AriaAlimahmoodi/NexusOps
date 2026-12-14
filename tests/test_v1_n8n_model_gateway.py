@@ -1,0 +1,254 @@
+import json
+from types import SimpleNamespace
+
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from tools.conversation_gateway import (
+    Classification,
+    ModelGateway,
+    ModelRateLimitError,
+    ModelTransportUnavailable,
+)
+from tools.agent.llm_settings import LLMSettings
+from tools.persian_ui.app import create_app
+from tools.agent.model_failover import HybridModelGateway
+from tools.persian_ui.v1_n8n_model_gateway import BASE_PATH, MODEL_ID, build_router
+
+
+TOKEN = "n8n-v1-model-adapter-test-token-0123456789"
+CHAT_URL = BASE_PATH + "/chat/completions"
+
+
+def classification(*, provider="groq", model="qwen/qwen3.8-27b", routing_reason=None):
+    return Classification(
+        intent="count", model=model, duration_ms=12.5, input_tokens=14, output_tokens=8,
+        intents=("count", "thanks"), entities=("Python",), constraints=("Python",),
+        goals=({"operation": "count", "dataset": "job_postings_synthetic_iran_ce",
+                "scope": "operational", "goal_span": "count postings listing Python",
+                "filters": [{"field": "skills", "operator": "eq", "value": "Python",
+                             "evidence": "Python"}], "intent": "count"},),
+        reply=None, provider=provider, routing_reason=routing_reason,
+        proposal={"dialogue_acts": ["thanks"], "goals": [{
+            "operation": "count", "dataset": "job_postings_synthetic_iran_ce",
+            "scope": "operational", "goal_span": "count postings listing Python",
+            "filters": [{"field": "skills", "operator": "eq", "value": "Python",
+                         "evidence": "Python"}],
+        }], "reply": None},
+    )
+
+
+class Gateway:
+    def __init__(self, result=None, error=None):
+        self.result = result or classification()
+        self.error = error
+        self.calls = []
+
+    def classify(self, question):
+        self.calls.append(question)
+        if self.error:
+            raise self.error
+        return self.result
+
+
+def client(gateway, token=TOKEN):
+    app = FastAPI()
+    if token:
+        app.include_router(build_router(gateway, token))
+    return TestClient(app)
+
+
+def request_body(**overrides):
+    value = {
+        "model": MODEL_ID,
+        "messages": [
+            {"role": "system", "content": "n8n parser instruction is ignored by the server"},
+            {"role": "user", "content": "Count postings listing Python"},
+        ],
+        "stream": False,
+    }
+    value.update(overrides)
+    return value
+
+
+def test_openai_compatible_models_and_completion_preserve_canonical_proposal():
+    gateway = Gateway()
+    api = client(gateway)
+    headers = {"Authorization": f"Bearer {TOKEN}"}
+
+    listed = api.get(BASE_PATH + "/models", headers=headers)
+    assert listed.status_code == 200
+    assert [item["id"] for item in listed.json()["data"]] == [MODEL_ID]
+
+    response = api.post(CHAT_URL, headers=headers, json=request_body())
+    assert response.status_code == 200
+    body = response.json()
+    assert body["object"] == "chat.completion"
+    assert body["model"] == "qwen/qwen3.8-27b"
+    assert body["nexusops"] == {
+        "provider": "groq", "model": "qwen/qwen3.8-27b",
+        "routing_reason": None, "task": "understanding",
+    }
+    message = body["choices"][0]["message"]
+    assert message["role"] == "assistant"
+    proposal = json.loads(message["content"])
+    assert proposal == {
+        "dialogue_acts": ["thanks"],
+        "goals": [{
+            "operation": "count", "dataset": "job_postings_synthetic_iran_ce",
+            "scope": "operational", "goal_span": "count postings listing Python",
+            "filters": [{"field": "skills", "operator": "eq", "value": "Python",
+                         "evidence": "Python"}],
+        }],
+        "reply": None,
+    }
+    assert body["usage"] == {"prompt_tokens": 14, "completion_tokens": 8, "total_tokens": 22}
+    assert gateway.calls == ["Count postings listing Python"]
+
+
+def test_existing_model_gateway_exposes_validated_canonical_envelope(monkeypatch):
+    settings = LLMSettings("groq", "https://provider.invalid/openai/v1",
+                           "qwen/qwen3.8-27b", "test-only", 1)
+    gateway = ModelGateway(settings)
+    expected = {"dialogue_acts": ["thanks"], "goals": [{
+        "operation": "count", "dataset": "job_postings_synthetic_iran_ce",
+        "scope": "operational", "goal_span": "Count postings listing Python",
+        "filters": [{"field": "skills", "operator": "eq", "value": "Python",
+                     "evidence": "Python"}],
+    }], "reply": None}
+
+    def fake_send(_url, _payload, **_kwargs):
+        return json.dumps({"model": settings.model, "choices": [{
+            "message": {"content": json.dumps(expected)}, "finish_reason": "stop",
+        }]}).encode()
+
+    monkeypatch.setattr(gateway, "_send", fake_send)
+    result = gateway.classify("Count postings listing Python")
+    assert result.proposal == expected
+    assert result.goals[0]["intent"] == "count"
+
+
+def test_gateway_without_canonical_envelope_fails_closed():
+    result = classification()
+    result = Classification(result.intent, result.model, result.duration_ms, result.input_tokens,
+                            result.output_tokens, result.intents, result.entities, result.constraints,
+                            result.periods, result.metrics, result.relationships, result.goals,
+                            result.reply, result.provider, result.routing_reason)
+    response = client(Gateway(result=result)).post(
+        CHAT_URL, headers={"Authorization": f"Bearer {TOKEN}"}, json=request_body()
+    )
+    assert response.status_code == 502
+    assert response.json()["error"]["code"] == "invalid_model_response"
+
+
+def test_authentication_fails_before_gateway_invocation():
+    gateway = Gateway()
+    api = client(gateway)
+    assert api.get(BASE_PATH + "/models").status_code == 401
+    response = api.post(CHAT_URL, json=request_body())
+    assert response.status_code == 401
+    assert gateway.calls == []
+
+
+@pytest.mark.parametrize("overrides", [
+    {"model": "groq/arbitrary-model"},
+    {"provider": "ollama"},
+    {"task": "reasoning"},
+    {"stream": True},
+    {"tools": [{"type": "function"}]},
+    {"messages": [{"role": "user", "content": [{"type": "text", "text": "hello"}]}]},
+    {"messages": [{"role": [], "content": "hello"}]},
+    {"messages": [{"role": "user", "content": "one"},
+                   {"role": "user", "content": "two"}]},
+])
+def test_unapproved_model_streaming_tools_and_message_shapes_are_rejected(overrides):
+    gateway = Gateway()
+    response = client(gateway).post(
+        CHAT_URL, headers={"Authorization": f"Bearer {TOKEN}"}, json=request_body(**overrides)
+    )
+    assert response.status_code == 400
+    assert gateway.calls == []
+
+
+def test_request_size_is_bounded_before_model_call():
+    gateway = Gateway()
+    response = client(gateway).post(
+        CHAT_URL, headers={"Authorization": f"Bearer {TOKEN}"},
+        content=json.dumps(request_body()).replace("Count postings", "x" * 40000),
+    )
+    assert response.status_code == 413
+    assert gateway.calls == []
+
+
+class ProviderGateway:
+    def __init__(self, provider, model, result=None, error=None, cooldown=0):
+        self.settings = SimpleNamespace(provider=provider, model=model)
+        self.result = result or classification(provider=provider, model=model)
+        self.error = error
+        self.retry_after_seconds = cooldown
+        self.calls = 0
+
+    def classify(self, question):
+        self.calls += 1
+        if self.error:
+            raise self.error
+        return self.result
+
+
+def test_existing_hybrid_gateway_cooldown_routes_to_fallback_and_attributes_provider():
+    primary = ProviderGateway("groq", "qwen/qwen3.8-27b", cooldown=20)
+    fallback = ProviderGateway("ollama", "qwen3:8b")
+    shared_gateway = HybridModelGateway(primary, fallback, clock=lambda: 0)
+
+    response = client(shared_gateway).post(
+        CHAT_URL, headers={"Authorization": f"Bearer {TOKEN}"}, json=request_body()
+    )
+
+    assert response.status_code == 200
+    assert primary.calls == 0
+    assert fallback.calls == 1
+    assert response.json()["nexusops"] == {
+        "provider": "ollama", "model": "qwen3:8b",
+        "routing_reason": "primary_cooldown", "task": "understanding",
+    }
+
+
+def test_shared_gateway_rate_limit_maps_to_retryable_openai_error():
+    gateway = Gateway(error=ModelRateLimitError(4.2))
+    response = client(gateway).post(
+        CHAT_URL, headers={"Authorization": f"Bearer {TOKEN}"}, json=request_body()
+    )
+    assert response.status_code == 429
+    assert response.headers["retry-after"] == "5"
+    assert response.json()["error"]["code"] == "rate_limited"
+    assert "token" not in response.text.lower()
+
+
+@pytest.mark.parametrize("error", [ModelTransportUnavailable("private endpoint detail"),
+                                    RuntimeError("private provider detail")])
+def test_provider_failure_is_safe_and_does_not_leak_details(error):
+    gateway = Gateway(error=error)
+    response = client(gateway).post(
+        CHAT_URL, headers={"Authorization": f"Bearer {TOKEN}"}, json=request_body()
+    )
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == "model_unavailable"
+    assert "private" not in response.text
+
+
+def test_adapter_token_must_be_dedicated_strong_ascii_secret():
+    with pytest.raises(ValueError):
+        client(Gateway(), token="short")
+
+
+def test_application_wires_adapter_to_configured_gateway_and_token(tmp_path):
+    gateway = Gateway()
+    app = create_app(v1_model_gateway=gateway, v1_model_adapter_token=TOKEN,
+                     state_file=tmp_path / "ui-state.sqlite3")
+    response = TestClient(app).post(
+        CHAT_URL, headers={"Authorization": f"Bearer {TOKEN}", "Host": "ui:8018"},
+        json=request_body()
+    )
+    assert response.status_code == 200
+    assert gateway.calls == ["Count postings listing Python"]
