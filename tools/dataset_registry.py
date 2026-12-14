@@ -290,3 +290,93 @@ def canonical_mapping(dataset_id: str) -> dict:
 
     properties["data_classification"] = {"type": "keyword"}
     return {"dynamic": "strict", "properties": properties}
+
+
+def _dynamic_contract_store(client=None):
+    """Build the internal persistence adapter behind this Registry API."""
+    owns_client = client is None
+    if owns_client:
+        from config import get_elasticsearch_client
+
+        client = get_elasticsearch_client()
+    from tools.datasets.dynamic_contract_store import DynamicDatasetContractStore
+
+    return DynamicDatasetContractStore(client), client, owns_client
+
+
+def register_dynamic_dataset_draft(contract: dict, *, submitted_by: str, client=None) -> dict:
+    """Persist one validated, unapproved dynamic contract version."""
+    store, es_client, owns_client = _dynamic_contract_store(client)
+    try:
+        return store.register_draft(contract, submitted_by=submitted_by)
+    finally:
+        if owns_client:
+            es_client.close()
+
+
+def approve_dynamic_dataset_contract(
+    dataset_id: str,
+    version: str,
+    *,
+    expected_digest: str,
+    approved_by: str,
+    client=None,
+) -> dict:
+    """Persist an explicit approval bound to the exact contract digest."""
+    store, es_client, owns_client = _dynamic_contract_store(client)
+    try:
+        return store.approve(
+            dataset_id, version, expected_digest=expected_digest, approved_by=approved_by
+        )
+    finally:
+        if owns_client:
+            es_client.close()
+
+
+def activate_dynamic_dataset_contract(
+    dataset_id: str,
+    version: str,
+    *,
+    expected_digest: str,
+    activated_by: str,
+    expected_active_version: str | None,
+    client=None,
+) -> dict:
+    """Move the versioned active pointer with compare-and-set semantics."""
+    store, es_client, owns_client = _dynamic_contract_store(client)
+    try:
+        return store.activate(
+            dataset_id,
+            version,
+            expected_digest=expected_digest,
+            activated_by=activated_by,
+            expected_active_version=expected_active_version,
+        )
+    finally:
+        if owns_client:
+            es_client.close()
+
+
+def get_active_dynamic_dataset_contract(dataset_id: str, *, client=None) -> dict | None:
+    """Read an active contract only when its pointer and approved digest agree."""
+    store, es_client, owns_client = _dynamic_contract_store(client)
+    try:
+        return store.get_active(dataset_id)
+    finally:
+        if owns_client:
+            es_client.close()
+
+
+def get_dynamic_dataset_contract_state(
+    dataset_id: str,
+    version: str,
+    *,
+    client=None,
+) -> dict | None:
+    """Read a draft/approved version without making it analytically discoverable."""
+    store, es_client, owns_client = _dynamic_contract_store(client)
+    try:
+        return store.get_contract_state(dataset_id, version)
+    finally:
+        if owns_client:
+            es_client.close()
