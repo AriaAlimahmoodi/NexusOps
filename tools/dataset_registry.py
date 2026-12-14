@@ -70,24 +70,38 @@ _DATASET_SEMANTICS = {
 }
 
 
-def operational_dataset_ids() -> tuple[str, ...]:
-    return tuple(_DATASET_SEMANTICS)
+def operational_dataset_ids(*, include_dynamic: bool = False, client=None) -> tuple[str, ...]:
+    ids = list(_DATASET_SEMANTICS)
+    if include_dynamic:
+        ids.extend(item["dataset_id"] for item in list_registered_datasets(
+            include_dynamic=True, client=client
+        ) if item.get("dynamic_contract"))
+    return tuple(dict.fromkeys(ids))
 
 
-def get_operational_alias(dataset_id: str) -> str:
+def get_operational_alias(dataset_id: str, *, client=None) -> str:
     """Resolve an operational dataset ID to its sole permitted default target."""
-    if dataset_id not in _DATASET_SEMANTICS:
-        raise ValueError(f"Dataset '{dataset_id}' is outside operational scope.")
-    return get_dataset_index(dataset_id, _DATASET_SEMANTICS[dataset_id][0])
+    if dataset_id in _DATASET_SEMANTICS:
+        return get_dataset_index(dataset_id, _DATASET_SEMANTICS[dataset_id][0])
+    active = get_active_dynamic_dataset_contract(dataset_id, client=client)
+    if active is None:
+        raise ValueError(f"Dataset '{dataset_id}' is not an active operational dataset.")
+    return active["contract"]["storage"]["alias"]
 
 
-def resolve_scope(scope: str = "operational", *, dataset_id=None, classification=None) -> tuple[str, ...]:
+def resolve_scope(
+    scope: str = "operational",
+    *,
+    dataset_id=None,
+    classification=None,
+    client=None,
+) -> tuple[str, ...]:
     """Resolve operational targets or one explicitly selected reference target."""
     if scope == "operational":
         if classification is not None:
             raise ValueError("Operational classification is fixed per dataset.")
         ids = _DATASET_SEMANTICS if dataset_id is None else (dataset_id,)
-        return tuple(get_operational_alias(key) for key in ids)
+        return tuple(get_operational_alias(key, client=client) for key in ids)
     if scope == "reference":
         if dataset_id is None or classification is None:
             raise ValueError("Reference scope requires one dataset and classification.")
@@ -98,8 +112,36 @@ def resolve_scope(scope: str = "operational", *, dataset_id=None, classification
     raise ValueError(f"Unknown scope '{scope}'.")
 
 
-def get_operational_contract(dataset_id: str) -> dict:
+def get_operational_contract(dataset_id: str, *, client=None) -> dict:
     """Return one isolated contract for the currently served read schema."""
+    if dataset_id not in _DATASET_SEMANTICS:
+        active = get_active_dynamic_dataset_contract(dataset_id, client=client)
+        if active is None:
+            raise ValueError(f"Dataset '{dataset_id}' is not active in the Dataset Registry.")
+        stored = active["contract"]
+        fields = deepcopy(stored["fields"])
+        for name in stored["provenance"]["required_fields"] + stored["provenance"]["optional_fields"]:
+            field_type = "date" if name in {"observed_at", "published_at", "valid_from", "valid_until"} else "keyword"
+            roles = ["filter", "sort"] if field_type == "date" else ["filter", "group_by"]
+            fields[name] = {"type": field_type, "roles": roles}
+        fields["data_classification"] = {"type": "keyword", "roles": ["filter"]}
+        return {
+            "dataset_id": dataset_id,
+            "alias": stored["storage"]["alias"],
+            "classification": stored["classification"],
+            "description": f"Dynamic dataset with grain: {stored['grain']}",
+            "grain_description": stored["grain"],
+            "identity_fields": list(stored["identity_fields"]),
+            "physical_record_type_field": None,
+            "record_types": {},
+            "provenance_fields": list(stored["provenance"]["required_fields"] + stored["provenance"]["optional_fields"]),
+            "fields": fields,
+            "operations": tuple(stored["operations"]),
+            "dynamic_contract": True,
+            "contract_version": active["contract_version"],
+            "contract_digest": active["contract_digest"],
+            "storage": deepcopy(stored["storage"]),
+        }
     alias = get_operational_alias(dataset_id)
     classification, record_types = _DATASET_SEMANTICS[dataset_id]
     profile = get_dataset_profile(dataset_id)
@@ -126,8 +168,8 @@ def get_dataset_profile(dataset_id: str) -> dict:
     return deepcopy(profile)
 
 
-def list_registered_datasets() -> list[dict]:
-    """Return every registered field and each classification-specific target."""
+def list_registered_datasets(*, include_dynamic: bool = False, client=None) -> list[dict]:
+    """Return registered datasets; include only active dynamic contracts on request."""
     datasets = []
     for profile in DATASET_PROFILES.values():
         item = {
@@ -148,6 +190,27 @@ def list_registered_datasets() -> list[dict]:
             targets.append({"classification": classification, "index": target})
         item["query_targets"] = targets
         datasets.append(item)
+    if include_dynamic:
+        for active in list_active_dynamic_dataset_contracts(client=client):
+            stored = active["contract"]
+            datasets.append({
+                "dataset_id": active["dataset_id"],
+                "index": stored["storage"]["alias"],
+                "alias": stored["storage"]["alias"],
+                "description": f"Dynamic dataset with grain: {stored['grain']}",
+                "data_classification": stored["classification"],
+                "real_index": None,
+                "fields": deepcopy(get_operational_contract(
+                    active["dataset_id"], client=client
+                )["fields"]),
+                "query_targets": [{
+                    "classification": stored["classification"],
+                    "index": stored["storage"]["alias"],
+                }],
+                "dynamic_contract": True,
+                "contract_version": active["contract_version"],
+                "contract_digest": active["contract_digest"],
+            })
     return datasets
 
 
@@ -204,8 +267,11 @@ def validate_dataset_field(
     required_role: str,
 ) -> bool:
     """Validate whether a field supports a specific analytical role."""
-    profile = get_dataset_profile(dataset_id)
-    field_config = get_dataset_query_fields(profile, profile["data_classification"]).get(field)
+    if dataset_id in _DATASET_SEMANTICS:
+        profile = get_dataset_profile(dataset_id)
+        field_config = get_dataset_query_fields(profile, _DATASET_SEMANTICS[dataset_id][0]).get(field)
+    else:
+        field_config = get_operational_contract(dataset_id)["fields"].get(field)
 
     if field_config is None:
         raise ValueError(
@@ -367,6 +433,36 @@ def get_active_dynamic_dataset_contract(dataset_id: str, *, client=None) -> dict
     store, es_client, owns_client = _dynamic_contract_store(client, read_only=True)
     try:
         return store.get_active(dataset_id)
+    finally:
+        if owns_client:
+            es_client.close()
+
+
+def list_active_dynamic_dataset_contracts(*, client=None) -> list[dict]:
+    """List active contracts only for planner and catalog construction."""
+    store, es_client, owns_client = _dynamic_contract_store(client, read_only=True)
+    try:
+        return store.list_active()
+    finally:
+        if owns_client:
+            es_client.close()
+
+
+def verify_active_dynamic_dataset_target(
+    dataset_id: str,
+    *,
+    expected_version: str,
+    expected_digest: str,
+    client=None,
+) -> dict:
+    """Confirm the active contract is unchanged and its alias still matches."""
+    store, es_client, owns_client = _dynamic_contract_store(client, read_only=True)
+    try:
+        return store.verify_active_target(
+            dataset_id,
+            expected_version=expected_version,
+            expected_digest=expected_digest,
+        )
     finally:
         if owns_client:
             es_client.close()

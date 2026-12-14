@@ -107,8 +107,12 @@ def resolved_schema_mentions(entities, proposal, goal):
         )
 
     allowed = {normalized(goal.dataset)}
-    from tools.dataset_registry import get_dataset_profile
-    allowed.add(normalized(get_dataset_profile(goal.dataset)["description"]))
+    from tools.dataset_registry import get_dataset_profile, get_operational_contract
+    try:
+        description = get_dataset_profile(goal.dataset)["description"]
+    except ValueError:
+        description = get_operational_contract(goal.dataset)["description"]
+    allowed.add(normalized(description))
 
     if goal.read:
         allowed.update(

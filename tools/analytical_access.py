@@ -16,6 +16,7 @@ from tools.dataset_registry import (
     canonical_mapping, get_dataset_profile, get_dataset_query_fields,
     get_operational_contract, resolve_scope,
 )
+from tools.datasets.dynamic_contract_store import DynamicDatasetRegistryError
 
 MAX_PAGE = 500
 MAX_WINDOW = 5000
@@ -94,10 +95,15 @@ class ReadResult:
     version: str = "1.0"
 
 
-def _contract(request: ReadRequest) -> dict:
-    (alias,) = resolve_scope(request.scope, dataset_id=request.dataset, classification=request.classification)
+def _contract(request: ReadRequest, *, client=None) -> dict:
     if request.scope == "operational":
-        return get_operational_contract(request.dataset)
+        if request.classification is not None:
+            raise ValueError("Operational classification is fixed by the Dataset Registry.")
+        return get_operational_contract(request.dataset, client=client)
+    (alias,) = resolve_scope(
+        request.scope, dataset_id=request.dataset,
+        classification=request.classification, client=client,
+    )
     profile = get_dataset_profile(request.dataset)
     fields = get_dataset_query_fields(profile, request.classification)
     if request.operation != "discover":
@@ -120,6 +126,29 @@ def _field(contract, name, role=None):
     if role and role not in spec["roles"]:
         raise ValueError(f"Field '{name}' does not support {role}.")
     return spec
+
+
+def _authorize_dynamic_operations(request, contract, metrics, facets):
+    if not contract.get("dynamic_contract"):
+        return
+    allowed = set(contract["operations"])
+    required = set()
+    if request.operation in {"discover", "select"}:
+        required.add("retrieve")
+    elif request.operation in {"count", "counts"}:
+        required.add("count")
+    if request.filters or facets or request.calendar:
+        required.add("filter")
+    if request.sort:
+        required.add("sort")
+    if request.keys or request.operation in {"distinct", "group", "calendar"}:
+        required.add("group_by")
+    for metric in metrics.values():
+        function = metric["function"]
+        required.add("count" if function in {"count_documents", "value_count"} else function)
+    denied = sorted(required - allowed)
+    if denied:
+        raise ValueError(f"Operation is outside the active dataset contract: {', '.join(denied)}.")
 
 
 def _scalar(value, kind):
@@ -274,7 +303,12 @@ def _plan(request, contract):
             raise ValueError("Only exact numeric and document aggregation primitives are supported.")
         if name is not None:
             definition = _field(contract, name, "metric")
-            if definition["type"] not in _NUMERIC or function not in definition.get("aggregations", (function,)):
+            aggregations = definition.get("aggregations", ())
+            allowed_aggregations = (
+                aggregations if contract.get("dynamic_contract")
+                else definition.get("aggregations", (function,))
+            )
+            if definition["type"] not in _NUMERIC or function not in allowed_aggregations:
                 raise ValueError("Unsupported field aggregation.")
         alias = spec.alias or (f"{function}_{name}" if name else function)
         if alias in metrics:
@@ -290,6 +324,8 @@ def _plan(request, contract):
             raise ValueError("Invalid or duplicate named count.")
         facets[label] = _condition(condition, contract)
 
+    _authorize_dynamic_operations(request, contract, metrics, facets)
+
     sorting = {item.field: item.order.value for item in request.sort}
     if op == "select":
         for key in contract["identity_fields"]:
@@ -298,6 +334,9 @@ def _plan(request, contract):
     return {
         "operation": op, "index": contract["alias"], "dataset": request.dataset,
         "scope": request.scope, "classification": request.classification,
+        "dynamic_contract": bool(contract.get("dynamic_contract")),
+        "contract_version": contract.get("contract_version"),
+        "contract_digest": contract.get("contract_digest"),
         "filters": {"node_type": "group", "logic": "and", "children": conditions} if conditions else None,
         "fields": request.fields, "sort": sorting, "keys": request.keys, "metrics": list(metrics.values()),
         "calendar": calendar, "after": after, "offset": request.offset, "window": MAX_WINDOW,
@@ -476,7 +515,7 @@ class AnalyticalAccess:
         try:
             if not isinstance(request.dataset, str):
                 raise ValueError("Provide a structured request with one logical dataset.")
-            contract = _contract(request)
+            contract = _contract(request, client=getattr(self.adapter, "client", None))
             plan = _plan(request, contract)
             filters = tuple(plan["filters"]["children"]) if plan["filters"] else ()
             if request.scope == "reference" and request.operation != "discover":
@@ -496,11 +535,18 @@ class AnalyticalAccess:
                 data["contract"] = contract
         except (ValueError, TypeError, KeyError) as exc:
             status, error, data = "invalid", {"code": "invalid_request", "message": str(exc)}, {}
+        except DynamicDatasetRegistryError as exc:
+            status, error, data = "failed", {"code": "registry_contract", "message": str(exc)}, {}
         except ElasticsearchAdapterError as exc:
             code = exc.details.get("code", "backend")
-            status = {"partial": "partial", "unavailable": "unavailable", "authorization": "forbidden"}.get(code, "failed")
+            status = {
+                "partial": "partial", "unavailable": "unavailable",
+                "authorization": "forbidden", "alias_binding": "forbidden",
+            }.get(code, "failed")
             error, data = {"code": code, "message": str(exc)}, {}
         grain = contract.get("record_types", {})
+        if contract.get("dynamic_contract"):
+            grain = {"record": contract["grain_description"]}
         if isinstance(request.record_type, str) and request.record_type in grain:
             grain = {request.record_type: grain[request.record_type]}
         count_unit = {"distinct": "distinct keys", "group": "group buckets",

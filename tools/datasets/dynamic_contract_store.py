@@ -365,6 +365,41 @@ class DynamicDatasetContractStore:
             "contract": deepcopy(contract_body),
         }
 
+    def list_active(self) -> list[dict]:
+        """List only active contract pointers for planner catalog construction."""
+        if not self._require_index():
+            return []
+        response = _body(self.client.search(
+            index=self.index,
+            size=501,
+            track_total_hits=501,
+            query={"term": {"record_type": "active_pointer"}},
+            sort=[{"dataset_id": "asc"}],
+            _source=["dataset_id"],
+        ))
+        hits_block = response.get("hits", {}) if isinstance(response, dict) else {}
+        total = hits_block.get("total", 0)
+        total = total.get("value", 0) if isinstance(total, dict) else total
+        hits = hits_block.get("hits", [])
+        if not isinstance(total, int) or total > 500 or len(hits) != total:
+            raise DynamicDatasetRegistryError("Dynamic dataset catalog exceeded its complete-read limit.")
+        dataset_ids = []
+        for hit in hits:
+            dataset_id = (hit.get("_source") or {}).get("dataset_id")
+            if not isinstance(dataset_id, str) or not dataset_id:
+                raise DynamicDatasetRegistryError("Active pointer lacks a dataset identifier.")
+            dataset_ids.append(dataset_id)
+        return [active for dataset_id in dataset_ids
+                if (active := self.get_active(dataset_id)) is not None]
+
+    def verify_active_target(self, dataset_id: str, *, expected_version: str, expected_digest: str):
+        active = self.get_active(dataset_id)
+        if (active is None or active["contract_version"] != expected_version
+                or active["contract_digest"] != expected_digest):
+            raise DynamicDatasetRegistryConflict("Active contract changed after the read plan was prepared.")
+        self._verify_prepared_target(active["contract"])
+        return active
+
     def _cas_write(self, document_id: str, document: dict, hit: dict):
         seq_no = hit.get("_seq_no")
         primary_term = hit.get("_primary_term")

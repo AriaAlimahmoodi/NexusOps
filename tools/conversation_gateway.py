@@ -246,9 +246,20 @@ class ModelGateway:
         dialogue_intents = sorted(set(INTENTS) - ANALYTICAL_INTENTS)
         fields = {"dialogue_acts": array(dialogue_intents)}
         string = {"type": "string", "minLength": 1}
-        dataset_ids = list(operational_dataset_ids())
         from tools.dataset_registry import list_registered_datasets, resolve_scope, get_dataset_query_fields
         from tools.conversation_semantics import PROTECTED_IDENTITY_FIELDS as protected_fields
+        active_catalog = list_registered_datasets(include_dynamic=True)
+        dynamic_catalog = {
+            item["dataset_id"]: item for item in active_catalog
+            if item.get("dynamic_contract")
+        }
+        dataset_ids = [*operational_dataset_ids()]
+        dataset_ids.extend(dataset for dataset in dynamic_catalog if dataset not in dataset_ids)
+        operational_contracts = {
+            dataset: get_operational_contract(dataset)
+            for dataset in operational_dataset_ids()
+        }
+        operational_contracts.update(dynamic_catalog)
         references = {}
         for profile in list_registered_datasets():
             dataset = profile["dataset_id"]
@@ -265,8 +276,8 @@ class ModelGateway:
                                        "classifications": classifications}
         dataset_ids.extend(d for d in references if d not in dataset_ids)
         field_names = {role:set() for role in ("filter", "group_by", "sort", "select", "date")}
-        for dataset in operational_dataset_ids():
-            for name, spec in get_operational_contract(dataset)["fields"].items():
+        for dataset, contract in operational_contracts.items():
+            for name, spec in contract["fields"].items():
                 if name in protected_fields:
                     continue
                 for role in spec["roles"]:
@@ -369,7 +380,7 @@ class ModelGateway:
                    json.dumps({d:{"description":c["description"],"classification":c["classification"],
                                    "fields_by_role":{f:"".join(short for role,short in (("filter","f"),("group_by","g"),("sort","s")) if role in spec["roles"])
                                                      for f,spec in c["fields"].items() if f not in protected_fields}}
-                               for d in operational_dataset_ids() for c in [get_operational_contract(d)]},
+                               for d,c in operational_contracts.items()},
                               ensure_ascii=False,separators=(",",":")))
         prompt += (" A share or rate is a metric. Use a relationship only for a requested connection. "
                    "Use the registered relationship ID and one applicable endpoint; join keys are not filters. "

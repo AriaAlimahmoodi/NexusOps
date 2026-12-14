@@ -70,11 +70,33 @@ class ElasticsearchAdapter:
 
     def execute_read(self, plan: dict[str, Any], budget: Any) -> dict[str, Any]:
         """Execute the internal v1 plan produced by AnalyticalAccess."""
-        from tools.dataset_registry import resolve_scope
+        from tools.dataset_registry import resolve_scope, verify_active_dynamic_dataset_target
+        from tools.datasets.dynamic_contract_store import DynamicDatasetRegistryError
 
-        index, = resolve_scope(plan["scope"], dataset_id=plan["dataset"], classification=plan["classification"])
+        index, = resolve_scope(
+            plan["scope"], dataset_id=plan["dataset"],
+            classification=plan["classification"], client=self.client,
+        )
         if index != plan["index"]:
             raise ElasticsearchAdapterError("The plan target does not match the dataset contract.")
+        if plan.get("dynamic_contract"):
+            try:
+                verify_active_dynamic_dataset_target(
+                    plan["dataset"],
+                    expected_version=plan["contract_version"],
+                    expected_digest=plan["contract_digest"],
+                    client=self.client,
+                )
+            except DynamicDatasetRegistryError as exc:
+                raise ElasticsearchAdapterError(
+                    "The active dynamic target no longer matches its approved contract.",
+                    details={"code": "alias_binding"},
+                ) from exc
+            except Exception as exc:
+                raise ElasticsearchAdapterError(
+                    "The active dynamic target could not be verified.",
+                    details={"code": "backend"},
+                ) from exc
         operation = plan["operation"]
         if operation == "discover":
             reply = self._v1_request(budget, lambda client, _: client.indices.get_mapping(index=index))

@@ -7,6 +7,9 @@ from tools.dataset_registry import (
     approve_dynamic_dataset_contract,
     get_active_dynamic_dataset_contract,
     get_dynamic_dataset_contract_state,
+    get_operational_contract,
+    list_registered_datasets,
+    resolve_scope,
     register_dynamic_dataset_draft,
 )
 from tools.datasets.dynamic_contract_store import (
@@ -16,6 +19,9 @@ from tools.datasets.dynamic_contract_store import (
     REGISTRY_MAPPING,
     dynamic_contract_mapping,
 )
+from tools.adapters.elasticsearch_adapter import ElasticsearchAdapter
+from tools.analytical_access import AnalyticalAccess, ReadRequest
+from tools.analytics_engine.models import FilterCondition, FilterOperator
 
 
 class FakeElasticsearchError(RuntimeError):
@@ -57,6 +63,7 @@ class FakeElasticsearch:
         self.mappings = {}
         self.aliases = {}
         self.documents = {}
+        self.data_search_calls = []
         self.indices = FakeIndices(self)
 
     def get(self, *, index, id, seq_no_primary_term=False):
@@ -82,6 +89,27 @@ class FakeElasticsearch:
             seq_no = 0 if current is None else current[1] + 1
         self.documents[key] = (deepcopy(document), seq_no)
         return {"result": "created" if current is None else "updated"}
+
+    def search(self, *, index, query=None, size=10, track_total_hits=False, sort=None, _source=None,
+               timeout=None, allow_partial_search_results=None, **kwargs):
+        if index == "nexusops_dynamic_dataset_registry_v1":
+            matches = [source for (target, _), (source, _) in self.documents.items()
+                       if target == index and source.get("record_type") == "active_pointer"]
+            return {
+                "hits": {
+                    "total": {"value": len(matches), "relation": "eq"},
+                    "hits": [
+                        {"_source": {"dataset_id": item["dataset_id"]}}
+                        for item in matches[:size]
+                    ],
+                }
+            }
+        self.data_search_calls.append(index)
+        return {"timed_out": False, "_shards": {"failed": 0},
+                "hits": {"total": {"value": 0, "relation": "eq"}, "hits": []}}
+
+    def options(self, **kwargs):
+        return self
 
 
 @pytest.fixture
@@ -113,6 +141,19 @@ def prepare_target(client, contract):
     physical = contract["storage"]["physical_index"]
     client.aliases[alias] = physical
     client.mappings[physical] = dynamic_contract_mapping(contract)
+
+
+def activate_contract(client, contract):
+    draft = register_dynamic_dataset_draft(contract, submitted_by="owner:42", client=client)
+    approve_dynamic_dataset_contract(
+        contract["dataset_id"], "1.0.0", expected_digest=draft["contract_digest"],
+        approved_by="reviewer:7", client=client,
+    )
+    prepare_target(client, contract)
+    activate_dynamic_dataset_contract(
+        contract["dataset_id"], "1.0.0", expected_digest=draft["contract_digest"],
+        activated_by="reviewer:7", expected_active_version=None, client=client,
+    )
 
 
 def test_draft_persists_unapproved_and_is_not_active(contract):
@@ -249,6 +290,55 @@ def test_active_contract_content_tampering_is_detected(contract):
         get_active_dynamic_dataset_contract(contract["dataset_id"], client=client)
 
 
+def test_only_active_contract_is_exposed_through_operational_registry(contract):
+    client = FakeElasticsearch()
+    register_dynamic_dataset_draft(contract, submitted_by="owner:42", client=client)
+    with pytest.raises(ValueError, match="not active"):
+        get_operational_contract(contract["dataset_id"], client=client)
+
+    draft = get_dynamic_dataset_contract_state(contract["dataset_id"], "1.0.0", client=client)
+    approve_dynamic_dataset_contract(
+        contract["dataset_id"], "1.0.0", expected_digest=draft["contract_digest"],
+        approved_by="reviewer:7", client=client,
+    )
+    prepare_target(client, contract)
+    activate_dynamic_dataset_contract(
+        contract["dataset_id"], "1.0.0", expected_digest=draft["contract_digest"],
+        activated_by="reviewer:7", expected_active_version=None, client=client,
+    )
+
+    active_contract = get_operational_contract(contract["dataset_id"], client=client)
+    assert active_contract["dynamic_contract"] is True
+    assert active_contract["alias"] == contract["storage"]["alias"]
+    assert active_contract["fields"]["source"]["type"] == "keyword"
+    assert active_contract["contract_digest"] == draft["contract_digest"]
+    assert resolve_scope(dataset_id=contract["dataset_id"], client=client) == (
+        contract["storage"]["alias"],
+    )
+
+
+def test_active_contract_is_listed_but_draft_is_not(contract):
+    client = FakeElasticsearch()
+    draft = register_dynamic_dataset_draft(contract, submitted_by="owner:42", client=client)
+    assert all(item["dataset_id"] != contract["dataset_id"]
+               for item in list_registered_datasets(include_dynamic=True, client=client))
+    approve_dynamic_dataset_contract(
+        contract["dataset_id"], "1.0.0", expected_digest=draft["contract_digest"],
+        approved_by="reviewer:7", client=client,
+    )
+    prepare_target(client, contract)
+    activate_dynamic_dataset_contract(
+        contract["dataset_id"], "1.0.0", expected_digest=draft["contract_digest"],
+        activated_by="reviewer:7", expected_active_version=None, client=client,
+    )
+    active_item = next(item for item in list_registered_datasets(
+        include_dynamic=True, client=client
+    ) if item["dataset_id"] == contract["dataset_id"])
+    assert active_item["dynamic_contract"] is True
+    assert active_item["index"] == contract["storage"]["alias"]
+    assert "collection_batch" in active_item["fields"]
+
+
 def test_activation_requires_existing_alias_and_exact_contract_mapping(contract):
     client = FakeElasticsearch()
     draft = register_dynamic_dataset_draft(contract, submitted_by="owner:42", client=client)
@@ -261,7 +351,6 @@ def test_activation_requires_existing_alias_and_exact_contract_mapping(contract)
             contract["dataset_id"], "1.0.0", expected_digest=draft["contract_digest"],
             activated_by="reviewer:7", expected_active_version=None, client=client,
         )
-
     prepare_target(client, contract)
     client.mappings[contract["storage"]["physical_index"]]["properties"]["skill"] = {
         "type": "text",
@@ -271,3 +360,41 @@ def test_activation_requires_existing_alias_and_exact_contract_mapping(contract)
             contract["dataset_id"], "1.0.0", expected_digest=draft["contract_digest"],
             activated_by="reviewer:7", expected_active_version=None, client=client,
         )
+
+
+def test_analytical_access_executes_only_against_active_typed_contract(contract):
+    client = FakeElasticsearch()
+    activate_contract(client, contract)
+    result = AnalyticalAccess(ElasticsearchAdapter(client)).execute(
+        ReadRequest(contract["dataset_id"], "count")
+    )
+    assert result.status == "success"
+    assert result.source == contract["storage"]["alias"]
+    assert result.data["total_documents"] == 0
+    assert client.data_search_calls == [contract["storage"]["alias"]]
+
+
+def test_unknown_dynamic_field_is_rejected_before_dataset_search(contract):
+    client = FakeElasticsearch()
+    activate_contract(client, contract)
+    result = AnalyticalAccess(ElasticsearchAdapter(client)).execute(
+        ReadRequest(
+            contract["dataset_id"], "count",
+            filters=(FilterCondition("not_registered", FilterOperator.EQ, "x"),),
+        )
+    )
+    assert result.status == "invalid"
+    assert result.requests == 0
+    assert client.data_search_calls == []
+
+
+def test_dynamic_analytical_read_rechecks_alias_before_search(contract):
+    client = FakeElasticsearch()
+    activate_contract(client, contract)
+    client.aliases[contract["storage"]["alias"]] = "unexpected_physical_target"
+    result = AnalyticalAccess(ElasticsearchAdapter(client)).execute(
+        ReadRequest(contract["dataset_id"], "count")
+    )
+    assert result.status == "forbidden"
+    assert result.error["code"] == "alias_binding"
+    assert client.data_search_calls == []
