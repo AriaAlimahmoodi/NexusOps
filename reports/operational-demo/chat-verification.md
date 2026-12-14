@@ -76,3 +76,31 @@ Open http://localhost:15678/form/nexusops-v1-demo and sign in with an n8n accoun
 The form routes to the existing HTTPS reader, authenticated controller, or V1 chat endpoint and renders their results through Form Ending. Presets encode inputs only. The sanitized export omits credentials and imports inactive. Before publishing a fresh import, bind the existing UI bearer and MCP bearer to the relevant HTTP nodes and keep n8n user authentication and execute-permission enforcement enabled.
 
 Anonymous GET redirected to n8n authorization. All 18 preset mappings were checked locally. The browser reached the localhost n8n sign-in screen, so no signed-in form submission has been accepted or compared to Elasticsearch in this update. Earlier verified execution IDs apply to the original branches.
+
+### Published form acceptance
+
+All presets were submitted through the signed-in published form. The 17 structured results and the custom input result matched independent Elasticsearch queries or calculations. The natural-language preset rendered a safe clarification, so it remains a failed numerical acceptance case.
+
+| Preset | Execution | Displayed result |
+| --- | ---: | --- |
+| 01 Chat count | 925 | Semantic failure, clarification. Expected 100,000. |
+| 02 All postings | 922 | 100,000 |
+| 03 Python postings | 908 | 22,029 |
+| 04 Java postings | 923 | 1,180 |
+| 05 Postings in 2024 | 909 | 18,500 |
+| 06 Job-field grouping | 910 | All 12 bucket counts matched |
+| 07 Curriculum fields | 911 | Three matching rows, total 336, next offset 3, incomplete page |
+| 08 Python demand count | 912 | 22,029 |
+| 09 Python demand share | 913 | 22.029% |
+| 10 Python market frequency share | 914 | 6.9419846847% |
+| 11 Python market-curriculum gap | 915 | 3.0729370657 percentage points |
+| 12 Peak year | 916 | 2023 |
+| 13 Top skill pair | 917 | git and rest api, 8,187 postings |
+| 14 Distinct people | 924 | 13,222 |
+| 15 CSE-112 mean satisfaction | 918 | 3.4281 |
+| 16 Observed employment rate | 919 | 44.3% at six months, unavailable at twelve |
+| 17 Course to skill evidence | 920 | CSE-112 and two matching approved skill witnesses |
+| 18 Skill evidence to market | 921 | 13 Python course keys and 22,029 postings out of 100,000 |
+| Custom read, count, git | 926 | 15,090 synthetic postings, with the exact git filter visible |
+
+The independent job-field check compared every bucket key and count. The curriculum check compared all three projected program/course pairs and the total. The relationship checks compared the approved witness skill IDs, the full set of documented Python course keys, and posting counts. Numeric metric checks used the independent existing verifier queries or direct Elasticsearch counts. No workflow or Elasticsearch data changes were needed for this verification.
