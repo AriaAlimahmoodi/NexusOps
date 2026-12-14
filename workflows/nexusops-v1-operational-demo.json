@@ -84,6 +84,36 @@
               "name": "output",
               "type": "string",
               "value": "={{ $json.answer }}"
+            },
+            {
+              "id": "1ab7f37b-e685-47db-b502-dab4ad271762",
+              "name": "status",
+              "type": "string",
+              "value": "={{ $json.status ?? '' }}"
+            },
+            {
+              "id": "c5f6a939-95c7-46a3-8510-4d54504902d8",
+              "name": "request_id",
+              "type": "string",
+              "value": "={{ $json.request_id ?? '' }}"
+            },
+            {
+              "id": "77525492-0cc1-43da-bf24-ec2426dc269c",
+              "name": "source_request_id",
+              "type": "string",
+              "value": "={{ $json.source_request_id ?? '' }}"
+            },
+            {
+              "id": "1cf90db0-a1f3-4c9b-b350-0490af059b22",
+              "name": "model",
+              "type": "object",
+              "value": "={{ $json.model ?? {} }}"
+            },
+            {
+              "id": "7829f762-f0da-4fcc-9127-58a6a9429d66",
+              "name": "generation_models",
+              "type": "array",
+              "value": "={{ $json.generation_models ?? [] }}"
             }
           ]
         }
