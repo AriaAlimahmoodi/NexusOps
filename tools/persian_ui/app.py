@@ -1186,7 +1186,7 @@ def create_v1_app():
             if not mcp_endpoint:
                 raise ValueError("Configure V1 MCP before enabling the n8n rendezvous.")
             relay = V1N8NRelay(service, relay_url)
-        adapter_token = os.getenv("NEXUSOPS_V1_N8N_MODEL_ADAPTER_TOKEN", "").strip()
+        adapter_token = _load_v1_n8n_model_adapter_token()
         app = create_app(v1_conversation_service=service, v1_n8n_relay=relay,
                          v1_model_gateway=service.gateway,
                          v1_model_adapter_token=adapter_token or None)
@@ -1195,6 +1195,41 @@ def create_v1_app():
         raise
     app.add_event_handler("shutdown", access.close)
     return app
+
+
+def _load_v1_n8n_model_adapter_token(environ=None):
+    """Load the dedicated adapter token from a protected mounted file or legacy env."""
+    from tools.persian_ui.v1_n8n_model_gateway import _validate_token
+
+    values = os.environ if environ is None else environ
+    inline = values.get("NEXUSOPS_V1_N8N_MODEL_ADAPTER_TOKEN", "").strip()
+    file_name = values.get("NEXUSOPS_V1_N8N_MODEL_ADAPTER_TOKEN_FILE", "").strip()
+    if inline and file_name:
+        raise RuntimeError("Configure only one V1 n8n model adapter token source.")
+    if not file_name:
+        if not inline:
+            return None
+        try:
+            _validate_token(inline)
+        except ValueError:
+            raise RuntimeError("The V1 n8n model adapter token is invalid.") from None
+        return inline
+
+    path = Path(file_name)
+    try:
+        if path.is_symlink() or not path.is_file():
+            raise OSError("not a regular secret file")
+        secret = path.read_bytes()
+    except OSError:
+        raise RuntimeError("The V1 n8n model adapter secret file is unavailable.") from None
+    if not secret or len(secret) > 4096:
+        raise RuntimeError("The V1 n8n model adapter secret file is invalid.")
+    try:
+        token = secret.decode("ascii")
+        _validate_token(token)
+    except (UnicodeDecodeError, ValueError):
+        raise RuntimeError("The V1 n8n model adapter secret file is invalid.") from None
+    return token
 
 
 def build_v1_model_gateway(settings=None, *, task="understanding", quota=None, fallback_settings=None):

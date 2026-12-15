@@ -33,6 +33,7 @@ services:
       NEXUSOPS_V1_REASONING_FALLBACK_MODEL: ${NEXUSOPS_V1_REASONING_FALLBACK_MODEL:-qwen3:8b}
       OLLAMA_BASE_URL: ${NEXUSOPS_V1_OLLAMA_BASE_URL:-http://host.docker.internal:11434/v1}
       NEXUSOPS_V1_QUOTA_CHECKPOINT: /state/v1-groq-quota.json
+      NEXUSOPS_V1_N8N_MODEL_ADAPTER_TOKEN_FILE: /run/secrets/n8n_model_adapter_token
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       NEXUSOPS_V1_MCP_URL: ${NEXUSOPS_V1_MCP_URL:-}
       NEXUSOPS_V1_MCP_SERVICE_TOKEN: ${NEXUSOPS_V1_MCP_SERVICE_TOKEN:-}
@@ -46,6 +47,8 @@ services:
     volumes:
       - ui-state:/state
       - es-client-ca:/run/es-ca:ro
+    secrets:
+      - n8n_model_adapter_token
     healthcheck:
       test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8018/', timeout=2).close()"]
       interval: 5s
@@ -124,3 +127,7 @@ volumes:
   es-client-ca:
     external: true
     name: ${NEXUSOPS_ES_CA_VOLUME:?Set the active public CA volume}
+
+secrets:
+  n8n_model_adapter_token:
+    file: ${NEXUSOPS_V1_N8N_MODEL_ADAPTER_SECRET_SOURCE:?Set the protected host secret file path}

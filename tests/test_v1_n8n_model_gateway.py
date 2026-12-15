@@ -12,7 +12,7 @@ from tools.conversation_gateway import (
     ModelTransportUnavailable,
 )
 from tools.agent.llm_settings import LLMSettings
-from tools.persian_ui.app import create_app
+from tools.persian_ui.app import create_app, _load_v1_n8n_model_adapter_token
 from tools.agent.model_failover import HybridModelGateway
 from tools.persian_ui.v1_n8n_model_gateway import BASE_PATH, MODEL_ID, build_router
 
@@ -108,6 +108,14 @@ def test_openai_compatible_models_and_completion_preserve_canonical_proposal():
 
 
 def test_existing_model_gateway_exposes_validated_canonical_envelope(monkeypatch):
+    import tools.dataset_registry as registry
+
+    original = registry.list_registered_datasets
+    monkeypatch.setattr(
+        registry, "list_registered_datasets",
+        lambda *, include_dynamic=False, client=None:
+        original(include_dynamic=False, client=client),
+    )
     settings = LLMSettings("groq", "https://provider.invalid/openai/v1",
                            "qwen/qwen3.8-27b", "test-only", 1)
     gateway = ModelGateway(settings)
@@ -252,3 +260,52 @@ def test_application_wires_adapter_to_configured_gateway_and_token(tmp_path):
     )
     assert response.status_code == 200
     assert gateway.calls == ["Count postings listing Python"]
+
+
+def test_adapter_token_file_is_loaded_without_changing_its_value(tmp_path):
+    token_file = tmp_path / "adapter-token"
+    token_file.write_bytes(TOKEN.encode("ascii"))
+
+    assert _load_v1_n8n_model_adapter_token({
+        "NEXUSOPS_V1_N8N_MODEL_ADAPTER_TOKEN_FILE": str(token_file),
+    }) == TOKEN
+
+
+def test_adapter_token_file_missing_fails_closed(tmp_path):
+    with pytest.raises(RuntimeError, match="secret file is unavailable"):
+        _load_v1_n8n_model_adapter_token({
+            "NEXUSOPS_V1_N8N_MODEL_ADAPTER_TOKEN_FILE": str(tmp_path / "missing"),
+        })
+
+
+def test_adapter_token_file_unreadable_fails_closed(tmp_path, monkeypatch):
+    token_file = tmp_path / "adapter-token"
+    token_file.write_bytes(TOKEN.encode("ascii"))
+
+    def unreadable(_path):
+        raise PermissionError
+
+    monkeypatch.setattr(type(token_file), "read_bytes", unreadable)
+    with pytest.raises(RuntimeError, match="secret file is unavailable"):
+        _load_v1_n8n_model_adapter_token({
+            "NEXUSOPS_V1_N8N_MODEL_ADAPTER_TOKEN_FILE": str(token_file),
+        })
+
+
+@pytest.mark.parametrize("contents", [b"", b"short", b"invalid\n" + TOKEN.encode("ascii")])
+def test_adapter_token_file_empty_or_invalid_fails_closed(tmp_path, contents):
+    token_file = tmp_path / "adapter-token"
+    token_file.write_bytes(contents)
+
+    with pytest.raises(RuntimeError, match="secret file is invalid"):
+        _load_v1_n8n_model_adapter_token({
+            "NEXUSOPS_V1_N8N_MODEL_ADAPTER_TOKEN_FILE": str(token_file),
+        })
+
+
+def test_adapter_token_sources_cannot_be_ambiguous(tmp_path):
+    with pytest.raises(RuntimeError, match="only one.*token source"):
+        _load_v1_n8n_model_adapter_token({
+            "NEXUSOPS_V1_N8N_MODEL_ADAPTER_TOKEN": TOKEN,
+            "NEXUSOPS_V1_N8N_MODEL_ADAPTER_TOKEN_FILE": str(tmp_path / "adapter-token"),
+        })
