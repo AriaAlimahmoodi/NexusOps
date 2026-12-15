@@ -23,7 +23,7 @@ from elastic_transport import TransportError
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from elasticsearch.helpers import scan
@@ -115,6 +115,13 @@ class V1RelayGrant(BaseModel):
 class ChatQuestion(BaseModel):
     question: str = Field(min_length=1, max_length=1000)
     dataset_id: str = Field(default="", max_length=64)
+    session_id: str = Field(default="", max_length=128)
+
+
+class V1ProposalHandoff(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    question: str = Field(min_length=1, max_length=1000)
+    proposal: str = Field(min_length=1, max_length=65536)
     session_id: str = Field(default="", max_length=128)
 
 
@@ -991,6 +998,35 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
             except PermissionError:
                 raise HTTPException(401, "Authentication required.") from None
 
+        def v1_reply_payload(reply):
+            turn = reply.turn
+            evidence = [dict(dataset=step.read.dataset, scope=step.read.scope,
+                             classification=step.read.classification, trace_id=step.read.trace_id,
+                             count_unit=step.read.count_unit, status=step.read.status,
+                             complete=step.read.complete, source=step.read.source,
+                             limitations=step.read.limitations,
+                             data=step.read.data if step.read.status == "success" else {})
+                        for step in reply.execution.steps] if reply.execution else []
+            if turn.evidence:
+                result = turn.evidence
+                evidence.append(dict(dataset=result.dataset, scope=result.scope,
+                                     classification=result.classification, trace_id=result.trace_id,
+                                     count_unit=result.count_unit, status=result.status,
+                                     complete=result.complete, source=result.source,
+                                     limitations=result.limitations,
+                                     data=result.data if result.status == "success" else {}))
+            retrieval_context = None
+            if reply.retrieval_context is not None and reply.retrieval_context.data_json:
+                retrieval_context = json.loads(reply.retrieval_context.data_json)
+            return {"session_id": turn.conversation_id, "request_id": turn.request_id,
+                    "status": turn.status, "answer": turn.response,
+                    "source_request_id": reply.source_request_id, "evidence": evidence,
+                    "retrieval_context": retrieval_context,
+                    "generation_models": list(reply.generation),
+                    "model": ({"provider": turn.model_call.provider, "model": turn.model_call.model,
+                               "routing_reason": turn.model_call.routing_reason}
+                              if turn.model_call and reply.source_request_id is None else None)}
+
         @app.get("/api/v1/chat/history")
         def list_v1_history(http_request: Request, response: Response):
             response.headers["Cache-Control"] = "no-store"
@@ -1074,27 +1110,33 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                 response.status_code = 429
                 if turn.retry_after_seconds is not None:
                     response.headers["Retry-After"] = str(ceil(turn.retry_after_seconds))
-            evidence = [dict(dataset=step.read.dataset, scope=step.read.scope,
-                             classification=step.read.classification, trace_id=step.read.trace_id,
-                             count_unit=step.read.count_unit, status=step.read.status,
-                             complete=step.read.complete, source=step.read.source, limitations=step.read.limitations, data=step.read.data if step.read.status == "success" else {})
-                        for step in reply.execution.steps] if reply.execution else []
-            if turn.evidence:
-                result = turn.evidence
-                evidence.append(dict(dataset=result.dataset, scope=result.scope, classification=result.classification,
-                                     trace_id=result.trace_id, count_unit=result.count_unit, status=result.status,
-                                     complete=result.complete, source=result.source, limitations=result.limitations, data=result.data if result.status == "success" else {}))
-            retrieval_context = None
-            if reply.retrieval_context is not None and reply.retrieval_context.data_json:
-                import json
-                retrieval_context = json.loads(reply.retrieval_context.data_json)
-            return {"session_id":turn.conversation_id, "request_id":turn.request_id, "status":turn.status,
-                    "answer":turn.response, "source_request_id":reply.source_request_id, "evidence":evidence,
-                    "retrieval_context":retrieval_context,
-                    "generation_models":list(reply.generation),
-                    "model": ({"provider": turn.model_call.provider, "model": turn.model_call.model,
-                               "routing_reason": turn.model_call.routing_reason}
-                              if turn.model_call and reply.source_request_id is None else None)}
+            return v1_reply_payload(reply)
+
+        @app.post("/api/v1/chat/proposal")
+        def chat_v1_proposal(request: V1ProposalHandoff, http_request: Request, response: Response):
+            response.headers["Cache-Control"] = "no-store"
+            authorization = http_request.headers.get("Authorization", "")
+            scheme, _, credential = authorization.partition(" ")
+            if scheme.casefold() != "bearer" or not credential:
+                raise HTTPException(401, "Authentication required.")
+            if len(request.proposal.encode("utf-8")) > 65536:
+                raise HTTPException(413, "Proposal exceeds the request budget.")
+            if request.question.strip() == "":
+                raise HTTPException(422, "Invalid conversation request.")
+            try:
+                reply = v1_conversation_service.respond_with_proposal(
+                    credential, request.question, request.proposal, request.session_id)
+            except PermissionError:
+                raise HTTPException(401, "Authentication required.") from None
+            except LookupError:
+                raise HTTPException(404, "Conversation unavailable.") from None
+            except BlockingIOError:
+                raise HTTPException(409, "Conversation is busy.") from None
+            except OverflowError:
+                raise HTTPException(503, "Conversation capacity reached.") from None
+            except ValueError:
+                raise HTTPException(422, "Invalid conversation request.") from None
+            return v1_reply_payload(reply)
 
     @app.post("/api/chat")
     def chat(request: ChatQuestion, http_request: Request):

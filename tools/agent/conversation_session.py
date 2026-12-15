@@ -118,6 +118,14 @@ class ConversationSession:
 
     def respond(self, text: str) -> SessionReply:
         reply = self._respond(text)
+        return self._record_turn(reply)
+
+    def respond_with_proposal(self, text: str, proposal: str) -> SessionReply:
+        """Validate and consume an external proposal through this same session path."""
+        reply = self._respond(text, proposal=proposal)
+        return self._record_turn(reply)
+
+    def _record_turn(self, reply: SessionReply) -> SessionReply:
         self._turn_history.append((reply.turn.request_id, reply.turn.intent, reply.turn.status))
         turn = reply.turn
         if turn.intent == "memory" and self.conversation.memory is not None and not self.conversation.memory.enabled():
@@ -130,7 +138,7 @@ class ConversationSession:
                                          assistant=turn.response, source_request_id=reply.source_request_id))
         return reply
 
-    def _respond(self, text: str) -> SessionReply:
+    def _respond(self, text: str, *, proposal=None) -> SessionReply:
         message = Message.parse(text)
         key = message.normalized.casefold().rstrip("؟?!.,، ").strip()
         if key in _RECALL_PHRASES:
@@ -144,7 +152,10 @@ class ConversationSession:
                     and goals[0].read.operation == "count"
                     and all(isinstance(item, FilterCondition) for item in goals[0].read.filters)):
                 goal = goals[0]
-        turn = self.conversation.respond(text, previous_goal=goal) if goal else self.conversation.respond(text)
+        if proposal is not None:
+            turn = self.conversation.respond_with_proposal(text, proposal, previous_goal=goal)
+        else:
+            turn = self.conversation.respond(text, previous_goal=goal) if goal else self.conversation.respond(text)
         if turn.intent == "cancel" or turn.semantic and "cancel" in turn.semantic.intents:
             self.clear()
             return SessionReply(turn)

@@ -222,7 +222,7 @@ class ModelGateway:
     def classify_with_context(self, text: str, context: dict) -> Classification:
         return self.classify(text, context=context)
 
-    def classify(self, text: str, *, context=None) -> Classification:
+    def classify(self, text: str, *, context=None, _proposal_input=None) -> Classification:
         from tools.metric_registry import METRIC_REGISTRY
         from tools.dataset_registry import operational_dataset_ids, get_operational_contract
         from tools.semantic_relationships import list_relationships, get_relationship
@@ -433,28 +433,38 @@ class ModelGateway:
                        "temperature": 0, "response_format": {"type": "json_schema", "json_schema": {
                            "name": "nexusops_semantic_request_v9", "strict": strict_mode, "schema": wire_schema}}}
         start = monotonic()
-        if self.retry_after_seconds > 0:
-            self.last_rate_limit = True
-            raise ModelRateLimitError(self.retry_after_seconds)
+        if _proposal_input is None:
+            if self.retry_after_seconds > 0:
+                self.last_rate_limit = True
+                raise ModelRateLimitError(self.retry_after_seconds)
 
-        self.last_rate_limit = False
+            self.last_rate_limit = False
 
-        try:
-            raw = self._send(url, payload)
-        except ModelRateLimitError as exc:
-            self.last_rate_limit = True
-            if exc.retry_after is not None:
-                self._retry_not_before = monotonic() + exc.retry_after
-            if self.quota is not None:
-                self.quota.observe(self.quota_headers, limited=True, retry_after=exc.retry_after,
-                                   dimension=self.quota_dimension)
-            raise
+            try:
+                raw = self._send(url, payload)
+            except ModelRateLimitError as exc:
+                self.last_rate_limit = True
+                if exc.retry_after is not None:
+                    self._retry_not_before = monotonic() + exc.retry_after
+                if self.quota is not None:
+                    self.quota.observe(self.quota_headers, limited=True, retry_after=exc.retry_after,
+                                       dimension=self.quota_dimension)
+                raise
+        else:
+            # The n8n model node has already used the shared adapter/gateway.
+            # Treat its content as untrusted input and run the exact same
+            # canonical schema parser below, without another provider call.
+            if not isinstance(_proposal_input, str) or len(_proposal_input.encode("utf-8")) > 65536:
+                raise ValueError("Model semantic output failed validation.")
+            raw = json.dumps({"model": "nexusops-v1-understanding", "choices": [{
+                "message": {"content": _proposal_input}, "finish_reason": "stop"}]},
+                ensure_ascii=False)
         stage = "response_envelope"
         try:
-            if len(raw) > 65536:
+            if len(raw) > 65536 and _proposal_input is None:
                 raise ValueError()
             result = json.loads(raw)
-            if self.quota is not None:
+            if self.quota is not None and _proposal_input is None:
                 usage = result.get("usage") or {}
                 tokens = (usage.get("prompt_tokens") or result.get("prompt_eval_count") or 0
                           ) + (usage.get("completion_tokens") or result.get("eval_count") or 0)
@@ -536,16 +546,21 @@ class ModelGateway:
             proposed_metrics = tuple(dict.fromkeys(goal["metric"] for goal in goals if goal.get("metric")))
             proposed_relationships = tuple(dict.fromkeys(goal["relationship"] for goal in goals if goal.get("relationship")))
             usage = result.get("usage") or {}
+            provider = "n8n_model_gateway" if _proposal_input is not None else self.settings.provider
             return Classification(intents[0], result["model"], round((monotonic()-start)*1000, 2),
                                   result.get("prompt_eval_count", usage.get("prompt_tokens")),
                                   result.get("eval_count", usage.get("completion_tokens")), intents,
                                   entities, constraints, periods, proposed_metrics, proposed_relationships,
-                                  tuple(goals), reply, self.settings.provider, proposal=proposal)
+                                  tuple(goals), reply, provider, proposal=proposal)
         except (ValueError, TypeError, KeyError, IndexError, AttributeError):
             self.last_semantic_error = stage
             if self.last_semantic_diagnostics is None:
                 self.last_semantic_diagnostics = {"stage":stage, "code":"invalid_model_output"}
             raise ValueError("Model semantic output failed validation.") from None
+
+    def classify_proposal(self, text: str, proposal: str, *, context=None) -> Classification:
+        """Validate an n8n-produced proposal with the canonical schema, without inference."""
+        return self.classify(text, context=context, _proposal_input=proposal)
 
     def generate_structured(self, messages, response_format):
         """Use this gateway's configured, quota-governed client for a JSON response."""

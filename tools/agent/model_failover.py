@@ -28,6 +28,13 @@ class HybridModelGateway:
     def classify_with_context(self, text, context):
         return self.classify(text, context=context)
 
+    def classify_proposal(self, text, proposal, *, context=None):
+        """Run canonical proposal validation without entering failover or provider calls."""
+        validator = getattr(self.primary, "classify_proposal", None)
+        if validator is None:
+            raise ValueError("Canonical proposal validation is unavailable.")
+        return validator(text, proposal, context=context)
+
     @property
     def settings(self):
         return self.primary.settings

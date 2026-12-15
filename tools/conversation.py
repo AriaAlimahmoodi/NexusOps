@@ -214,12 +214,23 @@ class Conversation:
         return Turn(self.conversation_id, message, "memory", "success", answer, request_id=request_id)
 
     def respond(self, raw: str, *, previous_goal=None) -> Turn:
+        return self._respond_with_turn(raw, previous_goal=previous_goal)
+
+    def respond_with_proposal(self, raw: str, proposal: str, *, previous_goal=None) -> Turn:
+        """Consume untrusted n8n model content through the canonical validator and resolver."""
+        if not isinstance(proposal, str) or len(proposal.encode("utf-8")) > 65536:
+            raise ValueError("Invalid semantic proposal.")
+        if self.gateway is None or not callable(getattr(self.gateway, "classify_proposal", None)):
+            raise ValueError("Canonical proposal validation is unavailable.")
+        return self._respond_with_turn(raw, previous_goal=previous_goal, proposal_input=proposal)
+
+    def _respond_with_turn(self, raw: str, *, previous_goal=None, proposal_input=None) -> Turn:
         context = None
         if previous_goal is not None and previous_goal.read is not None:
             read = previous_goal.read
             context = {"dataset":read.dataset, "operation":read.operation,
                        "filter_fields":sorted({condition.field for condition in read.filters})}
-        turn = self._respond(raw, context=context)
+        turn = self._respond(raw, context=context, proposal_input=proposal_input)
         now = self.clock()
         resolved_goals = ()
         if turn.model_call and "unsupported" in turn.model_call.intents:
@@ -311,7 +322,7 @@ class Conversation:
         semantic = SemanticRequest.from_turn(turn, now, resolved_goals=resolved_goals)
         return replace(turn, semantic=semantic)
 
-    def _respond(self, raw: str, *, context=None) -> Turn:
+    def _respond(self, raw: str, *, context=None, proposal_input=None) -> Turn:
         message = Message.parse(raw)
         key = message.normalized.casefold().rstrip("؟?!.,، ").strip()
         memory_turn = self._memory_control(key, message)
@@ -353,8 +364,14 @@ class Conversation:
         model_call = None
         if act is None and self.gateway is not None:
             try:
-                contextual = getattr(self.gateway, "classify_with_context", None)
-                model_call = contextual(message.original, context) if context and contextual else self.gateway.classify(message.original)
+                if proposal_input is not None:
+                    validate = getattr(self.gateway, "classify_proposal", None)
+                    if validate is None:
+                        raise ValueError("Canonical proposal validation is unavailable.")
+                    model_call = validate(message.original, proposal_input, context=context)
+                else:
+                    contextual = getattr(self.gateway, "classify_with_context", None)
+                    model_call = contextual(message.original, context) if context and contextual else self.gateway.classify(message.original)
                 act = model_call.intent if model_call.intent != "unknown" else None
             except ModelProtectedIdentityError:
                 return Turn(self.conversation_id, message, "analysis", "unauthorized",

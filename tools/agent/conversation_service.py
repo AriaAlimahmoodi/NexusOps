@@ -7,6 +7,8 @@ from tools.agent.conversation_session import ConversationSession
 from tools.conversation import Conversation
 from tools.conversation_memory import ConversationOwners
 
+_NO_PROPOSAL = object()
+
 
 @dataclass
 class ActiveConversation:
@@ -33,6 +35,12 @@ class SerializedGateway:
     def classify_with_context(self, text, context):
         method = getattr(self.delegate, "classify_with_context", None)
         return self._invoke(method, text, context) if method else self.classify(text)
+
+    def classify_proposal(self, text, proposal, *, context=None):
+        method = getattr(self.delegate, "classify_proposal", None)
+        if method is None:
+            raise ValueError("Canonical proposal validation is unavailable.")
+        return self._invoke(method, text, proposal, context=context)
 
     def generate_structured(self, messages, response_format):
         method = getattr(self.delegate, "generate_structured", None)
@@ -97,6 +105,13 @@ class ConversationService:
             active.lock.release()
 
     def respond(self, credential, question, session_id=""):
+        return self._respond(credential, question, session_id, proposal=_NO_PROPOSAL)
+
+    def respond_with_proposal(self, credential, question, proposal, session_id=""):
+        """Use a validated external proposal in the existing owner-bound session."""
+        return self._respond(credential, question, session_id, proposal=proposal)
+
+    def _respond(self, credential, question, session_id, *, proposal):
         # Authenticate every call. A conversation ID carries no authorization.
         memory = self.owners.authenticate(credential)
         owner = memory.authenticated_owner
@@ -120,7 +135,9 @@ class ConversationService:
             if not active.lock.acquire(blocking=False):
                 raise BlockingIOError("Conversation is busy.")
         try:
-            return active.session.respond(question)
+            if proposal is _NO_PROPOSAL:
+                return active.session.respond(question)
+            return active.session.respond_with_proposal(question, proposal)
         finally:
             with self._lock:
                 active.expires = self.clock() + self.ttl
