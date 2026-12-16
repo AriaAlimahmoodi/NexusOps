@@ -73,6 +73,35 @@ def test_valid_proposal_uses_one_existing_typed_session_without_second_inference
     assert harness[4].last_semantic_error is None
 
 
+def test_proposal_followup_preserves_previous_count_filter_and_rejects_other_owner(harness):
+    session_id = "n8n-abcdef0123456789abcdef0123456789"
+    initial = canonical_count_proposal(count_goal(
+        MARKET, "Count job postings including Python",
+        filters=[{"field": "skills", "operator": "eq", "value": "Python", "evidence": "Python"}],
+    ))
+    first = post_proposal(harness, "Count job postings including Python", initial, session_id=session_id)
+    assert first.json()["status"] == "verified"
+    assert first.json()["evidence"][0]["data"]["total_documents"] == 2
+
+    question = "Now just during 2024"
+    refinement = canonical_count_proposal(count_goal(
+        MARKET, question, continuation="refine", date_field="published_at", date_span="2024",
+    ))
+    backend = harness[1]
+    original_reads = len(backend.calls)
+    denied = post_proposal(harness, question, refinement, session_id=session_id, token=harness[3])
+    assert denied.status_code == 404
+    assert len(backend.calls) == original_reads
+    followup = post_proposal(harness, question, refinement, session_id=session_id)
+    assert followup.json()["status"] == "verified"
+    assert followup.json()["session_id"] == session_id
+    assert len(backend.calls) == original_reads + 1
+    query = json.dumps(backend.calls[-1])
+    assert '"skills": "python"' in query
+    assert '"gte": "2024-01-01"' in query
+    assert '"lt": "2025-01-01"' in query
+
+
 def test_proposal_handoff_binds_n8n_session_once_and_reuses_it_for_same_owner(harness):
     proposal = canonical_count_proposal(count_goal(CATALOG, "Count courses"))
     session_id = "n8n-0123456789abcdef0123456789abcdef"

@@ -81,6 +81,14 @@ n8n orchestrates triggers, routing, retries, approvals, and visible status. Auth
 - Complete Phase 4 frozen model acceptance and Phase 6/7 evidence handoff with one current source revision and one existing hybrid gateway.
 - Where a response fails, capture the proposal, parser disposition, resolver result, authorized plan, backend trace, and rendered answer in a sanitized case record. Rerun only cases whose input or relevant source changed.
 
+#### Owner-bound count follow-up — 2026-12-16
+
+The operational baseline at `205d3b64df770aca55816e5809ccafc50e5cb520` aligns UI and MCP. Workflow `NE75N5tmkwbWNOsk` execution 952 verified the 2024 count through the authenticated backend and HTTPS MCP route. That run covers a single analytical turn.
+
+The authenticated `/api/v1/chat/proposal` regression now covers a verified count followed by a date refinement in the same n8n session. It checks that the original skill filter survives, the added period uses inclusive start and exclusive end, and a different owner receives HTTP 404 before any additional read. The fixture fails if the handoff invokes a provider. The focused proposal handoff, Phase 4 completion, and structured memory suite passed 28 tests with zero failures or skips.
+
+Gate 1 remains open. This test supplies the structured continuation proposal directly. Live n8n generation of that proposal, the frozen A–N thresholds, and the authenticated Phase 6/7 evidence-to-answer check still require acceptance evidence.
+
 ### Gate 2 — stabilize the MCP boundary
 
 - Reuse the registered V1 tools and SDK; compare the deployed MCP source to Git.
