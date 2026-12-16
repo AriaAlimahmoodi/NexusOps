@@ -507,6 +507,13 @@ class ModelGateway:
                     self.last_semantic_diagnostics = {"stage": stage, "code": "unsupported_operation",
                                                       "goal_index": index}
                     raise ValueError()
+                if _proposal_input is None:
+                    # Models can emit unused slots from the shared schema as
+                    # null. Keep populated slots and unknown keys strict.
+                    goal = {key: value for key, value in goal.items()
+                            if not (value is None and key in goal_fields
+                                    and key not in allowed_fields[operation])}
+                    goals[index] = goal
                 extra_fields = sorted(goal.keys() - set(allowed_fields[operation]))
                 if extra_fields:
                     self.last_semantic_diagnostics = {"stage": stage, "code": "operation_incompatible_fields",

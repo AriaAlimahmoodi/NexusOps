@@ -26,6 +26,13 @@ def _safe_semantic_diagnostic(value):
     index = value.get("goal_index")
     if type(index) is int and 0 <= index < 4:
         safe["goal_index"] = index
+    fields = value.get("fields")
+    if isinstance(fields, list):
+        from tools.conversation_gateway import OPERATION_CONTRACTS
+        known_slots = {slot for contract in OPERATION_CONTRACTS.values() for slot in contract.slots}
+        recognized = sorted(known_slots.intersection(item for item in fields if isinstance(item, str)))
+        if recognized:
+            safe["fields"] = recognized
     return safe
 
 

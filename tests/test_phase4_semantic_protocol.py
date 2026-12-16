@@ -180,6 +180,25 @@ def test_operation_derives_legacy_intent_and_rejects_redundant_model_intent():
     assert rejected.last_semantic_diagnostics=={"stage":"goal_shape","code":"operation_incompatible_fields",
                                                 "goal_index":0,"fields":["fields","intent"]}
 
+
+@pytest.mark.parametrize("slot,value,accepted", [
+    ("fields", None, True),
+    ("fields", ["job_field"], False),
+    ("unknown_slot", None, False),
+])
+def test_provider_null_unused_slots_do_not_override_operation_contract(slot, value, accepted):
+    question = "Count synthetic job postings."
+    goal = {"operation": "count", "dataset": MARKET, "scope": "operational",
+            "goal_span": question, slot: value}
+    gateway = Local(envelope(json.dumps({"dialogue_acts": [], "goals": [goal], "reply": None})))
+    if accepted:
+        assert slot not in gateway.classify(question).proposal["goals"][0]
+        assert gateway.last_structured_proposal == [goal]
+    else:
+        with pytest.raises(ValueError):
+            gateway.classify(question)
+        assert gateway.last_semantic_diagnostics["code"] == "operation_incompatible_fields"
+
 def test_groq_uses_same_json_schema_contract():
     class Groq(ModelGateway):
         def __init__(self):
