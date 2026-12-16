@@ -1,4 +1,9 @@
 services:
+  ui:
+    environment:
+      NEXUSOPS_V1_MCP_CA_FILE: /run/mcp-ca/ca.crt
+    volumes:
+      - ${NEXUSOPS_MCP_TLS_DIR:?Set the protected MCP TLS directory}/ca.crt:/run/mcp-ca/ca.crt:ro
   mcp-tls:
     image: nginx:1.28-alpine
     restart: unless-stopped

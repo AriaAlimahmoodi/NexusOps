@@ -110,7 +110,7 @@ def register_v1_read(server, secret, *, access_factory=AnalyticalAccess):
 
 class MCPAnalyticalAccess(AnalyticalAccess):
     """Keep the conversation planner and relationship engine above the MCP boundary."""
-    def __init__(self, endpoint, secret, *, transport=None):
+    def __init__(self, endpoint, secret, *, transport=None, ca_file=None):
         parsed = urlsplit(endpoint)
         if (parsed.scheme not in {"http", "https"} or not parsed.hostname or parsed.username or
                 parsed.password or parsed.path != "/mcp" or parsed.query or parsed.fragment):
@@ -122,6 +122,10 @@ class MCPAnalyticalAccess(AnalyticalAccess):
         self.endpoint = endpoint
         self.secret = secret
         self.transport = transport
+        self.verify = True
+        if ca_file:
+            import ssl
+            self.verify = ssl.create_default_context(cafile=ca_file)
         self._client = None
 
     async def call(self, payload, remaining, seconds):
@@ -131,7 +135,8 @@ class MCPAnalyticalAccess(AnalyticalAccess):
 
         async with asyncio.timeout(seconds):
             async with httpx2.AsyncClient(headers={"Authorization": "Bearer " + self.secret},
-                                          timeout=seconds, trust_env=False, transport=self.transport) as client:
+                                          timeout=seconds, trust_env=False, transport=self.transport,
+                                          verify=self.verify) as client:
                 async with streamable_http_client(self.endpoint, http_client=client) as (read, write):
                     async with ClientSession(read, write) as session:
                         await session.initialize()

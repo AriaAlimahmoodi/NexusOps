@@ -1170,7 +1170,8 @@ def create_v1_app():
     mcp_endpoint = os.getenv("NEXUSOPS_V1_MCP_URL")
     if mcp_endpoint:
         from tools.agent.v1_mcp_access import MCPAnalyticalAccess
-        access = MCPAnalyticalAccess(mcp_endpoint, os.getenv("NEXUSOPS_V1_MCP_SERVICE_TOKEN", ""))
+        access = MCPAnalyticalAccess(mcp_endpoint, os.getenv("NEXUSOPS_V1_MCP_SERVICE_TOKEN", ""),
+                                     ca_file=os.getenv("NEXUSOPS_V1_MCP_CA_FILE"))
     else:
         access = AnalyticalAccess()
     @asynccontextmanager
