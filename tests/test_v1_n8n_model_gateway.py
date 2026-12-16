@@ -309,3 +309,34 @@ def test_adapter_token_sources_cannot_be_ambiguous(tmp_path):
             "NEXUSOPS_V1_N8N_MODEL_ADAPTER_TOKEN": TOKEN,
             "NEXUSOPS_V1_N8N_MODEL_ADAPTER_TOKEN_FILE": str(tmp_path / "adapter-token"),
         })
+
+
+def test_v1_factory_serves_adapter_and_closes_access_on_shutdown(tmp_path, monkeypatch):
+    from tools import analytical_access
+    from tools.agent import llm_settings
+    from tools.persian_ui import app as ui
+
+    closed = []
+    state = tmp_path / "ui.sqlite3"
+    state.touch()
+    token_file = tmp_path / "adapter-token"
+    token_file.write_text(TOKEN, encoding="ascii")
+    monkeypatch.setenv("NEXUSOPS_UI_STATE_FILE", str(state))
+    monkeypatch.setenv("NEXUSOPS_V1_QUOTA_CHECKPOINT", str(tmp_path / "quota.json"))
+    monkeypatch.setenv("NEXUSOPS_V1_N8N_MODEL_ADAPTER_TOKEN_FILE", str(token_file))
+    monkeypatch.delenv("NEXUSOPS_V1_N8N_MODEL_ADAPTER_TOKEN", raising=False)
+    monkeypatch.delenv("NEXUSOPS_V1_MCP_URL", raising=False)
+    monkeypatch.delenv("NEXUSOPS_V1_N8N_RENDEZVOUS_URL", raising=False)
+    monkeypatch.setattr(analytical_access, "AnalyticalAccess",
+                        lambda: SimpleNamespace(close=lambda: closed.append(True)))
+    monkeypatch.setattr(llm_settings, "load_v1_settings", lambda *_: None)
+    monkeypatch.setattr(llm_settings, "load_v1_fallback_settings", lambda *_: None)
+    monkeypatch.setattr(ui, "build_v1_model_gateway", lambda *_a, **_kw: Gateway())
+
+    with TestClient(ui.create_v1_app()) as api:
+        result = api.get(BASE_PATH + "/models", headers={"Authorization": f"Bearer {TOKEN}"})
+        assert result.status_code == 200
+        assert [item["id"] for item in result.json()["data"]] == [MODEL_ID]
+        assert closed == []
+
+    assert closed == [True]

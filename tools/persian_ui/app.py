@@ -1,5 +1,6 @@
 """Local Persian UI for existing and newly published datasets."""
 import logging
+from contextlib import asynccontextmanager
 import os
 import re
 import time
@@ -253,7 +254,7 @@ def ask_n8n(url, question, dataset_id="", session_id=""):
 
 
 def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=None, v1_n8n_relay=None,
-               v1_model_gateway=None, v1_model_adapter_token=None, state_file=None):
+               v1_model_gateway=None, v1_model_adapter_token=None, state_file=None, lifespan=None):
     n8n_url = os.getenv("NEXUSOPS_N8N_CHAT_URL", "").strip()
     if n8n_url:
         endpoint = urlsplit(n8n_url)
@@ -261,7 +262,7 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                 or endpoint.username or endpoint.password or endpoint.fragment
                 or not endpoint.path.startswith("/webhook/") or not endpoint.path.endswith("/chat")):
             raise ValueError("NEXUSOPS_N8N_CHAT_URL must be a Production chat URL.")
-    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
     app.add_middleware(TrustedHostMiddleware,
                        allowed_hosts=["localhost", "127.0.0.1", "[::1]", "testserver", "ui"])
     if v1_model_gateway is not None and v1_model_adapter_token:
@@ -1172,6 +1173,13 @@ def create_v1_app():
         access = MCPAnalyticalAccess(mcp_endpoint, os.getenv("NEXUSOPS_V1_MCP_SERVICE_TOKEN", ""))
     else:
         access = AnalyticalAccess()
+    @asynccontextmanager
+    async def lifespan(_app):
+        try:
+            yield
+        finally:
+            access.close()
+
     try:
         gateway = build_v1_model_gateway(settings, quota=quota,
                                          fallback_settings=load_v1_fallback_settings())
@@ -1189,11 +1197,10 @@ def create_v1_app():
         adapter_token = _load_v1_n8n_model_adapter_token()
         app = create_app(v1_conversation_service=service, v1_n8n_relay=relay,
                          v1_model_gateway=service.gateway,
-                         v1_model_adapter_token=adapter_token or None)
+                         v1_model_adapter_token=adapter_token or None, lifespan=lifespan)
     except Exception:
         access.close()
         raise
-    app.add_event_handler("shutdown", access.close)
     return app
 
 
