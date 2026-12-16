@@ -73,6 +73,12 @@
           <button id="semantic-map" type="button" hidden>پیشنهاد نگاشت معنایی</button>
           <div id="semantic-candidates" aria-live="polite"></div>
           <label>شناسهٔ دستهٔ گردآوری<input id="collection-batch" dir="ltr" maxlength="200" required></label>
+          <details>
+            <summary>قرارداد نسخه‌دار تأییدشدهٔ DI.7</summary>
+            <label>شناسهٔ دیتاست<input id="di7-dataset-id" dir="ltr" maxlength="63"></label>
+            <label>نسخهٔ قرارداد<input id="di7-contract-version" dir="ltr" maxlength="32"></label>
+            <label>هش قرارداد<input id="di7-contract-digest" dir="ltr" maxlength="64"></label>
+          </details>
           <button type="submit">اعتبارسنجی پیش‌نمایش</button>
         </form>
         <form id="publish-form" class="card" hidden>

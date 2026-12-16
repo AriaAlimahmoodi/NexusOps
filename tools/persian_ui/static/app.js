@@ -391,7 +391,13 @@ submit("mapping-form", async () => {
   };
   const field_mapping = Object.fromEntries(Object.entries(semanticSelections)
     .filter(([source, target]) => source && target));
-  if (Object.keys(field_mapping).length) body.field_mapping = field_mapping;
+  const versioned = {
+    dataset_id: get("di7-dataset-id").value.trim(),
+    contract_version: get("di7-contract-version").value.trim(),
+    contract_digest: get("di7-contract-digest").value.trim(),
+  };
+  if (Object.values(versioned).some(Boolean)) Object.assign(body, versioned);
+  else if (Object.keys(field_mapping).length) body.field_mapping = field_mapping;
   const result = await request("/api/gateway/review", body, "application/json", true);
   if (current !== revision) return;
   if (!result.review_id || !result.artifact_digest) {

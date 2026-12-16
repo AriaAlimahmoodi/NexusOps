@@ -1,4 +1,6 @@
 from copy import deepcopy
+from dataclasses import asdict, replace
+import json
 
 import pytest
 
@@ -213,6 +215,9 @@ def test_registry_store_checks_endpoint_contract_again_when_reading_active(datas
 
 
 def test_active_dynamic_relationship_executes_bounded_join_against_both_typed_endpoints(dataset_contract):
+    from tools.agent.v1_controller_mcp import controller_request
+    from tools.analytical_access import ReadRequest
+
     client = SearchQueueElasticsearch()
     activate_dataset(client, dataset_contract)
     relation = make_relationship_contract()
@@ -237,12 +242,21 @@ def test_active_dynamic_relationship_executes_bounded_join_against_both_typed_en
               {"record_id": "r2", "course_id": "C1", "skill": "linux"}]),
     ]
 
-    result = RelationshipAccess(AnalyticalAccess(ElasticsearchAdapter(client))).execute(
-        RelationshipRequest(
-            relation["relationship_id"], related_fields=("skill",),
-            limit=10,
-        )
-    )
+    request = controller_request(json.dumps({
+        "operation": "relationship", "id": relation["relationship_id"],
+        "version": "1.0.0", "periods": [],
+        "read": asdict(ReadRequest("national_curriculum_catalog", "count", limit=10)),
+    }))
+    access = RelationshipAccess(AnalyticalAccess(ElasticsearchAdapter(client)))
+    for rejected in (replace(request, expected_version="2.0.0"),
+                     replace(request, anchor_dataset="uploaded_skill_courses"),
+                     replace(request, name="unknown_dynamic_relationship")):
+        rejected_result = access.execute(rejected)
+        assert rejected_result.status == "invalid"
+        assert rejected_result.requests == 0
+        assert client.data_search_calls == []
+
+    result = access.execute(replace(request, related_fields=("skill",)))
     assert result.status == "success"
     assert result.requests == 3
     assert result.diagnostics["matched"] == 1

@@ -23,6 +23,21 @@ from tools.dataset_registry import get_dataset_index, get_dataset_profile
 
 _PUBLISH_LOCK = threading.RLock()
 
+def approved_publication_contract(client, dataset_id, version, digest):
+    from tools.dataset_registry import DATASET_PROFILES, get_dynamic_dataset_contract_state
+
+    if dataset_id in DATASET_PROFILES or not dataset_id.startswith("nexusops_di7_"):
+        raise ValueError("Versioned publication requires a dedicated DI.7 dataset ID.")
+    state = get_dynamic_dataset_contract_state(dataset_id, version, client=client)
+    if not state or state["status"] != "approved" or state["contract_digest"] != digest:
+        raise ValueError("Publication requires an approved contract matching the supplied digest.")
+    contract = state["contract"]
+    physical_index = f"{dataset_id}__v_{version.replace('.', '_')}"
+    if (contract["classification"] not in {"real", "synthetic"}
+            or contract["storage"] != {"alias": dataset_id, "physical_index": physical_index}):
+        raise ValueError("The approved contract does not match its dedicated versioned publication destination.")
+    return contract
+
 
 def _body(response: Any) -> Any:
     return getattr(response, "body", response)
@@ -122,6 +137,7 @@ def ingest_real_records_atomically(
     *,
     batch_size: int = 500,
     on_candidate_ready=None,
+    approved_contract: tuple[str, str] | None = None,
 ) -> dict[str, Any]:
     """Validate, stage, and atomically publish a real-data snapshot.
 
@@ -161,18 +177,32 @@ def ingest_real_records_atomically(
         error.issues = manifest_issues
         raise error
 
-    profile = get_dataset_profile(dataset_id)
-    target_alias = get_dataset_index(dataset_id, "real")
-    id_fields = profile.get("document_id_fields") or (
-        [profile["primary_key"]] if profile.get("primary_key") else []
-    )
+    contract = None
+    if approved_contract is None:
+        profile = get_dataset_profile(dataset_id)
+        target_alias = get_dataset_index(dataset_id, "real")
+        id_fields = profile.get("document_id_fields") or (
+            [profile["primary_key"]] if profile.get("primary_key") else []
+        )
+    else:
+        from tools.datasets.dynamic_contract_store import dynamic_contract_mapping
+
+        version, digest = approved_contract
+        contract = approved_publication_contract(client, dataset_id, version, digest)
+        target_alias = dataset_id
+        physical_index = contract["storage"]["physical_index"]
+        id_fields = contract["identity_fields"]
+        prepared_mapping = dynamic_contract_mapping(contract)
     if not id_fields:
         raise ValueError(f"Dataset '{dataset_id}' has no registered document identity.")
 
     with _PUBLISH_LOCK:
         previous_index = _current_alias_target(client, target_alias)
-        staging_index = f"{target_alias}__v_{uuid.uuid4().hex[:16]}"
+        if contract is not None and previous_index is not None:
+            raise ValueError("Versioned publication currently supports first publication only.")
+        staging_index = physical_index if contract is not None else f"{target_alias}__v_{uuid.uuid4().hex[:16]}"
         published = False
+        created = False
         keys_db = sqlite3.connect("")
         keys_db.execute("CREATE TABLE seen_ids (identity TEXT PRIMARY KEY)")
         keys_db.execute("CREATE TABLE expected_docs (identity TEXT PRIMARY KEY, source_json TEXT NOT NULL)")
@@ -189,6 +219,7 @@ def ingest_real_records_atomically(
                 client.indices.create(
                     index=staging_index, mappings=compatible_mapping
                 )
+                created = True
 
                 copied = _body(client.reindex(
                     source={"index": previous_index},
@@ -205,8 +236,9 @@ def ingest_real_records_atomically(
             else:
                 client.indices.create(
                     index=staging_index,
-                    mappings=_canonical_mapping(dataset_id),
+                    mappings=prepared_mapping if contract is not None else _canonical_mapping(dataset_id),
                 )
+                created = True
                 base_count = 0
 
             actions: list[dict[str, Any]] = []
@@ -241,9 +273,21 @@ def ingest_real_records_atomically(
                     if value is not None and str(value).strip()
                 ) or str(position)
 
-                normalized, issues = normalize_real_record(
-                    dataset_id, source_record, record_id=record_id
-                )
+                if contract is None:
+                    normalized, issues = normalize_real_record(
+                        dataset_id, source_record, record_id=record_id
+                    )
+                else:
+                    required_fields = set(contract["provenance"]["required_fields"])
+                    required_fields.update(
+                        name for name, spec in contract["fields"].items() if spec.get("required")
+                    )
+                    if (source_record.keys() - prepared_mapping["properties"].keys()
+                            or any(source_record.get(name) is None for name in required_fields)
+                            or source_record.get("data_classification", contract["classification"]) != contract["classification"]):
+                        raise ValueError(f"Record at position {position} violates the approved contract.")
+                    normalized = {**source_record, "data_classification": contract["classification"]}
+                    issues = []
                 if issues:
                     error = ValueError(
                         f"Record '{record_id}' violates the canonical dataset contract."
@@ -372,7 +416,7 @@ def ingest_real_records_atomically(
             published = True
             return {
                 "dataset_id": dataset_id,
-                "classification": "real",
+                "classification": contract["classification"] if contract is not None else "real",
                 "index": target_alias,
                 "physical_index": staging_index,
                 "previous_physical_index": previous_index,
@@ -388,7 +432,7 @@ def ingest_real_records_atomically(
             if callable(close):
                 close()
             keys_db.close()
-            if not published:
+            if not published and (created or contract is None):
                 # The alias API may have completed even if its response was lost.
                 # Confirm the live target before considering candidate cleanup.
                 try:

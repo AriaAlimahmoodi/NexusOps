@@ -564,6 +564,44 @@ def review_academic2_records(rows, *, field_mapping, source, collection_batch, c
             "publication_blocked": "The pinned academic2 publisher derives a deterministic release from active national curriculum/rules inputs; it does not accept generic outcome snapshots."}
 
 
+def review_versioned_records(client, rows, selection, source, collection_batch, retrieved_at):
+    from tools.atomic_data_publisher import approved_publication_contract
+    from tools.datasets.dynamic_contract_store import dynamic_contract_mapping
+
+    dataset_id, version, digest = selection
+    contract = approved_publication_contract(client, dataset_id, version, digest)
+    properties = dynamic_contract_mapping(contract)["properties"]
+    required = set(contract["identity_fields"]) | set(contract["provenance"]["required_fields"])
+    required.update(name for name, spec in contract["fields"].items() if spec.get("required"))
+    records = []
+    seen = set()
+    for row in rows:
+        classification = contract["classification"]
+        if (row.keys() - properties.keys() or row.get("data_classification", classification) != classification
+                or row.get("collection_batch", collection_batch) != collection_batch):
+            raise ValueError("Source columns or classification do not match the approved contract.")
+        record = {**row, "collection_batch": collection_batch, "data_classification": classification}
+        if record.keys() - properties.keys() or any(record.get(name) in (None, "") for name in required):
+            raise ValueError("A required contract field is missing or collection_batch is undeclared.")
+        identity = [record[name] for name in contract["identity_fields"]]
+        if any(type(value) not in (str, int) or not str(value).strip() for value in identity):
+            raise ValueError("Invalid contract record identity.")
+        key = "::".join(str(value).strip() for value in identity)
+        if key in seen:
+            raise ValueError("Duplicate contract record identity.")
+        seen.add(key)
+        records.append(record)
+    if not records:
+        raise ValueError("No rows to review.")
+    return {
+        "status": "ready_for_review", "dataset_type": dataset_id, "classification": classification,
+        "destination_alias": dataset_id, "source": source, "mapping": {},
+        "row_count": len(records), "collection_batch": collection_batch, "retrieved_at": retrieved_at,
+        "approved_contract": (version, digest), "records": records, "sample": records[:5],
+        "errors": [], "error_count": 0,
+    }
+
+
 def review_artifact_digest(review: Mapping[str, Any]) -> str:
     """Bind the exact reviewed publication inputs, using bounded streaming."""
     if review.get("status") != "ready_for_review":
@@ -573,6 +611,8 @@ def review_artifact_digest(review: Mapping[str, Any]) -> str:
         "row_count", "collection_batch", "retrieved_at",
     )}
     posting = review.get("posting_document")
+    if "approved_contract" in review:
+        metadata["approved_contract"] = review["approved_contract"]
     if posting is not None:
         metadata["posting"] = {
             "schema": posting["schema"], "classification": posting["classification"],
@@ -662,14 +702,33 @@ def publish_review(client: Any, review: Mapping[str, Any], *, on_candidate_ready
         "collection_method": str(source.get("collection_method") or "user_upload"),
         "limitations": str(source.get("limitations") or "Source supplied through the Persian UI."),
     }
-    if on_candidate_ready is None:
+    selection = review.get("approved_contract")
+    if selection is not None:
+        from tools.atomic_data_publisher import approved_publication_contract
+        from tools.datasets.dynamic_contract_store import DynamicDatasetContractStore
+
+        contract = approved_publication_contract(client, dataset_id, *selection)
+        alias = contract["storage"]["alias"]
+        identity_fields = contract["identity_fields"]
+        replayed = bool(client.indices.exists_alias(name=alias))
+        if replayed:
+            result = {"physical_index": contract["storage"]["physical_index"]}
+        else:
+            result = ingest_real_records(
+                client, dataset_id, review["records"], manifest,
+                on_candidate_ready=on_candidate_ready, approved_contract=selection,
+            )
+        DynamicDatasetContractStore(client)._verify_prepared_target(contract)
+    elif on_candidate_ready is None:
         result = ingest_real_records(client, dataset_id, review["records"], manifest)
     else:
         result = ingest_real_records(
             client, dataset_id, review["records"], manifest,
             on_candidate_ready=on_candidate_ready,
         )
-    alias = get_dataset_index(dataset_id, "real")
+    if selection is None:
+        alias = get_dataset_index(dataset_id, "real")
+        identity_fields = get_dataset_profile(dataset_id)["document_id_fields"]
     targets = _body(client.indices.get_alias(name=alias))
     if len(targets) != 1:
         raise RuntimeError("Published destination alias does not resolve to exactly one backing index.")
@@ -678,10 +737,14 @@ def publish_review(client: Any, review: Mapping[str, Any], *, on_candidate_ready
         raise RuntimeError("Published alias does not point to the intended backing index.")
     expected = review["records"]
     expected_count = len(expected)
+    if selection is not None and replayed:
+        count = _body(client.count(index=alias))
+        if count.get("count") != expected_count or count.get("_shards", {}).get("failed") != 0:
+            raise RuntimeError("Published dataset count differs from the reviewed snapshot.")
     from itertools import islice
     iterator = iter(expected)
     while batch := list(islice(iterator, 500)):
-        ids = ["::".join(str(row[field]).strip() for field in get_dataset_profile(dataset_id)["document_id_fields"])
+        ids = ["::".join(str(row[field]).strip() for field in identity_fields)
                for row in batch]
         response = _body(client.mget(index=alias, ids=ids))
         docs = response.get("docs", [])
@@ -691,6 +754,8 @@ def publish_review(client: Any, review: Mapping[str, Any], *, on_candidate_ready
             for doc, row in zip(docs, batch)
         ):
             raise RuntimeError("Published records failed alias readback verification.")
+    if selection is not None and replayed:
+        DynamicDatasetContractStore(client)._verify_prepared_target(contract)
     return {
         "status": "published",
         "source_file": source.get("name"),
@@ -699,6 +764,7 @@ def publish_review(client: Any, review: Mapping[str, Any], *, on_candidate_ready
         "backing_index": backing_index,
         "verified_record_count": expected_count,
         "source_sha256": source.get("sha256"),
+        **({"replayed": replayed} if selection is not None else {}),
     }
 
 

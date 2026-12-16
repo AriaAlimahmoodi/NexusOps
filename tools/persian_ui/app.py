@@ -84,6 +84,9 @@ class GatewayReviewRequest(BaseModel):
     draft_id: str = Field(max_length=32)
     collection_batch: str = Field(min_length=1, max_length=200)
     field_mapping: dict[str, str] | None = Field(default=None, max_length=1024)
+    dataset_id: str | None = Field(default=None, pattern=r"^nexusops_di7_[a-z0-9_]+$", max_length=63)
+    contract_version: str | None = Field(default=None, pattern=r"^[0-9]+\.[0-9]+\.[0-9]+$", max_length=32)
+    contract_digest: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
 
 
 class GatewaySemanticMappingRequest(BaseModel):
@@ -650,6 +653,23 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
         draft = gateway_drafts.get(request.draft_id, owner=owner)
         if not draft.get("gateway"):
             raise HTTPException(422, "این ورودی از مسیر دریافت قراردادمحور نیامده است.")
+        selection = (request.dataset_id, request.contract_version, request.contract_digest)
+        if any(selection):
+            if not all(selection) or request.field_mapping or draft.get("extraction_errors") or draft.get("posting_stage"):
+                raise HTTPException(422, "بازبینی نسخه‌دار به قرارداد کامل و ستون‌های مطابق قرارداد نیاز دارد.")
+            try:
+                with client_factory() as client:
+                    result = data_gateway.review_versioned_records(
+                        client, draft["rows"], selection, draft["source"], request.collection_batch,
+                        datetime.now().astimezone().isoformat(),
+                    )
+            except ValueError as exc:
+                raise HTTPException(422, str(exc)) from None
+            except (ApiError, TransportError, RuntimeError):
+                raise HTTPException(409, "بررسی قرارداد نسخه‌دار انجام نشد.") from None
+            result["artifact_digest"] = data_gateway.review_artifact_digest(result)
+            review_id = gateway_reviews.put((request.dataset_id, result), owner=owner)
+            return {"review_id": review_id, **{k: v for k, v in result.items() if k != "records"}}
         inference = draft["inference"]
         if inference.get("status") != "detected":
             return {"status": inference.get("status"), "dataset_type": None,

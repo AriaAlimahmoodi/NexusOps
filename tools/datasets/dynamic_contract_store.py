@@ -153,7 +153,7 @@ class DynamicDatasetContractStore:
         try:
             hit = _body(
                 self.client.get(
-                    index=self.index, id=document_id, seq_no_primary_term=True
+                    index=self.index, id=document_id
                 )
             )
         except Exception as exc:

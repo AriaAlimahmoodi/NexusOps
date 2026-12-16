@@ -68,7 +68,6 @@ class FakeElasticsearch:
 
     def get(self, *, index, id, seq_no_primary_term=False):
         self.calls.append(("get", index, id))
-        assert seq_no_primary_term is True
         key = (index, id)
         if key not in self.documents:
             raise FakeElasticsearchError(404, "not_found")

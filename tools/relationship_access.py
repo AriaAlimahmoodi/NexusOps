@@ -32,6 +32,8 @@ class RelationshipRequest:
     as_of: str | None = None
     skills: tuple[str, ...] = ()
     anchor: str = "left"
+    expected_version: str | None = None
+    anchor_dataset: str | None = None
 
 
 def _condition(field, value, operator=FilterOperator.EQ):
@@ -94,6 +96,19 @@ class RelationshipAccess:
             if (request.anchor not in ("left", "right")
                     or (request.anchor == "right" and name != "episode_component" and not relationship.dynamic)):
                 raise ValueError("This relationship does not support the requested entry endpoint.")
+            if request.expected_version is not None and (
+                not relationship.dynamic or relationship.contract_version != request.expected_version
+            ):
+                raise ValueError("The requested dynamic relationship version is not active.")
+            if request.anchor_dataset is not None and getattr(relationship, request.anchor).dataset != request.anchor_dataset:
+                raise ValueError("The requested dataset is not the relationship anchor.")
+            if request.expected_version is not None:
+                from tools.conversation_semantics import PROTECTED_IDENTITY_FIELDS
+
+                for endpoint in (relationship.left, relationship.right):
+                    projected = _projection(endpoint, (), client=client)
+                    if PROTECTED_IDENTITY_FIELDS.intersection(projected):
+                        raise ValueError("Protected fields are unavailable through the versioned relationship interface.")
             if any(not isinstance(value, tuple) for value in (request.filters, request.fields, request.related_fields, request.skills)):
                 raise ValueError("Relationship inputs must use structured tuples.")
             provenance = {

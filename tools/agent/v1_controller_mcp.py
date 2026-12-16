@@ -15,6 +15,7 @@ from tools.computational_engine.skill_ids import canonical
 from tools.conversation_semantics import GroundedEntity, Period, SemanticRequest, ValidatedGoal
 from tools.dataset_registry import get_operational_contract
 from tools.metric_registry import get_metric
+from tools.relationship_access import RelationshipAccess, RelationshipRequest
 from tools.semantic_relationships import get_relationship
 
 
@@ -59,6 +60,17 @@ def controller_request(payload):
         if end is None or start is not None and start >= end:
             raise ValueError("Invalid period bounds.")
         periods.append(Period(start, end))
+
+    if operation == "relationship" and version is not None:
+        if (not isinstance(identifier, str) or not identifier
+                or not isinstance(version, str) or not version or periods
+                or not isinstance(read.dataset, str) or not read.dataset
+                or identifier in {"course_witness", "witness_market_skill"}):
+            raise ValueError("Invalid versioned relationship request.")
+        return RelationshipRequest(
+            identifier, filters=read.filters, limit=read.limit,
+            expected_version=version, anchor_dataset=read.dataset,
+        )
 
     request_id = uuid4().hex
     entities = []
@@ -114,7 +126,11 @@ def register_v1_controller(server, secret, *, access_factory=AnalyticalAccess):
 
         def execute():
             with access_factory() as access:
-                result = _wire_value(asdict(SemanticExecution(access).execute(semantic)))
+                if isinstance(semantic, RelationshipRequest):
+                    outcome = RelationshipAccess(access).execute(semantic)
+                else:
+                    outcome = SemanticExecution(access).execute(semantic)
+                result = _wire_value(asdict(outcome))
             if len(json.dumps(result, ensure_ascii=False, default=str).encode()) > MAX_RESULT:
                 return {"transport_error": "result_size"}
             return result
