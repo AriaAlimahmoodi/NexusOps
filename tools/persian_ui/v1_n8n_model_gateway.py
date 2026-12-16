@@ -39,15 +39,27 @@ def _error(status: int, code: str, message: str, *, headers=None) -> JSONRespons
     )
 
 
+class _CompletionContractError(ValueError):
+    """Safe, fixed identifier for a failed OpenAI-compatible response contract."""
+
+    def __init__(self, code: str):
+        self.code = code
+        super().__init__(code)
+
+
 def _chat_completion(classification) -> dict:
     """Wrap the gateway's validated canonical proposal in Chat Completions format."""
     proposal = getattr(classification, "proposal", None)
-    if (not isinstance(proposal, dict)
-            or set(proposal) != {"dialogue_acts", "goals", "reply"}
-            or not isinstance(proposal["dialogue_acts"], list)
-            or not isinstance(proposal["goals"], list)
-            or len(proposal["goals"]) > 4):
-        raise ValueError("Gateway did not return a canonical proposal.")
+    if not isinstance(proposal, dict):
+        raise _CompletionContractError("proposal_not_object")
+    if set(proposal) != {"dialogue_acts", "goals", "reply"}:
+        raise _CompletionContractError("proposal_keys_invalid")
+    if not isinstance(proposal["dialogue_acts"], list):
+        raise _CompletionContractError("dialogue_acts_not_list")
+    if not isinstance(proposal["goals"], list):
+        raise _CompletionContractError("goals_not_list")
+    if len(proposal["goals"]) > 4:
+        raise _CompletionContractError("goal_limit_exceeded")
     prompt_tokens = classification.input_tokens
     completion_tokens = classification.output_tokens
     prompt_tokens = prompt_tokens if type(prompt_tokens) is int and prompt_tokens >= 0 else 0
@@ -161,7 +173,20 @@ def build_router(gateway, token: str) -> APIRouter:
 
         try:
             completion = _chat_completion(classification)
-        except (AttributeError, TypeError, ValueError):
+        except _CompletionContractError as exc:
+            logger.info("%s", json.dumps({
+                "event": "nexusops_v1_n8n_model_rejected",
+                "stage": "chat_completion",
+                "error_code": exc.code,
+            }, ensure_ascii=True, separators=(",", ":")))
+            return _error(502, "invalid_model_response", "The V1 model response failed validation.")
+        except (AttributeError, TypeError, ValueError) as exc:
+            logger.info("%s", json.dumps({
+                "event": "nexusops_v1_n8n_model_rejected",
+                "stage": "chat_completion",
+                "error_code": "completion_metadata_invalid",
+                "error_type": type(exc).__name__,
+            }, ensure_ascii=True, separators=(",", ":")))
             return _error(502, "invalid_model_response", "The V1 model response failed validation.")
         attribution = {
             "event": "nexusops_v1_n8n_model_completed",

@@ -179,7 +179,10 @@ def test_existing_model_gateway_exposes_validated_canonical_envelope(monkeypatch
     assert any(requests) == (catalog_mode == "dynamic")
 
 
-def test_gateway_without_canonical_envelope_fails_closed():
+def test_gateway_without_canonical_envelope_fails_closed(caplog, monkeypatch):
+    monkeypatch.setattr(model_gateway.logger, "handlers", [])
+    monkeypatch.setattr(model_gateway.logger, "propagate", True)
+    caplog.set_level("INFO", logger="tools.persian_ui.v1_n8n_model_gateway")
     result = classification()
     result = Classification(result.intent, result.model, result.duration_ms, result.input_tokens,
                             result.output_tokens, result.intents, result.entities, result.constraints,
@@ -190,6 +193,17 @@ def test_gateway_without_canonical_envelope_fails_closed():
     )
     assert response.status_code == 502
     assert response.json()["error"]["code"] == "invalid_model_response"
+    records = [
+        json.loads(record.getMessage()) for record in caplog.records
+        if record.name == "tools.persian_ui.v1_n8n_model_gateway"
+    ]
+    assert records == [{
+        "event": "nexusops_v1_n8n_model_rejected",
+        "stage": "chat_completion",
+        "error_code": "proposal_not_object",
+    }]
+    assert "Count postings listing Python" not in caplog.records[-1].getMessage()
+    assert TOKEN not in caplog.records[-1].getMessage()
 
 
 def test_authentication_fails_before_gateway_invocation():
