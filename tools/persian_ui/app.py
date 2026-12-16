@@ -123,7 +123,7 @@ class V1ProposalHandoff(BaseModel):
     model_config = ConfigDict(extra="forbid")
     question: str = Field(min_length=1, max_length=1000)
     proposal: str = Field(min_length=1, max_length=65536)
-    session_id: str = Field(default="", max_length=128)
+    session_id: str = Field(default="", max_length=128, pattern=r"^[A-Za-z0-9._:-]*$")
 
 
 def get_temporary_item(store, key, *, owner):

@@ -109,9 +109,14 @@ class ConversationService:
 
     def respond_with_proposal(self, credential, question, proposal, session_id=""):
         """Use a validated external proposal in the existing owner-bound session."""
-        return self._respond(credential, question, session_id, proposal=proposal)
+        # n8n supplies an opaque chat session ID. On the first authenticated
+        # handoff, bind it to a server-owned Conversation; later turns still
+        # require the same authenticated owner. Other routes keep the stricter
+        # server-issued-ID behavior.
+        return self._respond(credential, question, session_id, proposal=proposal,
+                             allow_new_session=bool(session_id))
 
-    def _respond(self, credential, question, session_id, *, proposal):
+    def _respond(self, credential, question, session_id, *, proposal, allow_new_session=False):
         # Authenticate every call. A conversation ID carries no authorization.
         memory = self.owners.authenticate(credential)
         owner = memory.authenticated_owner
@@ -121,7 +126,17 @@ class ConversationService:
                             if session.expires > now or session.lock.locked()}
             if session_id:
                 active = self._active.get(session_id)
-                if active is None or active.owner != owner or active.expires <= now:
+                if active is None and allow_new_session:
+                    if len(self._active) >= self.capacity:
+                        raise OverflowError("Conversation capacity reached.")
+                    conversation = Conversation(self.gateway, self.access)
+                    conversation.conversation_id = session_id
+                    conversation.memory = memory
+                    active = ActiveConversation(
+                        owner, ConversationSession(conversation, analysis_gateway=self.analysis_gateway,
+                                                   clock=self.clock), now + self.ttl)
+                    self._active[session_id] = active
+                elif active is None or active.owner != owner or active.expires <= now:
                     raise LookupError("Conversation unavailable.")
             else:
                 if len(self._active) >= self.capacity:

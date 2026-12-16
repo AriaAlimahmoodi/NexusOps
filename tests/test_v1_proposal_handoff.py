@@ -73,6 +73,28 @@ def test_valid_proposal_uses_one_existing_typed_session_without_second_inference
     assert harness[4].last_semantic_error is None
 
 
+def test_proposal_handoff_binds_n8n_session_once_and_reuses_it_for_same_owner(harness):
+    proposal = canonical_count_proposal(count_goal(CATALOG, "Count courses"))
+    session_id = "n8n-0123456789abcdef0123456789abcdef"
+
+    first = post_proposal(harness, "Count courses", proposal, session_id=session_id)
+    assert first.status_code == 200
+    assert first.json()["session_id"] == session_id
+
+    second = post_proposal(harness, "Show the previous result again",
+                           canonical_count_proposal(), session_id=session_id)
+    assert second.status_code == 200
+    assert second.json()["session_id"] == session_id
+    assert second.json()["status"] == "verified"
+    assert "Previous verified result" in second.json()["answer"]
+    assert len(harness[1].calls) == 1
+
+    cross_owner = post_proposal(harness, "Count courses", proposal,
+                                session_id=session_id, token=harness[3])
+    assert cross_owner.status_code == 404
+    assert len(harness[1].calls) == 1
+
+
 @pytest.mark.parametrize("question,proposal", [
     ("Count courses and count postings", "{"),
     ("Count courses", canonical_count_proposal(
@@ -124,6 +146,23 @@ def test_handoff_requires_owner_auth_and_rejects_oversized_proposal(harness):
     assert client.post("/api/v1/chat/proposal",
                        headers={"Authorization": f"Bearer {harness[2]}"},
                        json=too_large).status_code == 422
+    assert harness[1].calls == []
+
+
+def test_handoff_rejects_unsafe_n8n_session_identifier_before_read(harness):
+    response = post_proposal(harness, "Count courses",
+                             canonical_count_proposal(count_goal(CATALOG, "Count courses")),
+                             session_id="bad\nidentifier")
+    assert response.status_code == 422
+    assert harness[1].calls == []
+
+
+def test_normal_chat_still_rejects_unknown_client_session_id(harness):
+    client = harness[0]
+    response = client.post("/api/v1/chat",
+                           headers={"Authorization": f"Bearer {harness[2]}"},
+                           json={"question": "hello", "session_id": "n8n-unknown"})
+    assert response.status_code == 404
     assert harness[1].calls == []
 
 
