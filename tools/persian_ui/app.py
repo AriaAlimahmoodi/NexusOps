@@ -1245,9 +1245,14 @@ def build_v1_model_gateway(settings=None, *, task="understanding", quota=None, f
     from tools.conversation_gateway import ModelGateway
 
     settings = settings or load_v1_settings(task)
-    primary = ModelGateway(settings, quota=quota)
+    catalog_mode = os.getenv("NEXUSOPS_V1_CATALOG_MODE", "dynamic").strip()
+    if catalog_mode not in {"static", "dynamic"}:
+        raise ValueError("Configure V1 catalog mode as static or dynamic.")
+    include_dynamic_catalog = catalog_mode == "dynamic"
+    primary = ModelGateway(settings, quota=quota, include_dynamic_catalog=include_dynamic_catalog)
     if settings.provider != "groq":
         return primary
     from tools.agent.model_failover import HybridModelGateway
-    fallback = ModelGateway(fallback_settings or load_v1_fallback_settings(task))
+    fallback = ModelGateway(fallback_settings or load_v1_fallback_settings(task),
+                            include_dynamic_catalog=include_dynamic_catalog)
     return HybridModelGateway(primary, fallback)

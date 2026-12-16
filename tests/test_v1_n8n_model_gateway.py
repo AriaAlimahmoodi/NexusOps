@@ -107,18 +107,29 @@ def test_openai_compatible_models_and_completion_preserve_canonical_proposal():
     assert gateway.calls == ["Count postings listing Python"]
 
 
-def test_existing_model_gateway_exposes_validated_canonical_envelope(monkeypatch):
+@pytest.mark.parametrize("catalog_mode", ["static", "dynamic"])
+def test_existing_model_gateway_exposes_validated_canonical_envelope(monkeypatch, catalog_mode):
     import tools.dataset_registry as registry
 
+    from tools.persian_ui.app import build_v1_model_gateway
+
     original = registry.list_registered_datasets
-    monkeypatch.setattr(
-        registry, "list_registered_datasets",
-        lambda *, include_dynamic=False, client=None:
-        original(include_dynamic=False, client=client),
-    )
+    requests = []
+
+    def catalog(*, include_dynamic=False, client=None):
+        requests.append(include_dynamic)
+        if catalog_mode == "static" and include_dynamic:
+            pytest.fail("Static mode must not request the dynamic registry.")
+        return original(include_dynamic=False, client=client)
+
+    monkeypatch.setenv("NEXUSOPS_V1_CATALOG_MODE", catalog_mode)
+    monkeypatch.setattr(registry, "list_registered_datasets", catalog)
     settings = LLMSettings("groq", "https://provider.invalid/openai/v1",
                            "qwen/qwen3.8-27b", "test-only", 1)
-    gateway = ModelGateway(settings)
+    fallback = LLMSettings("ollama", "http://ollama.invalid/v1", "qwen3:8b", "", 1)
+    hybrid = build_v1_model_gateway(settings, fallback_settings=fallback)
+    assert hybrid.fallback.include_dynamic_catalog == (catalog_mode == "dynamic")
+    gateway = hybrid.primary
     expected = {"dialogue_acts": ["thanks"], "goals": [{
         "operation": "count", "dataset": "job_postings_synthetic_iran_ce",
         "scope": "operational", "goal_span": "Count postings listing Python",
@@ -135,6 +146,7 @@ def test_existing_model_gateway_exposes_validated_canonical_envelope(monkeypatch
     result = gateway.classify("Count postings listing Python")
     assert result.proposal == expected
     assert result.goals[0]["intent"] == "count"
+    assert any(requests) == (catalog_mode == "dynamic")
 
 
 def test_gateway_without_canonical_envelope_fails_closed():

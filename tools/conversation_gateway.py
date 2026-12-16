@@ -202,10 +202,11 @@ class ModelProtectedIdentityError(PermissionError):
 
 
 class ModelGateway:
-    def __init__(self, settings: LLMSettings, *, quota=None):
+    def __init__(self, settings: LLMSettings, *, quota=None, include_dynamic_catalog=True):
         validate_v1_model(settings.model)
         self.settings = settings
         self.quota = quota
+        self.include_dynamic_catalog = include_dynamic_catalog
         self.quota_headers = {}
         self.quota_dimension = None
         self._retry_not_before = 0.0
@@ -249,7 +250,8 @@ class ModelGateway:
         string = {"type": "string", "minLength": 1}
         from tools.dataset_registry import list_registered_datasets, resolve_scope, get_dataset_query_fields
         from tools.conversation_semantics import PROTECTED_IDENTITY_FIELDS as protected_fields
-        active_catalog = list_registered_datasets(include_dynamic=True)
+        active_catalog = (list_registered_datasets(include_dynamic=True)
+                          if self.include_dynamic_catalog else ())
         dynamic_catalog = {
             item["dataset_id"]: item for item in active_catalog
             if item.get("dynamic_contract")
