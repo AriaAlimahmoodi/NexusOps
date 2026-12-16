@@ -1,8 +1,51 @@
 """Primary-first routing of one interpretation, never selection by answer quality."""
+import json
+import re
 from dataclasses import replace
 from time import monotonic
 
-from tools.conversation_gateway import ModelRateLimitError, ModelTransportUnavailable
+from tools.conversation_gateway import (
+    ModelProtectedIdentityError,
+    ModelRateLimitError,
+    ModelTransportUnavailable,
+)
+from tools.runtime.runtime_logging import configure_component_logging
+
+logger = configure_component_logging(__name__)
+
+
+def _safe_semantic_diagnostic(value):
+    """Keep only fixed parser identifiers; never log model/user text."""
+    if not isinstance(value, dict):
+        return {}
+    safe = {}
+    for key in ("stage", "code", "rule"):
+        item = value.get(key)
+        if isinstance(item, str) and re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,47}", item):
+            safe[key] = item
+    index = value.get("goal_index")
+    if type(index) is int and 0 <= index < 4:
+        safe["goal_index"] = index
+    return safe
+
+
+def _log_semantic_rejection(provider, model, reason, outcome, gateway):
+    event = {
+        "event": "nexusops_v1_semantic_rejected",
+        "provider": provider,
+        "model": model,
+        "routing_reason": reason,
+        "outcome": outcome,
+    }
+    stage = getattr(gateway, "last_semantic_error", None)
+    if isinstance(stage, str) and re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,47}", stage):
+        event["validation_stage"] = stage
+    diagnostic = _safe_semantic_diagnostic(
+        getattr(gateway, "last_semantic_diagnostics", None)
+    )
+    if diagnostic:
+        event["diagnostic"] = diagnostic
+    logger.info("%s", json.dumps(event, ensure_ascii=True, separators=(",", ":")))
 
 
 class HybridModelGateway:
@@ -104,10 +147,17 @@ class HybridModelGateway:
             except ModelTransportUnavailable:
                 self.last_attempts += ({**attempt, "outcome": "transport_unavailable"},)
                 raise
+            except ModelProtectedIdentityError:
+                self.last_attempts += ({**attempt, "outcome": "protected_identity_rejected"},)
+                _log_semantic_rejection(
+                    provider, model, reason, "protected_identity_rejected", gateway
+                )
+                raise
             except ValueError:
                 self.last_attempts += ({**attempt, "outcome": "semantic_rejected",
                                         "validation_stage": getattr(gateway, "last_semantic_error", None),
                                         "diagnostic": getattr(gateway, "last_semantic_diagnostics", None)},)
+                _log_semantic_rejection(provider, model, reason, "semantic_rejected", gateway)
                 raise
             except RuntimeError:
                 self.last_attempts += ({**attempt, "outcome": "provider_error"},)

@@ -2,10 +2,16 @@ from pathlib import Path
 
 import pytest
 
+from tools.agent import model_failover
 from tools.agent.llm_settings import LLMSettings, load_v1_fallback_settings
 from tools.agent.model_failover import HybridModelGateway
 from tools.agent.model_quota import QuotaSchedule
-from tools.conversation_gateway import Classification, ModelRateLimitError, ModelTransportUnavailable
+from tools.conversation_gateway import (
+    Classification,
+    ModelProtectedIdentityError,
+    ModelRateLimitError,
+    ModelTransportUnavailable,
+)
 
 
 class Stub:
@@ -62,6 +68,56 @@ def test_no_provider_shopping_on_invalid_or_unauthorized_primary(error):
     primary, fallback = Stub("groq", [error]), Stub("ollama")
     with pytest.raises(type(error)):
         HybridModelGateway(primary, fallback).classify("test")
+    assert not fallback.calls
+
+
+def test_semantic_rejection_logs_only_sanitized_stage_and_rule(monkeypatch):
+    class DiagnosticStub(Stub):
+        last_semantic_error = "schema_validation"
+        last_semantic_diagnostics = {
+            "stage": "schema_validation", "code": "schema_violation",
+            "goal_index": 0, "rule": "required", "fields": ["private-value"],
+        }
+
+    private_marker = "PRIVATE-QUESTION-AND-MODEL-OUTPUT"
+    primary = DiagnosticStub("groq", [ValueError(private_marker)])
+    fallback = Stub("ollama")
+    gateway = HybridModelGateway(primary, fallback)
+    events = []
+    monkeypatch.setattr(model_failover.logger, "info", lambda fmt, value: events.append(fmt % value))
+
+    with pytest.raises(ValueError):
+        gateway.classify(private_marker)
+
+    assert len(events) == 1
+    event = events[0]
+    assert event.count("nexusops_v1_semantic_rejected") == 1
+    assert '"provider":"groq"' in event
+    assert '"model":"groq-model"' in event
+    assert '"validation_stage":"schema_validation"' in event
+    assert '"code":"schema_violation"' in event
+    assert '"rule":"required"' in event
+    assert "private-value" not in event
+    assert private_marker not in event
+    assert not fallback.calls
+    assert gateway.last_attempts[0]["diagnostic"]["fields"] == ["private-value"]
+
+
+def test_protected_identity_rejection_logs_no_field_or_model_text(monkeypatch):
+    private_marker = "private_identity_field_value"
+    primary = Stub("groq", [ModelProtectedIdentityError(private_marker)])
+    fallback = Stub("ollama")
+    gateway = HybridModelGateway(primary, fallback)
+    events = []
+    monkeypatch.setattr(model_failover.logger, "info", lambda fmt, value: events.append(fmt % value))
+
+    with pytest.raises(ModelProtectedIdentityError):
+        gateway.classify(private_marker)
+
+    assert len(events) == 1
+    assert '"outcome":"protected_identity_rejected"' in events[0]
+    assert '"provider":"groq"' in events[0]
+    assert private_marker not in events[0]
     assert not fallback.calls
 
 
