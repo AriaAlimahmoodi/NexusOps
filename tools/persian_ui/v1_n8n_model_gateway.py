@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hmac
 import json
+import logging
 import time
 from uuid import uuid4
 
@@ -21,6 +22,7 @@ BASE_PATH = "/api/v1/n8n-model/v1"
 MAX_BODY_BYTES = 32768
 MAX_MESSAGES = 8
 MAX_QUESTION_BYTES = 4096
+logger = logging.getLogger(__name__)
 
 
 def _validate_token(token: str) -> None:
@@ -161,8 +163,17 @@ def build_router(gateway, token: str) -> APIRouter:
             completion = _chat_completion(classification)
         except (AttributeError, TypeError, ValueError):
             return _error(502, "invalid_model_response", "The V1 model response failed validation.")
+        attribution = {
+            "event": "nexusops_v1_n8n_model_completed",
+            "trace_id": completion["id"],
+            "provider": classification.provider,
+            "model": classification.model,
+            "routing_reason": classification.routing_reason,
+            "task": "understanding",
+        }
+        logger.info("%s", json.dumps(attribution, ensure_ascii=True, separators=(",", ":")))
         return JSONResponse(
-            headers={"Cache-Control": "no-store"},
+            headers={"Cache-Control": "no-store", "X-NexusOps-Trace-ID": completion["id"]},
             content=completion,
         )
 

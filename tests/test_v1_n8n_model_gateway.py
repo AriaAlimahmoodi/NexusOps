@@ -107,6 +107,33 @@ def test_openai_compatible_models_and_completion_preserve_canonical_proposal():
     assert gateway.calls == ["Count postings listing Python"]
 
 
+def test_completion_logs_provider_model_and_trace_without_request_content(caplog):
+    gateway = Gateway()
+    caplog.set_level("INFO", logger="tools.persian_ui.v1_n8n_model_gateway")
+    headers = {"Authorization": f"Bearer {TOKEN}"}
+
+    response = client(gateway).post(CHAT_URL, headers=headers, json=request_body())
+
+    assert response.status_code == 200
+    body = response.json()
+    assert response.headers["x-nexusops-trace-id"] == body["id"]
+    records = [
+        json.loads(record.getMessage()) for record in caplog.records
+        if record.name == "tools.persian_ui.v1_n8n_model_gateway"
+    ]
+    assert records == [{
+        "event": "nexusops_v1_n8n_model_completed",
+        "trace_id": body["id"],
+        "provider": "groq",
+        "model": "qwen/qwen3.8-27b",
+        "routing_reason": None,
+        "task": "understanding",
+    }]
+    log_message = caplog.records[-1].getMessage()
+    assert "Count postings listing Python" not in log_message
+    assert TOKEN not in log_message
+
+
 @pytest.mark.parametrize("catalog_mode", ["static", "dynamic"])
 def test_existing_model_gateway_exposes_validated_canonical_envelope(monkeypatch, catalog_mode):
     import tools.dataset_registry as registry
@@ -216,10 +243,11 @@ class ProviderGateway:
         return self.result
 
 
-def test_existing_hybrid_gateway_cooldown_routes_to_fallback_and_attributes_provider():
+def test_existing_hybrid_gateway_cooldown_routes_to_fallback_and_attributes_provider(caplog):
     primary = ProviderGateway("groq", "qwen/qwen3.8-27b", cooldown=20)
     fallback = ProviderGateway("ollama", "qwen3:8b")
     shared_gateway = HybridModelGateway(primary, fallback, clock=lambda: 0)
+    caplog.set_level("INFO", logger="tools.persian_ui.v1_n8n_model_gateway")
 
     response = client(shared_gateway).post(
         CHAT_URL, headers={"Authorization": f"Bearer {TOKEN}"}, json=request_body()
@@ -232,6 +260,12 @@ def test_existing_hybrid_gateway_cooldown_routes_to_fallback_and_attributes_prov
         "provider": "ollama", "model": "qwen3:8b",
         "routing_reason": "primary_cooldown", "task": "understanding",
     }
+    event = next(json.loads(record.getMessage()) for record in caplog.records
+                 if record.name == "tools.persian_ui.v1_n8n_model_gateway")
+    assert event["provider"] == "ollama"
+    assert event["model"] == "qwen3:8b"
+    assert event["routing_reason"] == "primary_cooldown"
+    assert event["trace_id"] == response.headers["x-nexusops-trace-id"]
 
 
 def test_shared_gateway_rate_limit_maps_to_retryable_openai_error():
