@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import hmac
 import json
-import logging
 import time
 from uuid import uuid4
 
 from fastapi import APIRouter, Request
+from tools.runtime.runtime_logging import configure_component_logging
 from fastapi.responses import JSONResponse
 
 from tools.conversation_gateway import (
@@ -22,7 +22,7 @@ BASE_PATH = "/api/v1/n8n-model/v1"
 MAX_BODY_BYTES = 32768
 MAX_MESSAGES = 8
 MAX_QUESTION_BYTES = 4096
-logger = logging.getLogger(__name__)
+logger = configure_component_logging(__name__)
 
 
 def _validate_token(token: str) -> None:

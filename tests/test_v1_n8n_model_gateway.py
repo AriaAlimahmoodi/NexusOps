@@ -14,6 +14,7 @@ from tools.conversation_gateway import (
 from tools.agent.llm_settings import LLMSettings
 from tools.persian_ui.app import create_app, _load_v1_n8n_model_adapter_token
 from tools.agent.model_failover import HybridModelGateway
+from tools.persian_ui import v1_n8n_model_gateway as model_gateway
 from tools.persian_ui.v1_n8n_model_gateway import BASE_PATH, MODEL_ID, build_router
 
 
@@ -107,7 +108,9 @@ def test_openai_compatible_models_and_completion_preserve_canonical_proposal():
     assert gateway.calls == ["Count postings listing Python"]
 
 
-def test_completion_logs_provider_model_and_trace_without_request_content(caplog):
+def test_completion_logs_provider_model_and_trace_without_request_content(caplog, monkeypatch):
+    monkeypatch.setattr(model_gateway.logger, "handlers", [])
+    monkeypatch.setattr(model_gateway.logger, "propagate", True)
     gateway = Gateway()
     caplog.set_level("INFO", logger="tools.persian_ui.v1_n8n_model_gateway")
     headers = {"Authorization": f"Bearer {TOKEN}"}
@@ -243,7 +246,9 @@ class ProviderGateway:
         return self.result
 
 
-def test_existing_hybrid_gateway_cooldown_routes_to_fallback_and_attributes_provider(caplog):
+def test_existing_hybrid_gateway_cooldown_routes_to_fallback_and_attributes_provider(caplog, monkeypatch):
+    monkeypatch.setattr(model_gateway.logger, "handlers", [])
+    monkeypatch.setattr(model_gateway.logger, "propagate", True)
     primary = ProviderGateway("groq", "qwen/qwen3.8-27b", cooldown=20)
     fallback = ProviderGateway("ollama", "qwen3:8b")
     shared_gateway = HybridModelGateway(primary, fallback, clock=lambda: 0)
