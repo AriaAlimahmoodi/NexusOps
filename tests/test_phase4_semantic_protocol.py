@@ -11,7 +11,8 @@ NOW = datetime(2026,12,12,tzinfo=timezone.utc)
 
 class Local(ModelGateway):
     def __init__(self, result):
-        super().__init__(LLMSettings("ollama","http://localhost/v1","fixture","",1))
+        super().__init__(LLMSettings("ollama","http://localhost/v1","fixture","",1),
+                         include_dynamic_catalog=False)
         self.result=result
     def _send(self,url,payload):
         self.payload=payload
@@ -37,6 +38,67 @@ def test_date_field_without_period_cannot_become_unfiltered_count():
                          "date_field": "published_at"}, text, NOW, None)
     assert not goal.planner_ready
     assert goal.issue == "date_unresolved"
+
+
+def test_n8n_proposal_recovers_one_explicit_publication_period_before_handoff():
+    from tools.conversation import Conversation
+
+    text = "How many synthetic job postings were published in 2024?"
+    raw_goal = {"operation": "count", "dataset": MARKET, "scope": "operational",
+                "goal_span": text}
+    model = ModelGateway(LLMSettings("groq", "https://provider.invalid/openai/v1",
+                                     "qwen/qwen3.8-27b", "test-only", 1),
+                         include_dynamic_catalog=False)
+    turn = Conversation(model, clock=lambda: NOW).respond_with_proposal(
+        text, json.dumps({"dialogue_acts": [], "goals": [raw_goal], "reply": None})
+    )
+
+    assert turn.status == "ready"
+    assert turn.model_call.proposal["goals"] == [{
+        **raw_goal, "date_field": "published_at", "date_span": "2024",
+    }]
+    assert model.last_structured_proposal == [raw_goal]
+    assert model.last_constraint_recovery == {"field": "published_at", "span": "2024"}
+    assert {(item.field, item.operator.value, item.value) for item in turn.handoff.filters} == {
+        ("published_at", "gte", "2024-01-01"), ("published_at", "lt", "2025-01-01"),
+    }
+
+
+def test_period_recovery_does_not_guess_ambiguous_date_field_or_goal():
+    from tools.conversation_constraint_evidence import recover_unambiguous_period
+
+    text = "Count synthetic job postings in 2024."
+    goal = {"operation": "count", "dataset": MARKET, "scope": "operational", "goal_span": text}
+    proposals, recovery = recover_unambiguous_period(text, [goal])
+    assert proposals == [goal]
+    assert recovery is None
+
+    publication = "Count postings published in 2024, and courses published in 2023."
+    goals = [goal | {"goal_span": "Count postings published in 2024"},
+             goal | {"goal_span": "courses published in 2023"}]
+    proposals, recovery = recover_unambiguous_period(publication, goals)
+    assert proposals == goals
+    assert recovery is None
+
+    dynamic = goal | {"dataset": "tenant_dynamic_source"}
+    proposals, recovery = recover_unambiguous_period(
+        "Count tenant records published in 2024.", [dynamic | {
+            "goal_span": "Count tenant records published in 2024",
+        }]
+    )
+    assert proposals == [dynamic | {"goal_span": "Count tenant records published in 2024"}]
+    assert recovery is None
+
+
+def test_period_recovery_never_overwrites_a_model_selected_field():
+    from tools.conversation_constraint_evidence import recover_unambiguous_period
+
+    text = "Count job postings published in 2024."
+    goal = {"operation": "count", "dataset": MARKET, "scope": "operational",
+            "goal_span": text, "date_field": "observed_at", "date_span": "2024"}
+    proposals, recovery = recover_unambiguous_period(text, [goal])
+    assert proposals == [goal]
+    assert recovery is None
 
 
 def test_common_catalog_json_protocol_and_multigoal_budget():
@@ -120,12 +182,17 @@ def test_operation_derives_legacy_intent_and_rejects_redundant_model_intent():
 
 def test_groq_uses_same_json_schema_contract():
     class Groq(ModelGateway):
+        def __init__(self):
+            super().__init__(LLMSettings("groq", "https://api.groq.com/openai/v1",
+                                         "qwen/qwen3.8-27b", "test", 1),
+                             include_dynamic_catalog=False)
+
         def _send(self,url,payload):
             self.payload=payload
             data={"dialogue_acts":["greeting"],"goals":[],"reply":"Hello"}
             return json.dumps({"model":self.settings.model,"choices":[{"finish_reason":"stop",
                                 "message":{"content":json.dumps(data)}}]}).encode()
-    model=Groq(LLMSettings("groq","https://api.groq.com/openai/v1","qwen/qwen3.8-27b","test",1))
+    model=Groq()
     assert model.classify("hello").intent=="greeting"
     response=model.payload["response_format"]
     assert response["type"]=="json_schema"

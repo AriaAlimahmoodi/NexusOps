@@ -1,9 +1,11 @@
-"""Check explicit constraint evidence before handing a resolved turn to execution.
+"""Preserve explicit constraint evidence before handing a turn to execution.
 
-These cues only demand coverage. They never select a dataset, invent a
-filter, or authorize a read. Unsupported language remains the model's job.
+Evidence cues do not select datasets or authorize reads. A narrow recovery
+may fill a unique registered date slot from one literal absolute period;
+unsupported or ambiguous language remains unresolved.
 """
 from calendar import month_abbr, month_name
+from datetime import datetime, timezone
 import re
 
 from tools.conversation_calendar import MONTHS
@@ -144,6 +146,63 @@ def _covered_period(required, proposal, goal):
         return (first.end_exclusive == last.start and period.start == first.start
                 and period.end_exclusive == last.end_exclusive)
     return False
+
+
+def recover_unambiguous_period(text, proposals):
+    """Restore one explicit period only when its registry date field is unique.
+
+    This is a narrow completion step for a model omission, not a sentence
+    planner: it reuses the same literal temporal evidence and period parser
+    used by the preservation guard. Ambiguous dates, scopes, fields, and
+    multi-goal turns remain untouched and therefore fail closed downstream.
+    """
+    if not isinstance(proposals, list) or len(proposals) != 1:
+        return proposals, None
+    proposal = proposals[0]
+    if not isinstance(proposal, dict) or proposal.get("scope") != "operational":
+        return proposals, None
+    if proposal.get("date_span") or proposal.get("date_field"):
+        return proposals, None
+    try:
+        from tools.conversation_gateway import OPERATION_CONTRACTS, source_span
+        operation = proposal.get("operation")
+        if operation not in OPERATION_CONTRACTS or "date_field" not in OPERATION_CONTRACTS[operation].slots:
+            return proposals, None
+        clause = source_span(text, proposal.get("goal_span", ""))
+        # _TIME recognizes only explicit absolute calendar spans. A fixed
+        # aware clock keeps this repair independent of wall-clock settings;
+        # relative periods are deliberately not recoverable here.
+        parse_clock = datetime(2000, 1, 1, tzinfo=timezone.utc)
+        evidence = list(_date_evidence(clause, parse_clock))
+        if len(evidence) != 1 or evidence[0][1] is None:
+            return proposals, None
+        span, period, publication = evidence[0]
+        # A period recognized inside a goal must also be unique at turn level;
+        # otherwise its association with this single goal is ambiguous.
+        turn_evidence = list(_date_evidence(text, parse_clock))
+        if len(turn_evidence) != 1 or turn_evidence[0] != evidence[0]:
+            return proposals, None
+        from tools.dataset_registry import get_operational_contract, operational_dataset_ids
+        dataset = proposal.get("dataset", "")
+        # Do not consult dynamic registry storage as part of this bounded repair.
+        if dataset not in operational_dataset_ids():
+            return proposals, None
+        fields = get_operational_contract(dataset)["fields"]
+        date_fields = [name for name, spec in fields.items()
+                       if spec.get("type") == "date" and "filter" in spec.get("roles", ())]
+        if publication:
+            candidates = [name for name in date_fields
+                          if re.search(r"publish|publication", name, re.I)]
+        else:
+            candidates = date_fields
+        if len(candidates) != 1:
+            return proposals, None
+        recovered = dict(proposal)
+        recovered["date_field"] = candidates[0]
+        recovered["date_span"] = span
+        return [recovered], {"field": candidates[0], "span": span}
+    except (KeyError, TypeError, ValueError, OverflowError):
+        return proposals, None
 
 
 def _matches_operand(item, operator, value):

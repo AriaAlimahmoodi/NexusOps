@@ -215,6 +215,7 @@ class ModelGateway:
         self.last_semantic_error = None
         self.last_structured_proposal = None
         self.last_semantic_diagnostics = None
+        self.last_constraint_recovery = None
 
     @property
     def retry_after_seconds(self):
@@ -230,6 +231,7 @@ class ModelGateway:
         self.last_semantic_error = None
         self.last_structured_proposal = None
         self.last_semantic_diagnostics = None
+        self.last_constraint_recovery = None
         if len(text.encode("utf-8")) > 4096:
             raise ValueError("Model input budget exceeded.")
         metrics = sorted({key for key, version in METRIC_REGISTRY})
@@ -510,6 +512,12 @@ class ModelGateway:
                     self.last_semantic_diagnostics = {"stage": stage, "code": "operation_incompatible_fields",
                                                       "goal_index": index, "fields": extra_fields}
                     raise ValueError()
+            if _proposal_input is not None:
+                # The UI model may omit a material date constraint. Restore it
+                # only when the existing literal-evidence and registry contracts
+                # identify one unambiguous absolute period and date field.
+                from tools.conversation_constraint_evidence import recover_unambiguous_period
+                goals, self.last_constraint_recovery = recover_unambiguous_period(text, goals)
             stage = "schema_validation"
             violation = next(Draft202012Validator(schema).iter_errors({**obj, "goals": goals}), None)
             if violation is not None:
