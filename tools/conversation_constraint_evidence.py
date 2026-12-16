@@ -198,6 +198,19 @@ def recover_unambiguous_period(text, proposals):
         if len(candidates) != 1:
             return proposals, None
         recovered = dict(proposal)
+        filters = proposal.get("filters")
+        # A count sometimes expresses a date window as one equality filter.
+        # Translate it only when the literal evidence and both boundaries
+        # agree with the publication period independently found in the turn.
+        if (operation == "count" and publication and isinstance(filters, list)
+                and len(filters) == 1 and isinstance(filters[0], dict)
+                and set(filters[0]) == {"field", "operator", "value", "evidence"}):
+            item = filters[0]
+            if (item["field"] == candidates[0] and item["operator"] == "eq"
+                    and isinstance(item["value"], str)
+                    and source_span(clause, item["evidence"]) == source_span(clause, span)
+                    and interpret_period(item["value"], parse_clock) == period):
+                recovered.pop("filters")
         recovered["date_field"] = candidates[0]
         recovered["date_span"] = span
         return [recovered], {"field": candidates[0], "span": span}

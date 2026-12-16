@@ -64,6 +64,34 @@ def test_n8n_proposal_recovers_one_explicit_publication_period_before_handoff():
     }
 
 
+@pytest.mark.parametrize("operator,value,ready", [
+    ("eq", "2024-01-01 to 2024-12-31", True),
+    ("eq", "2024-01-01 to 2024-11-30", False),
+    ("neq", "2024-01-01 to 2024-12-31", False),
+])
+def test_n8n_publication_window_equality_requires_exact_literal_boundaries(operator, value, ready):
+    from tools.conversation import Conversation
+
+    text = "How many synthetic job postings were published in 2024?"
+    proposal = {"dialogue_acts": ["clarification"], "reply": None, "goals": [{
+        "operation": "count", "dataset": MARKET, "scope": "operational",
+        "goal_span": "published in 2024", "filters": [{
+            "field": "published_at", "operator": operator, "value": value, "evidence": "2024",
+        }],
+    }]}
+    gateway = ModelGateway(LLMSettings("groq", "https://provider.invalid/openai/v1",
+                                      "qwen/qwen3.8-27b", "test-only", 1),
+                           include_dynamic_catalog=False)
+    turn = Conversation(gateway, clock=lambda: NOW).respond_with_proposal(text, json.dumps(proposal))
+    if ready:
+        assert turn.status == "ready"
+        assert {(item.field, item.operator.value, item.value) for item in turn.handoff.filters} == {
+            ("published_at", "gte", "2024-01-01"), ("published_at", "lt", "2025-01-01"),
+        }
+    else:
+        assert turn.handoff is None
+
+
 def test_period_recovery_does_not_guess_ambiguous_date_field_or_goal():
     from tools.conversation_constraint_evidence import recover_unambiguous_period
 
