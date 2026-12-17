@@ -564,7 +564,59 @@ def review_academic2_records(rows, *, field_mapping, source, collection_batch, c
             "publication_blocked": "The pinned academic2 publisher derives a deterministic release from active national curriculum/rules inputs; it does not accept generic outcome snapshots."}
 
 
-def review_versioned_records(client, rows, selection, source, collection_batch, retrieved_at):
+def map_versioned_source_records(rows, source_columns, field_mapping, contract):
+    """Project a fetched API shape into one approved versioned contract.
+
+    The mapping must cover every source and contract field exactly once. This
+    prevents silent field drops and keeps the original source receipt alongside
+    the normalized records.
+    """
+    if not isinstance(field_mapping, Mapping) or not field_mapping:
+        raise ValueError("An explicit source-to-contract field mapping is required.")
+    mapping = dict(field_mapping)
+    fields = contract.get("fields") if isinstance(contract, Mapping) else None
+    if not isinstance(fields, Mapping) or not fields:
+        raise ValueError("The approved contract has no declared fields.")
+    if (set(mapping) != set(source_columns)
+            or set(mapping.values()) != set(fields)
+            or len(set(mapping.values())) != len(mapping)):
+        raise ValueError("The source mapping must cover all source and contract fields exactly once.")
+
+    def valid_value(value, field_type):
+        if field_type in {"keyword", "text", "date"}:
+            return isinstance(value, str) and bool(value.strip())
+        if field_type in {"short", "integer", "long"}:
+            return isinstance(value, int) and not isinstance(value, bool)
+        if field_type in {"float", "double"}:
+            return isinstance(value, (int, float)) and not isinstance(value, bool)
+        if field_type == "boolean":
+            return isinstance(value, bool)
+        return False
+
+    prepared = RecordSpool()
+    try:
+        for position, row in enumerate(rows, start=1):
+            if not isinstance(row, Mapping) or set(row) != set(mapping):
+                raise ValueError(f"Source row {position} does not match the reviewed source columns.")
+            projected = {target: row[source] for source, target in mapping.items()}
+            for name, spec in fields.items():
+                value = projected.get(name)
+                if spec.get("required", True) and not valid_value(value, spec["type"]):
+                    raise ValueError(f"Source row {position} has an invalid required value for {name}.")
+                if value is not None and not valid_value(value, spec["type"]):
+                    raise ValueError(f"Source row {position} has an invalid value for {name}.")
+            prepared.append(projected)
+        if not len(prepared):
+            raise ValueError("API response contains no contract-compatible records.")
+        return prepared
+    except Exception:
+        prepared.close()
+        raise
+
+
+def review_versioned_records(
+    client, rows, selection, source, collection_batch, retrieved_at, field_mapping=None
+):
     from tools.atomic_data_publisher import approved_publication_contract
     from tools.datasets.dynamic_contract_store import dynamic_contract_mapping
 
@@ -595,7 +647,8 @@ def review_versioned_records(client, rows, selection, source, collection_batch, 
         raise ValueError("No rows to review.")
     return {
         "status": "ready_for_review", "dataset_type": dataset_id, "classification": classification,
-        "destination_alias": dataset_id, "source": source, "mapping": {},
+        "destination_alias": dataset_id, "source": source,
+        "mapping": dict(field_mapping or {}),
         "row_count": len(records), "collection_batch": collection_batch, "retrieved_at": retrieved_at,
         "approved_contract": (version, digest), "records": records, "sample": records[:5],
         "errors": [], "error_count": 0,

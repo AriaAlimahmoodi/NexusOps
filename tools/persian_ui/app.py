@@ -106,6 +106,20 @@ class GatewayRecoveryRequest(BaseModel):
 class GatewayApiSource(BaseModel):
     url: str = Field(max_length=2048)
     records_path: str = Field(default="", max_length=200)
+    dataset_id: str | None = Field(default=None, pattern=r"^nexusops_di7_[a-z0-9_]+$", max_length=63)
+    contract_version: str | None = Field(default=None, pattern=r"^[0-9]+\.[0-9]+\.[0-9]+$", max_length=32)
+    contract_digest: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
+    field_mapping: dict[str, str] | None = Field(default=None, max_length=1024)
+
+
+class DynamicContractDraftRequest(BaseModel):
+    contract: dict = Field(max_length=64)
+
+
+class DynamicContractApprovalRequest(BaseModel):
+    dataset_id: str = Field(pattern=r"^nexusops_di7_[a-z0-9_]+$", max_length=63)
+    contract_version: str = Field(pattern=r"^[0-9]+\.[0-9]+\.[0-9]+$", max_length=32)
+    contract_digest: str = Field(pattern=r"^[a-f0-9]{64}$")
 
 
 class ApiHostChange(BaseModel):
@@ -572,7 +586,19 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
     @app.post("/api/gateway/source")
     def gateway_source(request: GatewayApiSource, http_request: Request):
         owner = intake_owner(http_request)
+        rows = None
         try:
+            selection = (request.dataset_id, request.contract_version, request.contract_digest)
+            selected = any(selection)
+            if request.field_mapping and not selected:
+                raise ValueError("An explicit source mapping must be pinned to an approved versioned contract.")
+            contract = None
+            if selected:
+                if not all(selection) or not request.field_mapping:
+                    raise ValueError("A versioned API source requires an approved contract and explicit field mapping.")
+                from tools.atomic_data_publisher import approved_publication_contract
+                with client_factory() as client:
+                    contract = approved_publication_contract(client, *selection)
             host = datasets.validate_api_url(request.url, allowed_hosts=api_hosts.list())
             from tools.adapters.base import SourceSpec
             from tools.adapters.registry import create_default_adapter_registry
@@ -590,36 +616,91 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                 rows.append(dict(row))
             if not len(rows):
                 raise ValueError("API response contains no publishable records.")
+            source_columns = sorted(rows.columns)
+            mapping = {}
+            if selected:
+                mapping = dict(request.field_mapping)
+                mapped_rows = data_gateway.map_versioned_source_records(
+                    rows, source_columns, mapping, contract
+                )
+                rows.close()
+                rows = mapped_rows
             source = {"kind": "api", "name": host,
                       "url": SourceSpec(request.url, source_kind="api").receipt.source_location,
                       **receipt}
             columns = sorted(rows.columns)
             schema_discovery = data_gateway.discover_intake_schema(rows)
             inference = data_gateway.infer_dataset_type(columns, rows)
-            dataset_id = inference.get("dataset_type")
-            mapping = data_gateway.suggested_mapping(dataset_id, columns)
+            dataset_id = request.dataset_id if selected else inference.get("dataset_type")
+            if not selected:
+                mapping = data_gateway.suggested_mapping(dataset_id, columns)
             draft = {"gateway": True, "rows": rows, "columns": columns, "source": source,
                      "actual_format": "json", "inference": inference, "mapping": mapping,
                      "schema_discovery": schema_discovery,
-                     "extraction_errors": [], "posting_stage": None}
+                     "extraction_errors": [], "posting_stage": None,
+                     "contract_selection": selection if selected else None,
+                     "source_columns": source_columns if selected else columns}
             if dataset_id == "job_postings_synthetic_iran_ce":
                 draft["posting_stage"] = posting_stage.PostingStage.from_records(rows, source)
             draft_id = gateway_drafts.put(draft, owner=owner)
         except (ValueError, KeyError) as exc:
+            if rows is not None:
+                rows.close()
             if "byte limit" in str(exc).casefold():
                 raise HTTPException(413, "پاسخ API از سقف مشترک ۵۰۰ مگابایت (۵۲۴٬۲۸۸٬۰۰۰ بایت) بیشتر است.") from None
             raise HTTPException(422, str(exc)) from None
-        missing_fields = data_gateway.contract_missing_fields(dataset_id, mapping) if dataset_id else []
+        except (ApiError, TransportError, RuntimeError):
+            if rows is not None:
+                rows.close()
+            raise HTTPException(409, "دریافت یا بررسی قرارداد نسخه‌دار انجام نشد.") from None
+        missing_fields = (data_gateway.contract_missing_fields(dataset_id, mapping)
+                          if dataset_id and not selected else [])
         return {"draft_id": draft_id, "columns": columns, "row_count": len(rows),
                 "sample": rows.sample, "source": source, "actual_format": "json",
                 "schema_discovery": schema_discovery,
-                "inference_status": inference["status"], "dataset_type": dataset_id,
-                "classification": inference.get("classification"),
-                "destination_alias": data_gateway.SUPPORTED_DATASETS.get(dataset_id),
-                "semantic_mapping_available": inference["status"] == "detected" and dataset_id in data_gateway.SEMANTIC_MAPPING_DATASETS,
+                "inference_status": "contract_selected" if selected else inference["status"], "dataset_type": dataset_id,
+                "classification": contract.get("classification") if selected else inference.get("classification"),
+                "destination_alias": (contract["storage"]["alias"] if selected
+                                      else data_gateway.SUPPORTED_DATASETS.get(dataset_id)),
+                "contract_version": request.contract_version if selected else None,
+                "contract_digest": request.contract_digest if selected else None,
+                "semantic_mapping_available": not selected and inference["status"] == "detected" and dataset_id in data_gateway.SEMANTIC_MAPPING_DATASETS,
                 "mapping": mapping, "missing_fields": missing_fields,
                 "conflicting_fields": inference.get("conflicting_fields", []),
                 "diagnostics": inference.get("diagnostics", []), "extraction_errors": []}
+
+    @app.post("/api/gateway/contracts/drafts")
+    def gateway_contract_draft(request: DynamicContractDraftRequest, http_request: Request):
+        owner = intake_owner(http_request)
+        from tools.dataset_registry import register_dynamic_dataset_draft
+        from tools.dynamic_dataset_contract import validate_dataset_contract
+        try:
+            contract = validate_dataset_contract(request.contract)
+            if not contract["dataset_id"].startswith("nexusops_di7_"):
+                raise ValueError("Only dedicated DI.7 dataset contracts can be registered here.")
+            with client_factory() as client:
+                result = register_dynamic_dataset_draft(contract, submitted_by=owner, client=client)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from None
+        except (ApiError, TransportError, RuntimeError):
+            raise HTTPException(409, "Dataset contract registration failed.") from None
+        return {key: result.get(key) for key in ("dataset_id", "contract_version", "contract_digest", "status", "idempotent")}
+
+    @app.post("/api/gateway/contracts/approve")
+    def gateway_contract_approve(request: DynamicContractApprovalRequest, http_request: Request):
+        owner = intake_owner(http_request)
+        from tools.dataset_registry import approve_dynamic_dataset_contract
+        try:
+            with client_factory() as client:
+                result = approve_dynamic_dataset_contract(
+                    request.dataset_id, request.contract_version,
+                    expected_digest=request.contract_digest, approved_by=owner, client=client,
+                )
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from None
+        except (ApiError, TransportError, RuntimeError):
+            raise HTTPException(409, "Dataset contract approval failed.") from None
+        return {key: result.get(key) for key in ("dataset_id", "contract_version", "contract_digest", "status", "idempotent")}
 
     @app.post("/api/gateway/semantic-mapping")
     async def gateway_semantic_mapping(request: GatewaySemanticMappingRequest, http_request: Request):
@@ -655,13 +736,16 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
             raise HTTPException(422, "این ورودی از مسیر دریافت قراردادمحور نیامده است.")
         selection = (request.dataset_id, request.contract_version, request.contract_digest)
         if any(selection):
-            if not all(selection) or request.field_mapping or draft.get("extraction_errors") or draft.get("posting_stage"):
-                raise HTTPException(422, "بازبینی نسخه‌دار به قرارداد کامل و ستون‌های مطابق قرارداد نیاز دارد.")
+            if (not all(selection) or selection != draft.get("contract_selection")
+                    or (request.field_mapping and request.field_mapping != draft.get("mapping"))
+                    or draft.get("extraction_errors") or draft.get("posting_stage")):
+                raise HTTPException(422, "بازبینی نسخه‌دار باید از قرارداد و نگاشت ثبت‌شده هنگام دریافت استفاده کند.")
             try:
                 with client_factory() as client:
                     result = data_gateway.review_versioned_records(
                         client, draft["rows"], selection, draft["source"], request.collection_batch,
                         datetime.now().astimezone().isoformat(),
+                        field_mapping=draft.get("mapping"),
                     )
             except ValueError as exc:
                 raise HTTPException(422, str(exc)) from None

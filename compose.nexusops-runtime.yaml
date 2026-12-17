@@ -35,6 +35,7 @@ services:
       NEXUSOPS_V1_CATALOG_MODE: ${NEXUSOPS_V1_CATALOG_MODE:-dynamic}
       NEXUSOPS_V1_QUOTA_CHECKPOINT: /state/v1-groq-quota.json
       NEXUSOPS_V1_N8N_MODEL_ADAPTER_TOKEN_FILE: /run/secrets/n8n_model_adapter_token
+      NEXUSOPS_V1_MCP_CA_FILE: /run/mcp-ca/ca.crt
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       NEXUSOPS_V1_MCP_URL: ${NEXUSOPS_V1_MCP_URL:-}
       NEXUSOPS_V1_MCP_SERVICE_TOKEN: ${NEXUSOPS_V1_MCP_SERVICE_TOKEN:-}
@@ -44,10 +45,23 @@ services:
       NEXUSOPS_N8N_CHAT_URL: ${NEXUSOPS_N8N_CHAT_URL:?Set the existing production webhook URL}
     ports:
       - "127.0.0.1:18018:8018"
+    # MaxVPN rewrites public DNS answers inside Docker to RFC 2544 test-net
+    # addresses. These Cloudflare anycast addresses were verified with normal
+    # TLS hostname validation. Refresh them from a trusted public DNS source
+    # before they age out; this override is limited to the UI source-fetch path.
+    extra_hosts:
+      - "jsonplaceholder.typicode.com:172.67.167.151"
+      - "jsonplaceholder.typicode.com:104.21.59.19"
     networks: [default, es-ha]
     volumes:
       - ui-state:/state
       - es-client-ca:/run/es-ca:ro
+      - type: bind
+        source: ${NEXUSOPS_MCP_TLS_CA_FILE:?Set the existing MCP public CA file}
+        target: /run/mcp-ca/ca.crt
+        read_only: true
+        bind:
+          create_host_path: false
     secrets:
       - n8n_model_adapter_token
     healthcheck:
@@ -94,6 +108,7 @@ services:
       N8N_HOST: localhost
       N8N_PROTOCOL: http
       WEBHOOK_URL: http://localhost:15678/
+      NODE_EXTRA_CA_CERTS: /run/mcp-ca/ca.crt
     ports:
       - "127.0.0.1:15678:5678"
     volumes:
@@ -101,6 +116,12 @@ services:
       - type: bind
         source: ${NEXUSOPS_N8N_IMPORTS_DIR:?Set the existing n8n imports directory}
         target: /imports
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${NEXUSOPS_MCP_TLS_CA_FILE:?Set the existing MCP public CA file}
+        target: /run/mcp-ca/ca.crt
         read_only: true
         bind:
           create_host_path: false
