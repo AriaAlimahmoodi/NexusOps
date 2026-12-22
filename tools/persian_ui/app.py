@@ -507,12 +507,31 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
 
     @app.post("/api/gateway/intake")
     async def gateway_intake(request: Request, kind: Literal["csv", "json", "xlsx", "pdf"], filename: str = "",
+                             dataset_id: str | None = None,
+                             contract_version: str | None = None,
+                             contract_digest: str | None = None,
                              owner: str = Depends(intake_owner),
                              _upload_slot: None = Depends(intake_upload_slot)):
         if request.headers.get("content-type") != "application/octet-stream":
             raise HTTPException(415, "فایل را از بخش دریافت داده انتخاب کنید.")
         safe_name = filename.replace("\\", "/").rsplit("/", 1)[-1][:200]
+        selection = (dataset_id, contract_version, contract_digest)
+        selected = any(part is not None for part in selection)
         try:
+            if selected:
+                if kind != "csv" or not all(selection):
+                    raise ValueError("Versioned file intake requires CSV and a complete approved contract reference.")
+                reference = GatewayReviewRequest(
+                    draft_id="", collection_batch="intake", dataset_id=dataset_id,
+                    contract_version=contract_version, contract_digest=contract_digest,
+                )
+                from tools.atomic_data_publisher import approved_publication_contract
+                def verify_contract():
+                    with client_factory() as client:
+                        return approved_publication_contract(
+                            client, reference.dataset_id, reference.contract_version, reference.contract_digest,
+                        )
+                contract = await run_in_threadpool(verify_contract)
             with FinalizedUpload(kind) as upload:
                 total = 0
                 async for chunk in request.stream():
@@ -556,21 +575,30 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
             source = {"kind": kind, "name": safe_name, "sha256": fingerprint}
             schema_discovery = await run_in_threadpool(data_gateway.discover_intake_schema, rows)
             inference = data_gateway.infer_dataset_type(columns, rows)
-            dataset_id = inference.get("dataset_type")
-            mapping = data_gateway.suggested_mapping(dataset_id, columns)
+            dataset_id = selection[0] if selected else inference.get("dataset_type")
+            if selected:
+                from tools.datasets.dynamic_contract_store import dynamic_contract_mapping
+                allowed = dynamic_contract_mapping(contract)["properties"]
+                if set(columns) - allowed.keys():
+                    rows.close()
+                    raise ValueError("CSV columns must match the approved contract field names.")
+                mapping = {column: column for column in columns}
+            else:
+                mapping = data_gateway.suggested_mapping(dataset_id, columns)
             synthetic_stage = None
-            if dataset_id == "job_postings_synthetic_iran_ce":
+            if not selected and dataset_id == "job_postings_synthetic_iran_ce":
                 synthetic_stage = await run_in_threadpool(posting_stage.PostingStage.from_records, rows, source)
             draft = {"gateway": True, "rows": rows, "columns": columns, "source": source,
                      "actual_format": kind, "inference": inference, "mapping": mapping,
                      "schema_discovery": schema_discovery,
-                     "extraction_errors": extraction_errors, "posting_stage": synthetic_stage}
+                     "extraction_errors": extraction_errors, "posting_stage": synthetic_stage,
+                     "contract_selection": selection if selected else None}
             draft_id = gateway_drafts.put(draft, owner=owner)
         except HTTPException:
             raise
         except (ValueError, KeyError, csv.Error, OSError) as exc:
             raise HTTPException(422, str(exc)) from None
-        missing_fields = data_gateway.contract_missing_fields(dataset_id, mapping) if dataset_id else []
+        missing_fields = data_gateway.contract_missing_fields(dataset_id, mapping) if dataset_id and not selected else []
         return {"draft_id": draft_id, "columns": columns, "row_count": len(rows),
                 "sample": rows.sample, "source": source, "actual_format": kind,
                 "schema_discovery": schema_discovery,
