@@ -167,7 +167,9 @@ server = MCPServer(
     instructions="MCP Server for NexusOps University Analytics",
 )
 
-if v1_read_secret := os.getenv("NEXUSOPS_V1_MCP_SERVICE_TOKEN"):
+from tools.agent.v1_mcp_access import load_v1_mcp_service_token
+
+if v1_read_secret := load_v1_mcp_service_token():
     from tools.agent.v1_mcp_access import register_v1_read
 
     register_v1_read(server, v1_read_secret)
@@ -402,7 +404,7 @@ async def search_all_elasticsearch_tool(
 async def search_tool(
     query: str,
     data_classification: Literal["synthetic", "real"],
-    ctx: Context = None,
+    ctx: Context | None = None,
 ) -> str:
     return await run_sync_tool(
         "search_elasticsearch",
@@ -576,7 +578,7 @@ async def analytics_query_tool(
     sort: list[AnalyticsSortInput] | None = None,
     limit: int = 10,
     options: dict[str, Any] | None = None,
-    ctx: Context = None,
+    ctx: Context | None = None,
 ) -> str:
     request_id = resolve_request_id(ctx.headers if ctx is not None else None)
     started_at = time.perf_counter()

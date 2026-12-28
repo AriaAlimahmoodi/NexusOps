@@ -45,7 +45,7 @@ def build_domain_coverage_report(rows_by_dataset: dict[str, list[dict]]) -> dict
     links = rows_by_dataset["course_graduate_records"]
     mappings = rows_by_dataset["skill_mapping"]
     unknown_fields = {
-        row.get("job_field") for row in postings
+        str(row.get("job_field") or "<missing>") for row in postings
     } - set(JOB_FIELDS)
     if unknown_fields:
         raise ValueError(

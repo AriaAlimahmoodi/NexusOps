@@ -2,10 +2,13 @@
 .venv
 **/__pycache__
 .pytest_cache
+.pytest*
 **/node_modules
 .env
 .env.*
 data/raw
 reports
 backups
+build/
+artifacts/
 deploy/docker/generated

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import logging
+from typing import NotRequired, TypedDict
 
 from dotenv import load_dotenv
 from elasticsearch import Elasticsearch
@@ -11,6 +12,10 @@ from tools.runtime.elasticsearch_hosts import elasticsearch_hosts
 load_dotenv()
 
 logger = logging.getLogger("nexusops.elasticsearch")
+
+
+class _TLSOptions(TypedDict):
+    ca_certs: NotRequired[str]
 
 ELASTICSEARCH_URL = os.getenv(
     "ELASTICSEARCH_URL",
@@ -187,6 +192,9 @@ def get_elasticsearch_client(*, client_type=Elasticsearch) -> Elasticsearch:
     password = os.getenv("ELASTICSEARCH_PASSWORD")
     if not password or not password.strip():
         raise RuntimeError("ELASTICSEARCH_PASSWORD is missing from the environment.")
+    tls_options: _TLSOptions = {}
+    if ELASTICSEARCH_CA_CERTS:
+        tls_options["ca_certs"] = ELASTICSEARCH_CA_CERTS
     return client_type(
         elasticsearch_hosts(ELASTICSEARCH_URL, verify_certs=ELASTICSEARCH_VERIFY_CERTS),
         basic_auth=(
@@ -194,7 +202,7 @@ def get_elasticsearch_client(*, client_type=Elasticsearch) -> Elasticsearch:
             password,
         ),
         verify_certs=ELASTICSEARCH_VERIFY_CERTS,
-        ca_certs=ELASTICSEARCH_CA_CERTS,
+        **tls_options,
         request_timeout=ELASTICSEARCH_REQUEST_TIMEOUT,
         max_retries=ELASTICSEARCH_MAX_RETRIES,
         retry_on_timeout=ELASTICSEARCH_RETRY_ON_TIMEOUT,

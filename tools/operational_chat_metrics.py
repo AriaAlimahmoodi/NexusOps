@@ -2,6 +2,7 @@
 import re
 from collections import Counter
 from datetime import date
+from typing import Any, TypedDict
 
 from elasticsearch.helpers import scan
 from tools.computational_engine.course_alignment import evaluate
@@ -13,7 +14,28 @@ from tools.dataset_registry import get_dataset_index
 from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID
 from tools.persian_ui.market_chat import JOBVISION, OTHER_SOURCE, _normalize
 
-def trend_report(client, skill, dates, question):
+class _TrendReport(TypedDict):
+    question: str
+    skill_id: str
+    executed_at: str
+    months: dict
+    growth: dict
+    scope: dict
+
+
+class _AlignmentReport(TypedDict, total=False):
+    status: str
+    limitation: str
+    computation_id: str
+    metric_version: str
+    course_index: str
+    evidence_index: str
+    market_index: str
+    market_classification: str
+    courses: list[dict[str, Any]]
+
+
+def trend_report(client, skill, dates, question) -> _TrendReport:
     from datetime import date
     from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID
 
@@ -47,11 +69,11 @@ def trend_report(client, skill, dates, question):
                       status="not_computable", limitation="empty_period")
     else:
         growth = compute("demand_growth", current - previous, previous)
-    return dict(question=question, skill_id=skill, executed_at=now(), months=months, growth=growth,
-                scope={**scope, "index": index, "country": "Iran"})
+    return {"question": question, "skill_id": skill, "executed_at": now(), "months": months,
+            "growth": growth, "scope": {**scope, "index": index, "country": "Iran"}}
 
 
-def operational_report(client, question="", *, course_key=None):
+def operational_report(client, question="", *, course_key=None) -> _AlignmentReport:
     """Compare exact national course evidence with the synthetic posting scenario."""
     from elasticsearch.helpers import scan
     from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID
@@ -60,7 +82,7 @@ def operational_report(client, question="", *, course_key=None):
     evidence = get_dataset_index("course_skill_evidence", "real")
     market = get_dataset_index(IRAN_CE_POSTINGS_ID, "synthetic")
     course_ids = re.findall(r"\b(?:CSE-\d+|SCI-\d+|NCE-MSC-[A-Z_]+-P\d+)\b", question.upper())
-    filters = [{"term": {"record_type": "course_membership"}}]
+    filters: list[dict[str, Any]] = [{"term": {"record_type": "course_membership"}}]
     if course_key is not None:
         filters.extend({"term": {field: value}} for field, value in zip(
             ("program_id", "course_id"), course_key, strict=True))
@@ -175,7 +197,10 @@ def answer_monthly_demand(client, question):
         f"میانگین امتیاز تقاضا: {display} ({report['computable_months']} ماه قابل محاسبه).",
         f"فراوانی در کل دوره: {report['frequency']:,} آگهی یکتا.",
     ]
-    for row in report["months"]:
+    month_rows = report["months"]
+    if not isinstance(month_rows, list):
+        raise RuntimeError("Invalid monthly demand result.")
+    for row in month_rows:
         score = row["demand_score"]
         value = f"{score:.2f}٪" if score is not None else "قابل محاسبه نیست"
         lines.append(f"{row['month']}: {value} ({row['numerator']}/{row['denominator']})")
@@ -202,6 +227,9 @@ def answer_metric(client, question):
         rows = report.get("courses", [])
         if len(rows) != 1:
             raise ValueError("A unique national program-course and market batch are required.")
+        sources = [report.get(key) for key in ("course_index", "evidence_index", "market_index")]
+        if not all(isinstance(source, str) and source for source in sources):
+            raise ValueError("Documented alignment requires verified source indices.")
         row = rows[0]
         metric = row["content_alignment"]
         value = metric["result"]
@@ -210,7 +238,7 @@ def answer_metric(client, question):
             else "شواهد کافی برای محاسبهٔ هم‌ترازی محتوای مستند وجود ندارد.",
             IRAN_CE_POSTINGS_ID, metric="documented_content_alignment", content_alignment=value,
             numerator=metric["numerator"], denominator=metric["denominator"], program_id=row["program_id"],
-            course_id=row["course_id"], sources=[report["course_index"], report["evidence_index"], report["market_index"]],
+            course_id=row["course_id"], sources=sources,
         )
 
     label = re.search(r"(?<![\w-])[A-Za-z][A-Za-z0-9+#.-]*", q)
