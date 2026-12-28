@@ -1,0 +1,50 @@
+{
+  "session_id": "908e8813c1224ffd891af79a605470a9",
+  "http_status": 200,
+  "response": {
+    "session_id": "908e8813c1224ffd891af79a605470a9",
+    "request_id": "2ec66eb67c7542b5a41428b7ce44a257",
+    "status": "verified",
+    "answer": "نتیجهٔ تأییدشده:\n1. job_postings_synthetic_iran_ce [operational; synthetic]: 1180 سند.",
+    "source_request_id": null,
+    "evidence": [
+      {
+        "dataset": "job_postings_synthetic_iran_ce",
+        "scope": "operational",
+        "classification": "synthetic",
+        "trace_id": "ad5ef0e5cd6c4b60978d4c83fe63ee5b",
+        "count_unit": "documents",
+        "status": "success",
+        "complete": true,
+        "source": "job_postings_synthetic_iran_ce",
+        "limitations": [],
+        "data": {
+          "total_documents": 1180
+        }
+      }
+    ],
+    "chart": null,
+    "retrieval_context": null,
+    "generation_models": [],
+    "diagnostics": [],
+    "model": {
+      "provider": "n8n_model_gateway",
+      "model": "nexusops-v1-understanding",
+      "routing_reason": null
+    },
+    "output": "نتیجهٔ تأییدشده:\n1. job_postings_synthetic_iran_ce [operational; synthetic]: 1180 سند."
+  },
+  "expected_from_independent_es": 1180,
+  "execution_id": 1232,
+  "execution_status": "success",
+  "workflow_id": "NE75N5tmkwbWNOsk",
+  "active_version_id": "1058fac6-a4ba-4e2d-ae7b-431cda86b437",
+  "execution_history_checks": {
+    "chat_trigger": true,
+    "http_request": true,
+    "backend_request_id_matched": true
+  },
+  "independent_reference": "v1-diverse-final-gate-20261228.json:en-java",
+  "independent_trace_id": "61b4fbe540cb48fabf13cb6ef3241cf7",
+  "verdict": "PASS"
+}

@@ -1,0 +1,235 @@
+{
+  "suite_version": 1,
+  "run_id": "c93d38b98ca741029b1b9489ebcc1303",
+  "verdict": "PASS",
+  "cases": [
+    {
+      "id": "fa-git",
+      "kind": "count",
+      "http": 200,
+      "status": "verified",
+      "request_id": "024c2c5929904ace822469c79aa2c84b",
+      "session_id": "f9c2c6651af645968661134eff5a9534",
+      "traces": [
+        "d048b6544087403294b8c669381aebf9"
+      ],
+      "observed": [
+        {
+          "total_documents": 15090
+        }
+      ],
+      "diagnostics": [],
+      "answer": "نتیجهٔ تأییدشده:\n1. job_postings_synthetic_iran_ce [operational; synthetic]: 15090 سند.",
+      "expected": 15090,
+      "verdict": "PASS"
+    },
+    {
+      "id": "en-java",
+      "kind": "count",
+      "http": 200,
+      "status": "verified",
+      "request_id": "102f5f10c0e34e9495996b56061a1e9f",
+      "session_id": "c8da495ef5e84396a0d9fa061b8316d2",
+      "traces": [
+        "61b4fbe540cb48fabf13cb6ef3241cf7"
+      ],
+      "observed": [
+        {
+          "total_documents": 1180
+        }
+      ],
+      "diagnostics": [],
+      "answer": "Verified result:\n1. job_postings_synthetic_iran_ce [operational; synthetic]: 1180 documents.",
+      "expected": 1180,
+      "verdict": "PASS"
+    },
+    {
+      "id": "fa-sql",
+      "kind": "count",
+      "http": 200,
+      "status": "verified",
+      "request_id": "db1350c5d32447799f2d6bb4e41d3135",
+      "session_id": "616c420723cb4a25b49dd3da1f536390",
+      "traces": [
+        "dd8df557ec1041658316e723ccaf8d0a"
+      ],
+      "observed": [
+        {
+          "total_documents": 14852
+        }
+      ],
+      "diagnostics": [],
+      "answer": "نتیجهٔ تأییدشده:\n1. job_postings_synthetic_iran_ce [operational; synthetic]: 14852 سند.",
+      "expected": 14852,
+      "verdict": "PASS"
+    },
+    {
+      "id": "fa-sql-2023",
+      "kind": "followup",
+      "http": 200,
+      "status": "verified",
+      "request_id": "69b74d818214447d894800b8117f8a20",
+      "session_id": "616c420723cb4a25b49dd3da1f536390",
+      "traces": [
+        "ac3ae89bf9664c02aaa3e18c703f6c30"
+      ],
+      "observed": [
+        {
+          "total_documents": 2911
+        }
+      ],
+      "diagnostics": [],
+      "answer": "نتیجهٔ تأییدشده:\n1. job_postings_synthetic_iran_ce [operational; synthetic]: 2911 سند.",
+      "expected": 2911,
+      "verdict": "PASS"
+    },
+    {
+      "id": "en-java-2022",
+      "kind": "followup",
+      "http": 200,
+      "status": "verified",
+      "request_id": "e306eaa029254fa18b5f0ba752e69c65",
+      "session_id": "c8da495ef5e84396a0d9fa061b8316d2",
+      "traces": [
+        "381c93637f5a41c2b0021698490931d4"
+      ],
+      "observed": [
+        {
+          "total_documents": 273
+        }
+      ],
+      "diagnostics": [],
+      "answer": "Verified result:\n1. job_postings_synthetic_iran_ce [operational; synthetic]: 273 documents.",
+      "expected": 273,
+      "verdict": "PASS"
+    },
+    {
+      "id": "fa-ambiguous",
+      "kind": "clarify",
+      "http": 200,
+      "status": "needs_clarification",
+      "request_id": "fc005892761147df8886fbc8f2986d84",
+      "session_id": "dc34bce6a386490483e5e9c1f4de9f51",
+      "traces": [],
+      "observed": [],
+      "diagnostics": [],
+      "answer": "منظورتان تعداد کدام مجموعه یا داده است؟",
+      "verdict": "PASS"
+    },
+    {
+      "id": "fa-owner",
+      "kind": "isolation",
+      "http": 404,
+      "status": null,
+      "request_id": null,
+      "session_id": null,
+      "traces": [],
+      "observed": [],
+      "diagnostics": [],
+      "answer": "",
+      "verdict": "PASS"
+    },
+    {
+      "id": "fa-ranking",
+      "kind": "rank",
+      "http": 200,
+      "status": "verified",
+      "request_id": "e1c24fe5393f421599b255dc79be91ff",
+      "session_id": "7fb9e7ad3b8b4d5c9bbbda422a6073cd",
+      "traces": [
+        "e8d4bcb4fb4344d3b18cd5397dca838b"
+      ],
+      "observed": [
+        [
+          "python",
+          22029
+        ],
+        [
+          "git",
+          15090
+        ],
+        [
+          "sql",
+          14852
+        ],
+        [
+          "rest api",
+          12427
+        ],
+        [
+          "sql server",
+          11632
+        ],
+        [
+          "html & css",
+          8000
+        ],
+        [
+          "javascript",
+          8000
+        ],
+        [
+          "linux",
+          8000
+        ],
+        [
+          ".net",
+          7500
+        ],
+        [
+          "c#",
+          7500
+        ]
+      ],
+      "diagnostics": [],
+      "answer": "نتیجهٔ تأییدشده:\n1. job_postings_synthetic_iran_ce [operational; synthetic]: 10 گروه در پاسخ.\n  python | 22029\n  git | 15090\n  sql | 14852",
+      "expected": [
+        [
+          "python",
+          22029
+        ],
+        [
+          "git",
+          15090
+        ],
+        [
+          "sql",
+          14852
+        ],
+        [
+          "rest api",
+          12427
+        ],
+        [
+          "sql server",
+          11632
+        ],
+        [
+          "html & css",
+          8000
+        ],
+        [
+          "javascript",
+          8000
+        ],
+        [
+          "linux",
+          8000
+        ],
+        [
+          ".net",
+          7500
+        ],
+        [
+          "c#",
+          7500
+        ]
+      ],
+      "chart_present": true,
+      "verdict": "PASS"
+    }
+  ],
+  "limits": [
+    "UI API live checks; browser rendering and n8n require separate evidence."
+  ]
+}

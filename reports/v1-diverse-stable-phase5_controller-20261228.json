@@ -1,0 +1,113 @@
+{
+  "distinct_people": {
+    "passed": true,
+    "status": "success",
+    "requests": 33,
+    "result": 13222,
+    "reason": null
+  },
+  "mean_satisfaction_1_to_5": {
+    "passed": true,
+    "status": "success",
+    "requests": 6,
+    "result": 3.4281,
+    "reason": null
+  },
+  "employment": {
+    "passed": true,
+    "status": "success",
+    "requests": 4,
+    "result": {
+      "6": {
+        "eligible": 1123,
+        "observed": 912,
+        "employed": 404,
+        "no_job_observed": 508,
+        "missing": 211
+      },
+      "12": {
+        "eligible": 0,
+        "observed": 0,
+        "employed": 0,
+        "no_job_observed": 0,
+        "missing": 0
+      }
+    },
+    "reason": null
+  },
+  "employment_rate_pct_among_observed": {
+    "passed": true,
+    "status": "success",
+    "requests": 4,
+    "result": {
+      "6": 44.3,
+      "12": null
+    },
+    "reason": null
+  },
+  "top_pair": {
+    "passed": true,
+    "status": "success",
+    "requests": 42,
+    "result": {
+      "skills": [
+        "git",
+        "rest api"
+      ],
+      "posting_count": 8187
+    },
+    "reason": null
+  },
+  "frequency_share:low": {
+    "passed": true,
+    "status": "success",
+    "requests": 1,
+    "result": 0.06901332997195349,
+    "reason": null,
+    "skill": "modelsim"
+  },
+  "frequency_share:absent": {
+    "passed": true,
+    "status": "success",
+    "requests": 1,
+    "result": 0.0,
+    "reason": null,
+    "skill": "acceptance-absent-0"
+  },
+  "negative_growth": {
+    "passed": true,
+    "status": "success",
+    "requests": 2,
+    "result": -1.1049723756906114,
+    "reason": null
+  },
+  "alignment:partial": {
+    "passed": true,
+    "status": "success",
+    "requests": 49,
+    "result": 50.0,
+    "reason": null
+  },
+  "alignment:complete": {
+    "passed": true,
+    "status": "success",
+    "requests": 49,
+    "result": 100.0,
+    "reason": null
+  },
+  "baseline:national_curriculum_catalog": {
+    "passed": true
+  },
+  "baseline:national_curriculum_program_rules": {
+    "passed": true
+  },
+  "baseline:course_skill_evidence": {
+    "passed": true
+  },
+  "baseline:job_postings_synthetic_iran_ce": {
+    "passed": true
+  },
+  "baseline:student_outcomes_synthetic_iran_ce": {
+    "passed": true
+  }
+}

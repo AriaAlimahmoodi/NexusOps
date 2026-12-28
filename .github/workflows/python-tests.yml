@@ -49,6 +49,10 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+      - name: Set up Node.js for Pyright
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - name: Install dependencies
         run: python -m pip install -r requirements-dev.txt
       - name: Compile application modules
@@ -56,3 +60,5 @@ jobs:
           python -m compileall -q llm_query_planner.py query_planner.py tools server.py
       - name: Run automated tests
         run: python -m pytest -q tests
+      - name: Check Python types
+        run: npx --yes pyright@1.1.414 --project pyrightconfig.json --pythonpath "$(which python)"

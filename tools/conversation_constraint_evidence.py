@@ -131,6 +131,18 @@ def _recover_bare_posting_skill_filter(text, goal, filters):
                    else re.escape(alias))
         for match in re.finditer(pattern, source, re.I):
             matched.append((match.start(), match.end(), match.group(0), canonical(alias)))
+    # A literal skill name after the field label may be absent from the alias
+    # table. The typed resolver must still ground it in the authorized dataset.
+    if not matched and goal.get("operation") == "count" and re.search(
+            r"\b(?:job\s+)?postings?\b|آگهی", source, re.I):
+        labels = list(re.finditer(
+            r"(?<!\w)(?:مهارت|skill)\s+([A-Za-z][A-Za-z0-9+#.-]{0,39})(?![\w+#.-])",
+            source, re.I,
+        ))
+        if len(labels) == 1:
+            match = labels[0]
+            value = match.group(1)
+            matched.append((match.start(1), match.end(1), value, canonical(value)))
     canonical_ids = {item[3] for item in matched}
     if len(canonical_ids) != 1 or not skill_cue:
         # Also accept a single registry skill used as a bare modifier directly
@@ -1032,9 +1044,15 @@ def _recover_explicit_category_rank(text, goal):
     if goal.get("operation") not in {"count", "group", "rank"}:
         return False
     visible = re.sub(r"(?<!\w)'[^'\n]+'(?!\w)", " ", _unquoted(text))
+    numbers = {"سه": 3, "چهار": 4, "پنج": 5, "شش": 6, "هفت": 7,
+               "هشت": 8, "نه": 9, "ده": 10}
+    for word, value in numbers.items():
+        visible = re.sub(rf"(?<!\w){word}(?=\s+(?:مهارت|حوزه|درس|دسته))", str(value), visible)
     cue = re.search(r"\btop\s+([0-9]+)\b|(?:برتر|اول)\s*([۰-۹٠-٩0-9]+)|"
                     r"([۰-۹٠-٩0-9]+)\s+(?:مهارت|حوزه|درس|دسته)", visible, re.I)
-    if not cue or not (_RANK_CUE.search(visible) or re.search(r"برتر|برترین", visible)) or _METRIC_REQUEST_CUE.search(visible):
+    document_frequency = bool(re.search(r"پرتکرار|بر اساس تعداد (?:آگهی|سند|رکورد)", visible))
+    metric_text = re.sub(r"بر اساس تعداد (?:آگهی|سند|رکورد)", "", visible) if document_frequency else visible
+    if not cue or not (_RANK_CUE.search(visible) or re.search(r"برتر|برترین|پرتکرار", visible)) or _METRIC_REQUEST_CUE.search(metric_text):
         return False
     digits = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
     limit = int(next(value for value in cue.groups() if value).translate(digits))
@@ -1051,14 +1069,52 @@ def _recover_explicit_category_rank(text, goal):
         return False
     if goal.get("keys") not in (None, [], keys) or goal.get("limit") not in (None, limit):
         return False
-    if goal.get("metric") or goal.get("relationship") or goal.get("sort"):
+    if goal.get("relationship") or goal.get("sort"):
         return False
+    if goal.get("metric"):
+        if not document_frequency or _contains(text, str(goal["metric"])):
+            return False
+        goal.pop("metric")
     if (goal.get("operation") == "rank" and goal.get("keys") == keys
             and goal.get("rank_by") == "document_count" and goal.get("limit") == limit):
         return False
+    limit_span = next(value for value in cue.groups() if value)
+    if limit_span not in text:
+        limit_span = next((word for word, value in numbers.items()
+                           if value == limit and re.search(
+                               rf"(?<!\w){word}(?=\s+(?:مهارت|حوزه|درس|دسته))", text)), limit_span)
     goal.update(operation="rank", keys=keys, rank_by="document_count",
-                limit=limit, limit_span=next(value for value in cue.groups() if value))
+                limit=limit, limit_span=limit_span)
     return True
+
+
+def explicit_posting_skill_rank_proposal(text):
+    """Resolve a fully literal synthetic-posting frequency ranking.
+
+    The full sentence must match. Extra filters or comparisons remain with the
+    ordinary semantic validator rather than being silently discarded.
+    """
+    words = {"سه": 3, "چهار": 4, "پنج": 5, "شش": 6, "هفت": 7,
+             "هشت": 8, "نه": 9, "ده": 10}
+    match = re.fullmatch(
+        r"\s*(?P<n>سه|چهار|پنج|شش|هفت|هشت|نه|ده|[0-9۰-۹٠-٩]{1,2})\s+"
+        r"مهارت\s+(?:پرتکرار|برتر)\s+در\s+آگهی(?:‌های|\s+های|ها|‌ها)?\s+مصنوعی"
+        r"\s+(?:را\s+)?(?:بر اساس تعداد آگهی\s+)?رتبه[‌ -]?بندی\s+کن\s*[.!؟?]*\s*",
+        text, re.I,
+    )
+    if not match:
+        return None
+    literal = match.group("n")
+    digits = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+    limit = words.get(literal)
+    if limit is None:
+        limit = int(literal.translate(digits))
+    if not 1 <= limit <= 50:
+        return None
+    from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID
+    return {"operation": "rank", "dataset": IRAN_CE_POSTINGS_ID, "scope": "operational",
+            "classification": "synthetic", "goal_span": text, "keys": ["skills"],
+            "rank_by": "document_count", "limit": limit, "limit_span": literal}
 
 
 def _recover_explicit_retrieval_scope(text, goal):
@@ -2125,6 +2181,13 @@ _ELLIPTICAL_YEAR_FOLLOWUP = re.compile(
     r"\s*(?:and\s+(?:in|for|during)\s+|و\s+(?:در\s+)?(?:سال\s+)?)[0-9۰-۹٠-٩]{4}\s*[?؟.]?\s*",
     re.I,
 )
+_PERSIAN_POPULATION_FOLLOWUP = re.compile(
+    r"^\s*(?:و\s+)?(?:از\s+)?(?:همان[‌ ]?ها|آن[‌ ]?ها|این[‌ ]?ها)\s+"
+    r"(?:در|برای|طی)\s+(?:سال\s+)?[0-9۰-۹٠-٩]{4}\s+"
+    r"(?:چند(?:\s*تا)?|چه\s+تعداد)\s+(?:آگهی|سند|رکورد|مورد)"
+    r"(?:\s+(?:منتشر\s+شده|انتشار\s+یافته))?(?:\s+(?:است|اند|داریم))?\s*[؟?!.,،]*\s*$",
+    re.I,
+)
 
 
 def is_elliptical_year_followup(text):
@@ -2184,7 +2247,9 @@ def recover_explicit_followup_proposal(text, previous_goal):
     """
     read = getattr(previous_goal, "read", None)
     if (read is None or read.scope != "operational" or read.operation != "count"
-            or not (_FOLLOWUP_CHANGE_CUE.search(text) or is_elliptical_year_followup(text))):
+            or not (_FOLLOWUP_CHANGE_CUE.search(text) or is_elliptical_year_followup(text)
+                    or _ANAPHORIC_COUNT_FOLLOWUP.search(text)
+                    or _PERSIAN_POPULATION_FOLLOWUP.fullmatch(text))):
         return None
     from tools.dataset_registry import get_operational_contract, operational_dataset_ids
     if read.dataset not in operational_dataset_ids():

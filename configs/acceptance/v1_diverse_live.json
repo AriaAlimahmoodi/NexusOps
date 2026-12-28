@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "cases": [
+    {"id":"fa-git", "kind":"count", "skill":"git", "question":"در آگهی‌های مصنوعی بازار کار چند آگهی مهارت Git را ذکر کرده‌اند؟"},
+    {"id":"en-java", "kind":"count", "skill":"java", "question":"How many synthetic job postings mention Java?"},
+    {"id":"fa-sql", "kind":"count", "skill":"sql", "question":"تعداد آگهی‌های مصنوعی دارای مهارت SQL را بشمار."},
+    {"id":"fa-sql-2023", "kind":"followup", "skill":"sql", "year":2023, "parent":"fa-sql", "question":"از همان‌ها در سال ۲۰۲۳ چند آگهی منتشر شده است؟"},
+    {"id":"en-java-2022", "kind":"followup", "skill":"java", "year":2022, "parent":"en-java", "question":"And how many of those were published in 2022?"},
+    {"id":"fa-ambiguous", "kind":"clarify", "question":"تعدادشان چند تاست؟"},
+    {"id":"fa-owner", "kind":"isolation", "parent":"fa-git", "question":"محدودیت‌های همین نتیجه چیست؟"},
+    {"id":"fa-ranking", "kind":"rank", "question":"ده مهارت پرتکرار در آگهی‌های مصنوعی را بر اساس تعداد آگهی رتبه‌بندی کن."},
+    {"id":"fa-memory", "kind":"memory", "question":"فعال کردن حافظه"}
+  ]
+}

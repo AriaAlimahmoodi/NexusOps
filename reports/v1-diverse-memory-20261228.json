@@ -1,0 +1,31 @@
+{
+  "suite_version": 1,
+  "run_id": "61e1127d2e254a0d8e2486f166a97624",
+  "verdict": "PASS",
+  "cases": [
+    {
+      "id": "fa-memory",
+      "kind": "memory",
+      "http": 200,
+      "status": "success",
+      "request_id": "9324689ff1734d0aac0711e0026d68b1",
+      "session_id": "5d4c3ade01304ccf80e5dfe8f076d794",
+      "traces": [],
+      "observed": [],
+      "diagnostics": [],
+      "answer": "تنظیم حافظه به‌روز شد.",
+      "expected": 15090,
+      "memory_checks": {
+        "saved_status": "success",
+        "styled_request_id": "fcc6d0de76ee423daf84a7bdfb49399d",
+        "styled_trace": "b86ce046e8e64b01a90c531b13bbc95d",
+        "style_applied": true,
+        "other_owner_has_no_style": true
+      },
+      "verdict": "PASS"
+    }
+  ],
+  "limits": [
+    "UI API live checks; browser rendering and n8n require separate evidence."
+  ]
+}

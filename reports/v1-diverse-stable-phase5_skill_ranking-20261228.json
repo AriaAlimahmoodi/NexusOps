@@ -1,0 +1,137 @@
+{
+  "status": "passed",
+  "cases": {
+    "live_mapping_is_keyword": true,
+    "typed_field_supports_grouping": true,
+    "independent_terms_complete_and_exact": true,
+    "indexed_skill_ids_are_canonical": true,
+    "no_missing_skill_values": true,
+    "typed_ranking_computed": true,
+    "ranked_rows_match_independent_query": true,
+    "population_count_matches": true,
+    "missing_skill_count_matches": true,
+    "mapping_stable_during_read": true
+  },
+  "source": "job_postings_synthetic_iran_ce",
+  "resolved_mapping_target": "job_postings_synthetic_iran_ce__v_bde694fcf05847c4",
+  "classification": "synthetic",
+  "requested_limit": 10,
+  "population_documents": 100000,
+  "missing_skill_documents": 0,
+  "independent_bucket_count": 80,
+  "independent_terms": {
+    "sum_other_doc_count": 0,
+    "doc_count_error_upper_bound": 0
+  },
+  "expected": [
+    {
+      "rank": 1,
+      "skill_id": "python",
+      "posting_count": 22029
+    },
+    {
+      "rank": 2,
+      "skill_id": "git",
+      "posting_count": 15090
+    },
+    {
+      "rank": 3,
+      "skill_id": "sql",
+      "posting_count": 14852
+    },
+    {
+      "rank": 4,
+      "skill_id": "rest api",
+      "posting_count": 12427
+    },
+    {
+      "rank": 5,
+      "skill_id": "sql server",
+      "posting_count": 11632
+    },
+    {
+      "rank": 6,
+      "skill_id": "html & css",
+      "posting_count": 8000
+    },
+    {
+      "rank": 7,
+      "skill_id": "javascript",
+      "posting_count": 8000
+    },
+    {
+      "rank": 8,
+      "skill_id": "linux",
+      "posting_count": 8000
+    },
+    {
+      "rank": 9,
+      "skill_id": ".net",
+      "posting_count": 7500
+    },
+    {
+      "rank": 10,
+      "skill_id": "c#",
+      "posting_count": 7500
+    }
+  ],
+  "observed": {
+    "status": "computed",
+    "reason": null,
+    "result": [
+      {
+        "rank": 1,
+        "skill_id": "python",
+        "posting_count": 22029
+      },
+      {
+        "rank": 2,
+        "skill_id": "git",
+        "posting_count": 15090
+      },
+      {
+        "rank": 3,
+        "skill_id": "sql",
+        "posting_count": 14852
+      },
+      {
+        "rank": 4,
+        "skill_id": "rest api",
+        "posting_count": 12427
+      },
+      {
+        "rank": 5,
+        "skill_id": "sql server",
+        "posting_count": 11632
+      },
+      {
+        "rank": 6,
+        "skill_id": "html & css",
+        "posting_count": 8000
+      },
+      {
+        "rank": 7,
+        "skill_id": "javascript",
+        "posting_count": 8000
+      },
+      {
+        "rank": 8,
+        "skill_id": "linux",
+        "posting_count": 8000
+      },
+      {
+        "rank": 9,
+        "skill_id": ".net",
+        "posting_count": 7500
+      },
+      {
+        "rank": 10,
+        "skill_id": "c#",
+        "posting_count": 7500
+      }
+    ],
+    "trace_id": "63612ad7659d48aebd8176e744cde177"
+  },
+  "mapping_stable": true,
+  "operations": "read-only mapping and search requests"
+}

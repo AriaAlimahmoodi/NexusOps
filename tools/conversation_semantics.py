@@ -276,6 +276,17 @@ class ValidatedGoal:
         return "unavailable"
 
 
+def _literal_limit_value(literal):
+    """Interpret an explicitly quoted numeral or Persian number word."""
+    words = {"سه": 3, "چهار": 4, "پنج": 5, "شش": 6, "هفت": 7,
+             "هشت": 8, "نه": 9, "ده": 10}
+    if literal.strip() in words:
+        return words[literal.strip()]
+    digits = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+    numbers = re.findall(r"(?<!\d)[0-9۰-۹٠-٩]+(?!\d)", literal)
+    return int(numbers[0].translate(digits)) if len(numbers) == 1 else None
+
+
 def resolve_goal(proposal, message, now, access, *, require_goal_span=False, previous_goal=None):
     from dataclasses import replace
     from tools.analytical_access import ReadRequest, validate_read_request
@@ -541,8 +552,7 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False, pre
                     literal = source_span(message, literal_span)
                 except ValueError:
                     raise ValueError("unverified_limit") from None
-                literal_numbers = re.findall(number_pattern, literal)
-                if len(literal_numbers) != 1 or int(literal_numbers[0].translate(digits)) != limit:
+                if _literal_limit_value(literal) != limit:
                     raise ValueError("unverified_limit")
             else:
                 # The integer is the actionable value; its repeated evidence

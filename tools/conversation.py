@@ -26,7 +26,7 @@ _UNBOUND_COUNT_ANAPHOR = re.compile(
     r"^\s*(?:(?:so|then|and)\s+)?(?:"
     r"how\s+many(?:\s+(?:are\s+there|is\s+there|are\s+they))?|"
     r"how\s+much(?:\s+is\s+it)?|what(?:'s|\s+is)\s+the\s+count|"
-    r"تعداد(?:ش|شان|شون)?\s*(?:چنده|چقدر|چند(?:ه|تا)?)|"
+    r"تعداد(?:ش|شان|شون)?\s*(?:چنده|چقدر|چند(?:\s*تا(?:ست|ستش|ستند)?|ه|تا)?)|"
     r"چند(?:\s*تا)?\s+(?:هستند|هست|است|هستن)"
     r")\s*[؟?!.,،؛;]*\s*$",
     re.I,
@@ -315,7 +315,7 @@ class Conversation:
         # can be validated without asking the model to restate the whole goal.
         # This also lets the authenticated backend safely recover if an upstream
         # model adapter rejects an otherwise recoverable delta before handoff.
-        if previous_goal is not None and proposal_input is None and self.gateway is not None:
+        if previous_goal is not None and self.gateway is not None:
             validate = getattr(self.gateway, "classify_proposal", None)
             if callable(validate):
                 from tools.conversation_constraint_evidence import recover_explicit_followup_proposal
@@ -325,6 +325,14 @@ class Conversation:
                         {"dialogue_acts": [], "goals": [recovered], "reply": None},
                         ensure_ascii=False, separators=(",", ":"),
                     )
+        if self.gateway is not None and callable(getattr(self.gateway, "classify_proposal", None)):
+            from tools.conversation_constraint_evidence import explicit_posting_skill_rank_proposal
+            ranking = explicit_posting_skill_rank_proposal(raw)
+            if ranking is not None:
+                proposal_input = json.dumps(
+                    {"dialogue_acts": [], "goals": [ranking], "reply": None},
+                    ensure_ascii=False, separators=(",", ":"),
+                )
         turn = self._respond(raw, context=context, proposal_input=proposal_input,
                              previous_goal=previous_goal)
         now = self.clock()

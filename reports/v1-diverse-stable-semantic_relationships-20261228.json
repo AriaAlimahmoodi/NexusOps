@@ -1,0 +1,41 @@
+{
+  "status": "passed",
+  "execution_trace": "b26a45824c91401a8ac4ef68020c8e7f",
+  "backend_requests": 6,
+  "independent_requests": 4,
+  "cases": [
+    {
+      "relationship": "course_witness",
+      "key": [
+        "iran_national_computer_engineering_bsc",
+        "CSE-122"
+      ],
+      "expected": [
+        "computer_networks",
+        "networking",
+        "python"
+      ],
+      "observed": [
+        "computer_networks",
+        "networking",
+        "python"
+      ],
+      "exact": true,
+      "trace_id": "447a2d02ea82439da2a4a0e4fe17144a"
+    },
+    {
+      "relationship": "witness_market_skill",
+      "skill": "python",
+      "expected": {
+        "documented_courses": 13,
+        "matching_postings": 22029
+      },
+      "observed": {
+        "documented_courses": 13,
+        "matching_postings": 22029
+      },
+      "exact": true,
+      "trace_id": "4fe3de7e392c4e75962aa2c60771a5b8"
+    }
+  ]
+}

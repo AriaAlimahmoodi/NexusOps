@@ -1,0 +1,28 @@
+{
+  "status": "passed",
+  "execution_trace": "9dec02014efb4a1b8d8e29ad0353f740",
+  "backend_requests": 2,
+  "independent_requests": 2,
+  "cases": [
+    {
+      "dataset": "national_curriculum_catalog",
+      "scope": "operational",
+      "classification": "real",
+      "source": "curriculum_catalog_national_real",
+      "expected": 336,
+      "observed": 336,
+      "exact": true,
+      "trace_id": "9963875203d4419499b83e1d36ff93b6"
+    },
+    {
+      "dataset": "job_postings_synthetic_iran_ce",
+      "scope": "operational",
+      "classification": "synthetic",
+      "source": "job_postings_synthetic_iran_ce",
+      "expected": 85148,
+      "observed": 85148,
+      "exact": true,
+      "trace_id": "b2d811d5ae074234ad1f729c3220e824"
+    }
+  ]
+}

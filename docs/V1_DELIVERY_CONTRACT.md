@@ -51,6 +51,9 @@ Do not rebuild or redeploy for changes that do not affect runtime behavior.
 | 3 | PASS | 24-criterion matrix with retained and fresh evidence identified. |
 | 4 | PASS | Source `0922061d0921d1cb718098c1e3ca16277920d370`, image `sha256:64f6c1bb656b460008dde257fd51149924dd57e736735250df12db48e42e6f29`, [GitHub Actions 601](https://github.com/AriaAlimahmoodi/NexusOps/actions/runs/52261854455) successful. |
 
+The [latest diverse acceptance record](architecture/nexusops-v1-diverse-acceptance-20261228.md)
+supersedes the runtime and source evidence above for the corrected conversation paths.
+
 Use only PASS, FAIL, OPEN and BLOCKED. PASS requires complete evidence, FAIL
 records a failed criterion, OPEN means not yet verified, and BLOCKED names the
 specific dependency. Reopen a passed criterion only when an effective change
