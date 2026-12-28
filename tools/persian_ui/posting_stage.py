@@ -61,7 +61,8 @@ class PostingStage:
         self.source = source
         with io.TextIOWrapper(raw, encoding="utf-8-sig", newline="") as stream:
             reader = csv.DictReader(stream, strict=True)
-            if set(reader.fieldnames or ()) != fields or len(reader.fieldnames) != len(fields):
+            fieldnames = reader.fieldnames or []
+            if set(fieldnames) != fields or len(fieldnames) != len(fields):
                 raise ValueError("Expected 18 unique synthetic posting columns.")
             self._spool(validated_postings(reader, fields))
 
