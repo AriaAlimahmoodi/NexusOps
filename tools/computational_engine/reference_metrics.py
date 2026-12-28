@@ -1,6 +1,4 @@
 """Explicit, compute-only authorization for pooled reference metrics."""
-from elasticsearch.helpers import scan
-
 from tools.adapters.elasticsearch_adapter import ElasticsearchAdapter, ElasticsearchAdapterError
 from tools.computational_engine.metric_scroll import MetricScroll
 from tools.computational_engine.skill_ids import canonical
@@ -63,7 +61,7 @@ def read_reference_metric(access, name, skill, selection, *, budget):
             keys = identities[alias]
             seen = set()
             projection = list(dict.fromkeys((*source["fields"], *keys, "data_classification")))
-            for hit in scan(transport, index=alias, query={"query": {"match_all": {}}, "_source": projection}):
+            for hit in transport.scan(index=alias, query={"query": {"match_all": {}}, "_source": projection}):
                 row = hit["_source"]
                 identity = tuple(row.get(field) for field in keys)
                 if (row.get("data_classification") != source["classification"]

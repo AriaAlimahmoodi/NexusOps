@@ -1,6 +1,8 @@
 """Budgeted transport for existing aggregate-only scroll readers."""
 from collections import Counter
+from typing import cast
 
+from elasticsearch import Elasticsearch
 from elasticsearch.helpers import scan
 
 from tools.adapters.elasticsearch_adapter import ElasticsearchAdapter, ElasticsearchAdapterError
@@ -13,6 +15,11 @@ class MetricScroll:
         self.aliases = aliases
         self.scroll_id = None
         self.remaining = 0
+
+    def scan(self, **kwargs):
+        # The helper is annotated with the concrete client type. It only uses
+        # the options and scroll methods implemented by this bounded adapter.
+        return scan(cast(Elasticsearch, self), **kwargs)
 
     def options(self, **kwargs):
         return self
@@ -84,7 +91,7 @@ def read_legacy_metric(access, name, args, *, aliases, budget):
         if name == "top_pair":
             pairs = Counter()
             population = 0
-            for hit in scan(transport, index=aliases[0], query={
+            for hit in transport.scan(index=aliases[0], query={
                 "query": {"term": {"data_classification": "synthetic"}}, "_source": ["skills"],
             }):
                 labels = hit["_source"]["skills"]
@@ -117,8 +124,12 @@ def read_legacy_metric(access, name, args, *, aliases, budget):
                         "result": alignment["result"], "evidence": alignment,
                         "classifications": {"curriculum": "real", "market": "synthetic"},
                         "market_batch": rows[0]["market_batch"], "membership_trace_id": membership.trace_id}
+            if reader is None:
+                return {"status": "unavailable", "result": None, "reason": "unsupported_metric"}
             answer = reader(transport, course, program=program)
         else:
+            if reader is None:
+                return {"status": "unavailable", "result": None, "reason": "unsupported_metric"}
             answer = reader(transport, *args)
         budget.check()
         # Only the existing aggregate evidence crosses the execution boundary.
