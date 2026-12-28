@@ -175,7 +175,10 @@ class DynamicDatasetContractStore:
     @staticmethod
     def _verify_contract_record(record: dict, dataset_id: str, version: str):
         try:
-            contract = validate_dataset_contract(record.get("contract"))
+            stored_contract = record.get("contract")
+            if not isinstance(stored_contract, dict):
+                raise ValueError("Missing or invalid stored contract.")
+            contract = validate_dataset_contract(stored_contract)
         except (TypeError, ValueError) as exc:
             raise DynamicDatasetRegistryError("Stored contract failed validation.") from exc
         if (contract["dataset_id"] != dataset_id

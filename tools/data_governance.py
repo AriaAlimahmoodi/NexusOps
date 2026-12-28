@@ -201,9 +201,9 @@ def audit_skill_mapping(
         return " ".join(str(value).strip().casefold().replace("-", " ").split())
 
     market_skills = {
-        _skill_key(item.get("skill"))
+        _skill_key(skill)
         for item in market_records
-        if isinstance(item.get("skill"), str) and item.get("skill").strip()
+        if isinstance(skill := item.get("skill"), str) and skill.strip()
     }
 
     total = valid = 0
