@@ -52,6 +52,14 @@
           <label id="file-label">فایل <input id="file" type="file" accept=".csv" required></label>
           <label id="url-label" hidden>نشانی HTTPS <input id="url" dir="ltr" type="url" maxlength="2048"></label>
           <label id="path-label" hidden>مسیر آرایهٔ رکوردها <small>برای آرایهٔ سطح اول خالی بگذارید</small><input id="records-path" dir="ltr" placeholder="data.items"></label>
+          <details id="api-contract-settings" hidden>
+            <summary>قرارداد و نگاشت نسخه‌دار (اختیاری)</summary>
+            <p>برای مقصد ثبت‌شده، شناسه، نسخه، هش قرارداد و نگاشت کامل فیلدهای منبع را پیش از دریافت وارد کنید. انتشار همچنان نیازمند بازبینی و تأیید مالک است.</p>
+            <label>شناسهٔ دیتاست<input id="api-dataset-id" dir="ltr" maxlength="63"></label>
+            <label>نسخهٔ قرارداد<input id="api-contract-version" dir="ltr" maxlength="32"></label>
+            <label>هش قرارداد<input id="api-contract-digest" dir="ltr" maxlength="64"></label>
+            <label>نگاشت فیلدها به JSON<input id="api-field-mapping" dir="ltr" placeholder='{"source_field":"registered_field"}'></label>
+          </details>
           <details id="api-host-settings" hidden>
             <summary>ثبت و مدیریت دامنه‌های مجاز API</summary>
             <p>هر دامنه را یک‌بار ثبت کنید؛ فهرست در فضای پایدار برنامه می‌ماند. برای ثبت، رمز مدیریتی استقرار لازم است.</p>

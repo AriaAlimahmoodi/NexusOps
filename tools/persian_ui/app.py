@@ -4,8 +4,8 @@ from contextlib import asynccontextmanager
 import os
 import re
 import time
-from datetime import datetime
-from urllib.parse import urlsplit
+from datetime import datetime, timezone
+from urllib.parse import quote, urlsplit
 from pathlib import Path
 from threading import BoundedSemaphore, Lock, Timer
 from collections import OrderedDict
@@ -15,14 +15,18 @@ import hashlib
 import json
 from time import monotonic
 from starlette.concurrency import run_in_threadpool
+import asyncio
+from functools import wraps
+from inspect import iscoroutinefunction, signature
 from typing import Literal
 from uuid import uuid4
 
 import httpx
-from elasticsearch import ApiError, ConflictError, NotFoundError
+from elasticsearch import ApiError, ConflictError, NotFoundError, TransportError
+from tools.persian_ui.chart_results import CHART_RESULTS_INDEX, top_skill_documents
 from elastic_transport import TransportError
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -51,7 +55,7 @@ COURSE_SKILL_QUESTION = re.compile(
 )
 
 
-IntakeSchema = Literal[datasets.SCHEMA, synthetic_postings.SCHEMA]
+IntakeSchema = Literal["phase17-skill-course-v1", "synthetic-job-postings-v1"]
 
 
 class ApiSource(BaseModel):
@@ -143,6 +147,12 @@ class V1ProposalHandoff(BaseModel):
     session_id: str = Field(default="", max_length=128, pattern=r"^[A-Za-z0-9._:-]*$")
 
 
+class V1FollowupRecovery(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    question: str = Field(min_length=1, max_length=1000)
+    session_id: str = Field(min_length=1, max_length=128, pattern=r"^[A-Za-z0-9._:-]+$")
+
+
 def get_temporary_item(store, key, *, owner):
     try:
         return store.get(key, owner=owner)
@@ -215,7 +225,10 @@ def discover_courses(client, question):
                       key=lambda row: (row["program_id"], row["course_id"], row["collection_batch"]))
         titles = {row["course_name"] for row in rows}
     else:
-        skill = COURSE_SKILL_QUESTION.fullmatch(question)["skill"]
+        match = COURSE_SKILL_QUESTION.fullmatch(question)
+        if match is None:
+            raise ValueError("Expected a course catalog or course skill question.")
+        skill = match["skill"]
         try:
             skill_id = canonical(skill)
             if not skill_id:
@@ -276,7 +289,8 @@ def ask_n8n(url, question, dataset_id="", session_id=""):
 
 
 def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=None, v1_n8n_relay=None,
-               v1_model_gateway=None, v1_model_adapter_token=None, state_file=None, lifespan=None):
+               v1_model_gateway=None, v1_model_adapter_token=None, state_file=None, lifespan=None,
+               intake_relay=None):
     n8n_url = os.getenv("NEXUSOPS_N8N_CHAT_URL", "").strip()
     if n8n_url:
         endpoint = urlsplit(n8n_url)
@@ -372,6 +386,55 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
             yield
         finally:
             INTAKE_UPLOADS.release()
+
+    if intake_relay is None and (intake_webhook := os.getenv("NEXUSOPS_INTAKE_N8N_WEBHOOK", "").strip()):
+        from tools.persian_ui.n8n_intake_relay import IntakeRelay
+        intake_relay = IntakeRelay(intake_webhook)
+
+    def orchestrate_intake(handler):
+        relay = intake_relay
+        if relay is None:
+            return handler
+        handler_signature = signature(handler)
+
+        @wraps(handler)
+        async def routed(*args, **kwargs):
+            from tools.persian_ui.n8n_intake_relay import IntakeRelayUnavailable
+            arguments = handler_signature.bind(*args, **kwargs).arguments
+            http_request = next(value for value in arguments.values() if isinstance(value, Request))
+            intake_owner(http_request)
+            loop = asyncio.get_running_loop()
+
+            def execute():
+                intake_owner(http_request)
+                if iscoroutinefunction(handler):
+                    return asyncio.run_coroutine_threadsafe(handler(*args, **kwargs), loop).result()
+                return handler(*args, **kwargs)
+
+            try:
+                return await asyncio.to_thread(relay.dispatch, execute)
+            except IntakeRelayUnavailable:
+                raise HTTPException(503, "Intake workflow could not confirm completion.") from None
+
+        return routed
+
+    if intake_relay is not None:
+        @app.post("/api/gateway/n8n/redeem")
+        async def redeem_intake(request: Request):
+            try:
+                body = await request.json()
+                grant = body.get("grant") if isinstance(body, dict) else None
+            except ValueError:
+                grant = None
+            if not isinstance(grant, str) or len(grant) != 43:
+                raise HTTPException(404, "Unknown intake grant.")
+            try:
+                result = await asyncio.to_thread(intake_relay.redeem, grant)
+            except LookupError:
+                raise HTTPException(404, "Unknown intake grant.") from None
+            if isinstance(result, dict):
+                return JSONResponse(result)
+            return Response(status_code=204)
 
     posting_drafts = PostingItems()
     posting_reviews = PostingItems()
@@ -523,6 +586,7 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
             raise HTTPException(422, str(exc)) from None
 
     @app.post("/api/gateway/intake")
+    @orchestrate_intake
     async def gateway_intake(request: Request, kind: Literal["csv", "json", "xlsx", "pdf"], filename: str = "",
                              dataset_id: str | None = None,
                              contract_version: str | None = None,
@@ -621,7 +685,7 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                 "schema_discovery": schema_discovery,
                 "inference_status": inference["status"], "dataset_type": dataset_id,
                 "classification": inference.get("classification"),
-                "destination_alias": data_gateway.SUPPORTED_DATASETS.get(dataset_id),
+                "destination_alias": data_gateway.SUPPORTED_DATASETS.get(dataset_id) if dataset_id is not None else None,
                 "semantic_mapping_available": inference["status"] == "detected" and dataset_id in data_gateway.SEMANTIC_MAPPING_DATASETS,
                 "mapping": mapping, "missing_fields": missing_fields,
                 "conflicting_fields": inference.get("conflicting_fields", []),
@@ -629,6 +693,7 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                 "extraction_errors": extraction_errors}
 
     @app.post("/api/gateway/source")
+    @orchestrate_intake
     def gateway_source(request: GatewayApiSource, http_request: Request):
         owner = intake_owner(http_request)
         rows = None
@@ -662,9 +727,9 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
             if not len(rows):
                 raise ValueError("API response contains no publishable records.")
             source_columns = sorted(rows.columns)
-            mapping = {}
-            if selected:
-                mapping = dict(request.field_mapping)
+            mapping: dict[str, str] = {}
+            if contract is not None:
+                mapping = dict(request.field_mapping or {})
                 mapped_rows = data_gateway.map_versioned_source_records(
                     rows, source_columns, mapping, contract
                 )
@@ -704,9 +769,9 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                 "sample": rows.sample, "source": source, "actual_format": "json",
                 "schema_discovery": schema_discovery,
                 "inference_status": "contract_selected" if selected else inference["status"], "dataset_type": dataset_id,
-                "classification": contract.get("classification") if selected else inference.get("classification"),
-                "destination_alias": (contract["storage"]["alias"] if selected
-                                      else data_gateway.SUPPORTED_DATASETS.get(dataset_id)),
+                 "classification": contract.get("classification") if contract is not None else inference.get("classification"),
+                 "destination_alias": (contract["storage"]["alias"] if contract is not None
+                                      else data_gateway.SUPPORTED_DATASETS.get(dataset_id) if dataset_id is not None else None),
                 "contract_version": request.contract_version if selected else None,
                 "contract_digest": request.contract_digest if selected else None,
                 "semantic_mapping_available": not selected and inference["status"] == "detected" and dataset_id in data_gateway.SEMANTIC_MAPPING_DATASETS,
@@ -774,6 +839,7 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
         return report
 
     @app.post("/api/gateway/review")
+    @orchestrate_intake
     def gateway_review(request: GatewayReviewRequest, http_request: Request):
         owner = intake_owner(http_request)
         draft = gateway_drafts.get(request.draft_id, owner=owner)
@@ -895,10 +961,43 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
         review_id = gateway_reviews.put((dataset_id, result), owner=owner)
         return {"review_id": review_id, **{key: value for key, value in result.items() if key not in {"records", "posting_document"}}}
 
+    def check_automation_receipt(receipt, dataset_id):
+        if intake_relay is None:
+            return receipt
+        from tools.agent.v1_mcp_access import MCPAnalyticalAccess
+        from tools.analytical_access import ReadRequest
+
+        access = getattr(v1_conversation_service, "access", None)
+        if not isinstance(access, MCPAnalyticalAccess):
+            return {**receipt, "mcp_verification": {"status": "unavailable"}}
+        read = access.execute(ReadRequest(dataset=dataset_id, operation="count"))
+        count = read.data.get("total_documents")
+        expected = receipt.get("verified_record_count")
+        verified = (read.status == "success" and read.complete and read.source == receipt.get("alias")
+                    and type(expected) is int and type(count) is int and count == expected)
+        return {
+            **receipt,
+            "mcp_verification": {
+                "status": "verified" if verified else "unverified",
+                "read_status": read.status,
+                "trace_id": read.trace_id,
+                "count": count,
+            },
+        }
+
     @app.post("/api/gateway/publish")
+    @orchestrate_intake
     def gateway_publish(request: GatewayApproval, http_request: Request):
         owner = intake_owner(http_request)
         dataset_id, review = gateway_reviews.get(request.review_id, owner=owner)
+        if intake_relay is not None:
+            allowed_aliases = {
+                alias.strip() for alias in os.getenv("NEXUSOPS_INTAKE_AUTOMATION_ALIASES", "").split(",")
+                if alias.strip()
+            }
+            destination = review.get("destination_alias") or dataset_id
+            if destination not in allowed_aliases:
+                raise HTTPException(403, "Destination is outside the intake automation scope.")
         try:
             current_digest = data_gateway.review_artifact_digest(review)
         except (ValueError, RuntimeError, OSError, TypeError) as exc:
@@ -912,7 +1011,7 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
         except PublicationInProgress:
             raise HTTPException(409, "این انتشار در حال انجام یا نیازمند بازیابی است.") from None
         if prior_receipt is not None:
-            return prior_receipt
+            return check_automation_receipt(prior_receipt, dataset_id)
         try:
             with client_factory() as client:
                 if review.get("posting_document"):
@@ -960,9 +1059,9 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                     )
             receipt["artifact_digest"] = current_digest
             publication_ledger.complete(owner, current_digest, receipt)
-            return receipt
         except (ApiError, TransportError, RuntimeError, OSError, ValueError) as exc:
             raise HTTPException(502, f"انتشار تأیید نشد: {str(exc)[:240]}") from None
+        return check_automation_receipt(receipt, dataset_id)
 
     @app.post("/api/gateway/recover")
     def gateway_recover(request: GatewayRecoveryRequest, http_request: Request):
@@ -1150,6 +1249,28 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
 
         def v1_reply_payload(reply):
             turn = reply.turn
+            chart = None
+            dashboard_id = os.getenv("NEXUSOPS_TOP_SKILLS_DASHBOARD_ID", "")
+            if (reply.source_request_id is None and reply.execution and reply.execution.complete
+                    and len(reply.execution.steps) == 1
+                    and re.fullmatch(r"[a-zA-Z0-9_-]{1,100}", dashboard_id)):
+                step = reply.execution.steps[0]
+                documents = top_skill_documents(turn.request_id, step.read, keys=step.grouping_keys,
+                                                created_at=datetime.now(timezone.utc))
+                if documents:
+                    operations = []
+                    for document in documents:
+                        operations.extend(({"create": {"_id": f"{turn.request_id}-{document['rank']}"}}, document))
+                    try:
+                        with elasticsearch_client() as client:
+                            indexed = client.options(request_timeout=10).bulk(
+                                index=CHART_RESULTS_INDEX, operations=operations, refresh="wait_for")
+                        if not indexed["errors"]:
+                            query = quote(f"(query:(language:kuery,query:'request_id: {turn.request_id}'))", safe="")
+                            chart = {"title": "۱۰ مهارت برتر", "url":
+                                     f"http://127.0.0.1:5601/app/dashboards#/view/{dashboard_id}?embed=true&_a={query}"}
+                    except (ApiError, TransportError):
+                        ui_logger.warning("v1_chart_result_write_failed")
             evidence = [dict(dataset=step.read.dataset, scope=step.read.scope,
                              classification=step.read.classification, trace_id=step.read.trace_id,
                              count_unit=step.read.count_unit, status=step.read.status,
@@ -1168,11 +1289,40 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
             retrieval_context = None
             if reply.retrieval_context is not None and reply.retrieval_context.data_json:
                 retrieval_context = json.loads(reply.retrieval_context.data_json)
+                # Keep the public evidence handoff useful to workflow/chat renderers.
+                # RetrievalContext is already bounded, alias-verified, and field-filtered;
+                # expose only citation metadata here, while retaining the full bounded
+                # context separately for audit/debug views.
+                sources = retrieval_context.get("sources", {}) if isinstance(retrieval_context, dict) else {}
+                for classification in ("real", "synthetic"):
+                    summaries = sources.get(classification, []) if isinstance(sources, dict) else []
+                    for summary in summaries:
+                        if not isinstance(summary, dict) or not isinstance(summary.get("evidence"), list):
+                            continue
+                        for item in summary["evidence"]:
+                            if not isinstance(item, dict) or not isinstance(item.get("evidence_id"), str):
+                                continue
+                            source_data = item.get("source_data", {})
+                            if not isinstance(source_data, dict):
+                                source_data = {}
+                            evidence.append({
+                                "evidence_id": item["evidence_id"],
+                                "document_id": item.get("document_id"),
+                                "dataset": summary.get("dataset"),
+                                "scope": summary.get("scope"),
+                                "classification": item.get("classification", classification),
+                                "trace_id": retrieval_context.get("trace_id"),
+                                "source": source_data.get("source"),
+                                "source_document": source_data.get("source_document"),
+                                "source_pages": source_data.get("requirements_source_pdf_pages"),
+                                "excerpt_metadata": item.get("excerpt_metadata", []),
+                            })
             return {"session_id": turn.conversation_id, "request_id": turn.request_id,
                     "status": turn.status, "answer": turn.response,
-                    "source_request_id": reply.source_request_id, "evidence": evidence,
+                    "source_request_id": reply.source_request_id, "evidence": evidence, "chart": chart,
                     "retrieval_context": retrieval_context,
                     "generation_models": list(reply.generation),
+                    "diagnostics": list(reply.diagnostics),
                     "model": ({"provider": turn.model_call.provider, "model": turn.model_call.model,
                                "routing_reason": turn.model_call.routing_reason}
                               if turn.model_call and reply.source_request_id is None else None)}
@@ -1276,6 +1426,30 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
             try:
                 reply = v1_conversation_service.respond_with_proposal(
                     credential, request.question, request.proposal, request.session_id)
+            except PermissionError:
+                raise HTTPException(401, "Authentication required.") from None
+            except LookupError:
+                raise HTTPException(404, "Conversation unavailable.") from None
+            except BlockingIOError:
+                raise HTTPException(409, "Conversation is busy.") from None
+            except OverflowError:
+                raise HTTPException(503, "Conversation capacity reached.") from None
+            except ValueError:
+                raise HTTPException(422, "Invalid conversation request.") from None
+            return v1_reply_payload(reply)
+
+        @app.post("/api/v1/chat/proposal/recover")
+        def chat_v1_proposal_recovery(request: V1FollowupRecovery, http_request: Request,
+                                      response: Response):
+            """Error-output handoff for deterministic, owner-bound follow-up recovery only."""
+            response.headers["Cache-Control"] = "no-store"
+            authorization = http_request.headers.get("Authorization", "")
+            scheme, _, credential = authorization.partition(" ")
+            if scheme.casefold() != "bearer" or not credential:
+                raise HTTPException(401, "Authentication required.")
+            try:
+                reply = v1_conversation_service.recover_explicit_followup(
+                    credential, request.question, request.session_id)
             except PermissionError:
                 raise HTTPException(401, "Authentication required.") from None
             except LookupError:

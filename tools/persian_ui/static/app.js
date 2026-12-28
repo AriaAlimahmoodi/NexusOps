@@ -108,7 +108,7 @@ function submit(formId, handler, errorTarget) {
   });
 }
 
-function addMessage(text, kind, evidence) {
+function addMessage(text, kind, evidence, chart) {
   get("empty").hidden = true;
   const message = document.createElement("article");
   message.className = "message " + kind;
@@ -131,6 +131,15 @@ function addMessage(text, kind, evidence) {
     paragraph.append(text.slice(cursor).replaceAll("**", ""));
   }
   message.append(paragraph);
+  if (chart?.url && chart.url.startsWith("http://127.0.0.1:5601/app/dashboards#/view/")) {
+    const frame = document.createElement("iframe");
+    frame.title = chart.title;
+    frame.src = chart.url;
+    frame.width = "100%";
+    frame.height = "460";
+    frame.loading = "lazy";
+    message.append(frame);
+  }
   if (evidence) {
     const details = document.createElement("details");
     const summary = document.createElement("summary");
@@ -186,7 +195,7 @@ submit("chat-form", async () => {
   }
   if (!response.ok) throw new Error(typeof result.detail === "string" ? result.detail : "گفت‌وگوی V1 در دسترس نیست.");
   v1SessionId = result.session_id;
-  addMessage(result.answer, "assistant", result.evidence);
+  addMessage(result.answer, "assistant", result.evidence, result.chart);
 
 }, (text) => addMessage(text, "assistant"));
 
@@ -198,6 +207,7 @@ get("kind").onchange = () => {
   get("url-label").hidden = kind !== "api";
   get("url").required = kind === "api";
   get("path-label").hidden = kind !== "api";
+  get("api-contract-settings").hidden = kind !== "api";
   get("api-host-settings").hidden = kind !== "api";
 };
 get("kind").onchange();
@@ -291,7 +301,28 @@ submit("intake-form", async () => {
   const records_path = kind === "api" ? get("records-path").value.trim() : "";
   let result;
   if (kind === "api") {
-    result = await request("/api/gateway/source", { url: get("url").value.trim(), records_path }, "application/json", true);
+    const source = { url: get("url").value.trim(), records_path };
+    const versioned = {
+      dataset_id: get("api-dataset-id").value.trim(),
+      contract_version: get("api-contract-version").value.trim(),
+      contract_digest: get("api-contract-digest").value.trim(),
+    };
+    const mappingText = get("api-field-mapping").value.trim();
+    if (Object.values(versioned).some(Boolean) || mappingText) {
+      if (!Object.values(versioned).every(Boolean) || !mappingText) {
+        throw new Error("برای دریافت نسخه‌دار، شناسه، نسخه، هش قرارداد و نگاشت را کامل وارد کنید.");
+      }
+      let field_mapping;
+      try { field_mapping = JSON.parse(mappingText); }
+      catch { throw new Error("نگاشت فیلدها باید یک شیء JSON معتبر باشد."); }
+      if (!field_mapping || Array.isArray(field_mapping) || typeof field_mapping !== "object" ||
+          Object.keys(field_mapping).length === 0 ||
+          Object.values(field_mapping).some((field) => typeof field !== "string" || !field.trim())) {
+        throw new Error("نگاشت باید یک شیء JSON غیرخالی با نام فیلد مقصد متنی باشد.");
+      }
+      Object.assign(source, versioned, { field_mapping });
+    }
+    result = await request("/api/gateway/source", source, "application/json", true);
   } else {
     const file = get("file").files[0];
     if (!file) throw new Error("یک فایل انتخاب کنید.");
@@ -300,6 +331,11 @@ submit("intake-form", async () => {
   }
   if (identity !== identityGeneration) return;
   draftId = result.draft_id;
+  if (result.contract_version) {
+    get("di7-dataset-id").value = result.dataset_type || "";
+    get("di7-contract-version").value = result.contract_version;
+    get("di7-contract-digest").value = result.contract_digest || "";
+  }
   get("semantic-map").hidden = result.semantic_mapping_available !== true;
   if (!get("collection-batch").value) get("collection-batch").value = "ui-" + crypto.randomUUID();
   get("detected-contract").textContent = JSON.stringify({
@@ -316,7 +352,7 @@ submit("intake-form", async () => {
   get("raw-json").textContent = JSON.stringify(result.sample, null, 2);
   get("raw-preview").hidden = false;
   get("mapping-form").hidden = false;
-  const unclear = result.inference_status !== "detected";
+  const unclear = !["detected", "contract_selected"].includes(result.inference_status);
   status(result.row_count + " رکورد دریافت شد؛ " + (unclear ? "قرارداد یکتا از محتوا مشخص نشد؛ فیلدهای ناسازگار و مفقود را ببینید. انتشار مسدود است." : "مقصد از محتوای رکوردها تشخیص داده شد."), "received");
 }, status);
 
