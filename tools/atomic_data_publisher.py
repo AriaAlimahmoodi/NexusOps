@@ -21,6 +21,15 @@ from tools.dataset_registry import canonical_mapping as _canonical_mapping
 from tools.dataset_registry import get_dataset_index, get_dataset_profile
 
 
+class PublicationValidationError(ValueError):
+    issues: list[dict[str, Any]]
+
+
+class BulkPublicationError(RuntimeError):
+    indexed_count: int
+    errors: Any
+
+
 _PUBLISH_LOCK = threading.RLock()
 
 def approved_publication_contract(client, dataset_id, version, digest):
@@ -114,8 +123,10 @@ def _flush_actions(client: Any, actions: list[dict[str, Any]]) -> int:
         stats_only=False,
         refresh=False,
     )
+    if not isinstance(errors, list):
+        raise RuntimeError("Staging bulk returned invalid error details.")
     if errors:
-        error = RuntimeError(
+        error = BulkPublicationError(
             f"Staging bulk failed: {len(errors)} Elasticsearch error(s); "
             f"{indexed} operation(s) succeeded in the unpublished staging index."
         )
@@ -171,7 +182,7 @@ def ingest_real_records_atomically(
 
     manifest_issues = _manifest_issues(manifest)
     if manifest_issues:
-        error = ValueError(
+        error = PublicationValidationError(
             f"Collection manifest rejected with {len(manifest_issues)} issue(s)."
         )
         error.issues = manifest_issues
@@ -252,7 +263,7 @@ def ingest_real_records_atomically(
                         f"Record at position {position} is not a JSON object."
                     )
                 if source_record.get("collection_batch") != batch_id:
-                    error = ValueError(
+                    error = PublicationValidationError(
                         f"Record at position {position} has a collection_batch "
                         "different from the manifest."
                     )
@@ -289,7 +300,7 @@ def ingest_real_records_atomically(
                     normalized = {**source_record, "data_classification": contract["classification"]}
                     issues = []
                 if issues:
-                    error = ValueError(
+                    error = PublicationValidationError(
                         f"Record '{record_id}' violates the canonical dataset contract."
                     )
                     error.issues = issues
@@ -302,7 +313,7 @@ def ingest_real_records_atomically(
                     or not str(value).strip()
                     for value in identity_values
                 ):
-                    error = ValueError(
+                    error = PublicationValidationError(
                         f"Record '{record_id}' is missing registered identity fields."
                     )
                     error.issues = [{
@@ -319,7 +330,7 @@ def ingest_real_records_atomically(
                 try:
                     keys_db.execute("INSERT INTO seen_ids(identity) VALUES (?)", (document_id,))
                 except sqlite3.IntegrityError:
-                    error = ValueError(
+                    error = PublicationValidationError(
                         f"Duplicate document identity '{document_id}' in collection batch."
                     )
                     error.issues = [{

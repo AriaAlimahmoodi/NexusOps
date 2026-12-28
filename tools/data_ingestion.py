@@ -13,6 +13,13 @@ from tools.data_normalization import normalize_real_record
 from tools.dataset_registry import get_dataset_index, get_dataset_profile
 
 
+class IngestionValidationError(ValueError):
+    issues: list[dict[str, Any]]
+    issue_count: int
+    issue_counts_by_code: dict[str, int]
+    issues_truncated: bool
+
+
 def prepare_real_records(dataset_id, records, manifest):
     """Validate and normalize the whole batch before returning documents."""
     if not isinstance(manifest, Mapping):
@@ -27,7 +34,7 @@ def prepare_real_records(dataset_id, records, manifest):
         dataset_id, records, manifest, _collect_normalized=prepared.append,
     )
     if report["decision"] != "preflight_passed":
-        error = ValueError(
+        error = IngestionValidationError(
             f"Real-data batch rejected with {report['issue_count']} validation issue(s)."
         )
         error.issues = report["issue_samples"]
