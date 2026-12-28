@@ -9,7 +9,7 @@ import json
 import math
 import os
 from http.client import HTTPException
-from typing import Any, Callable, Iterable
+from typing import Any, Callable, Iterable, TypeGuard
 from urllib.error import URLError
 from urllib.request import Request
 
@@ -59,7 +59,7 @@ _KNOWN_NON_EQUIVALENT_TARGETS = {
 }
 
 
-def _valid_confidence(value: Any) -> bool:
+def _valid_confidence(value: Any) -> TypeGuard[int | float]:
     if not isinstance(value, (int, float)) or isinstance(value, bool):
         return False
     try:
@@ -255,7 +255,8 @@ class OllamaSemanticAssistant:
                     for field in fields
                 ]
                 if all(isinstance(field, str) for field in field_names):
-                    key = tuple(sorted(field_names))
+                    first, second = sorted(field for field in field_names if isinstance(field, str))
+                    key = (first, second)
                     existing_pair_keys.add(key)
                     existing_pair_context.append({
                         "source_fields": list(field_names),
@@ -397,6 +398,7 @@ class OllamaSemanticAssistant:
         duplicate_details = []
 
         for index, item in enumerate(raw_suggestions):
+            confidence = None
             reasons = []
             if not isinstance(item, dict):
                 reasons.append("item_not_object")
@@ -432,7 +434,7 @@ class OllamaSemanticAssistant:
                 if not isinstance(rationale, str) or not rationale.strip():
                     reasons.append("missing_or_invalid_rationale")
 
-            if reasons:
+            if reasons or not isinstance(rationale, str) or not _valid_confidence(confidence):
                 rejection_details.append({
                     "kind": "suggestion", "index": index, "reasons": reasons,
                 })
@@ -458,6 +460,7 @@ class OllamaSemanticAssistant:
             })
 
         for index, item in enumerate(raw_pairs):
+            pair_fields = confidence = None
             reasons = []
             if not isinstance(item, dict):
                 reasons.append("item_not_object")
@@ -484,7 +487,8 @@ class OllamaSemanticAssistant:
                 if not isinstance(rationale, str) or not rationale.strip():
                     reasons.append("missing_or_invalid_rationale")
 
-            if reasons:
+            if (reasons or not isinstance(rationale, str)
+                    or not isinstance(pair_fields, list) or not _valid_confidence(confidence)):
                 rejection_details.append({
                     "kind": "bilingual_pair", "index": index, "reasons": reasons,
                 })
