@@ -67,7 +67,15 @@ class SourceReceipt:
             self.diagnostics.append(str(message)[:240])
 
 
-@dataclass(frozen=True, slots=True)
+class _DefaultSourceId:
+    pass
+
+
+_DEFAULT_SOURCE_ID = _DefaultSourceId()
+_EMPTY_SOURCE_OPTIONS: Mapping[str, Any] = MappingProxyType({})
+
+
+@dataclass(frozen=True, slots=True, init=False)
 class SourceSpec:
     """Describe one source location and adapter-specific read options.
 
@@ -84,9 +92,23 @@ class SourceSpec:
     trust_policy: str = "untrusted"
     allowed_hosts: tuple[str, ...] = ()
     max_bytes: int = MAX_SOURCE_BYTES
-    receipt: SourceReceipt | None = None
+    receipt: SourceReceipt
 
-    def __post_init__(self) -> None:
+    def __init__(
+        self, uri: str, options: Mapping[str, Any] = _EMPTY_SOURCE_OPTIONS,
+        source_id: str | _DefaultSourceId = _DEFAULT_SOURCE_ID, source_kind: str = "file",
+        source_name: str | None = None, trust_policy: str = "untrusted",
+        allowed_hosts: tuple[str, ...] = (), max_bytes: int = MAX_SOURCE_BYTES,
+        receipt: SourceReceipt | None = None,
+    ) -> None:
+        object.__setattr__(self, "uri", uri)
+        object.__setattr__(self, "options", options)
+        object.__setattr__(self, "source_id", uuid4().hex if source_id is _DEFAULT_SOURCE_ID else source_id)
+        object.__setattr__(self, "source_kind", source_kind)
+        object.__setattr__(self, "source_name", source_name)
+        object.__setattr__(self, "trust_policy", trust_policy)
+        object.__setattr__(self, "allowed_hosts", allowed_hosts)
+        object.__setattr__(self, "max_bytes", max_bytes)
         if not isinstance(self.uri, str) or not self.uri.strip():
             raise ValueError("SourceSpec.uri must be a non-empty string.")
         if not isinstance(self.options, Mapping):
@@ -116,7 +138,7 @@ class SourceSpec:
         object.__setattr__(
             self, "options", MappingProxyType(copied_options)
         )
-        if self.receipt is None:
+        if receipt is None:
             name = self.source_name
             effective_kind = self.source_kind
             try:
@@ -130,14 +152,17 @@ class SourceSpec:
                 name = Path(self.uri).name
             elif not name and effective_kind == "api":
                 name = urlsplit(self.uri).hostname
-            object.__setattr__(self, "receipt", SourceReceipt(
+            receipt = SourceReceipt(
                 source_id=self.source_id,
                 source_kind=effective_kind,
                 source_location=_safe_source_location(self.uri, effective_kind),
                 trust_policy=self.trust_policy,
                 byte_limit=self.max_bytes,
                 source_name=(str(name).replace("\\", "/").rsplit("/", 1)[-1][:200] if name else None),
-            ))
+            )
+        elif not isinstance(receipt, SourceReceipt):
+            raise ValueError("SourceSpec.receipt must be a SourceReceipt.")
+        object.__setattr__(self, "receipt", receipt)
 
 
 @runtime_checkable

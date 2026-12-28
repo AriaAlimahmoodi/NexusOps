@@ -209,7 +209,7 @@ class ElasticsearchAdapter:
                 values[alias] = bucket[alias]["value"]
         return values
 
-    def _v1_request(self, budget, call):
+    def _v1_request(self, budget, call) -> dict[str, Any]:
         from elastic_transport import ConnectionError, ConnectionTimeout
 
         for attempt in range(2):
@@ -235,6 +235,8 @@ class ElasticsearchAdapter:
                 if attempt or not retry:
                     raise ElasticsearchAdapterError(f"Elasticsearch read failed ({code}).",
                                                     details={"code": code}) from None
+        raise ElasticsearchAdapterError("Elasticsearch read failed (backend).",
+                                        details={"code": "backend"})
 
     # ------------------------------------------------------------------
     # Public API
@@ -910,6 +912,8 @@ class ElasticsearchAdapter:
                         order.append({"_count": direction})
                     continue
 
+                if not isinstance(target, str) or not target:
+                    raise ElasticsearchAdapterError("Invalid aggregation metric sort target.")
                 order.append({target: direction})
 
             elif target_type not in {"group_field", "metric", "metric_alias"}:

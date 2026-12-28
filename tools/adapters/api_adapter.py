@@ -521,7 +521,7 @@ class APISourceAdapter:
         next_url_path: str | None, budget: _ByteBudget,
     ) -> tuple[list[dict[str, Any]], Any]:
         with response:
-            with io.TextIOWrapper(_BoundedRawReader(response, budget), encoding=encoding, newline="") as stream:
+            with io.TextIOWrapper(io.BufferedReader(_BoundedRawReader(response, budget)), encoding=encoding, newline="") as stream:
                 try:
                     document = json.load(stream, object_pairs_hook=_unique_object)
                 except json.JSONDecodeError as exc:
@@ -689,7 +689,7 @@ class APISourceAdapter:
             if records_path is not None:
                 with response:
                     with io.TextIOWrapper(
-                        _BoundedRawReader(response, budget), encoding=encoding, newline=""
+                        io.BufferedReader(_BoundedRawReader(response, budget)), encoding=encoding, newline=""
                     ) as stream:
                         yield from _JSONCursor(stream, chunk_size).records(records_path)
             else:
@@ -700,6 +700,8 @@ class APISourceAdapter:
             _update_receipt(receipt, budget, complete=True, page_count=1)
             return
 
+        if records_path is None:
+            raise ValueError("API pagination requires records_path.")
         current_url = source.uri
         seen: set[str] = set()
         pages_completed = 0

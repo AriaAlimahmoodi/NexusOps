@@ -114,19 +114,20 @@ def iter_xlsx_records(
             raise XLSXSourceError("XLSX worksheet has no header row.")
         while header_values and header_values[-1] is None:
             header_values = header_values[:-1]
-        headers = list(header_values)
-        if not headers or any(
+        raw_headers = list(header_values)
+        if not raw_headers or any(
             not isinstance(header, str) or not header.strip()
-            for header in headers
+            for header in raw_headers
         ):
             raise XLSXSourceError(
                 "XLSX header row contains an empty or non-text column name."
             )
+        headers = [header for header in raw_headers if isinstance(header, str)]
         if len(headers) > MAX_XLSX_COLUMNS:
             raise XLSXSourceError(f"XLSX sheet exceeds the {MAX_XLSX_COLUMNS}-column format limit.")
         if len(set(headers)) != len(headers):
             duplicates = sorted(
-                {header for header in headers if headers.count(header) > 1}
+                {header for header in headers if isinstance(header, str) and headers.count(header) > 1}
             )
             raise XLSXSourceError(
                 f"XLSX header row contains duplicate names: {duplicates}"

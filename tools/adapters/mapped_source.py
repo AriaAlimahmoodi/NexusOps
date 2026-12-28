@@ -1,11 +1,17 @@
 """Compose registered readers, configured computations and canonical field mappings."""
 import hashlib
 from pathlib import Path
+from typing import Any, TypedDict
 
 from tools.adapters.base import SourceSpec
-from tools.adapters.registry import create_default_adapter_registry
+from tools.adapters.registry import SourceAdapterRegistry, create_default_adapter_registry
 from tools.computational_engine.field_rules import evaluate_rule
 from tools.source_mapping import SourceMappingSpec
+
+
+class MappingOptions(TypedDict):
+    mapping_spec: SourceMappingSpec
+    adapter_registry: SourceAdapterRegistry
 
 
 def digest_file(path):
@@ -41,7 +47,7 @@ class DerivedRecords:
             raise ValueError("Source changed while reading")
 
 
-def build(config, path, observed_at):
+def build(config, path, observed_at) -> tuple[tuple[str, str, SourceSpec, dict[str, Any]], MappingOptions]:
     digest = digest_file(path)
     manifest = dict(config["manifest"], retrieved_at=observed_at, collection_batch=digest)
     provenance = dict(source=manifest["source_name"], observed_at=observed_at,
@@ -54,7 +60,8 @@ def build(config, path, observed_at):
     mapping = SourceMappingSpec(**config["review"], dataset_id=config["dataset"],
                                 source_name=manifest["source_name"], field_mappings=fields)
     spec = SourceSpec(str(path), config.get("options", {}))
-    return (config["dataset"], adapter.format_name, spec, manifest), dict(
-        mapping_spec=mapping, adapter_registry=registry)
+    return (config["dataset"], adapter.format_name, spec, manifest), {
+        "mapping_spec": mapping, "adapter_registry": registry,
+    }
 
 

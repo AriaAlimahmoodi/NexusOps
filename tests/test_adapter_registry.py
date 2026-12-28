@@ -2,11 +2,21 @@ from io import BytesIO
 
 import pytest
 
-from tools.adapters.base import SourceSpec
+from tools.adapters.base import SourceReceipt, SourceSpec
 from tools.adapters.registry import (
     SourceAdapterRegistry,
     create_default_adapter_registry,
 )
+
+
+def test_source_spec_always_has_an_acquisition_receipt():
+    file_source = SourceSpec("example.csv")
+    api_source = SourceSpec("https://example.test/items?private=value", source_kind="api")
+
+    assert file_source.receipt.source_location == "example.csv"
+    assert api_source.receipt.source_location == "https://example.test/items"
+    assert isinstance(api_source.receipt, SourceReceipt)
+    assert SourceSpec(api_source.uri, receipt=api_source.receipt).receipt is api_source.receipt
 
 
 def test_default_registry_registers_all_builtin_adapters():

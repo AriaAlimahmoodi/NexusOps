@@ -10,7 +10,7 @@ import json
 import re
 import threading
 import tempfile
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import ExitStack
 from datetime import datetime, timezone
 from pathlib import Path
@@ -307,7 +307,7 @@ class SourceAdapterRegistry:
 
     def iter_records(
         self, format_name: str, source: SourceSpec
-    ) -> Iterator[RawRecord]:
+    ) -> Generator[RawRecord, None, None]:
         """Dispatch to the selected adapter without buffering its records."""
         if not isinstance(source, SourceSpec):
             raise TypeError("source must be a SourceSpec instance.")
@@ -316,7 +316,7 @@ class SourceAdapterRegistry:
         return self._acquire(normalized, source, adapter)
 
     def iter_finalized_upload(self, format_name: str, source: SourceSpec,
-                              upload: FinalizedUpload) -> Iterator[RawRecord]:
+                              upload: FinalizedUpload) -> Generator[RawRecord, None, None]:
         """Internal upload path; no option on SourceSpec can select it."""
         if not isinstance(upload, FinalizedUpload) or not isinstance(source, SourceSpec):
             raise TypeError("An owned finalized upload and its source are required.")
@@ -327,7 +327,7 @@ class SourceAdapterRegistry:
 
     @staticmethod
     def _acquire(format_name: str, source: SourceSpec, adapter: SourceAdapter,
-                 *, upload: FinalizedUpload | None = None):
+                 *, upload: FinalizedUpload | None = None) -> Generator[RawRecord, None, None]:
         receipt = source.receipt
         _reset_receipt(source)
         receipt.source_kind = ("configured_api" if format_name == "api_config" else
