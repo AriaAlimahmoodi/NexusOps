@@ -129,34 +129,6 @@ class StructuredMemory:
     def all(self) -> list[MemoryRecord]:
         return list(self._records.values())
 
-    def active_records(self) -> list[MemoryRecord]:
-        """
-        Return only currently active memory records.
-        """
-        return [
-            record
-            for record in self._records.values()
-            if record.status == "active"
-        ]
-
-    def mark_superseded(
-        self,
-        memory_id: str,
-        superseded_by: str,
-    ) -> bool:
-        """
-        Mark a memory record as superseded by a newer record.
-        """
-        record = self._records.get(memory_id)
-
-        if record is None:
-            return False
-
-        record.status = "superseded"
-        record.metadata["superseded_by"] = superseded_by
-
-        return True
-
     def find_by_type(
         self,
         record_type: str,
@@ -217,18 +189,6 @@ class StructuredMemory:
          for record in self._records.values()
           if record.status == "active"
          ]
-
-
-    def mark_superseded(self, memory_id: str, superseded_by: str) -> bool:
-            record = self._records.get(memory_id)
-
-            if record is None:
-             return False
-
-            record.status = "superseded"
-            record.metadata["superseded_by"] = superseded_by
-
-            return True
 
 
     def find_active_by_tool(
@@ -622,7 +582,7 @@ class MemoryManager:
         """
         Return detected conflicts without resolving them.
         """
-        return self._structured_memory.find_conflicts(
+        return self.structured_memory.find_conflicts(
             source_kind=source_kind,
             tool_name=tool_name,
         )
@@ -671,7 +631,7 @@ class MemoryManager:
          tool_name: str,
         ) -> None:
 
-        active_records = self._structured_memory.find_active_by_tool(
+        active_records = self.structured_memory.find_active_by_tool(
            tool_name
         )
 
@@ -704,46 +664,17 @@ class MemoryManager:
             "fresh_mcp_refresh"
         )
 
-        def _records_overlap(
-            self,
-            first: MemoryRecord,
-            second: MemoryRecord,
-         ) -> bool:
-
-           first_results = (
-           first.data.get("results")
-           if isinstance(first.data, dict)
-           else None
-        )
-
-           second_results = (
-            second.data.get("results")
-            if isinstance(second.data, dict)
-            else None
-         )
-
-           if not isinstance(first_results, list):
-              return False
-
-           if not isinstance(second_results, list):
-             return False
-
-           first_entities = {
-             item.get("ranked_skill") or item.get("skill")
-             for item in first_results
-             if isinstance(item, dict)
+    def _records_overlap(self, first: MemoryRecord, second: MemoryRecord) -> bool:
+        def skills(record: MemoryRecord) -> set[str]:
+            rows = record.data.get("results") if isinstance(record.data, dict) else None
+            if not isinstance(rows, list):
+                return set()
+            return {
+                name for item in rows if isinstance(item, dict)
+                if isinstance(name := (item.get("ranked_skill") or item.get("skill")), str)
             }
 
-           second_entities = {
-            item.get("ranked_skill") or item.get("skill")
-            for item in second_results
-            if isinstance(item, dict)
-            }
-
-           first_entities.discard(None)
-           second_entities.discard(None)
-
-           return bool(first_entities & second_entities)
+        return bool(skills(first) & skills(second))
 
     def _records_are_equal(
     self,
