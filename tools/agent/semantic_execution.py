@@ -9,7 +9,7 @@ from dataclasses import dataclass, replace
 from time import monotonic
 from uuid import uuid4
 
-from tools.analytical_access import MAX_PAGE, AnalyticalAccess, ReadBudget, ReadRequest, ReadResult, validate_read_request
+from tools.analytical_access import MAX_PAGE, ReadService, ReadBudget, ReadRequest, ReadResult, validate_read_request
 from tools.conversation_semantics import PROTECTED_IDENTITY_FIELDS, Ranking, SemanticRequest, ValidatedGoal
 from tools.analytics_engine.models import FilterCondition, FilterGroup, FilterOperator
 from tools.dataset_registry import get_operational_contract, resolve_scope
@@ -42,6 +42,7 @@ class StepOutcome:
     goal_position: int
     read: ReadResult
     output_format: str | None = None
+    grouping_keys: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -147,7 +148,7 @@ def _validate_goal(goal: ValidatedGoal) -> ReadRequest | RelationshipRequest | M
             raise DeferredCapability()
         return metric
     if goal.status == "deferred":
-        if (goal.operation != "relationship" or goal.metrics or goal.ranking
+        if (goal.operation != "relationship" or goal.relationship is None or goal.metrics or goal.ranking
                 or goal.scope != "operational" or request.operation not in {"count", "select"}
                 or request.record_type is not None or request.facets or request.calendar is not None):
             raise DeferredCapability()
@@ -182,17 +183,17 @@ def compile_semantic_plan(semantic: SemanticRequest) -> SemanticPlan:
     """Build a complete plan before executing any read; never guess missing goals."""
     if not isinstance(semantic, SemanticRequest):
         raise TypeError("Expected a validated SemanticRequest.")
-    base = dict(request_id=semantic.request_id, conversation_id=semantic.conversation_id)
+    base = SemanticPlan(semantic.request_id, semantic.conversation_id, "invalid")
     if semantic.version != "1.0":
-        return SemanticPlan(**base, status="invalid", issues=("unsupported_semantic_version",))
+        return replace(base, status="invalid", issues=("unsupported_semantic_version",))
     if semantic.status not in {"ready", "deferred"}:
-        return SemanticPlan(**base, status=semantic.status, issues=("semantic_not_ready",))
+        return replace(base, status=semantic.status, issues=("semantic_not_ready",))
     if semantic.status == "deferred" and not any(
         isinstance(g, ValidatedGoal) and g.status == "deferred" for g in semantic.resolved_goals
     ):
-        return SemanticPlan(**base, status="deferred", issues=("semantic_not_ready",))
+        return replace(base, status="deferred", issues=("semantic_not_ready",))
     if not semantic.resolved_goals or len(semantic.resolved_goals) > 4:
-        return SemanticPlan(**base, status="invalid", issues=("invalid_goal_count",))
+        return replace(base, status="invalid", issues=("invalid_goal_count",))
     try:
         if semantic.status == "ready" and any(g.status != "ready" for g in semantic.resolved_goals):
             raise ValueError("inconsistent_goal_status")
@@ -201,11 +202,12 @@ def compile_semantic_plan(semantic: SemanticRequest) -> SemanticPlan:
         steps = tuple(PlanStep(i, _validate_goal(goal), goal.output_format, goal.ranking)
                       for i, goal in enumerate(semantic.resolved_goals))
     except DeferredCapability:
-        return SemanticPlan(**base, status="deferred" if semantic.status == "deferred" else "invalid",
+        return replace(base,
+                            status="deferred" if semantic.status == "deferred" else "invalid",
                             issues=("capability_not_implemented",))
     except (ValueError, TypeError, KeyError, AttributeError):
-        return SemanticPlan(**base, status="invalid", issues=("invalid_goal_contract",))
-    return SemanticPlan(**base, status="ready", steps=steps)
+        return replace(base, status="invalid", issues=("invalid_goal_contract",))
+    return replace(base, status="ready", steps=steps)
 
 
 def _read_ranked_groups(access, request, ranking, budget):
@@ -258,17 +260,16 @@ def _read_ranked_groups(access, request, ranking, budget):
 class SemanticExecution:
     """A request-scoped controller; each plan shares a single Phase 3 read budget."""
 
-    def __init__(self, access: AnalyticalAccess):
+    def __init__(self, access: ReadService):
         self.access = access
         self.relationships = RelationshipAccess(access)
 
     def execute(self, semantic: SemanticRequest) -> ExecutionOutcome:
         plan = compile_semantic_plan(semantic)
         trace_id = uuid4().hex
-        base = dict(request_id=plan.request_id, conversation_id=plan.conversation_id,
-                    trace_id=trace_id)
+        base = ExecutionOutcome(plan.request_id, plan.conversation_id, trace_id, plan.status)
         if plan.status != "ready":
-            return ExecutionOutcome(**base, status=plan.status, issues=plan.issues)
+            return replace(base, status=plan.status, issues=plan.issues)
         budget = ReadBudget()
         outcomes = []
         for step in plan.steps:
@@ -303,12 +304,13 @@ class SemanticExecution:
                 result = _read_ranked_groups(self.access, step.request, step.ranking, budget)
             else:
                 result = self.access.execute(step.request, budget=budget)
-            outcomes.append(StepOutcome(step.goal_position, result, step.output_format))
+            grouping_keys = step.request.keys if isinstance(step.request, ReadRequest) else ()
+            outcomes.append(StepOutcome(step.goal_position, result, step.output_format, grouping_keys))
             if result.status != "success":
-                return ExecutionOutcome(**base, status="partial" if len(outcomes) > 1 or result.status == "success" else result.status,
+                return replace(base, status="partial" if len(outcomes) > 1 or result.status == "success" else result.status,
                                         steps=tuple(outcomes), issues=("incomplete_step",),
                                         requests=budget.requests)
         complete = all(step.read.complete for step in outcomes)
-        return ExecutionOutcome(**base, status="success" if complete else "partial", steps=tuple(outcomes),
+        return replace(base, status="success" if complete else "partial", steps=tuple(outcomes),
                                 issues=() if complete else ("bounded_result",),
                                 complete=complete, requests=budget.requests)

@@ -89,6 +89,8 @@ def controller_request(payload):
 
     params = {}
     if operation == "metric":
+        if not isinstance(version, str) or not version:
+            raise ValueError("A metric version is required.")
         metric = get_metric(identifier, version)
         if metric.scope != "operational":
             raise ValueError("Reference controllers are outside this interface.")
@@ -131,6 +133,8 @@ def register_v1_controller(server, secret, *, access_factory=AnalyticalAccess):
                 else:
                     outcome = SemanticExecution(access).execute(semantic)
                 result = _wire_value(asdict(outcome))
+            if not isinstance(result, dict):
+                return {"transport_error": "invalid_result"}
             if len(json.dumps(result, ensure_ascii=False, default=str).encode()) > MAX_RESULT:
                 return {"transport_error": "result_size"}
             return result

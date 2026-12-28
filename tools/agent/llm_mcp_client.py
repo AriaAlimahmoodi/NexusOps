@@ -16,6 +16,7 @@ import httpx
 from tools.agent.memory import MemoryManager
 from tools.runtime.runtime_logging import configure_logging
 from openai import AsyncOpenAI
+from openai.types.chat import ChatCompletionMessageParam
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
@@ -2198,7 +2199,7 @@ def render_verified_answer(
 async def generate_grounded_answer(
     client,
     question: str,
-    evidence: list[dict],
+    evidence: dict[str, Any],
     conversation_context: str = "",
 ) -> str:
     """
@@ -2288,7 +2289,7 @@ USER QUESTION:
 async def generate_analytical_answer(
     client,
     question: str,
-    evidence: list[dict],
+    evidence: dict[str, Any],
 ) -> str:
     """Use an analyst-plus-auditor loop for interpretive domain analytics."""
     analysis_client = client.with_options(
@@ -2300,7 +2301,7 @@ async def generate_analytical_answer(
                             response_format: dict) -> str:
         response = await analysis_client.chat.completions.create(
             model=model_name,
-            messages=messages,
+            messages=_chat_completion_messages(messages),
             temperature=0.0,
             response_format=response_format,
         )
@@ -2370,6 +2371,24 @@ def build_final_answer_evidence(
 # ============================================================
 # CONVERSATION HISTORY
 # ============================================================
+
+def _chat_completion_messages(messages: list[dict[str, str]]) -> list[ChatCompletionMessageParam]:
+    """Translate stored text messages to the SDK's discriminated message types."""
+    result: list[ChatCompletionMessageParam] = []
+    for message in messages:
+        role, content = message.get("role"), message.get("content")
+        if not isinstance(content, str):
+            raise ValueError("Invalid chat message content.")
+        if role == "system":
+            result.append({"role": "system", "content": content})
+        elif role == "user":
+            result.append({"role": "user", "content": content})
+        elif role == "assistant":
+            result.append({"role": "assistant", "content": content})
+        else:
+            raise ValueError("Unsupported text chat message role.")
+    return result
+
 
 def make_base_messages(
     history: list[list[dict[str, str]]] | None = None,
@@ -2450,7 +2469,7 @@ async def manage_history(
     client,
     history: list[list[dict[str, str]]] | None = None,
     summary: str | None = None,
-):
+) -> str:
     """
     Compact one conversation's history only after a successful summary.
     With no explicit state, preserve the legacy default-conversation API.
@@ -2802,10 +2821,8 @@ async def _ask_nexusops_for_state(
     question: str,
     state: ConversationState,
     request_id: str,
-):
-    from tools.computational_engine.service import is_purdue_question
-
-    if is_purdue_question(question):
+) -> str:
+    if re.search(r"\b(?:purdue|پردو)\b", question, re.IGNORECASE):
         return (
             "داده‌های دانشگاه پردو خارج از دامنهٔ استقرار NexusOps برای ایران هستند."
             if detect_language(question) == "fa" else
@@ -3129,7 +3146,7 @@ async def _ask_nexusops_for_state(
             response = (
                 await client.chat.completions.create(
                     model=MODEL_NAME,
-                    messages=base_messages,
+                    messages=_chat_completion_messages(base_messages),
                     temperature=0.0,
                 )
             )

@@ -211,7 +211,9 @@ def normalize_retrieval_result(
 ) -> ReadResult:
     """Validate one source reply and keep native ranking within that source."""
     selection = request.selection
-    limitations = ["Bounded search window; scores are source-local."]
+    limitations = (["Bounded search window; relevance scores are source-local."]
+                   if request.text_query is not None else
+                   ["Bounded exact-filter selection; records follow registered identity ordering."])
     records = []
     error = None
     status = "backend_unavailable"

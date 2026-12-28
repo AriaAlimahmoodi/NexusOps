@@ -1432,7 +1432,7 @@ def validate_mcp_result(
                 and course_id.casefold().endswith("-" + requested.casefold())
                 for course_id in ids
             )
-            or len({course_id.casefold() for course_id in ids}) != len(ids)
+            or len({course_id.casefold() for course_id in ids if isinstance(course_id, str)}) != len(ids)
         ):
             return False, "Ambiguous course response contains invalid candidates."
         return True, "MCP returned verified ambiguous course candidates."

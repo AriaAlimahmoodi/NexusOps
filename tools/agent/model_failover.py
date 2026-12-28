@@ -23,16 +23,38 @@ def _safe_semantic_diagnostic(value):
         item = value.get(key)
         if isinstance(item, str) and re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,47}", item):
             safe[key] = item
+    from tools.conversation_gateway import OPERATION_CONTRACTS
+    operation = value.get("operation")
+    if isinstance(operation, str) and operation in OPERATION_CONTRACTS:
+        safe["operation"] = operation
+        allowed_fields = value.get("allowed_fields")
+        if isinstance(allowed_fields, list):
+            allowed = set(OPERATION_CONTRACTS[operation].slots)
+            recognized_allowed = sorted(allowed.intersection(
+                item for item in allowed_fields if isinstance(item, str)
+            ))
+            if recognized_allowed:
+                safe["allowed_fields"] = recognized_allowed
     index = value.get("goal_index")
     if type(index) is int and 0 <= index < 4:
         safe["goal_index"] = index
     fields = value.get("fields")
     if isinstance(fields, list):
-        from tools.conversation_gateway import OPERATION_CONTRACTS
         known_slots = {slot for contract in OPERATION_CONTRACTS.values() for slot in contract.slots}
         recognized = sorted(known_slots.intersection(item for item in fields if isinstance(item, str)))
         if recognized:
             safe["fields"] = recognized
+    missing_fields = value.get("missing_fields")
+    if isinstance(missing_fields, list):
+        known_goal_fields = {"operation", "dataset", "source", "goal_span", "scope",
+                             "classification", "scope_span", "classification_span"}
+        known_goal_fields.update(slot for contract in OPERATION_CONTRACTS.values()
+                                 for slot in contract.slots)
+        recognized_missing = sorted(known_goal_fields.intersection(
+            item for item in missing_fields if isinstance(item, str)
+        ))
+        if recognized_missing:
+            safe["missing_fields"] = recognized_missing
     return safe
 
 
@@ -50,9 +72,39 @@ def _log_semantic_rejection(provider, model, reason, outcome, gateway):
     diagnostic = _safe_semantic_diagnostic(
         getattr(gateway, "last_semantic_diagnostics", None)
     )
+    # Repair labels are fixed internal identifiers; keep them so an operator
+    # can tell whether an evidence-backed correction ran before rejection.
+    repairs = getattr(gateway, "last_proposal_repairs", ())
+    if isinstance(repairs, (list, tuple)):
+        safe_repairs = sorted({item for item in repairs if isinstance(item, str)
+                               and re.fullmatch(r"[a-z][a-z0-9_]{0,79}", item)})
+        if safe_repairs:
+            diagnostic["repair_codes"] = safe_repairs[:16]
     if diagnostic:
         event["diagnostic"] = diagnostic
     logger.info("%s", json.dumps(event, ensure_ascii=True, separators=(",", ":")))
+
+
+def _safe_provider_status(gateway, error=None):
+    status = getattr(error, "status_code", None) if error is not None else None
+    if type(status) is not int:
+        status = getattr(gateway, "last_provider_http_status", None)
+    return status if type(status) is int and 400 <= status <= 599 else None
+
+
+def _safe_provider_error(gateway):
+    allowed = {"invalid_request_error", "invalid_api_key", "model_not_found",
+               "unsupported_value", "json_validate_failed", "bad_request",
+               "context_length_exceeded", "rate_limit_exceeded",
+               "authentication_error", "permission_error", "not_found_error",
+               "api_error", "rate_limit_error", "server_error"}
+    result = {}
+    for key, attribute in (("provider_error_code", "last_provider_error_code"),
+                           ("provider_error_type", "last_provider_error_type")):
+        value = getattr(gateway, attribute, None)
+        if isinstance(value, str) and value in allowed:
+            result[key] = value
+    return result
 
 
 class HybridModelGateway:
@@ -78,12 +130,12 @@ class HybridModelGateway:
     def classify_with_context(self, text, context):
         return self.classify(text, context=context)
 
-    def classify_proposal(self, text, proposal, *, context=None):
+    def classify_proposal(self, text, proposal, *, context=None, previous_goal=None):
         """Run canonical proposal validation without entering failover or provider calls."""
         validator = getattr(self.primary, "classify_proposal", None)
         if validator is None:
             raise ValueError("Canonical proposal validation is unavailable.")
-        return validator(text, proposal, context=context)
+        return validator(text, proposal, context=context, previous_goal=previous_goal)
 
     @property
     def settings(self):
@@ -100,14 +152,48 @@ class HybridModelGateway:
                        "reason": reason}
             try:
                 result = gateway.generate_structured(messages, response_format)
-            except ModelRateLimitError:
-                self.last_attempts += ({**attempt, "outcome": "rate_limited"},)
+            except ModelRateLimitError as exc:
+                status = _safe_provider_status(gateway, exc)
+                self.last_attempts += ({**attempt, "outcome": "rate_limited",
+                                        **({"http_status": status} if status else {})},)
                 raise
-            except ModelTransportUnavailable:
-                self.last_attempts += ({**attempt, "outcome": "transport_unavailable"},)
+            except ModelTransportUnavailable as exc:
+                status = _safe_provider_status(gateway, exc)
+                error_code = getattr(exc, "transport_error_code", None)
+                safe_transport_codes = {"provider_timeout", "provider_dns_failure",
+                                        "provider_connection_refused", "provider_connection_reset",
+                                        "provider_tls_failure", "provider_network_unreachable",
+                                        "provider_transport_error"}
+                self.last_attempts += ({**attempt, "outcome": "transport_unavailable",
+                                        **({"http_status": status} if status else {}),
+                                        **({"transport_error_code": error_code}
+                                           if error_code in safe_transport_codes else {}),
+                                        **_safe_provider_error(gateway)},)
                 raise
-            except RuntimeError:
-                self.last_attempts += ({**attempt, "outcome": "provider_error"},)
+            except ValueError:
+                # The request is built by trusted code; retain attribution if
+                # the provider returned malformed or schema-invalid content.
+                error_code = getattr(gateway, "last_structured_error_code", None)
+                safe_codes = {"invalid_generation_message_count", "invalid_generation_message_shape",
+                              "generation_prompt_too_large", "invalid_generation_response_format",
+                              "invalid_response_schema",
+                              "provider_body_too_large", "generation_truncated", "content_invalid",
+                              "provider_json_invalid", "provider_response_shape_invalid"}
+                usage = getattr(gateway, "last_structured_usage", {})
+                safe_usage = ({key: value for key, value in usage.items()
+                               if key in {"input_tokens", "output_tokens"}
+                               and type(value) is int and value >= 0}
+                              if isinstance(usage, dict) else {})
+                self.last_attempts += ({**attempt, "outcome": "invalid_model_response",
+                                        **({"response_error_code": error_code}
+                                           if error_code in safe_codes else {}),
+                                        **safe_usage},)
+                raise
+            except RuntimeError as exc:
+                status = _safe_provider_status(gateway, exc)
+                self.last_attempts += ({**attempt, "outcome": "provider_error",
+                                        **({"http_status": status} if status else {}),
+                                        **_safe_provider_error(gateway)},)
                 raise
             usage = getattr(gateway, "last_structured_usage", {})
             if isinstance(usage, dict):
@@ -148,11 +234,23 @@ class HybridModelGateway:
             try:
                 call = (gateway.classify_with_context(text, context)
                         if context is not None else gateway.classify(text))
-            except ModelRateLimitError:
-                self.last_attempts += ({**attempt, "outcome": "rate_limited"},)
+            except ModelRateLimitError as exc:
+                status = _safe_provider_status(gateway, exc)
+                self.last_attempts += ({**attempt, "outcome": "rate_limited",
+                                        **({"http_status": status} if status else {})},)
                 raise
-            except ModelTransportUnavailable:
-                self.last_attempts += ({**attempt, "outcome": "transport_unavailable"},)
+            except ModelTransportUnavailable as exc:
+                status = _safe_provider_status(gateway, exc)
+                error_code = getattr(exc, "transport_error_code", None)
+                safe_transport_codes = {"provider_timeout", "provider_dns_failure",
+                                        "provider_connection_refused", "provider_connection_reset",
+                                        "provider_tls_failure", "provider_network_unreachable",
+                                        "provider_transport_error"}
+                self.last_attempts += ({**attempt, "outcome": "transport_unavailable",
+                                        **({"http_status": status} if status else {}),
+                                        **({"transport_error_code": error_code}
+                                           if error_code in safe_transport_codes else {}),
+                                        **_safe_provider_error(gateway)},)
                 raise
             except ModelProtectedIdentityError:
                 self.last_attempts += ({**attempt, "outcome": "protected_identity_rejected"},)
@@ -166,8 +264,11 @@ class HybridModelGateway:
                                         "diagnostic": getattr(gateway, "last_semantic_diagnostics", None)},)
                 _log_semantic_rejection(provider, model, reason, "semantic_rejected", gateway)
                 raise
-            except RuntimeError:
-                self.last_attempts += ({**attempt, "outcome": "provider_error"},)
+            except RuntimeError as exc:
+                status = _safe_provider_status(gateway, exc)
+                self.last_attempts += ({**attempt, "outcome": "provider_error",
+                                        **({"http_status": status} if status else {}),
+                                        **_safe_provider_error(gateway)},)
                 raise
             self.last_attempts += ({**attempt, "outcome": "model_response"},)
             return replace(call, provider=provider, routing_reason=reason)

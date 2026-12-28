@@ -1,22 +1,32 @@
 """Source-level conversational interface. Instances belong to a trusted caller's session."""
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
+import json
 from tools.conversation_semantics import SemanticRequest, resolve_goal
-from tools.conversation_constraint_evidence import preserves_material_constraints
+from tools.conversation_constraint_evidence import (
+    is_anaphoric_count_followup, is_elliptical_year_followup, preserves_material_constraints,
+)
 import re
 import unicodedata
 from uuid import uuid4
 
-from tools.analytical_access import AnalyticalAccess, ReadRequest, ReadResult
+from tools.analytical_access import ReadService, ReadRequest, ReadResult
 from tools.dataset_registry import get_operational_alias
 from tools.conversation_identity import StudentIdentityAccess, StudentIdentityResult
 from tools.conversation_memory import ConversationOwners, PreferenceMemory, STYLES
-from tools.conversation_gateway import Classification, ModelGateway, ModelProtectedIdentityError, ModelRateLimitError
+from tools.conversation_gateway import Classification, ModelProtectedIdentityError, ModelRateLimitError
+from tools.conversation_gateway import ModelGateway as ModelGateway
+from typing import Protocol
 
 VERSION = "nexusops.conversation.v1"
 _TRANSLATION = str.maketrans("يك۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "یک01234567890123456789")
 _PROTECTED = re.compile(r'("[^"]*"|«[^»]*»|`[^`]*`|[A-Za-z][A-Za-z0-9_+#.\-]*[۰-۹٠-٩][\w.\-]*)')
 _PERSIAN = re.compile(r"[\u0621-\u064a\u067e\u0686\u0698\u06af\u06a9\u06cc]")
+_UNBOUND_COUNT_ANAPHOR = re.compile(
+    r"^\s*(?:(?:so|then|and)\s+)?(?:how\s+many|how\s+much|what(?:'s|\s+is)\s+the\s+count|"
+    r"تعداد(?:ش|شان|شون)?\s*(?:چنده|چقدر|چند(?:ه|تا)?))\s*[؟?!.,،؛;]*\s*$",
+    re.I,
+)
 
 
 @dataclass(frozen=True)
@@ -64,6 +74,36 @@ _ACTS = {
     "identity": {"who are you", "خودت رو معرفی کن", "تو کی هستی", "شما کی هستید"},
     "cancel": {"cancel", "never mind", "لغو", "بی خیال"},
 }
+
+_AUTHORITATIVE_DIALOGUE_PATTERNS = (
+    ("identity", re.compile(r"\b(?:who\s+are\s+you|what\s+is\s+your\s+(?:name|role))\b|"
+                            r"(?:اسم\s+و\s+نقش\s+(?:تو|شما)\s+چیست|(?:نام|اسم)\s+(?:تو|شما)\s+چیست|"
+                            r"نقش\s+(?:تو|شما)\s+چیست)", re.I)),
+    ("capabilities", re.compile(r"\b(?:what\s+can\s+you\s+do|what\s+are\s+your\s+capabilities)\b|"
+                                r"(?:چه\s+امکاناتی\s+(?:در\s+اختیار|داری)|قابلیت(?:ها|های)\s+(?:تو|شما))", re.I)),
+)
+
+
+def _deterministic_dialogue_act(key: str):
+    # These are complete, low-risk control turns. Anchor every alternative so
+    # a greeting or cancellation embedded in an analytical question cannot
+    # suppress its model interpretation or data handoff.
+    if re.fullmatch(
+        r"(?:(?:سلام|درود)(?:\s+(?:وقت\s+بخیر|صبح\s+بخیر|عصر\s+بخیر|شب\s+بخیر))?"
+        r"|صبح\s+بخیر|عصر\s+بخیر|شب\s+بخیر|hello|hi|hey|good\s+morning|good\s+afternoon)",
+        key, re.I,
+    ):
+        return "greeting"
+    if re.fullmatch(
+        r"(?:(?:فعلا(?:ً)?\s+)?(?:بی\s+خیال|لغو|cancel|never\s+mind)"
+        r"(?:\s+(?:این|آن)\s+موضوع)?)",
+        key, re.I,
+    ):
+        return "cancel"
+    exact = next((name for name, phrases in _ACTS.items() if key in phrases), None)
+    if exact:
+        return exact
+    return next((name for name, pattern in _AUTHORITATIVE_DIALOGUE_PATTERNS if pattern.search(key)), None)
 _REPLIES = {
     "greeting": ("Hello! What would you like to explore?", "سلام! دوست داری چه موضوعی رو بررسی کنیم؟"),
     "thanks": ("You're welcome.", "خواهش می‌کنم."),
@@ -135,8 +175,12 @@ class DialogueState:
     needs_clarification: bool = False
 
 
+class ClassificationGateway(Protocol):
+    def classify(self, text: str) -> Classification: ...
+
+
 class Conversation:
-    def __init__(self, authorized_gateway: ModelGateway | None = None, access: AnalyticalAccess | None = None,
+    def __init__(self, authorized_gateway: ClassificationGateway | None = None, access: ReadService | None = None,
                  clock=lambda: datetime.now(timezone.utc), *, identity_access: StudentIdentityAccess | None = None):
         self.clock = clock
         self.identity_access = identity_access
@@ -177,7 +221,7 @@ class Conversation:
                         "احراز هویت لازم است." if fa else "Authentication required.")
         request_id = uuid4().hex
         try:
-            if operation == "named":
+            if named is not None:
                 verb, label, value = named.groups()
                 name = label.replace(" ", "_")
                 kind = {"language": "preference", "study_level": "fact"}.get(name, "episode")
@@ -191,7 +235,7 @@ class Conversation:
                 else:
                     answer = self.memory.recall(kind, name) or "No saved value."
             elif operation == "remember":
-                if style[1] not in STYLES:
+                if style is None or style[1] not in STYLES:
                     raise ValueError()
                 self.memory.remember_style(style[1], self.conversation_id, request_id)
                 answer = "سبک ذخیره شد." if fa else "Style saved."
@@ -224,14 +268,77 @@ class Conversation:
             raise ValueError("Canonical proposal validation is unavailable.")
         return self._respond_with_turn(raw, previous_goal=previous_goal, proposal_input=proposal)
 
+    def respond_with_explicit_followup_recovery(self, raw: str, *, previous_goal=None) -> Turn:
+        """Resolve only a registered literal refinement; never call a model here."""
+        message = Message.parse(raw)
+        if previous_goal is None or self.gateway is None or not callable(
+                getattr(self.gateway, "classify_proposal", None)):
+            turn = Turn(self.conversation_id, message, "clarify", "needs_clarification",
+                        "برای ادامه، درخواست را کامل‌تر بیان کنید." if message.language == "fa" else
+                        "Please restate the request with the needed context.")
+            return replace(turn, semantic=SemanticRequest.from_turn(turn, self.clock()))
+        from tools.conversation_constraint_evidence import recover_explicit_followup_proposal
+        recovered = recover_explicit_followup_proposal(raw, previous_goal)
+        if recovered is None:
+            turn = Turn(self.conversation_id, message, "clarify", "needs_clarification",
+                        "این پیگیری به‌صورت ایمن قابل بازیابی نیست؛ درخواست را کامل‌تر بیان کنید."
+                        if message.language == "fa" else
+                        "This follow-up could not be safely recovered; please restate it with context.")
+            return replace(turn, semantic=SemanticRequest.from_turn(turn, self.clock()))
+        proposal = json.dumps({"dialogue_acts": [], "goals": [recovered], "reply": None},
+                              ensure_ascii=False, separators=(",", ":"))
+        return self._respond_with_turn(raw, previous_goal=previous_goal, proposal_input=proposal)
+
     def _respond_with_turn(self, raw: str, *, previous_goal=None, proposal_input=None) -> Turn:
+        message = Message.parse(raw)
+        # An anaphoric count without an owner-bound verified antecedent has no
+        # safe dataset or population. Ask which population is meant before the
+        # model, planner, or analytical reader is invoked.
+        if previous_goal is None and (_UNBOUND_COUNT_ANAPHOR.fullmatch(message.normalized)
+                                      or is_elliptical_year_followup(message.normalized)
+                                      or is_anaphoric_count_followup(message.normalized)):
+            response = ("منظورتان تعداد کدام مجموعه یا داده است؟"
+                        if message.language == "fa" else
+                        "Which dataset or set of records do you mean?")
+            turn = Turn(self.conversation_id, message, "clarify", "needs_clarification", response)
+            return replace(turn, semantic=SemanticRequest.from_turn(turn, self.clock()))
         context = None
         if previous_goal is not None and previous_goal.read is not None:
             read = previous_goal.read
             context = {"dataset":read.dataset, "operation":read.operation,
                        "filter_fields":sorted({condition.field for condition in read.filters})}
-        turn = self._respond(raw, context=context, proposal_input=proposal_input)
+        # A narrowly parsed, explicit refinement of the last verified count
+        # can be validated without asking the model to restate the whole goal.
+        # This also lets the authenticated backend safely recover if an upstream
+        # model adapter rejects an otherwise recoverable delta before handoff.
+        if previous_goal is not None and proposal_input is None and self.gateway is not None:
+            validate = getattr(self.gateway, "classify_proposal", None)
+            if callable(validate):
+                from tools.conversation_constraint_evidence import recover_explicit_followup_proposal
+                recovered = recover_explicit_followup_proposal(raw, previous_goal)
+                if recovered is not None:
+                    proposal_input = json.dumps(
+                        {"dialogue_acts": [], "goals": [recovered], "reply": None},
+                        ensure_ascii=False, separators=(",", ":"),
+                    )
+        turn = self._respond(raw, context=context, proposal_input=proposal_input,
+                             previous_goal=previous_goal)
         now = self.clock()
+        if previous_goal is not None and turn.model_call is not None:
+            from tools.conversation_constraint_evidence import recover_explicit_followup_proposal
+            recovered = recover_explicit_followup_proposal(raw, previous_goal)
+            if recovered is not None:
+                proposal = {"dialogue_acts": [], "goals": [recovered], "reply": None}
+                resolved_proposal = {**recovered, "intent": "count"}
+                call = replace(turn.model_call, intent="count", intents=("count",),
+                               entities=tuple(item["value"] for item in recovered.get("filters", ())),
+                               constraints=tuple(item["evidence"] for item in recovered.get("filters", ())),
+                               periods=((recovered["date_span"],) if recovered.get("date_span") else ()),
+                               metrics=(), relationships=(), goals=(resolved_proposal,), reply=None,
+                               provider="deterministic_followup_recovery", model="none",
+                               routing_reason="validated_literal_followup_recovery", proposal=proposal)
+                turn = replace(turn, intent="count", status="needs_clarification", response="",
+                               model_call=call)
         resolved_goals = ()
         if turn.model_call and "unsupported" in turn.model_call.intents:
             response = _authoritative_dialogue("abstain", turn.message.language, reader_available=False)
@@ -322,13 +429,25 @@ class Conversation:
         semantic = SemanticRequest.from_turn(turn, now, resolved_goals=resolved_goals)
         return replace(turn, semantic=semantic)
 
-    def _respond(self, raw: str, *, context=None, proposal_input=None) -> Turn:
+    def _respond(self, raw: str, *, context=None, proposal_input=None, previous_goal=None) -> Turn:
         message = Message.parse(raw)
         key = message.normalized.casefold().rstrip("؟?!.,، ").strip()
         memory_turn = self._memory_control(key, message)
         if memory_turn:
             return memory_turn
-        act = next((name for name, phrases in _ACTS.items() if key in phrases), None) if self.gateway is None else None
+        # Preserve the existing model path for the established exact phrases;
+        # use local precedence only for the two newly covered unambiguous
+        # system-information formulations.
+        act = (_deterministic_dialogue_act(key) if self.gateway is None else
+               next((name for name, pattern in _AUTHORITATIVE_DIALOGUE_PATTERNS
+                     if pattern.search(key)), None))
+        if self.gateway is not None and act is None:
+            # Resolve only standalone greeting/cancel control turns locally;
+            # preserve the shared ModelGateway for every substantive request.
+            local_act = _deterministic_dialogue_act(key)
+            established_exact = any(key in phrases for phrases in _ACTS.values())
+            if local_act in {"greeting", "cancel"} and not established_exact:
+                act = local_act
         count = re.fullmatch(r"(?:count documents in|تعداد اسناد در) ([a-z][a-z0-9_]+)[؟?]?", message.normalized)
         if count:
             self.state.needs_clarification = False
@@ -368,7 +487,8 @@ class Conversation:
                     validate = getattr(self.gateway, "classify_proposal", None)
                     if validate is None:
                         raise ValueError("Canonical proposal validation is unavailable.")
-                    model_call = validate(message.original, proposal_input, context=context)
+                    model_call = validate(message.original, proposal_input, context=context,
+                                          previous_goal=previous_goal)
                 else:
                     contextual = getattr(self.gateway, "classify_with_context", None)
                     model_call = contextual(message.original, context) if context and contextual else self.gateway.classify(message.original)

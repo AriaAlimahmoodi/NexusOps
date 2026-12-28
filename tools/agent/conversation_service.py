@@ -36,11 +36,11 @@ class SerializedGateway:
         method = getattr(self.delegate, "classify_with_context", None)
         return self._invoke(method, text, context) if method else self.classify(text)
 
-    def classify_proposal(self, text, proposal, *, context=None):
+    def classify_proposal(self, text, proposal, *, context=None, previous_goal=None):
         method = getattr(self.delegate, "classify_proposal", None)
         if method is None:
             raise ValueError("Canonical proposal validation is unavailable.")
-        return self._invoke(method, text, proposal, context=context)
+        return self._invoke(method, text, proposal, context=context, previous_goal=previous_goal)
 
     def generate_structured(self, messages, response_format):
         method = getattr(self.delegate, "generate_structured", None)
@@ -54,7 +54,27 @@ class SerializedGateway:
             raise RuntimeError("Structured model generation is unavailable.")
 
         def invoke():
-            content = method(messages, response_format)
+            try:
+                content = method(messages, response_format)
+            except Exception as exc:
+                attempts = getattr(self.delegate, "last_attempts", ())
+                settings = getattr(self.delegate, "settings", None)
+                if not attempts and settings is not None:
+                    outcome = "invalid_model_response" if isinstance(exc, ValueError) else "generation_error"
+                    attempts = ({"provider": settings.provider, "model": settings.model,
+                                 "outcome": outcome},)
+                safe_keys = ("provider", "model", "reason", "outcome", "http_status", "transport_error_code", "response_error_code",
+                             "provider_error_code", "provider_error_type", "input_tokens", "output_tokens")
+                # Attach a call-local snapshot while the serialization lock is
+                # still held so another session cannot overwrite attribution.
+                try:
+                    setattr(exc, "_nexusops_generation_attempts", tuple(
+                        {key: attempt[key] for key in safe_keys if key in attempt}
+                        for attempt in attempts if isinstance(attempt, dict)
+                    ))
+                except Exception:
+                    pass
+                raise
             attempts = getattr(self.delegate, "last_attempts", ())
             if not attempts:
                 settings = getattr(self.delegate, "settings", None)
@@ -115,6 +135,25 @@ class ConversationService:
         # server-issued-ID behavior.
         return self._respond(credential, question, session_id, proposal=proposal,
                              allow_new_session=bool(session_id))
+
+    def recover_explicit_followup(self, credential, question, session_id):
+        """Recover one safe follow-up from an existing owner's verified session only."""
+        memory = self.owners.authenticate(credential)
+        if not isinstance(session_id, str) or not session_id:
+            raise LookupError("Conversation unavailable.")
+        owner = memory.authenticated_owner
+        with self._lock:
+            active = self._active.get(session_id)
+            if active is None or active.owner != owner or active.expires <= self.clock():
+                raise LookupError("Conversation unavailable.")
+            if not active.lock.acquire(blocking=False):
+                raise BlockingIOError("Conversation is busy.")
+        try:
+            return active.session.respond_with_followup_recovery(question)
+        finally:
+            with self._lock:
+                active.expires = self.clock() + self.ttl
+                active.lock.release()
 
     def _respond(self, credential, question, session_id, *, proposal, allow_new_session=False):
         # Authenticate every call. A conversation ID carries no authorization.

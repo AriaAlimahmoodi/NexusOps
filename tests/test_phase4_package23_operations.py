@@ -7,6 +7,7 @@ from tools.agent.llm_settings import LLMSettings
 from tools.agent.semantic_execution import SemanticExecution, compile_semantic_plan
 from tools.analytical_access import MAX_PAGE, AnalyticalAccess
 from tools.conversation import Conversation
+from tools.conversation_constraint_evidence import normalize_proposal_evidence
 from tools.conversation_gateway import ModelGateway, OPERATION_CONTRACTS
 from tools.conversation_semantics import Ranking, resolve_goal
 from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID as MARKET
@@ -18,7 +19,8 @@ RANK = {"keys": ["job_field"], "rank_by": "document_count", "limit": 2, "order":
 
 class CapturedGateway(ModelGateway):
     def __init__(self, proposals):
-        super().__init__(LLMSettings("ollama", "http://offline.invalid/v1", "qwen3:8b", "", 1))
+        super().__init__(LLMSettings("ollama", "http://offline.invalid/v1", "qwen3:8b", "", 1),
+                         include_dynamic_catalog=False)
         self.proposals = proposals
         self.requests = []
 
@@ -85,7 +87,7 @@ MATRIX = {
     "relationship": ("How are catalog courses connected to documented course evidence?", CATALOG,
                      {"relationship": "course_witness"}, "deferred", "ready", "RelationshipRequest"),
     "compare": ("Compare catalog courses with documented course evidence.", CATALOG,
-                {"relationship": "course_witness"}, "deferred", "deferred", None),
+                 {"relationship": "course_witness"}, "needs_clarification", "needs_clarification", None),
     "forecast": ("Forecast postings next year.", MARKET, {}, "deferred", "deferred", None),
 }
 
@@ -99,10 +101,15 @@ def test_authoritative_operation_passes_gateway_resolver_and_compiler(operation)
     contract = OPERATION_CONTRACTS[operation]
     assert turn.semantic.status == expected
     g, = turn.semantic.resolved_goals
-    assert (g.intent, g.operation, g.issue) == (contract.intent, operation, None)
+    assert (g.intent, g.operation) == (contract.intent, operation)
+    if operation == "compare":
+        assert g.issue == "missing_comparison_endpoints"
+    else:
+        assert g.issue is None
     wire = gateway.requests[0]["format"]["properties"]["goals"]["items"]
-    branch = next(item for item in wire["allOf"] if item["if"]["properties"]["operation"]["const"] == operation)
-    assert set(contract.slots) - {"continuation"} <= set(branch["then"]["propertyNames"]["enum"])
+    assert wire["additionalProperties"] is False
+    assert {"operation", "dataset", "scope", "goal_span"} <= set(wire["required"])
+    assert set(contract.slots) - {"continuation"} <= set(wire["properties"])
     plan = compile_semantic_plan(turn.semantic)
     assert plan.status == plan_status
     if step == "retrieval_request":
@@ -146,10 +153,76 @@ def test_rank_keeps_semantic_operation_and_uses_complete_group_evidence(window, 
     assert backend.plans[0]["limit"] == MAX_PAGE
 
 
+def test_top_n_number_is_not_reinterpreted_as_a_skill_filter():
+    text = "Rank the top 2 job fields by posting count."
+    backend = GroupFixture()
+    access = AnalyticalAccess(backend)
+    p = proposal(text, "rank", **(RANK | {"filters": [
+        {"field": "skills", "operator": "eq", "value": "2", "evidence": "2"}
+    ]}))
+
+    turn, _ = build(text, [p], access)
+
+    goal, = turn.semantic.resolved_goals
+    assert goal.issue is None
+    assert all(item.field != "skills" for item in goal.read.filters)
+    assert SemanticExecution(access).execute(turn.semantic).complete
+    assert not any(
+        child.get("field", {}).get("name") == "skills"
+        for child in backend.plans[0]["filters"]["children"]
+    )
+
+
+def test_list_size_is_preserved_and_not_recovered_as_a_posting_skill():
+    text = "List 2 posting identifiers."
+    p = proposal(text, "select", fields=["posting_id"], limit=2, filters=[
+        {"field": "skills", "operator": "eq", "value": "2", "evidence": "2"}
+    ])
+
+    normalized, repairs = normalize_proposal_evidence(text, [p])
+
+    assert normalized[0]["limit"] == 2
+    assert normalized[0].get("filters", []) == []
+    assert "result_limit_echo_removed_from_skill_filter" in repairs
+    turn, _ = build(text, [p])
+    goal, = turn.semantic.resolved_goals
+    assert goal.issue is None
+    assert goal.read.operation == "select"
+    assert goal.read.limit == 2
+    assert goal.read.fields == ("posting_id",)
+    assert not goal.read.filters
+
+
+def test_group_verb_before_postings_is_not_recovered_as_a_skill():
+    text = "Group postings by job_field."
+    p = proposal(text, "group", keys=["job_field"])
+
+    normalized, repairs = normalize_proposal_evidence(text, [p])
+    turn, _ = build(text, normalized)
+    goal, = turn.semantic.resolved_goals
+
+    assert goal.issue is None
+    assert goal.read.operation == "group"
+    assert not goal.read.filters
+    assert "bare_posting_skill_recovered_from_model_field_error" not in repairs
+
+
+def test_explicit_numeric_skill_filter_is_preserved_alongside_top_n():
+    text = "Rank the top 2 job fields by posting count for postings mentioning skill 2."
+    p = proposal(text, "rank", **(RANK | {"filters": [
+        {"field": "skills", "operator": "eq", "value": "2", "evidence": "2"}
+    ]}))
+
+    normalized, repairs = normalize_proposal_evidence(text, [p])
+
+    assert normalized[0]["filters"] == p["filters"]
+    assert "rank_limit_echo_removed_from_skill_filter" not in repairs
+
+
 @pytest.mark.parametrize(("edit", "issue"), [
-    ({"date_field": "unregistered_date", "date_span": "2024"}, "parser"),
-    ({"date_span": "2024"}, "parser"),
-    ({"date_field": "published_at"}, "parser"),
+    ({"date_field": "unregistered_date", "date_span": "2024"}, "unrequested_model_slot"),
+    ({"date_span": "2024"}, "unrequested_model_slot"),
+    ({"date_field": "published_at"}, "unrequested_model_slot"),
     ({"sort": "published_at"}, "unsupported_sort_field"),
     ({"limit": None}, "missing_ranking_parameters"),
     ({"keys": []}, "parser"),
@@ -161,12 +234,27 @@ def test_invalid_rank_stops_before_execution(edit, issue):
     access = AnalyticalAccess(backend)
     turn, _ = build(text, [proposal(text, "rank", **slots)], access)
     if issue == "parser":
-        assert turn.model_call is None
+        assert not turn.semantic.resolved_goals
+        assert compile_semantic_plan(turn.semantic).status != "ready"
+        assert not SemanticExecution(access).execute(turn.semantic).steps
+        assert not backend.plans
     else:
-        assert turn.semantic.resolved_goals[0].issue == issue
-    assert compile_semantic_plan(turn.semantic).status != "ready"
-    assert not SemanticExecution(access).execute(turn.semantic).steps
-    assert not backend.plans
+        goal = turn.semantic.resolved_goals[0]
+    if issue == "unrequested_model_slot":
+        # Model-added temporal metadata has no authority to narrow a rank the
+        # user requested without a period. Remove it and execute that request.
+        assert turn.model_call is not None
+        assert goal.issue is None
+        assert goal.read is not None and goal.read.filters == ()
+        outcome = SemanticExecution(access).execute(turn.semantic)
+        assert outcome.complete
+        assert len(backend.plans) == 1
+        assert not any("published_at" in repr(item) for item in backend.plans[0]["filters"]["children"])
+    elif issue != "parser":
+        assert goal.issue == issue
+        assert compile_semantic_plan(turn.semantic).status != "ready"
+        assert not SemanticExecution(access).execute(turn.semantic).steps
+        assert not backend.plans
 
 
 @pytest.mark.parametrize("mode", ["partial", "malformed", "capped"])

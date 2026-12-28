@@ -4,6 +4,7 @@ from copy import deepcopy
 from dataclasses import dataclass, replace
 import asyncio
 import json
+import re
 import sqlite3
 from time import monotonic
 from uuid import uuid4
@@ -20,6 +21,46 @@ _RECALL_PHRASES = frozenset({
     "نتیجه آخر را دوباره نشان بده", "نتیجه آخر را دوباره نمایش بده",
 })
 
+_DEPENDENT_RETRIEVAL = re.compile(
+    r"^(?:please\s+)?(?:retrieve|find|search\s+for|fetch)\s+(?:the\s+)?same\s+"
+    r"(?:(?:\w+\s+){0,3})?(?:evidence|records|documents|results)\b"
+    r"|^همان\s+(?:شواهد|مدارک|نتایج)\s+(?:قبلی|نوبت\s+قبل)"
+)
+
+_COUNT_LIMITATION_FOLLOWUP = re.compile(
+    r"\b(?:that|this|the\s+previous|the\s+prior|verified)\s+"
+    r"(?:count|result|number|figure)\b.{0,100}\b(?:limit|limitation|represent|establish|prove)"
+    r"|\b(?:limit|limitation|represent|establish|prove).{0,100}"
+    r"\b(?:that|this|the\s+previous|the\s+prior|verified)\s+(?:count|result|number|figure)\b"
+    r"|(?:محدودیت.{0,80}(?:شمارش|نتیجه|عدد)|"
+    r"(?:شمارش|نتیجه|عدد).{0,80}(?:چه چیزی را|چه چیز را).{0,30}(?:ثابت|نشان|مشخص)\s*نمی.?کند)",
+    re.I,
+)
+
+_EXPLICIT_COUNT_REQUEST = re.compile(
+    r"^\s*(?:please\s+)?(?:how\s+many\b|count\b|what\s+(?:is|'s)\s+(?:the\s+)?(?:total\s+)?number\s+of\b|"
+    r"چه\s+تعداد\b|چند(?:تا|\s+عدد)?\b|(?:تعداد|شمارش)\s+(?:کل\s+)?)",
+    re.I,
+)
+
+
+_COUNT_EXPLANATION_REQUEST = re.compile(
+    r"\b(?:explain|describe)\b[^.!?]{0,120}\blimitations?\b"
+    r"|\u0645\u062d\u062f\u0648\u062f\u06cc\u062a.{0,40}"
+    r"(?:\u0634\u0645\u0627\u0631\u0634|\u0646\u062a\u06cc\u062c\u0647|\u0639\u062f\u062f)",
+    re.I,
+)
+
+
+def _count_explanation(fa: bool) -> str:
+    return (
+        "این نتیجه فقط تعداد اسناد منطبق را در منبع، دامنه، فیلترها و بازهٔ ثبت‌شده گزارش می‌کند. "
+        "به‌تنهایی کامل‌بودن داده‌ها بیرون از همان منبع، درستی تک‌تک رکوردها یا پیامدی را که در فیلدها و فیلترهای این شمارش سنجیده نشده ثابت نمی‌کند."
+        if fa else
+        "This result counts matching documents within the recorded source, scope, filters, and time window. "
+        "By itself, it does not establish completeness beyond that source, the accuracy of every record, "
+        "or an outcome that was not measured by the fields and filters in this count."
+    )
 
 @dataclass(frozen=True)
 class SessionReply:
@@ -28,6 +69,44 @@ class SessionReply:
     source_request_id: str | None = None
     retrieval_context: object | None = None
     generation: tuple[dict, ...] = ()
+    diagnostics: tuple[str, ...] = ()
+
+
+def _safe_retrieval_diagnostic_codes(issues):
+    """Return fixed validation categories only; never expose model-authored text."""
+    codes = set()
+    for issue in issues:
+        text = str(issue).casefold()
+        if "topic" in text or "relevance" in text:
+            codes.add("retrieval_relevance_failed")
+        elif "classification" in text:
+            codes.add("retrieval_classification_failed")
+        elif "citation" in text or "evidence" in text:
+            codes.add("retrieval_evidence_validation_failed")
+        else:
+            codes.add("retrieval_answer_validation_failed")
+    return tuple(sorted(codes)) or ("retrieval_answer_validation_failed",)
+
+
+def _has_verified_document_count(reply: SessionReply | None) -> bool:
+    """Check the actual typed execution evidence retained for a verified count."""
+    if reply is None or reply.turn.status != "verified":
+        return False
+    evidence = reply.turn.evidence
+    if evidence is not None:
+        return (evidence.status == "success" and evidence.complete
+                and evidence.operation == "count" and evidence.count_unit == "documents"
+                and type(evidence.data.get("total_documents")) is int
+                and evidence.data["total_documents"] >= 0 and bool(evidence.trace_id))
+    execution = reply.execution
+    if (not isinstance(execution, ExecutionOutcome) or execution.status != "success"
+            or not execution.complete or len(execution.steps) != 1 or not execution.trace_id):
+        return False
+    evidence = execution.steps[0].read
+    return (evidence.status == "success" and evidence.complete
+            and evidence.operation == "count" and evidence.count_unit == "documents"
+            and type(evidence.data.get("total_documents")) is int
+            and evidence.data["total_documents"] >= 0 and bool(evidence.trace_id))
 
 
 class ConversationSession:
@@ -66,9 +145,10 @@ class ConversationSession:
         # RAG context is returned only with its current HTTP turn; explicit
         # result recall keeps the rendered reply, never a reusable evidence packet.
         retained = replace(reply, retrieval_context=None)
-        self._last_verified = deepcopy(retained)
+        stored_reply = deepcopy(retained)
+        self._last_verified = stored_reply
         self._verified_at = recorded
-        self._recent_results.append((recorded, self._last_verified))
+        self._recent_results.append((recorded, stored_reply))
 
     def recall_last_verified(self) -> SessionReply | None:
         """Explicit local recall, not a fresh read or an external model prompt."""
@@ -125,6 +205,10 @@ class ConversationSession:
         reply = self._respond(text, proposal=proposal)
         return self._record_turn(reply)
 
+    def respond_with_followup_recovery(self, text: str) -> SessionReply:
+        """Recover only a literal delta from this owner's last verified count."""
+        return self._record_turn(self._respond(text, recovery_only=True))
+
     def _record_turn(self, reply: SessionReply) -> SessionReply:
         self._turn_history.append((reply.turn.request_id, reply.turn.intent, reply.turn.status))
         turn = reply.turn
@@ -138,12 +222,46 @@ class ConversationSession:
                                          assistant=turn.response, source_request_id=reply.source_request_id))
         return reply
 
-    def _respond(self, text: str, *, proposal=None) -> SessionReply:
+    def _respond(self, text: str, *, proposal=None, recovery_only=False) -> SessionReply:
         message = Message.parse(text)
         key = message.normalized.casefold().rstrip("؟?!.,، ").strip()
         if key in _RECALL_PHRASES:
             return self._recall_turn(message)
         previous = self.recall_last_verified()
+        # A request to explain the limits of an already verified count refers
+        # to evidence in this authenticated session. Do not let a fresh model
+        # proposal turn that request into a new count for an unrelated dataset.
+        # Reuse the verified response and its evidence without another read.
+        explicit_count_request = bool(_EXPLICIT_COUNT_REQUEST.search(message.normalized))
+        if (previous is not None and _has_verified_document_count(previous) and not explicit_count_request
+                and _COUNT_LIMITATION_FOLLOWUP.search(message.normalized)):
+            fa = message.language == "fa"
+            turn = replace(previous.turn, message=message, intent="explain_previous_result",
+                           status="verified", response=_count_explanation(fa), request_id=uuid4().hex)
+            reply = SessionReply(
+                turn, deepcopy(previous.execution), previous.turn.request_id,
+                diagnostics=("verified_count_evidence_reused_no_new_read",),
+            )
+            self._record_verified(reply)
+            return reply
+        if (previous is None and not explicit_count_request
+                and _COUNT_LIMITATION_FOLLOWUP.search(message.normalized)):
+            answer = (
+                "در این نشست شمارش تأییدشده‌ای برای توضیح ندارم. لطفاً نتیجه را در همین گفتگو مشخص کنید."
+                if message.language == "fa" else
+                "There is no verified count in this session to explain. Please identify the result in this conversation."
+            )
+            return SessionReply(Turn(self.conversation.conversation_id, message,
+                                     "explain_previous_result", "needs_clarification", answer,
+                                     request_id=uuid4().hex))
+        if previous is None and _DEPENDENT_RETRIEVAL.search(key):
+            answer = (
+                "در این نشست بازیابی تأییدشده‌ای ندارم. لطفاً منبع، موضوع و عبارت جست‌وجو را مشخص کنید."
+                if message.language == "fa" else
+                "There is no verified retrieval in this session. Please specify the source, subject, and search phrase."
+            )
+            return SessionReply(Turn(self.conversation.conversation_id, message, "retrieve",
+                                     "needs_clarification", answer, request_id=uuid4().hex))
         goal = None
         if previous and previous.turn.semantic:
             from tools.analytics_engine.models import FilterCondition
@@ -152,17 +270,26 @@ class ConversationSession:
                     and goals[0].read.operation == "count"
                     and all(isinstance(item, FilterCondition) for item in goals[0].read.filters)):
                 goal = goals[0]
-        if proposal is not None:
+        if recovery_only:
+            turn = self.conversation.respond_with_explicit_followup_recovery(text, previous_goal=goal)
+        elif proposal is not None:
             turn = self.conversation.respond_with_proposal(text, proposal, previous_goal=goal)
         else:
             turn = self.conversation.respond(text, previous_goal=goal) if goal else self.conversation.respond(text)
         if turn.intent == "cancel" or turn.semantic and "cancel" in turn.semantic.intents:
             self.clear()
             return SessionReply(turn)
-        retrieval_goals = tuple(goal for goal in (turn.semantic.resolved_goals if turn.semantic else ())
+        resolved_goals = turn.semantic.resolved_goals if turn.semantic else ()
+        retrieval_goals = tuple(goal for goal in resolved_goals
                                 if goal.operation == "retrieve")
         if retrieval_goals:
-            if (len(retrieval_goals) != len(turn.semantic.resolved_goals)
+            if any(goal.issue == "unverified_retrieval_query" for goal in retrieval_goals):
+                self.clear()
+                answer = ("لطفاً عبارت دقیق جست‌وجوی شواهد را مشخص کنید."
+                          if turn.message.language == "fa" else
+                          "Please specify the exact search phrase for the evidence.")
+                return SessionReply(replace(turn, status="needs_clarification", response=answer))
+            if (len(retrieval_goals) != len(resolved_goals)
                     or turn.status != "ready"
                     or any(goal.retrieval_request is None for goal in retrieval_goals)):
                 self.clear()
@@ -226,6 +353,12 @@ class ConversationSession:
                     else render_outcome(outcome, language=turn.message.language, style=self._stored_style()))
         reply = SessionReply(replace(turn, status=status,
                                     response=response), outcome)
+        if (explicit_count_request and _has_verified_document_count(reply)
+                and _COUNT_EXPLANATION_REQUEST.search(message.normalized)):
+            reply = replace(
+                reply, turn=replace(reply.turn, response=response + "\n\n"
+                                    + _count_explanation(message.language == "fa")),
+            )
         if status == "verified":
             self._record_verified(reply)
             self.conversation.state.result_trace = outcome.trace_id
@@ -237,13 +370,14 @@ class ConversationSession:
             retrieval_analysis_response_format, critic_response_format, run_analysis_loop,
         )
         from tools.conversation_gateway import ModelRateLimitError, ModelTransportUnavailable
-        from tools.retrieval_context import validate_retrieval_candidate
+        from tools.retrieval_context import RetrievalContext, qualified_unresolved_candidate, validate_retrieval_candidate
         from tools.retrieval_contract import RetrievalRequest
 
         gateway = self.conversation.gateway
         access = self.conversation.access
         requests = tuple(goal.retrieval_request for goal in goals)
-        if (access is None or gateway is None or any(not isinstance(item, RetrievalRequest) for item in requests)
+        retrieve_context = getattr(access, "retrieve_context", None)
+        if (not callable(retrieve_context) or gateway is None or any(not isinstance(item, RetrievalRequest) for item in requests)
                 or not hasattr(gateway, "generate_structured")):
             self.clear()
             response = ("سرویس بازیابی یا تولید پاسخ در دسترس نیست؛ نتیجه‌ای تأیید نشد."
@@ -252,9 +386,11 @@ class ConversationSession:
             return SessionReply(replace(turn, status="backend_failure", response=response))
         try:
             # The trace is generated inside AnalyticalAccess and is never accepted from the request.
-            context = access.retrieve_context(turn.message.original, requests,
+            context = retrieve_context(turn.message.original, requests,
                                               limit=min(100, sum(item.limit for item in requests)),
                                               budget=ReadBudget())
+            if not isinstance(context, RetrievalContext):
+                raise RuntimeError("Invalid retrieval context.")
         except (ValueError, PermissionError):
             self.clear()
             response = ("درخواست بازیابی مجاز نیست؛ نتیجه‌ای تأیید نشد."
@@ -271,14 +407,27 @@ class ConversationSession:
             self.clear()
             status = "insufficient_data" if context.status in {
                 "no_matches", "no_eligible_evidence", "context_budget_exhausted"} else "backend_failure"
-            response = ("شواهد واجد شرایط کافی در این بازیابی در دسترس نیست."
-                        if turn.message.language == "fa" else
-                        "No eligible evidence is available for a grounded answer.")
+            if status == "insufficient_data":
+                if context.status == "no_matches":
+                    response = ("در جست‌وجوی کاملِ منبع و دامنهٔ درخواستی، رکورد منطبقی پیدا نشد؛ "
+                                "این نتیجه فقط به همان منبع و قرارداد جست‌وجو محدود است."
+                                if turn.message.language == "fa" else
+                                "The completed search found no matching records in the requested source and scope; "
+                                "this result is limited to that source and its registered search contract.")
+                else:
+                    response = ("شواهد واجد شرایط کافی در این بازیابی در دسترس نیست."
+                                if turn.message.language == "fa" else
+                                "No eligible evidence is available for a grounded answer.")
+            else:
+                response = ("بازیابی کامل نشد؛ نتیجه‌ای تأیید نشده است."
+                            if turn.message.language == "fa" else
+                            "Evidence retrieval was incomplete or unavailable; no result was verified.")
             return SessionReply(replace(turn, status=status, response=response), retrieval_context=context)
 
         gateway = self.analysis_gateway
         settings = getattr(gateway, "settings", None)
-        if settings is None:
+        generate_with_metadata = getattr(gateway, "generate_structured_with_metadata", None)
+        if gateway is None or settings is None or not callable(generate_with_metadata):
             self.clear()
             return SessionReply(replace(turn, status="backend_failure",
                                         response="Structured model settings are unavailable."),
@@ -291,9 +440,36 @@ class ConversationSession:
         generation_calls = []
 
         async def call_model(messages, response_format, role):
-            call = gateway.generate_structured_with_metadata
-            content, metadata = await asyncio.to_thread(call, messages, response_format)
-            generation_calls.extend({**item, "task": "reasoning", "role": role} for item in metadata)
+            call = generate_with_metadata
+            try:
+                generated = await asyncio.to_thread(call, messages, response_format)
+                if not isinstance(generated, tuple) or len(generated) != 2:
+                    raise ValueError("Invalid structured generation result.")
+                content, metadata = generated
+            except Exception as exc:
+                # Preserve fixed, sanitized provider-attempt fields when a
+                # call fails. Never retain exception or response text.
+                attempts = getattr(exc, "_nexusops_generation_attempts", ())
+                if not isinstance(attempts, (tuple, list)):
+                    attempts = ()
+                if attempts:
+                    safe_keys = ("provider", "model", "reason", "outcome", "http_status", "transport_error_code", "response_error_code",
+                                 "provider_error_code", "provider_error_type", "input_tokens", "output_tokens")
+                    generation_calls.extend(
+                        {**{key: attempt[key] for key in safe_keys if key in attempt},
+                         "task": "reasoning", "role": role}
+                        for attempt in attempts if isinstance(attempt, dict)
+                    )
+                else:
+                    settings = getattr(gateway, "settings", None)
+                    if settings is not None:
+                        outcome = "invalid_model_response" if isinstance(exc, ValueError) else "generation_error"
+                        generation_calls.append({"provider": settings.provider, "model": settings.model,
+                                                 "outcome": outcome, "task": "reasoning", "role": role})
+                raise
+            if isinstance(metadata, (tuple, list)):
+                generation_calls.extend({**item, "task": "reasoning", "role": role}
+                                        for item in metadata if isinstance(item, dict))
             return content
 
         async def analyst(messages):
@@ -318,22 +494,41 @@ class ConversationSession:
                             "The model quota is exhausted; no answer was verified.")
                 return SessionReply(replace(turn, status="infrastructure_failure", response=response,
                                             rate_limited=True, retry_after_seconds=exc.retry_after),
-                                    retrieval_context=context)
+                                    retrieval_context=context, generation=tuple(generation_calls))
             except ModelTransportUnavailable:
                 self.clear()
                 response = ("مدل پاسخ‌گویی در دسترس نیست؛ نتیجه‌ای ارائه نشد."
                             if turn.message.language == "fa" else
                             "The model provider is unavailable; no answer was verified.")
                 return SessionReply(replace(turn, status="backend_failure", response=response),
-                                    retrieval_context=context)
-            except Exception:
+                                    retrieval_context=context, generation=tuple(generation_calls))
+            except ValueError:
                 result = {"status": "rejected", "issues": ["model_generation_failed"]}
+            except Exception:
+                self.clear()
+                response = ("تولید پاسخ با خطای داخلی روبه‌رو شد؛ نتیجه‌ای ارائه نشد."
+                            if turn.message.language == "fa" else
+                            "Answer generation failed internally; no result was verified.")
+                return SessionReply(replace(turn, status="backend_failure", response=response),
+                                    retrieval_context=context, generation=tuple(generation_calls))
         else:
             result = {"status": "rejected", "issues": ["nested_event_loop_not_allowed"]}
         candidate = result.get("candidate")
         issues = validate_retrieval_candidate(candidate, context) if result.get("status") == "verified" else [
             "analysis_validation_failed"]
-        if result.get("status") == "verified" and not issues:
+        if any(issue in {
+                "Cited evidence leaves inclusion unresolved; do not assert inclusion or exclusion.",
+                "Response does not address the explicit quoted query and its cited evidence.",
+        } for issue in issues):
+            language = "fa" if turn.message.language == "fa" else "en"
+            qualified = qualified_unresolved_candidate(candidate, context, language=language)
+            if qualified is not None:
+                qualified_issues = validate_retrieval_candidate(qualified, context)
+                if not qualified_issues:
+                    result = {**result, "answer": qualified["answer"], "candidate": qualified}
+                    candidate = qualified
+                    issues = []
+        if result.get("status") == "verified" and not issues and context.data_json is not None:
             answer = result["answer"]
             reply = SessionReply(replace(turn, status="verified", response=answer),
                                  retrieval_context=context, generation=tuple(generation_calls))
@@ -344,5 +539,17 @@ class ConversationSession:
         response = ("نتوانستم پاسخ را با شواهد همین نوبت تأیید کنم؛ از ارائهٔ نتیجهٔ تأییدنشده خودداری می‌کنم."
                     if turn.message.language == "fa" else
                     "I could not verify the response against this turn's evidence, so I am withholding it.")
+        if result.get("status") == "verified":
+            diagnostics = _safe_retrieval_diagnostic_codes(issues)
+        else:
+            allowed_diagnostics = {
+                "evidence_reference_invalid", "numeric_grounding_failed",
+                "classification_validation_failed", "response_budget_exceeded",
+                "analyst_contract_invalid", "evidence_completeness_failed",
+                "analysis_validation_failed", "critic_contract_invalid", "critic_rejected",
+            }
+            diagnostics = tuple(sorted({code for code in result.get("diagnostic_codes", [])
+                                        if code in allowed_diagnostics})) or ("analysis_validation_failed",)
         return SessionReply(replace(turn, status="rejected", response=response), retrieval_context=context,
-                            generation=tuple(generation_calls))
+                            generation=tuple(generation_calls),
+                            diagnostics=diagnostics)

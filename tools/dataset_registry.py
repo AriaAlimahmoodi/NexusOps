@@ -86,6 +86,11 @@ def get_operational_alias(dataset_id: str, *, client=None) -> str:
     """Resolve an operational dataset ID to its sole permitted default target."""
     if dataset_id in _DATASET_SEMANTICS:
         return get_dataset_index(dataset_id, _DATASET_SEMANTICS[dataset_id][0])
+    # Known static profiles outside the operational allowlist (for example
+    # training/reference sources) must not be probed as dynamic contracts.
+    # Reject malformed IDs before any persistent registry access as well.
+    if dataset_id in DATASET_PROFILES or not isinstance(dataset_id, str) or not _DYNAMIC_DATASET_ID.fullmatch(dataset_id):
+        raise ValueError(f"Dataset '{dataset_id}' is outside operational scope.")
     active = get_active_dynamic_dataset_contract(dataset_id, client=client)
     if active is None:
         raise ValueError(f"Dataset '{dataset_id}' is not an active operational dataset.")

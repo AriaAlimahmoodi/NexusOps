@@ -7,6 +7,7 @@ from datetime import date
 from math import isfinite
 import re
 from time import monotonic
+from collections.abc import Mapping
 from typing import Protocol
 from uuid import uuid4
 
@@ -26,6 +27,10 @@ _RANGE = {"gt", "gte", "lt", "lte", "between"}
 _NUMERIC = {"byte", "short", "integer", "long", "float", "double", "scaled_float", "half_float"}
 _INTEGER_BITS = {"byte": 8, "short": 16, "integer": 32, "long": 64}
 _OPERATIONS = {"discover", "select", "count", "counts", "aggregate", "group", "distinct", "calendar"}
+
+
+class ReadService(Protocol):
+    def execute(self, request: ReadRequest, *, budget: ReadBudget | None = None) -> ReadResult: ...
 
 
 class ReadAdapter(Protocol):
@@ -105,7 +110,10 @@ def _contract(request: ReadRequest, *, client=None) -> dict:
         classification=request.classification, client=client,
     )
     profile = get_dataset_profile(request.dataset)
-    fields = get_dataset_query_fields(profile, request.classification)
+    classification = request.classification
+    if classification is None:
+        raise ValueError("Reference scope requires one dataset and classification.")
+    fields = get_dataset_query_fields(profile, classification)
     if request.operation != "discover":
         classification_field = canonical_mapping(request.dataset)["properties"].get("data_classification", {})
         if classification_field.get("type") != "keyword":
@@ -151,11 +159,15 @@ def _authorize_dynamic_operations(request, contract, metrics, facets):
         raise ValueError(f"Operation is outside the active dataset contract: {', '.join(denied)}.")
 
 
+def _calendar_date(value: object) -> date:
+    if not isinstance(value, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
+        raise ValueError("Expected an ISO calendar date (YYYY-MM-DD).")
+    return date.fromisoformat(value)
+
+
 def _scalar(value, kind):
     if kind == "date":
-        if not isinstance(value, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
-            raise ValueError("Expected an ISO calendar date (YYYY-MM-DD).")
-        return date.fromisoformat(value)
+        return _calendar_date(value)
     if kind in _NUMERIC:
         bits = _INTEGER_BITS.get(kind)
         if bits is not None:
@@ -198,8 +210,16 @@ def _condition(node, contract, depth=0, remaining=None):
         if len(value) > 100:
             raise ValueError("Too many values in one filter.")
         parsed = [_scalar(item, kind) for item in value]
-        if op == "between" and parsed[0] > parsed[1]:
-            raise ValueError("Range starts after its end.")
+        if op == "between":
+            first, last = parsed
+            if isinstance(first, date) and isinstance(last, date):
+                reversed_range = first > last
+            elif isinstance(first, (int, float)) and isinstance(last, (int, float)):
+                reversed_range = first > last
+            else:
+                raise ValueError("Range filters require numeric or date fields.")
+            if reversed_range:
+                raise ValueError("Range starts after its end.")
     else:
         _scalar(value, kind)
     if op in _RANGE and kind not in _NUMERIC | {"date"}:
@@ -281,7 +301,7 @@ def _plan(request, contract):
         spec = _field(contract, name, "filter")
         if spec["type"] != "date" or interval not in ("day", "week", "month", "quarter", "year"):
             raise ValueError("Invalid calendar date field or interval.")
-        days = (_scalar(end, "date") - _scalar(start, "date")).days
+        days = (_calendar_date(end) - _calendar_date(start)).days
         if not 0 < days <= 3660:
             raise ValueError("Calendar range must be increasing and at most ten years.")
         conditions += [_condition(FilterCondition(name, FilterOperator.GTE, start), contract),
@@ -400,12 +420,22 @@ class AnalyticalAccess:
             if client is None or not callable(transport) or not callable(compiler):
                 raise ElasticsearchAdapterError("Shared adapter lacks ranked retrieval transport.",
                                                 details={"code": "unsupported"})
-            args = retrieval_search_args(prepared, compiler, 8.0)
+            def compile_filters(plan: dict) -> dict:
+                query = compiler(plan)
+                if not isinstance(query, dict):
+                    raise ElasticsearchAdapterError("Invalid compiled retrieval query.",
+                                                    details={"code": "backend"})
+                return query
+
+            args = retrieval_search_args(prepared, compile_filters, 8.0)
             before = transport(shared_budget, lambda current, _: current.indices.get_alias(index=args["index"]))
             body = transport(shared_budget, lambda current, timeout: current.search(
-                **retrieval_search_args(prepared, compiler, timeout), _nexusops_scoring=True,
+                **retrieval_search_args(prepared, compile_filters, timeout), _nexusops_scoring=True,
             ))
             after = transport(shared_budget, lambda current, _: current.indices.get_alias(index=args["index"]))
+            if not isinstance(before, Mapping) or not isinstance(after, Mapping) or not isinstance(body, Mapping):
+                raise ElasticsearchAdapterError("Invalid retrieval transport response.",
+                                                details={"code": "backend"})
             from tools.retrieval_search import verify_retrieval_backings
             backings = verify_retrieval_backings(prepared, before, after)
             result = normalize_retrieval_result(
@@ -511,7 +541,11 @@ class AnalyticalAccess:
         status = "success"
         filters = ()
         if not isinstance(request, ReadRequest):
-            request = ReadRequest(None, "invalid")
+            return ReadResult(
+                "invalid", "invalid", None, None, "operational", None, {}, "documents", {}, (), False,
+                {"alias": None, "record_fields": ()}, (monotonic() - started) * 1000, trace, budget.requests,
+                error={"code": "invalid_request", "message": "Provide a structured request with one logical dataset."},
+            )
         try:
             if not isinstance(request.dataset, str):
                 raise ValueError("Provide a structured request with one logical dataset.")

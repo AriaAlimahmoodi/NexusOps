@@ -1,5 +1,50 @@
 """Deterministic presentation of trusted execution evidence."""
 
+
+def _plain(value, *, limit=500):
+    if not isinstance(value, str):
+        return ""
+    return " ".join(value.split())[:limit]
+
+
+def _course_witness_lines(evidence, *, fa):
+    """Render bounded, source-backed details for the approved course witness join."""
+    lines = []
+    for row in evidence.data.get("rows", ()):
+        if not isinstance(row, dict):
+            continue
+        key = row.get("key")
+        program, course = key if isinstance(key, (tuple, list)) and len(key) == 2 else (None, None)
+        program, course = _plain(program, limit=120), _plain(course, limit=120)
+        title = f"{program} / {course}" if program and course else (course or program or "course key")
+        status = row.get("status")
+        if status != "matched":
+            label = "بدون شاهد واجد شرایط" if fa else "no qualifying witness"
+            lines.append(f"  {title}: {label}.")
+            continue
+        matches = [item for item in row.get("matches", ()) if isinstance(item, dict)
+                   and item.get("review_status") == "approved"
+                   and item.get("term_status") == "explicit_textual_mention"
+                   and isinstance(item.get("skill_id"), str)]
+        skills = row.get("documented_skills", ())
+        skills = sorted({_plain(item, limit=120) for item in skills if isinstance(item, str) and item})
+        if fa:
+            lines.append(f"  {title}: مهارت‌های مستند: {', '.join(skills) if skills else 'بدون مورد ثبت‌شده'}.")
+            lines.append(f"    شاهدهای صریحِ تأییدشده: {len(matches)}.")
+        else:
+            lines.append(f"  {title}: documented skill IDs: {', '.join(skills) if skills else 'none recorded'}.")
+            lines.append(f"    approved explicit witnesses: {len(matches)}.")
+        for item in matches[:10]:
+            skill = _plain(item.get("skill_id"), limit=120)
+            phrase = _plain(item.get("source_phrase"), limit=300)
+            source = _plain(item.get("source"), limit=500)
+            if phrase or source:
+                lines.append(f"    {skill}: {phrase or ('شاهد متنی' if fa else 'textual witness')} — {source or ('منبع ثبت نشده' if fa else 'source not recorded')}.")
+        if len(matches) > 10:
+            lines.append("    نمایش حداکثر ۱۰ شاهد است؛ مجموعهٔ کامل در خروجی شواهد است." if fa else
+                         "    Display is capped at 10 witnesses; the full set remains in evidence output.")
+    return lines
+
 def render_outcome(outcome, *, language, style=None):
     fa = language == "fa"
     lines = []
@@ -27,11 +72,16 @@ def render_outcome(outcome, *, language, style=None):
             count = len(evidence.data["rows"])
             lines.append(prefix + (f": رابطهٔ {evidence.relationship}، {count} ردیف." if fa else
                                    f": {evidence.relationship}, {count} rows returned."))
+            if evidence.relationship == "course_witness":
+                lines.extend(_course_witness_lines(evidence, fa=fa))
         else:
             lines.append(prefix + (": شواهد ساختاریافته پیوست شده است." if fa else
                                    ": structured evidence attached."))
         if evidence.status == "success" and not evidence.complete:
             lines.append("نتیجه محدود و ناقص است." if fa else "Result is bounded and incomplete.")
+        if evidence.relationship and evidence.limitations:
+            lines.extend((f"محدودیت: {item}" if fa else f"Limitation: {item}")
+                         for item in evidence.limitations if isinstance(item, str) and item)
     verified = outcome.status == "success" and outcome.complete
     if fa:
         headings = {
@@ -51,7 +101,7 @@ def render_outcome(outcome, *, language, style=None):
             "detailed": ("Verified result report:" if verified else "Report: complete result not verified:"),
             "conversational": ("Verified result:" if verified else "No complete verified result:"),
         }
-    heading = headings.get(style, headings["conversational"])
+    heading = headings.get(style, headings["conversational"]) if isinstance(style, str) else headings["conversational"]
     if style == "academic":
         sources = tuple(dict.fromkeys(step.read.source for step in outcome.steps if step.read.source))
         if sources:

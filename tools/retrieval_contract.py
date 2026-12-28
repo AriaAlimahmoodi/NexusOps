@@ -17,7 +17,7 @@ MAX_QUERY_LENGTH = 500
 # from the registry. Person-level outcome rows require a separate release policy.
 _EVIDENCE_FIELDS = {
     "national_curriculum_catalog": (
-        "course_id", "program_id", "course_name_fa", "course_name_en", "study_level",
+        "course_id", "program_id", "course_name_fa", "course_name_en", "study_level", "credits",
         "specialization", "specialization_fa", "syllabus_text_fa", "syllabus_source_pages",
     ),
     "national_curriculum_program_rules": (
@@ -37,6 +37,34 @@ _PROVENANCE_FIELDS = (
     "source", "source_document", "source_url", "source_document_sha256", "collection_batch",
     "observed_at", "published_at", "valid_from", "valid_until",
 )
+
+
+def retrieval_prompt_catalog(contracts):
+    """Describe approved record kinds and searchable evidence fields to the planner.
+
+    This is derived from the public projection and mapped contracts used by
+    ``prepare_retrieval``. It guides source selection; validation and projection
+    authorization remain in the retrieval contract.
+    """
+    result = {}
+    for dataset, evidence_fields in _EVIDENCE_FIELDS.items():
+        contract = contracts.get(dataset)
+        if not isinstance(contract, dict):
+            continue
+        mapped = contract.get("fields", {})
+        content_fields = [
+            name for name in evidence_fields
+            if isinstance(mapped.get(name), dict)
+            and mapped[name].get("type") == "text"
+            and name not in PROTECTED_IDENTITY_FIELDS
+        ]
+        if not content_fields:
+            continue
+        result[dataset] = {
+            "record_kinds": list(contract.get("record_types", {})),
+            "content_fields": content_fields,
+        }
+    return result
 
 
 class RetrievalRequestError(ValueError):

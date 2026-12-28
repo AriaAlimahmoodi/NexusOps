@@ -63,6 +63,15 @@ def interpret_period(text: str, now: datetime) -> Period | None:
     if len(parts) == 2 and parts[0] in MONTHS and parts[1].isdigit():
         year, month = int(parts[1]), MONTHS.index(parts[0])+1
         return Period(civil_date(year, month), civil_date(year + (month==12), month % 12 + 1))
+    explicit_year = re.fullmatch(
+        r"(?:calendar\s+year|year|سال(?:\s+(?:تقویمی|میلادی))?)\s+([0-9]{4})",
+        value,
+    )
+    if explicit_year:
+        # Accept a literal named-year span exactly as written by the user or
+        # proposal model. The existing bare-year resolver still decides
+        # whether it is a supported Gregorian or Solar Hijri year.
+        return interpret_period(explicit_year.group(1), now)
     persian = re.fullmatch(r"(1[345][0-9]{2})(?:[-/]([0-9]{1,2})[-/]([0-9]{1,2}))?", value)
     if persian:
         year = int(persian[1])
@@ -154,10 +163,12 @@ def ground_entities(spans, dataset, access, *, field=None, scope="operational", 
                CATALOG: ("course_id", "program_id", "specialization", "study_level", "course_name", "course_name_en",
                          "course_name_fa", "program_name_fa", "specialization_fa"),
                RULES: ("program_id", "program_name_fa", "degree_level"),
-               EVIDENCE: ("skill_id", "program_id", "specialization", "study_level"),
+               EVIDENCE: ("skill_id", "program_id", "course_id", "specialization", "study_level"),
                OUTCOMES: ("degree", "program_id", "job_field")}
     fields = allowed.get(dataset, ())
     if scope == "reference":
+        if not isinstance(classification, str):
+            raise ValueError("Reference scope requires an explicit classification.")
         from tools.dataset_registry import get_dataset_profile, get_dataset_query_fields
         query_fields = get_dataset_query_fields(get_dataset_profile(dataset), classification)
         fields = tuple(name for name, spec in query_fields.items()
@@ -249,13 +260,18 @@ class ValidatedGoal:
 
     @property
     def planner_ready(self) -> bool:
-        return self.read is not None and self.issue is None and self.status in {"ready", "deferred"}
+        has_plan = self.read is not None or (
+            self.operation == "retrieve" and self.retrieval_request is not None
+        )
+        return has_plan and self.issue is None and self.status in {"ready", "deferred"}
 
     @property
     def runtime_capability(self) -> str:
         if self.status == "deferred":
             return "deferred"
         if self.planner_ready:
+            if self.operation == "retrieve" and self.retrieval_request is not None:
+                return "phase6_retrieval"
             return "phase3_read"
         return "unavailable"
 
@@ -322,6 +338,20 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False, pre
 
         goal = replace(goal, operation=operation, dataset=dataset,
                        classification=classification, scope=scope)
+        stage = "relationship"
+        relationship = proposal.get("relationship")
+        if operation == "relationship" and not relationship:
+            raise ValueError("missing_relationship")
+        if relationship:
+            definition = get_relationship(relationship)
+            if scope != "operational" or dataset not in {definition.left.dataset, definition.right.dataset}:
+                raise ValueError("relationship_not_applicable")
+            # The public course_witness compiler is catalog-anchored. A proposal
+            # anchored on course_skill_evidence cannot be reinterpreted safely:
+            # right-side filters such as review_status are not catalog filters.
+            # Fail before entity grounding or any read.
+            if relationship == "course_witness" and dataset != definition.left.dataset:
+                raise ValueError("relationship_not_applicable")
         blocked = PROTECTED_IDENTITY_FIELDS
         stage = "projection"
         explicit_fields = tuple(proposal.get("output_fields", ()))
@@ -332,6 +362,35 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False, pre
         if explicit_fields and legacy_fields and explicit_fields != legacy_fields:
             raise ValueError("conflicting_projection")
         fields = explicit_fields or legacy_fields
+        goal_clause = None
+        explicit_query_matches = ()
+        if operation in {"retrieve", "select"}:
+            # Legacy internal callers may omit goal_span when the source and
+            # request are already unambiguous. Public model handoffs set
+            # require_goal_span and are rejected earlier when it is absent.
+            goal_clause = (source_span(message, proposal["goal_span"])
+                           if proposal.get("goal_span") else "")
+            explicit_query_matches = tuple(re.finditer(
+                r'(?i)(?:\b(?:search\s+(?:query|phrase|term)|exact\s+query)\b|عبارت\s+جست[‌\s-]*وجو(?:ی\s+دقیق)?)'
+                r'\s*[:：]?\s*(?:"([^"\r\n]+)"|«([^»\r\n]+)»)',
+                goal_clause,
+            ))
+            if explicit_query_matches and operation == "select":
+                if not re.search(r"\bretrieve\b.*\bevidence\b|بازیابی.*شواهد|شواهد.*بازیابی",
+                                 goal_clause, re.I) or explicit_fields:
+                    raise ValueError("incompatible_read_parameters")
+                # Asking to cite a source is retrieval provenance, not a
+                # request to project the dataset's legacy "source" column.
+                projection_clause = re.sub(
+                    r"\bcite\s+(?:(?:its|the|your)\s+)?sources?\b",
+                    "", goal_clause, flags=re.I,
+                )
+                if any(re.search(r"(?<!\w)" + re.escape(field) + r"(?!\w)", projection_clause, re.I)
+                       for field in fields):
+                    raise ValueError("incompatible_read_parameters")
+                operation = "retrieve"
+                fields = ()
+                goal = replace(goal, intent="analysis", operation=operation)
         keys = tuple(proposal.get("keys", ()))
         sort_field = proposal.get("sort")
         raw_filters = proposal.get("filters", [])
@@ -344,7 +403,8 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False, pre
         lookup_fields = {"skills", "skill_id", "job_field", "course_id", "program_id", "specialization", "study_level",
                          "course_name", "course_name_en", "course_name_fa", "program_name_fa", "specialization_fa",
                          "degree", "degree_level"}
-        filters, grounded = [], []
+        filters: list[FilterCondition | FilterGroup] = []
+        grounded = []
         verified = []
         for entry in raw_filters:
             field = entry["field"]
@@ -365,8 +425,22 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False, pre
             # Validate the literal evidence and entity against the data contract,
             # without reinterpreting the user's language in Python.
             verified.append((field, op, value))
+        # Retrieval searches may legitimately ask for an identifier that does
+        # not exist. Keep a literal, registry-recognized identifier as an exact
+        # typed predicate and let the complete retrieval result establish
+        # presence or absence. Requiring a pre-read entity lookup here turns a
+        # valid no-match question into clarification and can otherwise leave
+        # only a broad lexical query. Other operations still require positive
+        # entity grounding before execution.
+        retrieval_identifiers = set()
+        if operation == "retrieve":
+            from tools.conversation_constraint_evidence import _registered_identifier_evidence
+            retrieval_identifiers = set(_registered_identifier_evidence(
+                source_span(message, proposal.get("goal_span", "")), dataset,
+            ))
         joint = {}
-        if scope == "operational" and dataset == CATALOG and proposal.get("logic", "and") == "and":
+        if (operation != "retrieve" and scope == "operational" and dataset == CATALOG
+                and proposal.get("logic", "and") == "and"):
             programs = [value for field, op, value in verified if field == "program_id" and op == Op.EQ]
             courses = [value for field, op, value in verified if field == "course_id" and op == Op.EQ]
             if len(programs) == len(courses) == 1:
@@ -376,7 +450,12 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False, pre
                 joint = {(hit.field, hit.source): hit for hit in hits}
         lookups = {}
         for field in dict.fromkeys(field for field, _, _ in verified if field in lookup_fields):
-            spans = tuple(value for item, _, value in verified if item == field and (field, value) not in joint)
+            spans = tuple(
+                value for item, op, value in verified
+                if item == field and (field, value) not in joint
+                and not (operation == "retrieve" and op == Op.EQ
+                         and (field, value) in retrieval_identifiers)
+            )
             if spans:
                 lookups.update({(hit.field, hit.source): hit for hit in ground_entities(
                     spans, dataset, access, field=field, scope=scope,
@@ -384,10 +463,13 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False, pre
         for field, op, value in verified:
             if field in lookup_fields:
                 hit = joint.get((field, value)) or lookups.get((field, value))
-                if hit is None:
+                if hit is None and not (
+                    operation == "retrieve" and op == Op.EQ and (field, value) in retrieval_identifiers
+                ):
                     raise ValueError("entity_unresolved")
-                grounded.append(hit)
-                value = hit.canonical
+                if hit is not None:
+                    grounded.append(hit)
+                    value = hit.canonical
             filters.append(FilterCondition(field, op, value))
         if len(filters) > 1:
             logic = FilterLogic(proposal.get("logic", "and"))
@@ -403,8 +485,9 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False, pre
                 parts[0] = re.sub(r"^(?:between|from|از|بین)\s+", "", parts[0], flags=re.I)
             else:
                 parts = [span]
-            periods = tuple(interpret_period(part, now) for part in parts)
-            if any(period is None for period in periods):
+            parsed_periods = tuple(interpret_period(part, now) for part in parts)
+            periods = tuple(period for period in parsed_periods if period is not None)
+            if len(periods) != len(parsed_periods):
                 raise ValueError("date_unresolved")
             if operation == "metric" and proposal.get("metric") == "demand_growth":
                 if (len(periods) != 2 or any(
@@ -412,7 +495,10 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False, pre
                     or period.end_exclusive.day != 1
                     or (period.end_exclusive - timedelta(days=1)).replace(day=1) != period.start
                     for period in periods
-                ) or periods[0].end_exclusive > periods[1].start):
+                )):
+                    raise ValueError("missing_metric_period")
+                first_end, second_start = periods[0].end_exclusive, periods[1].start
+                if first_end is None or second_start is None or first_end > second_start:
                     raise ValueError("missing_metric_period")
             date_field = proposal["date_field"]
             if date_field in blocked:
@@ -427,6 +513,23 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False, pre
                 filters.extend(windows[0])
         stage = "limit"
         limit = proposal.get("limit", 25)
+        if explicit_query_matches and isinstance(goal_clause, str):
+            explicit_limits = re.findall(
+                r"(?i)(?:\bat\s+most\s+|\bup\s+to\s+|حداکثر\s+)"
+                r"([0-9۰-۹٠-٩]+)\s*(?:results?\b|نتیجه)",
+                goal_clause,
+            )
+            if explicit_limits:
+                digits = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+                if len(explicit_limits) != 1:
+                    raise ValueError("unverified_limit")
+                bound = int(explicit_limits[0].translate(digits))
+                limit_max = OPERATION_CONTRACTS["retrieve"].max_limit
+                if limit_max is None or not 1 <= bound <= limit_max:
+                    raise ValueError("unverified_limit")
+                if "limit" in proposal and limit != bound:
+                    raise ValueError("unverified_limit")
+                limit = bound
         if "limit" in proposal:
             if type(limit) is not int:
                 raise ValueError("unverified_limit")
@@ -459,8 +562,26 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False, pre
             if fields or keys or sort_field or proposal.get("metric") or proposal.get("relationship"):
                 raise ValueError("incompatible_read_parameters")
             from tools.retrieval_contract import RetrievalRequest, prepare_retrieval
-            goal_clause = source_span(message, proposal.get("goal_span", ""))
-            typed = RetrievalRequest(dataset=dataset, query=goal_clause, filters=tuple(filters),
+            # Retrieval is a content operation: retain topical text even when
+            # an exact identifier filter is also present. The reader applies
+            # both as independent constraints; dropping the lexical query
+            # would return every evidence record for the identifier and could
+            # misrepresent unrelated content as responsive.
+            try:
+                explicit_queries = [
+                    next(value for value in match.groups() if value is not None).strip()
+                    for match in explicit_query_matches
+                ]
+                retrieval_query = (source_span(goal_clause, proposal["query"])
+                                   if proposal.get("query") else goal_clause)
+                if explicit_queries:
+                    literal, = explicit_queries
+                    if not literal or (proposal.get("query") and retrieval_query != literal):
+                        raise ValueError("Conflicting retrieval query.")
+                    retrieval_query = literal
+            except ValueError:
+                raise ValueError("unverified_retrieval_query") from None
+            typed = RetrievalRequest(dataset=dataset, query=retrieval_query, filters=tuple(filters),
                                      scope="operational", limit=limit)
             prepared = prepare_retrieval(typed)
             return replace(goal, dataset=dataset, classification=prepared.classification, scope=scope,
@@ -481,6 +602,19 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False, pre
                         and dataset in {name for name, _ in definition.required_fields})
         if metric and len(metrics) != 1:
             raise ValueError("metric_not_applicable")
+        if operation == "compare":
+            endpoint_values = {}
+            for field, op, value in verified:
+                if op == Op.EQ:
+                    endpoint_values.setdefault(field, set()).add(value)
+            endpoint_fields = {field for field, values in endpoint_values.items() if len(values) >= 2}
+            if not endpoint_fields:
+                raise ValueError("missing_comparison_endpoints")
+            if metrics:
+                metric_fields = {field for source, names in METRIC_REGISTRY[metrics[0]].required_fields
+                                 if source == dataset for field in names}
+                if not endpoint_fields.intersection(metric_fields):
+                    raise ValueError("comparison_metric_incompatible")
         if operation == "metric" and metric in {"demand_count", "demand_share", "recorded_share",
                                                "demand_growth", "demand_score", "average_demand_score"}:
             if not any(field == "skills" and op == Op.EQ for field, op, _ in verified):
@@ -489,13 +623,6 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False, pre
                 raise ValueError("missing_metric_period")
         if operation == "metric" and not metrics:
             raise ValueError("missing_metric")
-        relationship = proposal.get("relationship")
-        if relationship:
-            definition = get_relationship(relationship)
-            if scope != "operational" or dataset not in {definition.left.dataset, definition.right.dataset}:
-                raise ValueError("relationship_not_applicable")
-        elif operation == "relationship":
-            raise ValueError("missing_relationship")
         stage = "sort"
         sort = (SortSpec(sort_field, SortOrder(proposal.get("order", "desc"))),) if sort_field else ()
         output = proposal.get("format")
@@ -504,13 +631,13 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False, pre
         if proposal.get("continuation"):
             stage = "continuation"
             prior = previous_goal.read if previous_goal else None
-            if (proposal["continuation"] != "refine" or prior is None or
+            if (proposal["continuation"] != "refine" or previous_goal is None or prior is None or
                     (prior.scope, prior.operation, prior.dataset) != ("operational", "count", dataset) or
                     scope != prior.scope or operation != prior.operation or metric or relationship or
                     not filters or not all(isinstance(item, FilterCondition) for item in (*prior.filters, *filters))):
                 raise ValueError("unresolved_continuation")
-            updated = {item.field for item in filters}
-            filters = [item for item in prior.filters if item.field not in updated] + filters
+            updated = {item.field for item in filters if isinstance(item, FilterCondition)}
+            filters = [item for item in prior.filters if isinstance(item, FilterCondition) and item.field not in updated] + filters
             prior_period_fields = {item.field for item in prior.filters if item.operator in {Op.GTE, Op.LT}}
             if not periods and not updated.intersection(prior_period_fields):
                 periods = previous_goal.periods
@@ -562,7 +689,9 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False, pre
                       "relationship_not_applicable", "missing_projection", "missing_metric", "missing_relationship",
                       "missing_metric_skill", "missing_metric_period", "unsupported_filter_operator",
                       "unsupported_output_format", "invalid_filters", "missing_ranking_parameters", "missing_goal_span", "unresolved_continuation",
-                      "incompatible_intent_operation", "misplaced_temporal_filter", "unsupported_sort_field"}
+                      "incompatible_intent_operation", "misplaced_temporal_filter", "unsupported_sort_field",
+                      "missing_comparison_endpoints", "comparison_metric_incompatible",
+                      "unverified_retrieval_query"}
         if stage == "phase3_read" and isinstance(exc, ValueError):
             for prefix, diagnostic in (
                 ("Parameters are incompatible", "incompatible_read_parameters"),

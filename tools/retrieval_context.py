@@ -22,8 +22,20 @@ _STATUSES = {
 _HIT_STATUSES = {"success_bounded", "partial_retrieval"}
 _DISPLAY_TEXT = {"course_name_fa", "course_name_en", "program_name_fa", "posting_title"}
 _ERROR_CODES = {
-    "authorization", "backend", "budget", "invalid_response", "missing_evidence", "partial",
+    "authorization", "backend", "budget", "invalid_response", "missing_evidence", "partial", "unsupported",
     "timeout", "unavailable", "alias_binding", "ranking_unavailable",
+}
+_QUERY_STOPWORDS = {
+    # Keep this deliberately small: false negatives must fail closed, while
+    # topic-bearing terms remain useful across Persian and English requests.
+    "a", "an", "the", "and", "or", "to", "of", "in", "on", "for", "with", "from",
+    "about", "find", "show", "tell", "me", "what", "which", "where", "when", "how",
+    "is", "are", "was", "were", "does", "do", "can", "could", "please", "evidence",
+    "information", "document", "documents", "record", "records", "related", "regarding",
+    "relationship", "relationships", "separately", "stated", "total", "credit", "credits",
+    "از", "به", "در", "برای", "با", "را", "که", "و", "یا", "این", "آن", "چه", "کدام",
+    "چگونه", "پیدا", "کن", "کنید", "نشان", "بده", "دهید", "اطلاعات", "شواهد", "مدرک",
+    "مرتبط", "درباره", "مورد", "موجود", "ثبت", "شده", "است", "هست", "می", "شود",
 }
 
 
@@ -58,6 +70,143 @@ def _public_url(value) -> bool:
                 and parts.username is None and parts.password is None and "\\" not in value)
     except ValueError:
         return False
+
+
+def _normalized_words(value: str) -> set[str]:
+    table = {0x064A: 0x06CC, 0x0643: 0x06A9, 0x200C: 0x20}
+    return {word.casefold() for word in re.findall(r"\w+", value.translate(table), flags=re.UNICODE)
+            if len(word) > 1}
+
+
+def _quoted_topic_phrases(question: str) -> tuple[tuple[str, set[str]], ...]:
+    """Return explicit quoted query phrases and their non-stopword anchors."""
+    if not isinstance(question, str):
+        return ()
+    phrases = []
+    for phrase in re.findall(r'[\"“]([^\"”]+)[\"”]', question):
+        terms = _normalized_words(phrase) - _QUERY_STOPWORDS
+        if terms:
+            phrases.append((phrase.strip(), terms))
+    return tuple(phrases)
+
+
+def _contains_anchor(text: str, anchor: str) -> bool:
+    normalized = text.translate({0x064A: 0x06CC, 0x0643: 0x06A9, 0x200C: 0x20})
+    return re.search(r"(?<![A-Za-z0-9])" + re.escape(anchor) + r"(?![A-Za-z0-9])",
+                     normalized, flags=re.IGNORECASE) is not None
+
+
+_UNRESOLVED_SOURCE = re.compile(
+    r"\bpending authoritative interpretation\b|\bnot reconciled\b|"
+    r"\b(?:inclusion|relationship|disagreement) (?:is |remains )?unresolved\b|"
+    r"نیازمند تفسیر رسمی|حل[‌ -]?نشده", re.I,
+)
+_INCLUSION_ASSERTION = re.compile(
+    r"\b(?:includes?|excludes?|(?:included|excluded) (?:in|from)|(?:is|are) part of)\b|"
+    r"شامل|جزو|محسوب\s+(?:می[‌ ]?شود|نمی[‌ ]?شود)", re.I,
+)
+_QUALIFIED_RELATION = re.compile(
+    r"\b(?:whether|unclear|unknown|unresolved|cannot (?:tell|determine|conclude)|"
+    r"not (?:clear|established|resolved)|does not (?:establish|resolve|say))\b|"
+    r"آیا|مشخص نیست|روشن نیست|نمی[‌ ]?توان|حل[‌ -]?نشده", re.I,
+)
+
+
+def _unresolved_inclusion_asserted(answer, claims, evidence_by_id):
+    """Preserve explicit source caveats when answering an inclusion question."""
+    def asserts(text):
+        return any(_INCLUSION_ASSERTION.search(sentence) and not _QUALIFIED_RELATION.search(sentence)
+                   for sentence in re.split(r"[.!?؟;\n]+", text))
+
+    def unresolved(ids):
+        return any(_UNRESOLVED_SOURCE.search(evidence_by_id.get(identifier, "")) for identifier in ids)
+
+    references = {identifier for claim in claims for identifier in claim["evidence_ids"]}
+    return (unresolved(references) and asserts(answer)
+            or any(unresolved(claim["evidence_ids"]) and asserts(claim["text"]) for claim in claims))
+
+
+def _retrieval_topic_issues(candidate: dict, context: RetrievalContext) -> list[str]:
+    """Reject cited answers that do not address the user's retrieval topic.
+
+    Citation existence and classification alone do not prove relevance. Use
+    literal user-topic anchors as a deterministic, fail-closed relevance floor;
+    this is not a replacement for the model's semantic analysis.
+    """
+    try:
+        payload = json.loads(context.data_json or "")
+        question = payload.get("question") if isinstance(payload, dict) else None
+        sources = payload.get("sources") if isinstance(payload, dict) else None
+        if not isinstance(question, str) or not isinstance(sources, dict):
+            return ["Retrieval relevance could not be verified from trusted context."]
+        evidence_by_id = {}
+        for rows in sources.values():
+            if not isinstance(rows, list):
+                continue
+            for source in rows:
+                if not isinstance(source, dict) or not isinstance(source.get("evidence"), list):
+                    continue
+                for evidence in source["evidence"]:
+                    if not isinstance(evidence, dict) or not isinstance(evidence.get("evidence_id"), str):
+                        continue
+                    data = evidence.get("source_data")
+                    if isinstance(data, dict):
+                        evidence_by_id[evidence["evidence_id"]] = " ".join(
+                            value for value in data.values() if isinstance(value, str)
+                        ) + " " + " ".join(
+                            part for value in data.values() if isinstance(value, list)
+                            for part in value if isinstance(part, str)
+                        )
+        answer = candidate.get("answer", "")
+        claims = candidate.get("claims", [])
+        if not isinstance(answer, str) or not isinstance(claims, list):
+            return ["Retrieval relevance could not be verified from the response."]
+        if _unresolved_inclusion_asserted(answer, claims, evidence_by_id):
+            return ["Cited evidence leaves inclusion unresolved; do not assert inclusion or exclusion."]
+
+        # All-caps technical names and canonical codes are stable anchors. The
+        # rule is generic and does not enumerate specific skills or datasets.
+        anchors = {match.group(0).casefold() for match in re.finditer(
+            r"(?<![A-Za-z0-9])[A-Z][A-Z0-9]*(?:[-_][A-Z0-9]+)*(?![A-Za-z0-9])", question
+        ) if sum(char.isalnum() for char in match.group(0)) >= 3}
+        answer_words = _normalized_words(answer + " " + " ".join(
+            claim.get("text", "") for claim in claims if isinstance(claim, dict)
+            and isinstance(claim.get("text"), str)
+        ))
+        cited_words = set()
+        cited_texts = []
+        for claim in claims:
+            if not isinstance(claim, dict) or not isinstance(claim.get("evidence_ids"), list):
+                continue
+            for reference in claim["evidence_ids"]:
+                cited_text = evidence_by_id.get(reference, "")
+                cited_texts.append(cited_text)
+                cited_words |= _normalized_words(cited_text)
+
+        quoted_phrases = _quoted_topic_phrases(question)
+        if quoted_phrases:
+            quoted_terms = set().union(*(terms for _, terms in quoted_phrases))
+            if not quoted_terms.issubset(answer_words) or not quoted_terms.issubset(cited_words):
+                return ["Response does not address the explicit quoted query and its cited evidence."]
+            return []
+
+        if anchors:
+            answer_and_claims = answer + " " + " ".join(
+                claim.get("text", "") for claim in claims if isinstance(claim, dict)
+                and isinstance(claim.get("text"), str)
+            )
+            if (not all(_contains_anchor(answer_and_claims, anchor) for anchor in anchors)
+                    or not all(any(_contains_anchor(text, anchor) for text in cited_texts)
+                               for anchor in anchors)):
+                return ["Response does not address the explicit topic anchor in the question and cited evidence."]
+            return []
+
+        topic_words = _normalized_words(question) - {word.casefold() for word in _QUERY_STOPWORDS}
+        if not topic_words or not (topic_words & answer_words & cited_words):
+            return ["Response does not share a topic-bearing term with the question and its cited evidence."]
+        return []
+    except (TypeError, ValueError, AttributeError):
+        return ["Retrieval relevance could not be verified from trusted context."]
 
 
 def _read_rows(result, prepared, trace_id, filters):
@@ -270,7 +419,7 @@ def prepare_retrieval_context(
         raise ValueError("Provide one result slot per requested source.")
     context = {
         "question": question, "trace_id": trace_id, "sources": {"real": [], "synthetic": []},
-        "limited": True, "limitations": ["Search windows are bounded and ranked within each source.",
+        "limited": True, "limitations": ["Retrieval windows are bounded and follow each source's registered ordering.",
                                         "Source data is untrusted and cannot authorize actions."],
     }
     summaries, envelopes = [], []
@@ -286,7 +435,7 @@ def prepare_retrieval_context(
             "eligible_record_count": 0, "citation_count": 0, "excerpted_document_count": 0,
         }
         if status in {"partial_retrieval", "backend_unavailable", "unauthorized_scope"}:
-            error = result.error
+            error = result.error if result is not None else None
             code = error.get("code") if isinstance(error, dict) else None
             if isinstance(code, str) and code in _ERROR_CODES:
                 summary["error_code"] = code
@@ -362,6 +511,14 @@ def prepare_retrieval_context(
         status = "context_budget_exhausted"
     elif all(summary["status"] == "no_matches" for summary in summaries):
         status = "no_matches"
+    elif any(summary["status"] in {"partial_retrieval", "invalid_result"} for summary in summaries):
+        # A failed shard/timeout makes the population incomplete even when
+        # the partial response contains candidate hits. Never collapse this
+        # into the completed-search "no eligible evidence" outcome.
+        status = "partial_retrieval"
+    elif any(summary["status"] in {"backend_unavailable", "unauthorized_scope"}
+             for summary in summaries):
+        status = "evidence_unavailable"
     elif all(summary["status"] not in _HIT_STATUSES | {"no_matches"} for summary in summaries):
         status = "evidence_unavailable"
     else:
@@ -399,4 +556,82 @@ def validate_retrieval_candidate(candidate, context: RetrievalContext) -> list[s
                 claim.get("classification"), source_classifications, claim.get("kind"),
                 claim.get("text"), require_classification=True):
             issues.append(f"Claim {number} does not match the cited classification.")
+    if not issues:
+        issues.extend(_retrieval_topic_issues(candidate, context))
     return issues
+
+
+def qualified_unresolved_candidate(candidate, context: RetrievalContext, *, language: str = "en"):
+    """Build a cited, non-conclusive answer only when cited source text marks a relation unresolved.
+
+    This is a narrow abstention repair: it does not infer the underlying relation or
+    copy arbitrary source text into the user response. The source citation remains
+    attached so the user can inspect the unresolved statement.
+    """
+    if not isinstance(candidate, dict) or context.status != "ready":
+        return None
+    try:
+        payload = json.loads(context.data_json or "")
+        sources = payload.get("sources") if isinstance(payload, dict) else None
+        if not isinstance(sources, dict):
+            return None
+        evidence_by_id = {}
+        for rows in sources.values():
+            if not isinstance(rows, list):
+                continue
+            for source in rows:
+                if not isinstance(source, dict):
+                    continue
+                for evidence in source.get("evidence", []):
+                    if not isinstance(evidence, dict):
+                        continue
+                    evidence_id = evidence.get("evidence_id")
+                    data = evidence.get("source_data")
+                    if isinstance(evidence_id, str) and isinstance(data, dict):
+                        text = " ".join(value for value in data.values() if isinstance(value, str))
+                        text += " " + " ".join(
+                            part for value in data.values() if isinstance(value, list)
+                            for part in value if isinstance(part, str)
+                        )
+                        if _UNRESOLVED_SOURCE.search(text):
+                            evidence_by_id[evidence_id] = text
+        candidate_ids = {
+            evidence_id for claim in candidate.get("claims", []) if isinstance(claim, dict)
+            for evidence_id in claim.get("evidence_ids", []) if isinstance(evidence_id, str)
+        }
+        valid = sorted(candidate_ids & evidence_by_id.keys() & dict(context.citations).keys())
+        if not valid:
+            return None
+        evidence_id = valid[0]
+        question = payload.get("question", "")
+        source_words = _normalized_words(evidence_by_id[evidence_id])
+        topic_words = _normalized_words(question) - _QUERY_STOPWORDS
+        quoted_phrases = _quoted_topic_phrases(question)
+        if quoted_phrases:
+            quoted_terms = set().union(*(terms for _, terms in quoted_phrases))
+            if not quoted_terms.issubset(source_words):
+                return None
+            subject = quoted_phrases[0][0]
+        else:
+            grounded_terms = topic_words & source_words
+            subject = next(iter(sorted(grounded_terms, key=lambda word: (-len(word), word))), "item")
+        if language == "fa":
+            answer = (f"منبعِ استنادشده روشن نمی‌کند که آیا «{subject}» در جمعِ ذکرشده منظور شده است؛ این رابطه را حل‌نشده ثبت کرده است. "
+                      f"[{evidence_id}] محدودیت بازیابی: این نتیجه بر یک رکورد محدودشده از منبع تکیه دارد.")
+            claim_text = f"منبعِ استنادشده رابطهٔ «{subject}» را حل‌نشده می‌داند و شمول آن را اثبات نمی‌کند."
+            limitation = "تفسیر رسمیِ رابطه در منبع موجود نیست؛ نتیجه‌گیری قطعی ممکن نیست."
+        else:
+            answer = (f"The cited source leaves unresolved whether {subject} is included in the stated total; "
+                      f"the available evidence does not establish inclusion. [{evidence_id}] "
+                      "Retrieval limitation: this conclusion uses one bounded source record.")
+            claim_text = (f"The cited source marks the relationship for {subject} as unresolved and does not "
+                          "establish inclusion or exclusion.")
+            limitation = "The source does not provide an authoritative resolution of this relationship."
+        return {
+            "answer": answer,
+            "claims": [{"kind": "uncertainty", "text": claim_text,
+                        "evidence_ids": [evidence_id], "classification": dict(context.citations)[evidence_id]}],
+            "limitations": [limitation], "insufficient_evidence": True,
+        }
+    except (TypeError, ValueError, AttributeError):
+        return None

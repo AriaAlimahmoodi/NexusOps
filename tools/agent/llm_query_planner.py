@@ -123,7 +123,7 @@ def _normalize_filter_tree(node: Any, *, depth: int = 0, budget: dict[str, int] 
             raise AnalyticsPlanningError("Every filter condition requires a field.")
         if not isinstance(operator, str) or operator not in ALLOWED_OPERATORS:
             raise AnalyticsPlanningError(f"Unsupported filter operator: {operator!r}.")
-        normalized = {"field": field_name.strip(), "operator": operator}
+        normalized: dict[str, Any] = {"field": field_name.strip(), "operator": operator}
         if operator not in {"exists", "not_exists"}:
             if "value" not in condition or condition["value"] is None:
                 raise AnalyticsPlanningError(f"Filter operator '{operator}' requires a value.")
