@@ -64,10 +64,11 @@ limit. The fixes retain explicit constraints, clarify unbound requests and valid
 literal ranking limits. Focused tests passed. Full Python 3.12 suite with the
 reviewed reference JSONL passed **2,150** tests without skips. Compilation passed.
 Pyright 1.1.414 reported **0 errors, 0 warnings**. The CI workflow now also runs
-the pinned Pyright check. The remote CI result is recorded after the source push.
+the pinned Pyright check. [GitHub Actions 602](https://github.com/AriaAlimahmoodi/NexusOps/actions/runs/52269995666)
+completed successfully for source `243200ba21f72cc60b56178902fb7f9d18eea7d7`.
 
 ## Decision
 
-Stages 1–3 pass within the fixed scope using the fresh checks and retained evidence
-identified above. Stage 4 requires the GitHub Actions result for the pushed source
-revision. No claim of absence of all defects is made.
+All four stages pass within the fixed scope using the fresh checks and retained
+evidence identified above. The source commit and CI run are recorded above.
+No claim of absence of all defects is made.

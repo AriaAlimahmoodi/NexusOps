@@ -53,6 +53,8 @@ Do not rebuild or redeploy for changes that do not affect runtime behavior.
 
 The [latest diverse acceptance record](architecture/nexusops-v1-diverse-acceptance-20261228.md)
 supersedes the runtime and source evidence above for the corrected conversation paths.
+The corrected source `243200ba21f72cc60b56178902fb7f9d18eea7d7` passed
+[GitHub Actions 602](https://github.com/AriaAlimahmoodi/NexusOps/actions/runs/52269995666).
 
 Use only PASS, FAIL, OPEN and BLOCKED. PASS requires complete evidence, FAIL
 records a failed criterion, OPEN means not yet verified, and BLOCKED names the
