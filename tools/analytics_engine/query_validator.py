@@ -183,10 +183,13 @@ class AnalyticsQueryValidator:
         # C. Discover actual dataset schema
         # ----------------------------------------------------
 
+        classification = request.classification
         try:
+            if classification is None:
+                raise ValueError("Dataset classification must be explicitly 'synthetic' or 'real'.")
             schema = discover_dataset_schema(
                 request.dataset_id,
-                classification=request.classification,
+                classification=classification,
             )
         except Exception as exc:
             raise AnalyticsValidationError(
@@ -197,7 +200,7 @@ class AnalyticsQueryValidator:
             ) from None
 
         actual_fields = schema.get("actual_fields", {})
-        profile_fields = get_dataset_query_fields(profile, request.classification)
+        profile_fields = get_dataset_query_fields(profile, classification)
 
         if not schema.get("schema_consistent", False):
             comparison = schema.get("comparison", {})

@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import Enum
 import re
-from typing import Any
+from typing import Any, TypeVar
 
 
 # ============================================================
@@ -74,7 +74,10 @@ def _require_string(value: Any, name: str) -> str:
     return value.strip()
 
 
-def _require_enum(enum_type: type[Enum], value: Any, name: str):
+_EnumType = TypeVar("_EnumType", bound=Enum)
+
+
+def _require_enum(enum_type: type[_EnumType], value: Any, name: str) -> _EnumType:
     try:
         return enum_type(value)
     except (ValueError, TypeError):

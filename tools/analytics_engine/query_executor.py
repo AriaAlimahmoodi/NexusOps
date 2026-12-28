@@ -95,8 +95,7 @@ class QueryExecutor:
 
         operation = resolved_request.get("operation")
 
-        if hasattr(operation, "value"):
-            operation = operation.value
+        operation = getattr(operation, "value", operation)
 
         if operation not in {"select", "count", "aggregate"}:
             raise QueryExecutionError(

@@ -173,8 +173,7 @@ class AggregationPlanBuilder:
 
             function = metric.get("function")
 
-            if hasattr(function, "value"):
-                function = function.value
+            function = getattr(function, "value", function)
 
             if function not in SUPPORTED_METRICS:
                 raise AggregationPlanError(
