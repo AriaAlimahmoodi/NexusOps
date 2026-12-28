@@ -104,7 +104,7 @@ def evaluate(output: Path, label: str, model=None):
             raise ValueError("Phase 4R-B comparison requires the approved Ollama qwen3:8b fallback.")
         model = ModelGateway(settings)
     settings = model.settings
-    gateways = (model.primary, model.fallback) if hasattr(model, "primary") else (model,)
+    gateways = (model.primary, model.fallback) if isinstance(model, HybridModelGateway) else (model,)
     manifest_digest = hashlib.sha256(MANIFEST.read_bytes()).hexdigest()
     header = {"label": label, "provider": settings.provider, "model": settings.model,
               "fixture_manifest_sha256": manifest_digest}
@@ -138,7 +138,7 @@ def evaluate(output: Path, label: str, model=None):
                 gateway.last_semantic_error = None
                 gateway.last_structured_proposal = None
                 gateway.last_semantic_diagnostics = None
-            if len(gateways) > 1:
+            if isinstance(model, HybridModelGateway):
                 model.last_attempts = ()
             before = monotonic()
             if case.get("group") in {"F", "G"}:

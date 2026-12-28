@@ -20,7 +20,7 @@ class NoCalls:
         self.model += 1
         raise RuntimeError("External call recorded")
 
-    def execute(self, request):
+    def execute(self, request, *, budget=None):
         self.read += 1
         raise RuntimeError("Read recorded")
 

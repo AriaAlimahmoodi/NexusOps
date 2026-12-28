@@ -21,6 +21,16 @@ for line in (OUT / "package13-assessment.md").read_text(encoding="utf-8-sig").sp
         assessment[arm, case] = dict(complete=columns[7], category=columns[9], notes=columns[10])
 
 
+def _goal_properties(schema):
+    try:
+        properties = schema["properties"]["goals"]["items"]["properties"]
+    except (KeyError, TypeError) as exc:
+        raise ValueError("Invalid goal schema.") from exc
+    if not isinstance(properties, dict):
+        raise ValueError("Invalid goal properties.")
+    return properties
+
+
 def replay(content, text, provider, model, *, strict=False, context=None, partial=False):
     gateway = ModelGateway(LLMSettings(provider, "http://offline.invalid/v1", model, "", 1))
     state = {}
@@ -203,7 +213,10 @@ def controls():
     add("general_cleanup", {}, envelope={"dialogue_acts": ["general"]})
     strict_base = replay(json.dumps({"goals": [], "reply": None, "dialogue_acts": []}),
                          "Count postings.", "groq", "qwen/qwen3.8-27b", strict=True)
-    strict_fields = strict_base["schema"]["properties"]["goals"]["items"]["properties"]
+    schema = strict_base["schema"]
+    if schema is None:
+        raise RuntimeError("Strict replay did not provide a schema.")
+    strict_fields = _goal_properties(schema)
     filled = dict.fromkeys(strict_fields)
     filled.update(base)
     add("strict_null_optional", {}, envelope={"goals": [filled]}, strict=True)
@@ -214,8 +227,11 @@ def controls():
     for name, env, text, expected, valid, options in cases:
         r = replay(json.dumps(env), text, "groq", "qwen/qwen3.8-27b", **options)
         if name == "count_clean":
+            schema = r["schema"]
+            if schema is None:
+                raise RuntimeError("Count replay did not provide a schema.")
             matrix = dict(accepted=r["parser_matrix"], advertised=sorted(
-                r["schema"]["properties"]["goals"]["items"]["properties"]))
+                _goal_properties(schema)))
         assert r["parser"] == expected, (name, r)
         assert (not r["schema_errors"]) == valid, (name, r)
         r.pop("parser_matrix")

@@ -92,8 +92,8 @@ def generate(profiles, statuses, catalog, rules):
                       else "msc_seminar_and_thesis_not_keyed")
         elif status not in {"active", "withdrawn"}:
             reason = "unresolved_status"
-        if reason:
-            skipped[(pid, status, reason)] += 1
+        if reason or end is None:
+            skipped[(pid, status, reason or "unresolved_status")] += 1
             continue
         start, stop = map(date.fromisoformat, (enrolled, end["observed_on"]))
         if start > stop:

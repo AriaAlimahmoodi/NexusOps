@@ -24,10 +24,11 @@ def audit(source, dest):
     with source.open(encoding="utf-8-sig", newline="") as f, tmp.open("x", encoding="utf-8-sig", newline="") as out:
         try:
             reader = csv.DictReader(f)
-            fields = [k for k in FIELDS if k in reader.fieldnames]
-            if not {"RowNumber", "Jobpost_RawTitle", "Jobpost_SoftwareSkills"}.issubset(reader.fieldnames):
+            fieldnames = reader.fieldnames or []
+            if not {"RowNumber", "Jobpost_RawTitle", "Jobpost_SoftwareSkills"}.issubset(fieldnames):
                 raise ValueError("Missing required JobVision columns")
-            writer = csv.DictWriter(out, fieldnames=reader.fieldnames)
+            fields = [k for k in FIELDS if k in fieldnames]
+            writer = csv.DictWriter(out, fieldnames=fieldnames)
             writer.writeheader()
             for row in reader:
                 counts["read"] += 1
@@ -37,7 +38,8 @@ def audit(source, dest):
                 labels = evaluate_rule(row, dict(op="canonical_labels", inputs=["Jobpost_SoftwareSkills"], key="TitleEn"))
                 counts["candidates"] += 1
                 counts["with_skills"] += bool(labels)
-                skills.update(labels)
+                if isinstance(labels, list):
+                    skills.update(str(label) for label in labels)
                 if len(sample) < 25:
                     sample.append(dict(row=row["RowNumber"], title=row["Jobpost_RawTitle"], matched_fields=hits))
                 writer.writerow(row)

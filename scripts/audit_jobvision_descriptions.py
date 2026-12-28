@@ -43,7 +43,7 @@ def audit(path, description_fields=None):
             skills = evaluate_rule(row, dict(op="canonical_labels", inputs=["Jobpost_SoftwareSkills"], key="TitleEn"))
             for skill, pattern in TITLE_PATTERNS.items():
                 sources = {}
-                if skill in skills:
+                if isinstance(skills, list) and skill in skills:
                     sources["Jobpost_SoftwareSkills"] = skill
                     counts[skill]["structured_skills"] += 1
                 title_match = pattern.search(title)

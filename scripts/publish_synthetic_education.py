@@ -261,8 +261,10 @@ def load_bundle(source_path):
     for row in rows_by_dataset["course_graduate_records"]:
         course = courses.get(row["course_id"])
         graduate = graduates.get(row["graduate_id"])
-        require(course is not None, f"Orphan course link {row['record_id']}")
-        require(graduate is not None, f"Orphan graduate link {row['record_id']}")
+        if course is None:
+            raise ValueError(f"Orphan course link {row['record_id']}")
+        if graduate is None:
+            raise ValueError(f"Orphan graduate link {row['record_id']}")
         require(row["course_name"] == course["course_name"],
                 f"Course name mismatch in link {row['record_id']}")
         require(row["program_id"] == course["program_id"] == graduate["program_id"],
@@ -276,7 +278,8 @@ def load_bundle(source_path):
     mapping_pairs = set()
     for row in rows_by_dataset["skill_mapping"]:
         course = courses.get(row["course_id"])
-        require(course is not None, f"Orphan skill mapping {row['mapping_id']}")
+        if course is None:
+            raise ValueError(f"Orphan skill mapping {row['mapping_id']}")
         require(course["program_id"] == row["program_id"],
                 f"Program mismatch in mapping {row['mapping_id']}")
         require(course["course_name"] == row["course_name"],
@@ -452,7 +455,7 @@ def publish(client, source_path, manifest, source_hash, rows_by_dataset):
             else:
                 document["source"] = source_label
                 if previous_source:
-                    document["source"] += f"; synthetic basis={previous_source}"
+                    document["source"] = f"{source_label}; synthetic basis={previous_source}"
                 document["generation_version"] = (
                     document.get("generation_version")
                     or (SCENARIO_VERSION if dataset == "skill_mapping" else "2.0.0")
@@ -488,7 +491,7 @@ def publish(client, source_path, manifest, source_hash, rows_by_dataset):
         if errors or indexed != len(rows):
             raise ValueError(
                 f"{dataset}: staging failed; index retained={index}; "
-                f"indexed={indexed}; errors={errors[:3]}"
+                f"indexed={indexed}; errors={errors[:3] if isinstance(errors, list) else errors}"
             )
         client.indices.refresh(index=index)
         count = client.count(index=index)["count"]
@@ -583,8 +586,8 @@ def publish(client, source_path, manifest, source_hash, rows_by_dataset):
         for row in audited_documents["course_graduate_records"]:
             course = courses.get(row["course_id"])
             graduate = graduates.get(row["graduate_id"])
-            require(course is not None and graduate is not None,
-                    f"course_graduate_records: orphan link {row.get('record_id')}")
+            if course is None or graduate is None:
+                raise ValueError(f"course_graduate_records: orphan link {row.get('record_id')}")
             require(row["course_name"] == course["course_name"],
                     f"course_graduate_records: course-name mismatch in {row.get('record_id')}")
             require(
@@ -602,8 +605,8 @@ def publish(client, source_path, manifest, source_hash, rows_by_dataset):
         mapping_pairs = set()
         for row in audited_documents["skill_mapping"]:
             course = courses.get(row["course_id"])
-            require(course is not None and row["skill_id"] in course["skills"],
-                    f"skill_mapping: invalid course/skill relationship {row.get('mapping_id')}")
+            if course is None or row["skill_id"] not in course["skills"]:
+                raise ValueError(f"skill_mapping: invalid course/skill relationship {row.get('mapping_id')}")
             require(course["program_id"] == row["program_id"],
                     f"skill_mapping: program mismatch in {row.get('mapping_id')}")
             pair = (row["program_id"], row["skill_id"], row["course_id"])

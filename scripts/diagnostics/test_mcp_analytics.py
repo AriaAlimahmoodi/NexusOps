@@ -79,9 +79,8 @@ async def main():
 
             print("\n=== ANALYTICS QUERY SCHEMA ===")
             print(json.dumps(
-                analytics_tool.inputSchema
-                if hasattr(analytics_tool, "inputSchema")
-                else analytics_tool.input_schema,
+                getattr(analytics_tool, "inputSchema", None)
+                or getattr(analytics_tool, "input_schema", None),
                 ensure_ascii=False,
                 indent=2,
             ))

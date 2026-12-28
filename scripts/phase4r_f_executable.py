@@ -1,4 +1,5 @@
 """Run a fixture-only native tool loop through the existing conversation session."""
+from collections.abc import Callable
 import argparse
 from dataclasses import asdict, replace
 from datetime import datetime, timezone
@@ -282,6 +283,7 @@ def rejection_counts(attempts):
 
 
 class Capture:
+    transport: Callable[..., bytes]
     def __init__(self, gateway, compact):
         self.gateway, self.compact = gateway, compact
         self.attempts = []

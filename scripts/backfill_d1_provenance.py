@@ -129,7 +129,7 @@ def update_market(client, docs, observed_at, batch):
         bulk(client, restore, raise_on_error=False, raise_on_exception=False)
         raise RuntimeError(
             f"Could not update synthetic market provenance; backup={backup}; "
-            f"success={success}; errors={errors[:3]}"
+            f"success={success}; errors={errors[:3] if isinstance(errors, list) else errors}"
         )
     client.indices.refresh(index=MARKET_INDEX)
     checked = all_docs(client, MARKET_INDEX)

@@ -71,7 +71,7 @@ def profile(path: Path, role: str) -> dict:
                 for skill, skill_pattern in TITLE_PATTERNS.items():
                     fields = {field: hit.group() for field, value in {TITLE: title, **description_text}.items()
                               if (hit := skill_pattern.search(value))}
-                    if skill in labels:
+                    if isinstance(labels, list) and skill in labels:
                         fields[SKILLS] = skill
                     if fields:
                         evidence[skill] = fields
@@ -80,7 +80,8 @@ def profile(path: Path, role: str) -> dict:
                     "structured_skills": labels, "description": any(description_text.values()),
                     "activation_month": activation_month,
                 }.items() if not value)
-                skills.update(labels)
+                if isinstance(labels, list):
+                    skills.update(str(label) for label in labels)
                 evidence_counts.update(evidence.keys())
                 posting = dict(row_number=identity, title=title, role_match=match.group(),
                                activation_month=activation_month or None, structured_skills=labels,

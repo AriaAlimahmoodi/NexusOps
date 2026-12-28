@@ -1,4 +1,5 @@
 """Diagnostic native proposal comparison. Model-selected functions have no handlers."""
+from tools.analytics_engine.models import FilterCondition
 import argparse
 import json
 from pathlib import Path
@@ -58,6 +59,9 @@ def request_variant(payload, path):
 
 
 class Capture(ModelGateway):
+    path: str
+    tool_thinking: bool = False
+    response: dict | None
     def _send(self, url, payload):
         if self.path != "B":
             payload = request_variant(payload, self.path)
@@ -100,9 +104,14 @@ def run(output, paths, *, unseen=False, tool_thinking=False, followup=False, ret
             ],
         }}
         session = seeded_session(Replay(model.settings), seed)
-        read = session.recall_last_verified().turn.semantic.resolved_goals[0].read
+        previous = session.recall_last_verified()
+        if previous is None or previous.turn.semantic is None or not previous.turn.semantic.resolved_goals:
+            raise RuntimeError("Seeded session has no verified goal.")
+        read = previous.turn.semantic.resolved_goals[0].read
+        if read is None:
+            raise RuntimeError("Seeded goal has no read request.")
         context = {"dataset": read.dataset, "operation": read.operation,
-                   "filter_fields": sorted({condition.field for condition in read.filters})}
+                   "filter_fields": sorted({condition.field for condition in read.filters if isinstance(condition, FilterCondition)})}
     retry_keys = None
     if retry_from is not None:
         previous = json.loads(retry_from.read_text(encoding="utf-8"))

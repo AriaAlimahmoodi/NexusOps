@@ -86,9 +86,12 @@ def verify(client):
     if expected_growth >= 0:
         raise RuntimeError("The live negative-growth scenario is no longer negative.")
     periods = (Period(date(2023, 2, 1), date(2023, 3, 1)), Period(date(2023, 3, 1), date(2023, 4, 1)))
+    if any(period.start is None or period.end_exclusive is None for period in periods):
+        raise RuntimeError("Expected bounded growth periods.")
     growth_filters = (FilterCondition("skills", Op.EQ, "python"), *(
         FilterCondition("published_at", op, day.isoformat())
         for period in periods for day, op in ((period.start, Op.GTE), (period.end_exclusive, Op.LT))
+        if day is not None
     ))
     cases["negative_growth"] = run(controller, metric_goal(
         "demand_growth", MARKET, growth_filters, periods,

@@ -26,7 +26,7 @@ def score(rows):
     labels=sorted({v for r in rows for side in ("expected","observed") for v in r[side].get("intents",[])})
     oos=[r for r in rows if "unsupported" in r["expected"]["intents"]]
     return dict(n=len(rows),intent_exact=sum(r["matches"]["intents"] for r in rows),
-                macro_f1=sum(f1(["intents"],v) for v in labels)/len(labels),
+                macro_f1=sum(f1(["intents"],v) or 0.0 for v in labels)/len(labels) if labels else None,
                 slot_micro_f1=f1(["entities","periods"]),entity_f1=f1(["entities"]),
                 semantic_projection_exact=sum(all(r["matches"].values()) for r in rows),
                 valid=sum("error" not in r["observed"] for r in rows),

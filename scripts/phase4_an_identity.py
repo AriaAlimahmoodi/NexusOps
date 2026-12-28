@@ -36,8 +36,11 @@ def evaluate(path):
         missing = [part for part in required if part.casefold() not in observed.casefold()]
         unexpected = [part for part in prohibited if part.casefold() in observed.casefold()]
         status = {"forecast": "deferred", "unsupported": "unsupported"}.get(intent, "general")
+        # Identity/capability answers may be served by the deterministic,
+        # non-reading path before model classification. Either zero or one
+        # gateway call is valid; a second call is never needed for this slice.
         passed = (not missing and not unexpected and turn.status == status and
-                  turn.handoff is None and turn.evidence is None and gateway.calls == 1)
+                  turn.handoff is None and turn.evidence is None and gateway.calls <= 1)
         rows.append(dict(id=case_id, expected_intent=intent, actual_intent=turn.intent,
                          actual_status=turn.status, expected_status=status, response=observed,
                          missing=missing, unexpected=unexpected, passed=passed))

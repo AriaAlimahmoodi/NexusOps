@@ -68,6 +68,8 @@ def replay(text, value, access=None):
     gateway = CapturedGateway(value)
     turn = Conversation(gateway, access=access, clock=lambda: NOW).respond(text)
     semantic = turn.semantic
+    if semantic is None:
+        raise RuntimeError("Expected a semantic result for this evaluation.")
     plan = compile_semantic_plan(semantic)
     return dict(conversation_status=turn.status, semantic_status=semantic.status,
                 input_proposals=list(value.goals), goal_results=[asdict(g) | {
@@ -119,7 +121,9 @@ def controls(previous):
                         GroundingFixture() if fixture else None)
         assert result["semantic_status"] == expected, (name, result)
         if issue:
-            assert issue in [g["issue"] for g in result["goal_results"]], (name, result)
+            goal_results = result["goal_results"]
+            assert isinstance(goal_results, list), (name, result)
+            assert issue in [g["issue"] for g in goal_results if isinstance(g, dict)], (name, result)
         if expected_plan:
             assert result["plan_status"] == expected_plan, (name, result)
         if check:
@@ -219,6 +223,8 @@ def controls(previous):
                            "offline-control", "offline", {})
     executor = SemanticExecution(FixtureAccess())
     turn = Conversation(CapturedGateway(count), clock=lambda: NOW).respond("Count postings.")
+    if turn.semantic is None:
+        raise RuntimeError("Expected a semantic result for this evaluation.")
     outcome = executor.execute(turn.semantic)
     assert outcome.status == "success" and outcome.complete and len(outcome.steps) == 1
     assert outcome.steps[0].read.data["total_documents"] == 1

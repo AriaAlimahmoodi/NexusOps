@@ -225,6 +225,8 @@ def verify(client, previous_month="2025-01", current_month="2025-02", skill="pyt
     coverage = read_documented_course_coverage(relations, skill, budget=ReadBudget())
     expected_coverage = 100 * course_matches / course_total if course_total else None
     gap = read_documented_market_curriculum_gap(access, relations, skill)
+    if expected_frequency_share is None or expected_coverage is None:
+        raise ValueError("Independent gap comparison requires both component values.")
     expected_gap = expected_frequency_share - expected_coverage
 
     years_start, years_end = "2020-01-01", "2026-01-01"

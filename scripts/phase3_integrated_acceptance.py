@@ -84,7 +84,12 @@ class Acceptance:
         return self.direct(dataset, filters)["hits"]["total"]["value"]
 
     def case(self, group, title, req, expected, view, *, reject=False, run=None, mode=None):
-        result = (run or (self.rel.execute if isinstance(req, RelationshipRequest) else self.access.execute))(req)
+        if run is not None:
+            result = run(req)
+        elif isinstance(req, RelationshipRequest):
+            result = self.rel.execute(req)
+        else:
+            result = self.access.execute(req)
         try:
             observed = view(result)
         except (KeyError, IndexError, TypeError) as exc:

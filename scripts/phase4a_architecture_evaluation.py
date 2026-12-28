@@ -46,12 +46,15 @@ def run(cases, output, delay):
                 sleep(62)
                 turn = Conversation(model, access).respond(case["text"])
             logic = []
-            goals = [projection(goal, logic) for goal in turn.semantic.resolved_goals]
+            semantic = turn.semantic
+            if semantic is None:
+                raise RuntimeError("Expected a semantic result for this evaluation.")
+            goals = [projection(goal, logic) for goal in semantic.resolved_goals]
             observed = dict(status=turn.status, goal=goals[0] if len(goals) == 1 else None)
             call = turn.model_call
             rows.append({**case, "first_status": first, "observed": observed, "goals":goals, "logic":logic,
-                         "exact": observed == case["expected"], "intents":list(turn.semantic.intents),
-                         "issues":[g.issue for g in turn.semantic.resolved_goals],
+                         "exact": observed == case["expected"], "intents":list(semantic.intents),
+                         "issues":[g.issue for g in semantic.resolved_goals],
                          "model": {"latency_ms":call.duration_ms, "input_tokens":call.input_tokens,
                                    "output_tokens":call.output_tokens} if call else None})
             temporary = output.with_suffix(".tmp")

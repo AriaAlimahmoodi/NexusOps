@@ -1,6 +1,6 @@
 import asyncio
 
-from llm_mcp_client import (
+from tools.agent.llm_mcp_client import (
     ask_nexusops,
     structured_memory_manager,
 )

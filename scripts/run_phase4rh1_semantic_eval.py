@@ -83,7 +83,7 @@ def run(label, explicit_ollama=False):
     records = []
     original_send = gateway._send
     for case in json.loads(CASES.read_text(encoding="utf-8")):
-        captured = {"input_tokens": None, "output_tokens": None}
+        captured: dict[str, object] = {"input_tokens": None, "output_tokens": None}
         def capture(url, payload, **kwargs):
             captured.update(request_metrics(payload))
             captured["request_sent"] = True

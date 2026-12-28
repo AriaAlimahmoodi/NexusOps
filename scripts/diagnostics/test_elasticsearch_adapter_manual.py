@@ -533,6 +533,7 @@ count_result = adapter.execute(count_plan)
 
 assert count_result["operation"] == "count"
 assert count_result["count"] == 42
+assert fake_client.last_count_request is not None
 assert fake_client.last_count_request["index"] == "labor_market"
 assert fake_client.last_count_request["query"] == {
     "term": {"job_field": "Software"}

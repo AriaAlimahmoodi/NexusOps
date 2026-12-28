@@ -43,7 +43,8 @@ def replay(label):
         resolved = []
         for proposal in goals:
             goal = dict(proposal)
-            goal["intent"] = INTENTS.get(goal.get("operation"), "unknown")
+            operation = goal.get("operation")
+            goal["intent"] = INTENTS.get(operation, "unknown") if isinstance(operation, str) else "unknown"
             try:
                 result = resolve_goal(goal, case["text"], datetime(2026, 12, 13, tzinfo=timezone.utc),
                                       access=None, require_goal_span=True)

@@ -6,7 +6,7 @@ from mcp.client.streamable_http import streamable_http_client
 
 MCP_URL = "http://127.0.0.1:8000/mcp"
 
-from llm_mcp_client import extract_structured_tool_result
+from tools.agent.llm_mcp_client import extract_structured_tool_result
 
 
 async def main():

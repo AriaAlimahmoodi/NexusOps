@@ -49,11 +49,17 @@ def collection(action, number, owners, token, second_token):
         other.enable()
         save(owner, "same", number)
         save(other, "same", number+1)
-        return [totals(owner, "same")[0], totals(other, "same")[0]]
+        owner_totals, other_totals = totals(owner, "same"), totals(other, "same")
+        if not owner_totals or not other_totals:
+            raise RuntimeError("Expected both owners to have archived totals.")
+        return [owner_totals[0], other_totals[0]]
     if action == "idempotent":
         save(owner, "same", number)
         save(owner, "same", number+1)
-        return totals(owner, "same")[0]
+        saved = totals(owner, "same")
+        if not saved:
+            raise RuntimeError("Expected an archived total.")
+        return saved[0]
     if action == "metadata":
         save(owner, "meta", number)
         saved = owner.archived_count("meta")
@@ -95,7 +101,12 @@ def lifecycle(action, number, owners, token, second_token):
         return [owner.forget_archived_count("saved"),owner.forget_archived_count("saved"),owner.archived_count("saved")]
     if action == "foreign-forget":
         save(owner,"saved",number)
-        return [owners.authenticate(second_token).forget_archived_count("saved"),totals(owner,"saved")[0]]
+        other = owners.authenticate(second_token)
+        forgotten = other.forget_archived_count("saved")
+        saved = totals(owner, "saved")
+        if not saved:
+            raise RuntimeError("Expected an archived total.")
+        return [forgotten, saved[0]]
     if action == "disable-clears":
         save(owner,"saved",number)
         owner.remember("preference","language","en","fixture","message")
@@ -129,7 +140,10 @@ def lifecycle(action, number, owners, token, second_token):
         owner.disable()
         owner.enable()
         save(owner,"new",number)
-        return totals(owner,"new")[0]
+        saved = totals(owner, "new")
+        if not saved:
+            raise RuntimeError("Expected an archived total.")
+        return saved[0]
     raise ValueError(f"Unknown lifecycle action {action}")
 
 
@@ -142,7 +156,10 @@ def run_case(database, mode, action, data, expected):
     try:
         if mode in {"archive","reject"}:
             owner.archive_evidence("evidence","origin-session", [evidence(action,data)]*data.get("_size",1))
-            item = ConversationOwners(database).authenticate(token).archived_count("evidence")["evidence"][0]
+            archived = ConversationOwners(database).authenticate(token).archived_count("evidence")
+            if archived is None:
+                raise RuntimeError("Expected archived evidence.")
+            item = archived["evidence"][0]
             actual = [expected[0],item.get(expected[0])] if mode == "archive" else "unexpectedly accepted"
             if "synthetic secret" in json.dumps(item):
                 actual = "raw values persisted"
@@ -182,8 +199,8 @@ if __name__ == "__main__":
     parser.add_argument("--fixture", type=Path, default=DEFAULT)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    evidence = evaluate(args.fixture)
-    print(f'{evidence["passed"]}/{evidence["observed"]} memory cases passed.')
+    report = evaluate(args.fixture)
+    print(f'{report["passed"]}/{report["observed"]} memory cases passed.')
     if args.output:
-        args.output.write_text(json.dumps(evidence,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    raise SystemExit(0 if evidence["passed"] == evidence["observed"] else 1)
+        args.output.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    raise SystemExit(0 if report["passed"] == report["observed"] else 1)

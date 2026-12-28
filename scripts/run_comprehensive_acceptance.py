@@ -376,7 +376,8 @@ def _response_checks(case: dict[str, Any], text: str, status: int, baseline: dic
 def _metadata_status(metadata: dict[str, Any], case: dict[str, Any]) -> tuple[str, str]:
     if not metadata:
         return "BLOCKED", "Could not correlate stored n8n execution metadata."
-    tools = {call.get("tool") for call in metadata.get("tool_calls", []) if isinstance(call, dict)}
+    tools = {call["tool"] for call in metadata.get("tool_calls", [])
+             if isinstance(call, dict) and isinstance(call.get("tool"), str)}
     expected = set(case.get("expect_tools", []))
     if expected and not tools.intersection(expected):
         return "FAIL", f"Expected one of {sorted(expected)}; observed {sorted(tools)}."

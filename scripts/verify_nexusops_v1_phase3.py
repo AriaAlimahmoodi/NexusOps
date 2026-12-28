@@ -142,7 +142,8 @@ def _reader(container, *, exact_source_root=None):
         try:
             yield ContainerReader(process)
         finally:
-            process.stdin.close()
+            if process.stdin is not None:
+                process.stdin.close()
             try:
                 process.wait(timeout=10)
             except TimeoutExpired:

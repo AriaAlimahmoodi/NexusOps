@@ -100,7 +100,7 @@ def evaluate_criterion(criterion: dict[str, Any], text: str) -> dict[str, Any]:
         passed = compact == expected
         observed = {"expected": expected, "normalized": compact}
     elif kind == "language":
-        expected = criterion.get("expected")
+        expected = str(criterion.get("expected") or "")
         passed = language_matches(text, expected)
         observed = {"expected": expected}
     elif kind == "numeric_values":
@@ -196,7 +196,7 @@ def evaluate_case(case: dict[str, Any], status_code: int, response_text: str) ->
         }]
     else:
         checks = [evaluate_criterion(item, text) for item in criteria]
-        if ERROR_MARKERS.search(text):
+        if error_marker := ERROR_MARKERS.search(text):
             checks.append({
                 "id": "global_execution_error_guard",
                 "dimension": "reliability",
@@ -204,7 +204,7 @@ def evaluate_case(case: dict[str, Any], status_code: int, response_text: str) ->
                 "points": 0.0,
                 "critical": True,
                 "status": "FAIL",
-                "observed": ERROR_MARKERS.search(text).group(0),
+                "observed": error_marker.group(0),
             })
 
     total_points = sum(item["points"] for item in checks)

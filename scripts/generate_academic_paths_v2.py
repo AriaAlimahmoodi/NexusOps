@@ -4,6 +4,7 @@ import re
 from collections import Counter, defaultdict
 from datetime import date, timedelta
 from random import Random
+from typing import Any
 
 from scripts.generate_academic_paths import (
     ATTEMPT, BSC, BSC_HASH, COMPONENT, EPISODE, MSC, MSC_HASH, _component,
@@ -38,7 +39,7 @@ def _deps(values):
     return tuple(f"CSE-{x}" if isinstance(x, int) else x for x in values)
 
 
-def _attempt(base, course, term, day, category, group):
+def _attempt(base, course, term, day, category, group) -> dict[str, Any]:
     cid = course["course_id"]
     return dict(base, record_type=ATTEMPT, record_id=f"{base['degree_episode_id']}:attempt:{cid}",
                 catalog_program_id=course["program_id"], course_id=cid, credits=course["credits"],
@@ -94,7 +95,7 @@ def _bsc(path, catalog, rng):
         done.update(ready)
         remaining.difference_update(ready)
         for n in general:
-            row = _component(base,f"general_selection_{n:02}",2,day,"completed",[7])
+            row: dict[str, Any] = _component(base,f"general_selection_{n:02}",2,day,"completed",[7])
             row.update(component_type="synthetic_general_education_selection", term_number=term,
                        requirement_category="fixed_required", choice_group="general_education",
                        selection_provenance=("synthetic_general_english_prerequisite" if n==1 else
@@ -102,7 +103,7 @@ def _bsc(path, catalog, rng):
             rows.append(row)
     if remaining:
         raise ValueError(f"BSc schedule exceeded eight terms: {sorted(remaining)}")
-    project = _component(base,"project",3,end.isoformat(),"completed",[7])
+    project: dict[str, Any] = _component(base,"project",3,end.isoformat(),"completed",[7])
     project.update(term_number=8,requirement_category="fixed_required",choice_group="project")
     rows.append(project)
     if sum(r["credits"] for r in rows) != 140:
@@ -163,15 +164,15 @@ def _doctorate(path, profile, catalog, rules, eligible_by_program, qualifying_co
         track_provenance="existing_matching_msc_program",rule_version=f"national-1403:{MSC_HASH}",
         rule_applicability=path["rule_applicability"],course_source_sha256=MSC_HASH,
         course_source_url=path["course_source_url"]))
-    history = [dict(prior_base,record_type=EPISODE,record_id=f"{episode}:academic-path",
+    history: list[dict[str, Any]] = [dict(prior_base,record_type=EPISODE,record_id=f"{episode}:academic-path",
                       observed_on=prior_end.isoformat(),path_completeness="complete",completed_catalog_course_count=8)]
     for term,group in enumerate((core,elective),1):
         day = _dated(prior_start,prior_end,(0.34,0.67)[term-1])
         history.extend(_attempt(prior_base,r,term,day,"required_choice" if term==1 else "elective",
                                "msc_required_specialty" if term==1 else "msc_specialty_elective") for r in group)
-    history.extend([_component(prior_base,"seminar",2,_dated(prior_start,prior_end,0.82),"completed",[8]),
-                    _component(prior_base,"thesis",6,prior_end.isoformat(),"completed",[8],
-                               topic=f"Synthetic prior research in {rng.choice(core)['course_name_en']}")])
+    history.extend([dict(_component(prior_base,"seminar",2,_dated(prior_start,prior_end,0.82),"completed",[8])),
+                    dict(_component(prior_base,"thesis",6,prior_end.isoformat(),"completed",[8],
+                               topic=f"Synthetic prior research in {rng.choice(core)['course_name_en']}"))])
     if len(used)!=8 or sum(r.get("credits",0) for r in history)!=32:
         raise ValueError("Prior MSc did not satisfy its own requirements")
     available = [r for r in specialist_electives if r["course_id"] not in used]

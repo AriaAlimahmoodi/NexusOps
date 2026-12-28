@@ -36,6 +36,8 @@ def verify(client):
                   "must_not": [{"term": {"skills": "sql"}}]}},
     )
     for step, goal, query in zip(result.steps, goals, independent_filters, strict=True):
+        if goal.dataset is None:
+            raise RuntimeError("Independent count requires a resolved dataset.")
         alias = get_operational_alias(goal.dataset)
         response = client.search(index=alias, query=query, size=0, track_total_hits=True,
                                  timeout="6s", allow_partial_search_results=False)

@@ -18,7 +18,7 @@ from tools.agent.analysis_reasoning import (  # noqa: E402
     retrieval_analysis_response_format, critic_response_format, run_analysis_loop,
     build_evidence_packet, validate_analysis_candidate,
 )
-from tools.agent.llm_settings import load_v1_settings, load_v1_fallback_settings  # noqa: E402
+from tools.agent.llm_settings import LLMSettings, load_v1_settings, load_v1_fallback_settings  # noqa: E402
 from tools.agent.model_quota import QuotaSchedule  # noqa: E402
 from tools.conversation_gateway import ModelGateway, ModelRateLimitError, ModelTransportUnavailable  # noqa: E402
 from tools.persian_ui.app import build_v1_model_gateway  # noqa: E402
@@ -82,7 +82,7 @@ def _gateway(provider: str):
     raise ValueError("provider must be groq or ollama")
 
 
-async def _run_case(case: dict, gateway, settings: object, provider: str) -> dict:
+async def _run_case(case: dict, gateway, settings: LLMSettings, provider: str) -> dict:
     selected_model = settings.model
     evidence = as_evidence(case)
     packet, ids = build_evidence_packet(evidence)

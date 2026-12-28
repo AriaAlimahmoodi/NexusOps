@@ -51,9 +51,9 @@ def generate(config):
     pilot_keys = set()
     if scenario:
         terminal_by_person = {}
-        for record in generate(load_config()):
-            if record["record_type"] == "student_status":
-                terminal_by_person[record["person_id"]] = record
+        for generated in generate(load_config()):
+            if generated["record_type"] == "student_status":
+                terminal_by_person[generated["person_id"]] = generated
         pilot_keys = {(r["program_id"], r["enrolled_on"], r["observed_on"], r["status"])
                       for r in terminal_by_person.values()}
     ordinal = 0
@@ -109,7 +109,7 @@ def generate(config):
                 return {**base, "record_id": f"{person}:{record_type}:{suffix}",
                         "record_type": record_type, "observed_on": day.isoformat(), **fields}
 
-            profile = {"self_reported_skill_ids": reported}
+            profile: dict[str, object] = {"self_reported_skill_ids": reported}
             if degree == "doctoral":
                 track = rng.randrange(2) if scenario else i % 2
                 area = ("parallel algorithms" if track else "software verification") if scenario else (
@@ -152,7 +152,7 @@ def generate(config):
 
             if kind != "graduated":
                 continue
-            graduation_fields = {"graduated_on": terminal.isoformat()}
+            graduation_fields: dict[str, object] = {"graduated_on": terminal.isoformat()}
             if degree == "doctoral":
                 graduation_fields["completed_matching_msc_required_courses_msc_phd"] = rng.randint(4, 6)
             yield record("graduate_outcome", terminal, "graduation", horizon_months=0,

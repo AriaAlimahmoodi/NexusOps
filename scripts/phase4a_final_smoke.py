@@ -1,4 +1,5 @@
 """Run focused live model, grounding, readiness and numeric smoke checks."""
+from tools.analytics_engine.models import FilterCondition
 from dataclasses import asdict
 from datetime import datetime, timezone
 import json
@@ -31,18 +32,22 @@ def run():
             if turn.status == "infrastructure_failure":
                 sleep(60)
                 turn = Conversation(model, access).respond(text)
-            expected = {"status": "ready", "classification": "synthetic", "operator": op}
+            expected: dict[str, object] = {"status": "ready", "classification": "synthetic", "operator": op}
             if year:
                 expected["dates"] = [f"{year}-01-01", f"{int(year)+1}-01-01"]
             if expected_count is not None:
                 expected["count"] = expected_count
             if turn.handoff:
+                semantic = turn.semantic
+                if semantic is None:
+                    raise RuntimeError("Expected a semantic result for this evaluation.")
+                conditions = [c for c in turn.handoff.filters if isinstance(c, FilterCondition)]
                 result = access.execute(turn.handoff)
-                observed = {"status": turn.status, "classification": turn.semantic.classification,
-                            "operator": turn.handoff.filters[0].operator.value,
-                            "dates": [c.value for c in turn.handoff.filters[1:]], "count": result.data.get("total_documents"),
-                            "read_status": result.status, "entities": [e.canonical for e in turn.semantic.grounded_entities],
-                            "metrics": turn.semantic.metric_versions}
+                observed = {"status": turn.status, "classification": semantic.classification,
+                            "operator": conditions[0].operator.value,
+                            "dates": [c.value for c in conditions[1:]], "count": result.data.get("total_documents"),
+                            "read_status": result.status, "entities": [e.canonical for e in semantic.grounded_entities],
+                            "metrics": semantic.metric_versions}
             else:
                 observed = {"status": turn.status}
             rows.append({"text": text, "expected": expected, "observed": observed,

@@ -81,6 +81,7 @@ assert aggregation_plan["group_by"][0]["name"] == "skill"
 assert aggregation_plan["metrics"][0]["function"] == "avg"
 assert aggregation_plan["metrics"][0]["alias"] == "avg_demand_score"
 
+assert filter_plan is not None
 assert filter_plan["node_type"] == "group"
 assert filter_plan["logic"] == "and"
 assert filter_plan["children"][0]["field"]["name"] == "job_field"
@@ -97,6 +98,7 @@ pprint(resolved_1, sort_dicts=False)
 
 plan_1 = build_filter_plan(resolved_1["filters"])
 
+assert plan_1 is not None
 assert plan_1["node_type"] == "group"
 assert plan_1["logic"] == "and"
 assert plan_1["children"][0]["node_type"] == "condition"
@@ -154,6 +156,7 @@ plan_2 = build_filter_plan(resolved_2["filters"])
 print("\n========== NESTED FILTER PLAN ==========")
 pprint(plan_2)
 
+assert plan_2 is not None
 assert plan_2["node_type"] == "group"
 assert plan_2["logic"] == "and"
 assert len(plan_2["children"]) == 2
@@ -202,6 +205,7 @@ request_4 = AnalyticsRequest(
 resolved_4 = resolve_analytics_request(request_4)
 plan_4 = build_filter_plan(resolved_4["filters"])
 
+assert plan_4 is not None
 assert plan_4["children"][0]["operator"] == "in"
 assert plan_4["children"][0]["value"] == ["Junior", "Mid"]
 

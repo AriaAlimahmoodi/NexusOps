@@ -65,8 +65,9 @@ def resume(directory, *, hybrid=True):
             # Interpretation contract changed: v4 observations cannot be imported.
             cases = frozen_cases(fixture, suffix)
             evaluate(cases, access, model, output, quota=None if hybrid else budget, hybrid=hybrid)
-            if model.last_rate_limit or (hybrid and model.last_attempts and
-                    model.last_attempts[-1]["outcome"] in {"transport_unavailable", "provider_error"}):
+            attempts = getattr(model, "last_attempts", ())
+            if model.last_rate_limit or (hybrid and isinstance(attempts, (tuple, list)) and attempts and
+                    attempts[-1]["outcome"] in {"transport_unavailable", "provider_error"}):
                 break
 
 

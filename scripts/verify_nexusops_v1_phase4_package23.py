@@ -47,8 +47,11 @@ def run_case(access, text, operation, **slots):
     goal = dict(operation=operation, dataset=MARKET, scope="operational", goal_span=text, **slots)
     gateway = CapturedProposal(dict(dialogue_acts=[], goals=[goal], reply=None))
     turn = Conversation(gateway, access).respond(text)
-    assert turn.semantic.resolved_goals[0].operation == operation
-    outcome = SemanticExecution(access).execute(turn.semantic)
+    semantic = turn.semantic
+    if semantic is None:
+        raise RuntimeError("Expected a semantic result for this evaluation.")
+    assert semantic.resolved_goals[0].operation == operation
+    outcome = SemanticExecution(access).execute(semantic)
     if outcome.status != "success" or not outcome.complete or len(outcome.steps) != 1:
         step = outcome.steps[0].read if outcome.steps else None
         return {"complete": False, "status": outcome.status, "issues": list(outcome.issues),

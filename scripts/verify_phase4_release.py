@@ -89,9 +89,12 @@ def main(output, case_numbers):
                     continue
                 reply = ConversationSession(Conversation(model, access)).respond(question)
                 turn = reply.turn
-                goals = turn.semantic.resolved_goals
+                semantic = turn.semantic
+                if semantic is None:
+                    raise RuntimeError("Expected a semantic result for this evaluation.")
+                goals = semantic.resolved_goals
                 expected_intents = sorted({"count" if item[1] == "count" else "analysis" for item in expected})
-                actual_intents = sorted(turn.semantic.intents)
+                actual_intents = sorted(semantic.intents)
                 checks = [goal_matches(goal, want) for goal, want in zip(goals, expected)]
                 evidence_checks = [verify_evidence(transport, step.read, want) for step, want in
                                    zip(reply.execution.steps if reply.execution else (), expected)]

@@ -28,6 +28,8 @@ def run():
             sleep(62)
             turn = Conversation(gateway).respond(case["text"])
         semantic = turn.semantic
+        if semantic is None:
+            raise RuntimeError("Expected a semantic result for this evaluation.")
         observed = {
             "intents": sorted(semantic.intents),
             "entities": sorted(semantic.proposed_entities),

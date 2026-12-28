@@ -54,7 +54,10 @@ except Exception as exc:
     print(type(exc).__name__)
     print(exc)
 
-    if hasattr(exc, "read"):
+    read = getattr(exc, "read", None)
+    if callable(read):
         print()
         print("Server response body:")
-        print(exc.read().decode("utf-8"))
+        body = read()
+        if isinstance(body, bytes):
+            print(body.decode("utf-8", errors="replace"))

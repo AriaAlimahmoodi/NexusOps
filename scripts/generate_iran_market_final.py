@@ -85,6 +85,8 @@ def generate(pilot, output, observed_at):
     _timestamp(observed_at)
     reader = csv.DictReader(io.StringIO(raw.decode("utf-8-sig"), newline=""), strict=True)
     fields = reader.fieldnames
+    if fields is None:
+        raise ValueError("Reference CSV has no header.")
     templates = list(validated_postings(reader, set(canonical_mapping(IRAN_CE_POSTINGS_ID)["properties"])))
     years = Counter(r["published_at"][:4] for r in templates)
     months = Counter(r["activation_month"] for r in templates)

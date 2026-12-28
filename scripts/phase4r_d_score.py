@@ -57,6 +57,7 @@ def slots(wanted, actual):
 
 
 class Replay(ModelGateway):
+    response: dict
     def _send(self, url, payload):
         return json.dumps(self.response).encode()
 
@@ -104,6 +105,8 @@ def score(report):
                 gateway.response = row["native_response"]
                 turn = Conversation(gateway, FixtureAccess()).respond(wanted["text"])
             semantic = turn.semantic
+            if semantic is None:
+                raise RuntimeError("Expected a semantic result for this evaluation.")
             row["replayed"] = {
                 "status": turn.status, "semantic_status": semantic.status,
                 "intents": list(semantic.intents),

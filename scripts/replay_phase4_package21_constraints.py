@@ -26,7 +26,7 @@ def baseline_conversation():
 
 def main():
     fixture = runpy.run_path(str(ROOT / "tests/test_phase4_package21_constraints.py"))
-    cases = [
+    cases: list[tuple[str, str, str, bool, str, list[dict] | None]] = [
         (label, text, raw, False, "captured", None)
         for label, text, raw in fixture["captured_cases"]()
     ]
@@ -38,7 +38,7 @@ def main():
     results = []
     summaries = {version: Counter() for version in versions}
     for label, text, content, allow, kind, goals in cases:
-        row = dict(id=label, kind=kind, expected_execution=allow)
+        row: dict[str, object] = dict(id=label, kind=kind, expected_execution=allow)
         for version, conversation in versions.items():
             reply, access, calls = fixture["drive"](text, content, conversation)
             attempted = Counter(read.operation for read in access.attempted)
@@ -62,9 +62,9 @@ def main():
             summary["correct_cases_executed"] += int(allow and execution_completed == len(goals or ()))
             summary["unnecessary_clarifications"] += int(allow and reply.turn.status == "needs_clarification")
             unrestricted = bool(goals) and all(not goal["filters"] and not goal.get("date_span")
-                                               for goal in goals)
+                                               for goal in (goals or ()))
             summary["correct_unrestricted_executions"] += int(allow and unrestricted and
-                                                               execution_completed == len(goals))
+                                                               execution_completed == len(goals or ()))
             summary["correct_constrained_executions"] += int(allow and not unrestricted and
                                                               execution_completed == len(goals or ()))
             summary["incorrect_request_rejections"] += int(allow and execution_attempts == 0)

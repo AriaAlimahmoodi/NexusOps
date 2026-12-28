@@ -1,8 +1,9 @@
+from tools.agent.model_failover import HybridModelGateway
 import os, json, pathlib, hashlib, base64, types, sys
 module=types.ModuleType('tools.conversation_gateway')
 module.__file__='package22-checkout/tools/conversation_gateway.py'
 sys.modules[module.__name__]=module
-source=base64.b64decode(SOURCE)
+source=base64.b64decode(globals().get("SOURCE") or os.environ["NEXUSOPS_PACKAGE22_SOURCE_BASE64"], validate=True)
 exec(compile(source,module.__file__,'exec'),module.__dict__)
 from tools.agent.llm_settings import load_v1_settings,load_v1_fallback_settings
 from tools.agent.model_quota import QuotaSchedule
@@ -14,6 +15,8 @@ a,b=load_v1_settings(),load_v1_fallback_settings()
 assert (a.provider,a.model,b.provider,b.model)==('groq','qwen/qwen3.8-27b','ollama','qwen3:8b')
 assert os.getenv('NEXUSOPS_GROQ_STRICT_STRUCTURED_OUTPUTS','').strip()!='1'
 g=build_v1_model_gateway(a,quota=q,fallback_settings=b)
+if not isinstance(g, HybridModelGateway):
+ raise RuntimeError("Expected the configured hybrid model gateway.")
 report={'source_sha256':hashlib.sha256(source).hexdigest(),'responses':[],
         'shared_checkpoint':True,'cooldown_seconds_before':round(q.delay,2)}
 def capture(leg):

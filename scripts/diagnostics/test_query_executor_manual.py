@@ -106,6 +106,8 @@ print("Test 1 passed: Aggregate plan delegated to adapter")
 # Test 2: Filter plan included in execution plan
 plan_2 = adapter_1.received_plan
 
+assert plan_2 is not None
+assert plan_2["filters"] is not None
 assert plan_2["filters"]["node_type"] == "group"
 assert plan_2["filters"]["logic"] == "and"
 assert (
@@ -146,6 +148,7 @@ result_4 = executor_4.execute(count_request)
 
 assert result_4["status"] == "success"
 assert result_4["received_operation"] == "count"
+assert adapter_4.received_plan is not None
 assert "aggregation" not in adapter_4.received_plan
 
 print("Test 4 passed: Count operation delegated")

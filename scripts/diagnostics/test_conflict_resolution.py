@@ -1,4 +1,4 @@
-from memory import MemoryManager
+from tools.agent.memory import MemoryManager
 
 
 def main():

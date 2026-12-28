@@ -1023,11 +1023,11 @@ def _bulk_restore(client: Any, actions: list[dict], index_name: str) -> None:
         refresh=False,
     )
     if errors:
-        first = errors[0]
-        operation = next(iter(first.values())) if first else {}
+        first = errors[0] if isinstance(errors, list) else errors
+        operation = next(iter(first.values())) if isinstance(first, dict) and first else {}
         error = operation.get("error") or {}
         raise RecoveryError(
-            f"Bulk restore into '{index_name}' failed for {len(errors)} document(s); "
+                f"Bulk restore into '{index_name}' failed for {len(errors) if isinstance(errors, list) else errors} document(s); "
             f"first status={operation.get('status')}, type={error.get('type', 'unknown')}."
         )
 

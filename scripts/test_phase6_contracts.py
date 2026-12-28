@@ -12,7 +12,7 @@ E2E_RUNNER = ROOT / "scripts" / "run_agent_e2e.py"
 SERVER = ROOT / "server.py"
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
-from runtime_logging import resolve_request_id
+from tools.runtime.runtime_logging import resolve_request_id
 from run_agent_e2e import extract_execution_metadata
 
 

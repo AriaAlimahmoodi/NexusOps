@@ -209,12 +209,12 @@ async def main() -> int:
         "mcp": await check_mcp(),
         "n8n": await check_n8n(),
     }
-    results["ok"] = all(
+    ok = all(
         results[name].get("ok", False)
         for name in ("elasticsearch", "ollama", "mcp", "n8n")
     )
-    print(json.dumps(results, ensure_ascii=False, indent=2))
-    return 0 if results["ok"] else 1
+    print(json.dumps({**results, "ok": ok}, ensure_ascii=False, indent=2))
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":

@@ -19,7 +19,7 @@ FROZEN = Path("tests/phase4a_stabilization_cases.json")
 def project(goal):
     # Goal order preserves the user's order. Exchangeable field/filter lists
     # currently use exact order. An implicit Phase 3 limit canonicalizes to 25.
-    result = projection(goal, [])
+    result: dict = projection(goal, [])
     result.update(metrics=[list(metric) for metric in goal.metrics], status=goal.status,
                   limit=goal.read.limit if goal.read else None,
                   sort=[[s.field, s.order.value] for s in goal.read.sort] if goal.read else [],
@@ -50,7 +50,10 @@ def evaluate(cases, access, model, output, *, replay=False, quota=None, hybrid=F
         if quota is None and not hybrid and first.status == "infrastructure_failure" and not getattr(model, "last_rate_limit", False):
             sleep(62)
             turn = Conversation(model, access).respond(case["text"])
-        goals = turn.semantic.resolved_goals
+        semantic = turn.semantic
+        if semantic is None:
+            raise RuntimeError("Expected a semantic result for this evaluation.")
+        goals = semantic.resolved_goals
         observed = {"status": turn.status, "goals": [project(goal) for goal in goals]}
         expected = case["expected"]
         comparable = observed if not replay else {"status":turn.status,
@@ -58,7 +61,7 @@ def evaluate(cases, access, model, output, *, replay=False, quota=None, hybrid=F
         rows = [row for row in rows if row["id"] != case["id"]]
         rows.append({**case,"observed":observed,"exact":comparable==expected,
                      "issues":[goal.issue for goal in goals],
-                     "first_status":first.status,"intents":list(turn.semantic.intents),
+                     "first_status":first.status,"intents":list(semantic.intents),
                      "proposal":asdict(turn.model_call) if turn.model_call else None})
         if hybrid:
             rows[-1]["first_status"] = previous.get("first_status", first.status) if previous else first.status
@@ -115,10 +118,13 @@ def replay_resolver(access):
         if case["proposal"] is None:
             continue
         turn = Conversation(CapturedGateway(case["proposal"]), access).respond(case["text"])
-        observed = {"status": turn.status, "goals": [project(goal) for goal in turn.semantic.resolved_goals]}
+        semantic = turn.semantic
+        if semantic is None:
+            raise RuntimeError("Expected a semantic result for this evaluation.")
+        observed = {"status": turn.status, "goals": [project(goal) for goal in semantic.resolved_goals]}
         results.append(dict(id=case["id"], text=case["text"], first_exact=case["exact"],
                             expected=case["expected"], observed=observed, exact=observed==case["expected"],
-                            issues=[goal.issue for goal in turn.semantic.resolved_goals]))
+                            issues=[goal.issue for goal in semantic.resolved_goals]))
     output = ROOT / "nexusops-v1-phase4a-stabilization-resolver-replay.json"
     output.write_text(json.dumps(results, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
     print(sum(row["exact"] for row in results), "exact resolver replays out of", len(results))
