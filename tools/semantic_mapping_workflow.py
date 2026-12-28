@@ -90,13 +90,14 @@ def analyze_source_mapping(
 
     dataset_profile = get_dataset_profile(dataset_id)
     options = dict(matcher_options or {})
-    deterministic = match_source_profile(source_profile, [dataset_profile], **options)
+    profile = dict(source_profile)
+    deterministic = match_source_profile(profile, [dataset_profile], **options)
 
     llm_result: dict[str, Any]
     if use_ollama:
         assistant = ollama_assistant or OllamaSemanticAssistant()
         llm_result = assistant.analyze(
-            source_profile,
+            profile,
             [dataset_profile],
             existing_matches=deterministic["matches"],
             existing_bilingual_pairs=deterministic["bilingual_field_pairs"],

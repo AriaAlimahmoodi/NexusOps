@@ -73,7 +73,7 @@ def entity_key(entity: str, record: dict) -> tuple[str, ...]:
     values = tuple(record.get(field) for field in fields)
     if any(not isinstance(value, str) or not value.strip() for value in values):
         raise ValueError(f"Incomplete {entity} key; expected {', '.join(fields)}.")
-    return (canonical(values[0]),) if entity == "skill" else values
+    return (canonical(values[0]),) if entity == "skill" else tuple(value for value in values if isinstance(value, str))
 
 
 @dataclass(frozen=True)
@@ -200,4 +200,4 @@ def relationship_key(name: str, side: str, record: dict, *, client=None) -> tupl
     result = tuple(record.get(field) for field in endpoint.fields)
     if any(not isinstance(value, str) or not value.strip() for value in result):
         raise ValueError(f"Incomplete relationship key for '{name}'.")
-    return result
+    return tuple(value for value in result if isinstance(value, str))

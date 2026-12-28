@@ -21,7 +21,7 @@ _FIELD_ALIASES: dict[str, tuple[str, ...]] = {
     "job_field": (
         "jobpost_mainjobcategory", "main job category", "job category",
         "occupational category", "occupational field", "حوزه شغلی",
-        "حوزه حرفه ای", "دسته بندی شغلی", "طبقه بندی شغلی",
+        "حوزه‌های شغلی", "حوزه های شغلی", "حوزه حرفه ای", "دسته بندی شغلی", "طبقه بندی شغلی",
     ),
     "skill": (
         "jobpost_softwareskills", "software skills", "مهارت نرم افزاری",

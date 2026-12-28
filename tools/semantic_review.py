@@ -171,9 +171,9 @@ def apply_semantic_review_decisions(
         if not isinstance(item, Mapping):
             raise TypeError("Each review decision must be a mapping.")
         source_field, target_field = item.get("source_field"), item.get("target_field")
-        key = (source_field, target_field)
-        if not all(isinstance(value, str) and value.strip() for value in key):
+        if not isinstance(source_field, str) or not source_field.strip() or not isinstance(target_field, str) or not target_field.strip():
             raise ValueError("Each decision requires source_field and target_field.")
+        key = (source_field, target_field)
         if key not in existing:
             raise ValueError(f"Decision references an unknown candidate: {source_field} -> {target_field}.")
         if key in submitted:
@@ -233,7 +233,7 @@ def build_mapping_from_review_artifact(
         if decision != "approved":
             continue
         source_field, target_field = item.get("source_field"), item.get("target_field")
-        if not all(isinstance(value, str) for value in (source_field, target_field)):
+        if not isinstance(source_field, str) or not isinstance(target_field, str):
             raise ValueError("Approved decision has invalid candidate identity.")
         if item.get("direct_projection_eligible") is not True:
             raise ValueError(
