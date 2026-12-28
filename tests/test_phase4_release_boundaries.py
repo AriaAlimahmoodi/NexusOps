@@ -64,6 +64,20 @@ def test_forecast_is_deferred_and_genuine_ambiguity_stays_clarification():
     assert ambiguous.status == "needs_clarification" and ambiguous.handoff is None
 
 
+@pytest.mark.parametrize("text", [
+    "How many are there?", "So how many are there?", "How many are they?",
+    "What is the count?", "چند تا هستند؟", "چند هستند؟",
+])
+def test_unbound_count_never_invents_a_dataset_or_calls_a_model(text):
+    class NoModel:
+        def classify(self, *_args, **_kwargs):
+            pytest.fail("An unbound count must not invoke the model.")
+
+    turn = Conversation(NoModel(), NoRead()).respond(text)
+    assert turn.status == "needs_clarification"
+    assert turn.handoff is None and turn.evidence is None
+
+
 def test_wrong_operation_parameters_are_invalid_without_read():
     text = "Count the courses."
     goal = dict(intent="count", operation="count", dataset=CATALOG, scope="operational",

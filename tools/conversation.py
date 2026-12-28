@@ -23,8 +23,12 @@ _TRANSLATION = str.maketrans("يك۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "ی
 _PROTECTED = re.compile(r'("[^"]*"|«[^»]*»|`[^`]*`|[A-Za-z][A-Za-z0-9_+#.\-]*[۰-۹٠-٩][\w.\-]*)')
 _PERSIAN = re.compile(r"[\u0621-\u064a\u067e\u0686\u0698\u06af\u06a9\u06cc]")
 _UNBOUND_COUNT_ANAPHOR = re.compile(
-    r"^\s*(?:(?:so|then|and)\s+)?(?:how\s+many|how\s+much|what(?:'s|\s+is)\s+the\s+count|"
-    r"تعداد(?:ش|شان|شون)?\s*(?:چنده|چقدر|چند(?:ه|تا)?))\s*[؟?!.,،؛;]*\s*$",
+    r"^\s*(?:(?:so|then|and)\s+)?(?:"
+    r"how\s+many(?:\s+(?:are\s+there|is\s+there|are\s+they))?|"
+    r"how\s+much(?:\s+is\s+it)?|what(?:'s|\s+is)\s+the\s+count|"
+    r"تعداد(?:ش|شان|شون)?\s*(?:چنده|چقدر|چند(?:ه|تا)?)|"
+    r"چند(?:\s*تا)?\s+(?:هستند|هست|است|هستن)"
+    r")\s*[؟?!.,،؛;]*\s*$",
     re.I,
 )
 
