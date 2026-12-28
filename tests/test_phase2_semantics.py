@@ -68,7 +68,10 @@ def test_academic_query_fields_share_the_live_mapping_and_preserve_ingest(monkey
     assert get_operational_contract(DATASET_ID)["fields"]["completed_on"]["roles"]
 
 
-def test_relationship_endpoints_use_registered_fields_and_require_exact_keys():
+def test_relationship_endpoints_use_registered_fields_and_require_exact_keys(monkeypatch):
+    # This test covers static contracts and must not consult a live registry.
+    monkeypatch.setattr("tools.dataset_registry.get_active_dynamic_relationship_contract",
+                        lambda *args, **kwargs: None)
     for name in list_relationships():
         contract = get_relationship(name)
         for endpoint in (contract.left, contract.right):

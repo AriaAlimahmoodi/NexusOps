@@ -10,6 +10,15 @@ from tools.conversation import Conversation
 from tools.conversation_gateway import ModelGateway
 
 
+@pytest.fixture(autouse=True)
+def _use_static_dataset_registry(monkeypatch):
+    """These execution tests use FixtureAccess and need no ES registry read."""
+    monkeypatch.setattr(
+        "tools.dataset_registry.list_active_dynamic_dataset_contracts",
+        lambda *args, **kwargs: [],
+    )
+
+
 TEXT = "Count job postings."
 GOAL = {"operation": "count", "dataset": "job_postings_synthetic_iran_ce",
         "scope": "operational", "goal_span": TEXT}
@@ -50,7 +59,7 @@ def test_compact_rejects_mismatched_functions_and_excess_calls():
     with pytest.raises(ValueError, match="budget"):
         proposal({"tool_calls": [call()] * 5})
 
-def test_incomplete_multi_goal_tool_batch_is_blocked_then_corrected():
+def test_grounded_missing_filter_is_recovered_before_multi_goal_retry():
     gateway = ModelGateway(LLMSettings("ollama", "http://localhost/v1", "qwen3:8b", "", 1))
     session = ConversationSession(Conversation(gateway, FixtureAccess()))
     capture = Capture(gateway, True)
@@ -65,7 +74,11 @@ def test_incomplete_multi_goal_tool_batch_is_blocked_then_corrected():
         if not results:
             message = {"role": "assistant", "tool_calls": [call(incomplete)]}
         elif len(results) == 1:
-            assert json.loads(results[0]["content"])["status"] == "rejected"
+            recovered = json.loads(results[0]["content"])
+            assert recovered["status"] == "success"
+            assert recovered["filters"] == [
+                {"field": "skills", "operator": "eq", "value": "sql"}
+            ]
             next_call = {**call(second), "id": "count-2"}
             message = {"role": "assistant", "tool_calls": [{**call(), "id": "count-3"}, next_call]}
         else:
@@ -76,7 +89,8 @@ def test_incomplete_multi_goal_tool_batch_is_blocked_then_corrected():
     capture.transport = transport
     rounds, final = capture.run(session, text)
     assert len(rounds) == 2
-    assert rounds[0].execution is None
+    assert rounds[0].execution.complete
+    assert rounds[0].execution.steps[0].read.filters[0].value == "sql"
     assert rounds[1].execution.complete
     assert len(rounds[1].execution.steps) == 2
     assert final == "Both fixture counts are 1."
@@ -155,7 +169,8 @@ def test_invalid_tool_is_rejected_with_structured_feedback_then_valid_retry_exec
 
     capture.transport = transport
     rounds, final = capture.run(session, TEXT)
-    assert rounds[0].turn.status == "general"
+    assert rounds[0].turn.status == "needs_clarification"
+    assert rounds[0].execution is None
     assert rounds[-1].turn.status == "verified"
     assert rounds[-1].execution.complete
     assert final == "There is 1 posting."

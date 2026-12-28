@@ -8,7 +8,9 @@ from mcp.server.mcpserver import MCPServer
 import pytest
 
 from tests.test_phase3_analytical_access import Client, catalog, read
-from tools.agent.v1_mcp_access import MCPAnalyticalAccess, parse_read_request, register_v1_read
+from tools.agent.v1_mcp_access import (
+    MCPAnalyticalAccess, load_v1_mcp_service_token, parse_read_request, register_v1_read,
+)
 from tools.analytical_access import ReadBudget, ReadRequest
 from tools.analytics_engine.models import FilterCondition, FilterOperator
 from tools.conversation_memory import ConversationOwners
@@ -32,6 +34,35 @@ def test_v1_mcp_wire_rejects_protected_fields():
         FilterCondition("person_id", FilterOperator.EQ, "fixture"),))
     with pytest.raises(PermissionError):
         parse_read_request(json.dumps(asdict(request)))
+
+
+def test_v1_mcp_service_token_file_is_loaded_without_environment_value(tmp_path):
+    secret_file = tmp_path / "mcp-service-token"
+    secret_file.write_bytes(b"fixture-service-token-with-sufficient-length")
+    assert load_v1_mcp_service_token({"NEXUSOPS_V1_MCP_SERVICE_TOKEN_FILE": str(secret_file)}) == (
+        "fixture-service-token-with-sufficient-length"
+    )
+
+
+@pytest.mark.parametrize("contents", [b"", b"short", b"contains whitespace token value", b"non-ascii-\xff"])
+def test_v1_mcp_service_token_file_rejects_invalid_values(tmp_path, contents):
+    secret_file = tmp_path / "mcp-service-token"
+    secret_file.write_bytes(contents)
+    with pytest.raises(ValueError, match="unavailable or invalid"):
+        load_v1_mcp_service_token({"NEXUSOPS_V1_MCP_SERVICE_TOKEN_FILE": str(secret_file)})
+
+
+def test_v1_mcp_service_token_file_fails_closed_when_missing(tmp_path):
+    with pytest.raises(ValueError, match="unavailable or invalid"):
+        load_v1_mcp_service_token({"NEXUSOPS_V1_MCP_SERVICE_TOKEN_FILE": str(tmp_path / "missing")})
+
+
+def test_v1_mcp_service_token_rejects_ambiguous_sources():
+    with pytest.raises(ValueError, match="one secret source"):
+        load_v1_mcp_service_token({
+            "NEXUSOPS_V1_MCP_SERVICE_TOKEN": "fixture-service-token-with-sufficient-length",
+            "NEXUSOPS_V1_MCP_SERVICE_TOKEN_FILE": "C:/protected/token",
+        })
 
 
 def test_streamable_http_mcp_preserves_filter_auth_and_budget():

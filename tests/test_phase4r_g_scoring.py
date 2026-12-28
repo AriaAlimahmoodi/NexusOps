@@ -1,10 +1,20 @@
 from types import SimpleNamespace
 import json
+import pytest
 
 from scripts.score_phase4r_g import rescore
 from scripts.phase4r_f_executable import (
     expected_dialogue_status, goal_contract_matches, numeric_response_matches,
 )
+
+
+@pytest.fixture(autouse=True)
+def _use_static_dataset_registry(monkeypatch):
+    """Offline scoring fixtures must not depend on the live ES registry."""
+    monkeypatch.setattr(
+        "tools.dataset_registry.list_active_dynamic_dataset_contracts",
+        lambda *args, **kwargs: [],
+    )
 
 
 def test_social_label_is_status_normalization_not_original_strict_match():

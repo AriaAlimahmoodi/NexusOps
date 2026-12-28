@@ -164,21 +164,27 @@ def test_large_source_without_valid_highlight_uses_exact_complete_sentence_fallb
 
 
 def test_mixed_classification_is_allowed_only_for_nonnumeric_uncertainty():
-    context = RetrievalContext("ready", "{}", (("R1", "real"), ("S1", "synthetic")))
+    from tools.agent.analysis_reasoning import classification_attribution_valid
+
     value = {
         "answer": "These sources cannot be pooled because their classifications differ.",
         "claims": [{"kind": "uncertainty", "text": "These sources cannot be pooled because their classifications differ.",
                     "evidence_ids": ["R1", "S1"], "classification": "mixed"}],
         "limitations": ["Different classifications."], "insufficient_evidence": True,
     }
-    assert validate_retrieval_candidate(value, context) == []
-    value["claims"][0]["kind"] = "verified_fact"
-    assert validate_retrieval_candidate(value, context)
-    value["claims"][0]["kind"] = "uncertainty"
-    value["claims"][0]["text"] = "These sources cannot be pooled; 500 records."
-    assert validate_retrieval_candidate(value, context)
-    value["claims"][0]["classification"] = ["real", "synthetic"]
-    assert validate_retrieval_candidate(value, context)
+    claim = value["claims"][0]
+    assert classification_attribution_valid(claim["classification"], {"real", "synthetic"},
+                                            claim["kind"], claim["text"], require_classification=True)
+    claim["kind"] = "verified_fact"
+    assert not classification_attribution_valid(claim["classification"], {"real", "synthetic"},
+                                                claim["kind"], claim["text"], require_classification=True)
+    claim["kind"] = "uncertainty"
+    claim["text"] = "These sources cannot be pooled; 500 records."
+    assert not classification_attribution_valid(claim["classification"], {"real", "synthetic"},
+                                                claim["kind"], claim["text"], require_classification=True)
+    claim["classification"] = ["real", "synthetic"]
+    assert not classification_attribution_valid(claim["classification"], {"real", "synthetic"},
+                                                claim["kind"], claim["text"], require_classification=True)
 
 
 def test_source_allocation_and_duplicate_document_ids_across_classifications():
@@ -241,7 +247,7 @@ def test_deduplication_preserves_distinct_batches_and_documents():
 def test_result_must_match_trusted_execution(changes):
     context = build((RetrievalRequest(CATALOG, "FPGA"),), (reply(hit(syllabus_text_fa="FPGA")),),
                     alter=lambda results: (replace(results[0], **changes),))
-    assert context.status == "evidence_unavailable"
+    assert context.status == "partial_retrieval"
     assert json.loads(context.data_json)["sources"]["real"][0]["status"] == "invalid_result"
 
 
@@ -261,7 +267,7 @@ def test_context_diagnostics_reject_missing_or_inconsistent_retrieval_count_cont
 
     context = build((RetrievalRequest(CATALOG, "FPGA"),), (reply(hit(syllabus_text_fa="FPGA")),), alter=alter)
     summary = json.loads(context.data_json)["sources"]["real"][0]
-    assert context.status == "evidence_unavailable"
+    assert context.status == "partial_retrieval"
     assert summary["status"] == "invalid_result"
     assert summary["raw_hit_count"] is None and summary["normalized_record_count"] == 0
 
@@ -289,12 +295,46 @@ def test_unavailable_partial_empty_and_missing_source_are_distinct():
     for secondary, expected in (
         (ElasticsearchAdapterError("down", details={"code": "unavailable"}), "backend_unavailable"),
         ({**reply(), "timed_out": True}, "partial_retrieval"),
+        ({**reply(hit(syllabus_text_fa="FPGA")),
+          "_shards": {"total": 2, "successful": 1, "failed": 1}}, "partial_retrieval"),
         (None, "not_retrieved"),
     ):
         context = build(requests, (reply(hit(syllabus_text_fa="FPGA")), secondary))
         payload = json.loads(context.data_json)
         assert context.status == "ready" and payload["limited"]
         assert payload["sources"]["real"][1]["status"] == expected
+        if expected == "partial_retrieval":
+            assert payload["sources"]["real"][1]["evidence"] == []
+
+
+def test_partial_only_hit_population_never_becomes_citable_evidence():
+    request = (RetrievalRequest(CATALOG, "FPGA"),)
+    partial_hit = {**reply(hit(syllabus_text_fa="FPGA evidence", course_id="C1")),
+                   "_shards": {"total": 2, "successful": 1, "failed": 1}}
+
+    context = build(request, (partial_hit,))
+
+    payload = json.loads(context.data_json)
+    source, = payload["sources"]["real"]
+    assert context.status == "partial_retrieval"
+    assert context.citations == ()
+    assert source["status"] == "partial_retrieval"
+    assert source["evidence"] == []
+    assert validate_retrieval_candidate(candidate("partial-hit_S1_R1"), context)
+
+
+def test_unavailable_source_plus_empty_source_is_not_reported_as_zero_matches():
+    requests = (RetrievalRequest(CATALOG, "FPGA"), RetrievalRequest(SKILLS, "FPGA"))
+    context = build(requests, (reply(), ElasticsearchAdapterError(
+        "source unavailable", details={"code": "unavailable"},
+    )))
+    payload = json.loads(context.data_json)
+
+    assert context.status == "evidence_unavailable"
+    assert context.citations == ()
+    assert [source["status"] for source in payload["sources"]["real"]] == [
+        "no_matches", "backend_unavailable",
+    ]
 
 
 def test_budget_omits_whole_rows_and_counts_them():

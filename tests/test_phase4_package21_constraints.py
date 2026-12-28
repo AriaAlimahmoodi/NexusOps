@@ -137,7 +137,10 @@ def captured_cases():
 
 def drive(text, content, conversation=Conversation):
     access = ReadSpy()
-    gateway = ModelGateway(LLMSettings("groq", "http://offline.invalid/v1", "qwen/qwen3.8-27b", "", 1))
+    gateway = ModelGateway(
+        LLMSettings("groq", "http://offline.invalid/v1", "qwen/qwen3.8-27b", "", 1),
+        include_dynamic_catalog=False,
+    )
     requests = []
 
     def transport(url, payload, **kwargs):
@@ -154,10 +157,47 @@ def envelope(goals):
     return json.dumps({"dialogue_acts": [], "goals": goals, "reply": None})
 
 
+def test_evidence_limitations_are_response_control_not_population_filter():
+    from tools.conversation_constraint_evidence import _filter_evidence
+
+    assert list(_filter_evidence("include limitations from the evidence")) == []
+    assert list(_filter_evidence("include Python postings")) == [("eq", ("Python postings",), None, None)]
+    assert list(_filter_evidence(
+        "show documented skill mentions, with source evidence and completeness limitations"
+    )) == []
+    assert list(_filter_evidence("postings mention Python")) == [("eq", ("Python",), None, None)]
+
+
+def _flat_filter_tuples(read):
+    result = []
+    for item in read.filters:
+        for condition in getattr(item, "conditions", (item,)):
+            result.append((condition.field, condition.operator.value, condition.value))
+    return result
+
+
+_RECOVERED_CAPTURED_FILTERS = {
+    "mixed_temporal_count": [
+        ("published_at", "gte", "2024-01-01"),
+        ("published_at", "lt", "2025-01-01"),
+    ],
+    "include_exclude": [("skills", "eq", "python"), ("skills", "neq", "java")],
+}
+
+
 @pytest.mark.parametrize("case", captured_cases(), ids=lambda case: case[0])
-def test_captured_broader_reads_are_blocked(case):
-    _, text, raw = case
+def test_captured_broader_reads_are_blocked_or_recovered_exactly(case):
+    label, text, raw = case
     result, access, calls = drive(text, raw)
+    if label in _RECOVERED_CAPTURED_FILTERS:
+        reads = [read for read in access.completed if read.operation != "counts"]
+        assert result.turn.status == "verified"
+        assert len(reads) == 1
+        assert _flat_filter_tuples(reads[0]) == _RECOVERED_CAPTURED_FILTERS[label]
+        assert reads[0].dataset == IRAN_CE_POSTINGS_ID and reads[0].scope == "operational"
+        assert reads[0].classification is None
+        assert calls == 1
+        return
     assert result.turn.status == "needs_clarification"
     assert result.turn.handoff is None and result.execution is None
     assert not access.attempted and not access.completed
@@ -171,6 +211,36 @@ def test_constraint_boundary_with_execution_spy(case):
     executions = [read for read in access.completed if read.operation != "counts"]
     assert calls == (0 if label == "unauthorized" else 1)
     if not allow:
+        recovered = {
+            "missing_interval": [
+                ("published_at", "gte", "2025-06-01"),
+                ("published_at", "lt", "2025-09-01"),
+            ],
+            "mixed_missing_year": [
+                ("published_at", "gte", "2025-01-01"),
+                ("published_at", "lt", "2026-01-01"),
+            ],
+            "missing_include": [("skills", "eq", "go")],
+            "persian_absence_omitted": [("skills", "neq", "rust")],
+            "missing_exclude": [("skills", "neq", "kubernetes")],
+            "persian_missing_exclusion": [("skills", "neq", "جاوا")],
+            "missing_named_publication_year": [
+                ("published_at", "gte", "2025-01-01"),
+                ("published_at", "lt", "2026-01-01"),
+            ],
+            "wrong_basis": [
+                ("published_at", "gte", "2022-01-01"),
+                ("published_at", "lt", "2023-01-01"),
+            ],
+        }
+        if label in recovered:
+            assert result.turn.status == "verified"
+            assert len(executions) == 1
+            assert _flat_filter_tuples(executions[0]) == recovered[label]
+            assert executions[0].dataset == IRAN_CE_POSTINGS_ID
+            assert result.turn.semantic.resolved_goals[0].classification == "synthetic"
+            assert executions[0] == result.turn.semantic.resolved_goals[0].read
+            return
         assert not executions
         assert not [read for read in access.attempted if read.operation != "counts"]
         assert result.execution is None
@@ -197,3 +267,58 @@ def test_constraint_boundary_with_execution_spy(case):
         assert [(f.field, f.operator.value, f.value) for f in filters] == [
             (f["field"], f["operator"], canonical(f["value"])) for f in proposal["filters"]
         ]
+
+
+def test_registered_course_identifier_omitted_by_model_is_recovered_and_preserved():
+    from types import SimpleNamespace
+
+    from tools.conversation_constraint_evidence import (
+        normalize_external_proposal_evidence,
+        preserves_material_constraints,
+    )
+    from tools.semantic_relationships import EVIDENCE
+
+    text = "در محتوای ثبت‌شدهٔ CSE-113، درباره کاربرد FPGA چه چیزی آمده؟"
+    proposal = {
+        "operation": "retrieve", "dataset": EVIDENCE, "scope": "operational",
+        "goal_span": text,
+        "filters": [{"field": "skill_id", "operator": "eq", "value": "FPGA", "evidence": "FPGA"}],
+    }
+
+    normalized, repairs = normalize_external_proposal_evidence(text, [proposal])
+    assert normalized[0]["filters"][-1] == {
+        "field": "course_id", "operator": "eq", "value": "CSE-113", "evidence": "CSE-113",
+    }
+    assert "registered_identifier_filter_recovered_from_literal" in repairs
+    ready_goal = SimpleNamespace(planner_ready=True, operation="retrieve", retrieval_request=None,
+                                 dataset=EVIDENCE)
+    assert preserves_material_constraints(text, normalized, [ready_goal], None)
+
+
+def test_registered_identifier_conflict_or_multiple_ids_fails_constraint_guard():
+    from types import SimpleNamespace
+
+    from tools.conversation_constraint_evidence import (
+        normalize_external_proposal_evidence,
+        preserves_material_constraints,
+    )
+    from tools.semantic_relationships import EVIDENCE
+
+    ready_goal = SimpleNamespace(planner_ready=True, operation="retrieve", retrieval_request=None,
+                                 dataset=EVIDENCE)
+    text = "Retrieve FPGA evidence for CSE-113."
+    conflicting = {
+        "operation": "retrieve", "dataset": EVIDENCE, "scope": "operational",
+        "goal_span": text,
+        "filters": [{"field": "course_id", "operator": "eq", "value": "CSE-112",
+                     "evidence": "CSE-112"}],
+    }
+    normalized, _ = normalize_external_proposal_evidence(text, [conflicting])
+    assert normalized[0]["filters"] == conflicting["filters"]
+    assert not preserves_material_constraints(text, normalized, [ready_goal], None)
+
+    ambiguous = "Compare FPGA evidence for CSE-113 and CSE-114."
+    proposal = {**conflicting, "goal_span": ambiguous, "filters": []}
+    normalized, _ = normalize_external_proposal_evidence(ambiguous, [proposal])
+    assert not any(item.get("field") == "course_id" for item in normalized[0]["filters"])
+    assert not preserves_material_constraints(ambiguous, normalized, [ready_goal], None)

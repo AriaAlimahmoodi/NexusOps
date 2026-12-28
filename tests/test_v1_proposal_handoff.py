@@ -56,6 +56,13 @@ def post_proposal(harness, question, proposal, *, session_id="", token=None):
                        json={"question": question, "proposal": proposal, "session_id": session_id})
 
 
+def post_recovery(harness, question, session_id, *, token=None):
+    client, *_ = harness
+    return client.post("/api/v1/chat/proposal/recover",
+                       headers={"Authorization": f"Bearer {token or harness[2]}"},
+                       json={"question": question, "session_id": session_id})
+
+
 def test_valid_proposal_uses_one_existing_typed_session_without_second_inference(harness):
     proposal = canonical_count_proposal(
         count_goal(CATALOG, "Count courses"),
@@ -100,6 +107,91 @@ def test_proposal_followup_preserves_previous_count_filter_and_rejects_other_own
     assert '"skills": "python"' in query
     assert '"gte": "2024-01-01"' in query
     assert '"lt": "2025-01-01"' in query
+
+
+def test_anaphoric_skill_followup_inherits_year_only_from_same_owner_session(harness):
+    session_id = "n8n-abcdef0123456789abcdef0123456789"
+    initial_question = "How many synthetic job postings were published in 2024?"
+    initial = canonical_count_proposal(count_goal(
+        MARKET, initial_question, date_field="published_at", date_span="2024",
+    ))
+    first = post_proposal(harness, initial_question, initial, session_id=session_id)
+    assert first.json()["status"] == "verified"
+
+    followup_question = "How many of those list Python?"
+    followup_proposal = canonical_count_proposal(count_goal(
+        MARKET, followup_question,
+        filters=[{"field": "skills", "operator": "eq", "value": "Python", "evidence": "Python"}],
+    ))
+    backend = harness[1]
+    before = len(backend.calls)
+    followup = post_proposal(harness, followup_question, followup_proposal, session_id=session_id)
+
+    assert followup.json()["status"] == "verified"
+    # One bounded skill-grounding lookup and the final date+skill count are
+    # expected; the existing resolver owns both reads.
+    assert len(backend.calls) == before + 2
+    query = json.dumps(backend.calls[-1])
+    assert '"skills": "python"' in query
+    assert '"gte": "2024-01-01"' in query
+    assert '"lt": "2025-01-01"' in query
+
+
+def test_anaphoric_count_followup_without_owner_bound_context_clarifies_before_read(harness):
+    question = "How many of those list Python?"
+    proposal = canonical_count_proposal(count_goal(
+        MARKET, question,
+        filters=[{"field": "skills", "operator": "eq", "value": "Python", "evidence": "Python"}],
+    ))
+    backend = harness[1]
+    before = len(backend.calls)
+
+    response = post_proposal(harness, question, proposal, session_id="n8n-new-unbound-session")
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "needs_clarification"
+    assert response.json()["evidence"] == []
+    assert len(backend.calls) == before
+
+
+def test_recovery_error_handoff_is_owner_bound_and_never_reinterprets_or_reads_on_ambiguity(harness):
+    session_id = "n8n-abcdef0123456789abcdef0123456789"
+    initial_question = "Count job postings with Python published in 2021"
+    initial = canonical_count_proposal(count_goal(
+        MARKET, initial_question,
+        filters=[{"field": "skills", "operator": "eq", "value": "Python", "evidence": "Python"}],
+        date_field="published_at", date_span="2021",
+    ))
+    first = post_proposal(harness, initial_question, initial, session_id=session_id)
+    assert first.status_code == 200 and first.json()["status"] == "verified"
+    assert first.json()["evidence"][0]["data"]["total_documents"] == 0
+    assert first.json()["model"]["provider"] == "n8n_model_gateway"
+
+    backend = harness[1]
+    before = len(backend.calls)
+    recovered = post_recovery(harness, "Instead use sql, keeping the date unchanged.", session_id)
+    assert recovered.status_code == 200
+    assert recovered.json()["status"] == "verified"
+    assert recovered.json()["model"] == {
+        "provider": "deterministic_followup_recovery", "model": "none",
+        "routing_reason": "validated_literal_followup_recovery",
+    }
+    # The canonical resolver performs its bounded skill grounding read and the
+    # final count read; neither is a second model interpretation.
+    assert len(backend.calls) == before + 2
+    query = json.dumps(backend.calls[-1])
+    assert '"skills": "sql"' in query
+    assert '"gte": "2021-01-01"' in query and '"lt": "2022-01-01"' in query
+
+    after_verified_recovery = len(backend.calls)
+    denied = post_recovery(harness, "Instead use Python and Java, keeping the date unchanged.",
+                           session_id, token=harness[3])
+    assert denied.status_code == 404
+    ambiguous = post_recovery(harness, "Instead use Python and Java, keeping the date unchanged.",
+                              session_id)
+    assert ambiguous.status_code == 200
+    assert ambiguous.json()["status"] == "needs_clarification"
+    assert len(backend.calls) == after_verified_recovery
 
 
 def test_proposal_handoff_binds_n8n_session_once_and_reuses_it_for_same_owner(harness):
@@ -221,6 +313,22 @@ def test_proposal_validation_does_not_consume_quota_or_obey_provider_cooldown(mo
     assert result.provider == "n8n_model_gateway"
     assert result.model == "nexusops-v1-understanding"
     assert quota.observations == []
+
+
+@pytest.mark.parametrize("provider, base_url, model", [
+    ("groq", "https://provider.invalid/openai/v1", "qwen/qwen3.8-27b"),
+    ("ollama", "http://ollama.invalid/v1", "qwen3:8b"),
+])
+def test_canonical_proposal_is_independent_of_provider_wire_format(
+    harness, monkeypatch, provider, base_url, model,
+):
+    monkeypatch.setenv("NEXUSOPS_GROQ_STRICT_STRUCTURED_OUTPUTS", "1")
+    gateway = ModelGateway(LLMSettings(provider, base_url, model, "test-only", 1),
+                           include_dynamic_catalog=False)
+    gateway._send = lambda *_a, **_kw: pytest.fail("Unexpected provider call.")
+    question = "Count courses"
+    result = gateway.classify_proposal(question, canonical_count_proposal(count_goal(CATALOG, question)))
+    assert result.intents == ("count",)
 
 
 def test_existing_chat_route_still_interprets_once_and_keeps_response_contract(harness):

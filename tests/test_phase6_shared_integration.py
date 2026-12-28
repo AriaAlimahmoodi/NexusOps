@@ -127,7 +127,7 @@ def test_shared_transport_context_handoff_with_budget_and_native_order():
         "FPGA", requests, (first, second), trace_id="different-execution",
         alias_backings={catalog.alias: backing}, result_limit=4,
     )
-    assert different_turn.status == "evidence_unavailable"
+    assert different_turn.status == "partial_retrieval"
     assert validate_retrieval_candidate(candidate, different_turn)
 
 

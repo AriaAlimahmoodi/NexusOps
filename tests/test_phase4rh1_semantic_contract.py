@@ -1,9 +1,19 @@
 import json
+import pytest
 
 from tools.agent.llm_settings import LLMSettings
 from tools.conversation_gateway import (
     ModelGateway, groq_strict_schema, normalize_strict_goal_nulls,
 )
+
+
+@pytest.fixture(autouse=True)
+def _use_static_dataset_registry(monkeypatch):
+    """Keep schema unit tests independent of a live ES registry."""
+    monkeypatch.setattr(
+        "tools.dataset_registry.list_active_dynamic_dataset_contracts",
+        lambda *args, **kwargs: [],
+    )
 
 
 def test_groq_strict_schema_closes_objects_and_preserves_optional_nullability():

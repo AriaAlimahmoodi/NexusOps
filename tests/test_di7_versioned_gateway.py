@@ -83,7 +83,8 @@ def test_jsonplaceholder_mapping_rejects_missing_or_mistyped_data(rows, mapping)
         )
 
 
-def test_jsonplaceholder_api_source_then_versioned_review(monkeypatch, tmp_path):
+@pytest.mark.parametrize("through_relay", [False, True])
+def test_jsonplaceholder_api_source_then_versioned_review(monkeypatch, tmp_path, through_relay):
     from io import BytesIO
     from tools import atomic_data_publisher
     from tools.adapters import api_adapter
@@ -132,7 +133,29 @@ def test_jsonplaceholder_api_source_then_versioned_review(monkeypatch, tmp_path)
     monkeypatch.setattr(api_adapter, "urlopen", lambda *args, **kwargs: Response(
         b'[{"id":1,"userId":7,"title":"Post","body":"Example"}]'
     ))
-    app = ui.create_app(client_factory=ClientContext)
+    redemptions = []
+    relay = None
+    if through_relay:
+        import httpx
+        from tools.persian_ui.n8n_intake_relay import IntakeRelay
+
+        def webhook(request):
+            import json
+            body = json.loads(request.content)
+            assert set(body) == {"grant"}
+            from contextlib import closing
+            with closing(TestClient(app)) as callback:
+                response = callback.post("/api/gateway/n8n/redeem", json=body)
+                assert response.status_code in {200, 403}
+                if response.status_code == 200:
+                    assert "draft_id" in response.json() or "review_id" in response.json()
+                redemptions.append(response.status_code)
+                assert callback.post("/api/gateway/n8n/redeem", json=body).status_code == 404
+            return httpx.Response(200, json=response.json() if response.status_code == 200 else {})
+
+        relay = IntakeRelay("http://127.0.0.1/webhook-test/intake", transport=httpx.MockTransport(webhook))
+
+    app = ui.create_app(client_factory=ClientContext, intake_relay=relay)
     token = app.state.intake_owners.provision()
     client = TestClient(app, headers={"Authorization": f"Bearer {token}"})
     selected = client.post("/api/gateway/source", json={
@@ -159,6 +182,8 @@ def test_jsonplaceholder_api_source_then_versioned_review(monkeypatch, tmp_path)
     }
     assert reviewed.json()["row_count"] == 1
     assert reviewed.json()["classification"] == "synthetic"
+    if through_relay:
+        assert redemptions == [200, 200]
 
 
 def test_dynamic_contract_routes_are_owner_authenticated_and_return_no_record_data(monkeypatch):

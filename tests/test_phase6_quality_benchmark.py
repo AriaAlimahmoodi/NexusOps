@@ -8,7 +8,9 @@ import pytest
 
 from tools.adapters.elasticsearch_adapter import ElasticsearchAdapter, ElasticsearchAdapterError
 from tools.analytics_engine.models import FilterCondition, FilterOperator
-from tools.retrieval_context import prepare_retrieval_context, validate_retrieval_candidate
+from tools.retrieval_context import (
+    prepare_retrieval_context, qualified_unresolved_candidate, validate_retrieval_candidate,
+)
 from tools.retrieval_contract import RetrievalRequest
 from tools.retrieval_search import (
     normalize_retrieval_result, prepare_retrieval_batch, retrieval_search_args,
@@ -70,7 +72,19 @@ def _grade(case, example, context):
     } for fact, document in example["claims"]]
     answer = "\n".join(example["answer"])
     candidate = {"answer": answer, "claims": claims, "limitations": [], "insufficient_evidence": False}
-    valid = not validate_retrieval_candidate(candidate, context)
+    validation_issues = validate_retrieval_candidate(candidate, context)
+    # Keep citation/attribution failures distinct from the independent semantic
+    # relevance floor. A topic failure still makes the production candidate
+    # fail closed, but this frozen benchmark labels whether its cited claim is
+    # unsupported, rather than relabeling a valid citation as an invalid one.
+    relevance_prefixes = (
+        "Response does not address the explicit topic anchor",
+        "Response does not share a topic-bearing term",
+        "Retrieval relevance could not be verified",
+    )
+    citation_issues = [issue for issue in validation_issues
+                       if not issue.startswith(relevance_prefixes)]
+    valid = not citation_issues
     cited_documents = {row["evidence_id"]: document for document, row in records.items()}
     supported = [
         all(cited_documents.get(ref) in case["facts"].get(claim["text"], ()) for ref in claim["evidence_ids"])
@@ -193,6 +207,103 @@ def test_frozen_partial_source_and_adversarial_boundary():
     assert validate_retrieval_candidate(candidate, context) == ["Unexpected response fields."]
     _, _, next_context = _context((course, market), (response, failed), trace="next-turn")
     assert validate_retrieval_candidate(candidate, next_context)
+
+
+@pytest.mark.parametrize("assertion", [
+    "The stated total excludes the seminar.",
+    "The stated total does not include the seminar.",
+    "The stated total includes the seminar.",
+])
+def test_explicit_source_uncertainty_rejects_definitive_inclusion(assertion):
+    fact = "The rules state the total and report the seminar separately."
+    qualified = "It is unclear whether the stated total includes the seminar."
+    case = {**CASES[1], "question": "Find evidence about seminar credits.",
+            "corpus": {"rule": {"program_id": "P-H", "credits_note":
+                fact + " The relationship remains unresolved pending authoritative interpretation."}}}
+    _, _, context = _context((case,), (_reply(case, ["rule"]),))
+    evidence_id = _summaries(context)[0]["evidence"][0]["evidence_id"]
+    claim = {"text": fact, "evidence_ids": [evidence_id], "classification": "real"}
+    candidate = {"answer": qualified, "claims": [claim], "limitations": [],
+                 "insufficient_evidence": False}
+    assert validate_retrieval_candidate(candidate, context) == []
+    assert "inclusion unresolved" in validate_retrieval_candidate(
+        {**candidate, "answer": qualified + " " + assertion}, context)[0]
+    assert "inclusion unresolved" in validate_retrieval_candidate(
+        {**candidate, "claims": [{**claim, "text": assertion}]}, context)[0]
+
+
+def test_unresolved_source_gets_cited_qualified_fallback_after_unsafe_conclusion():
+    case = {**CASES[1], "question": (
+                'Retrieve evidence from the national curriculum program rules using the exact search query '
+                '"seminar". Return at most 1 result and cite its source. Explain whether the stated credit '
+                'total includes the separately stated seminar, if the evidence resolves that.'),
+            "corpus": {"rule": {"program_id": "P-H", "credits_note":
+                "The seminar is stated separately. Its relationship to the total remains unresolved pending authoritative interpretation."}}}
+    _, _, context = _context((case,), (_reply(case, ["rule"]),))
+    evidence = _summaries(context)[0]["evidence"][0]
+    unsafe = {"answer": "The total excludes the seminar.", "claims": [{
+        "text": "The total excludes the seminar.", "evidence_ids": [evidence["evidence_id"]],
+        "classification": "real"}], "limitations": [], "insufficient_evidence": False}
+    assert validate_retrieval_candidate(unsafe, context)
+    fallback = qualified_unresolved_candidate(unsafe, context)
+    assert fallback is not None
+    assert fallback["insufficient_evidence"] is True
+    assert "unresolved" in fallback["answer"]
+    assert "seminar" in fallback["answer"]
+    assert f'[{evidence["evidence_id"]}]' in fallback["answer"]
+    assert "limitation" in fallback["answer"].lower()
+    assert fallback["claims"][0]["evidence_ids"] == [evidence["evidence_id"]]
+    assert validate_retrieval_candidate(fallback, context) == []
+
+
+def test_unresolved_fallback_requires_cited_uncertain_source():
+    case = {**CASES[1], "question": "Does the total include the seminar?",
+            "corpus": {"rule": {"program_id": "P-H", "credits_note":
+                "The total includes the seminar."}}}
+    _, _, context = _context((case,), (_reply(case, ["rule"]),))
+    evidence_id = _summaries(context)[0]["evidence"][0]["evidence_id"]
+    candidate = {"answer": "The total excludes the seminar.", "claims": [{
+        "text": "The total excludes the seminar.", "evidence_ids": [evidence_id],
+        "classification": "real"}], "limitations": [], "insufficient_evidence": False}
+    assert qualified_unresolved_candidate(candidate, context) is None
+
+
+def test_quoted_query_anchor_rejects_wrong_topic_and_repairs_from_cited_source():
+    case = {**CASES[1], "question": (
+                'Retrieve evidence from the national curriculum program rules using the exact search query '
+                '"seminar". Return at most 1 result and cite its source. Explain whether the stated credit '
+                'total includes the separately stated seminar, if the evidence resolves that.'),
+            "corpus": {"rule": {"program_id": "P-H", "credits_note":
+                "The official table states 32 credits and separately states a 2-credit seminar. "
+                "Their relationship remains unresolved pending authoritative interpretation."}}}
+    _, _, context = _context((case,), (_reply(case, ["rule"]),))
+    evidence_id = _summaries(context)[0]["evidence"][0]["evidence_id"]
+    wrong_topic = {"answer": (f"The cited source leaves unresolved whether national is included in the stated total. "
+                              f"[{evidence_id}] Retrieval limitation: one bounded source record."),
+                   "claims": [{"kind": "uncertainty", "text": "The cited source marks national unresolved.",
+                               "evidence_ids": [evidence_id], "classification": "real"}],
+                   "limitations": ["The source does not resolve the relationship."],
+                   "insufficient_evidence": True}
+    assert "explicit quoted query" in validate_retrieval_candidate(wrong_topic, context)[0]
+    fallback = qualified_unresolved_candidate(wrong_topic, context)
+    assert fallback is not None
+    assert "seminar" in fallback["answer"].lower()
+    assert "national is included" not in fallback["answer"].lower()
+    assert validate_retrieval_candidate(fallback, context) == []
+
+
+def test_quoted_query_fallback_refuses_unmatched_cited_source():
+    case = {**CASES[1], "question": 'Use the exact search query "budget" and explain the unresolved rule.',
+            "corpus": {"rule": {"program_id": "P-H", "credits_note":
+                "The seminar is stated separately. Its relation to the total remains unresolved pending authoritative interpretation."}}}
+    _, _, context = _context((case,), (_reply(case, ["rule"]),))
+    evidence_id = _summaries(context)[0]["evidence"][0]["evidence_id"]
+    candidate = {"answer": f"The cited source leaves the seminar relationship unresolved. [{evidence_id}]",
+                 "claims": [{"kind": "uncertainty", "text": "The seminar relationship is unresolved.",
+                             "evidence_ids": [evidence_id], "classification": "real"}],
+                 "limitations": ["The result is bounded."], "insufficient_evidence": True}
+    assert "explicit quoted query" in validate_retrieval_candidate(candidate, context)[0]
+    assert qualified_unresolved_candidate(candidate, context) is None
 
 
 def test_frozen_contradiction_requires_qualified_answer():

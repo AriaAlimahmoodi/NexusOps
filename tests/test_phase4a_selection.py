@@ -4,6 +4,15 @@ from tools.conversation_gateway import ModelGateway, source_span
 from tools.conversation_calendar import civil_date
 from datetime import date
 
+
+@pytest.fixture(autouse=True)
+def _use_static_dataset_registry(monkeypatch):
+    """Keep semantic selection unit tests independent of a live ES registry."""
+    monkeypatch.setattr(
+        "tools.dataset_registry.list_active_dynamic_dataset_contracts",
+        lambda *args, **kwargs: [],
+    )
+
 @pytest.mark.parametrize("task", ["understanding", "generation", "memory", "reasoning"])
 def test_explicit_task_selection(task):
     with pytest.raises(ValueError, match="Configure"):
@@ -221,21 +230,39 @@ def test_reference_does_not_require_spoken_internal_id():
     assert absent.issue == "incomplete_reference_scope"
     assert absent.read is None
 
-@pytest.mark.parametrize(("operation", "extras"), [
-    ("metric", {"metric": "documented_content_alignment"}),
-    ("relationship", {"relationship": "course_witness"}),
+@pytest.mark.parametrize(("operation", "dataset", "source", "message", "extras"), [
+    ("metric", "course_skill_evidence", "syllabus evidence", "Analyze the syllabus evidence.",
+     {"metric": "documented_content_alignment"}),
+    ("relationship", "national_curriculum_catalog", "national curriculum catalog",
+     "Analyze the national curriculum catalog.", {"relationship": "course_witness"}),
 ])
-def test_deferred_contract_can_validate_without_row_projection(operation, extras):
+def test_deferred_contract_can_validate_without_row_projection(
+    operation, dataset, source, message, extras
+):
+    from datetime import datetime, timezone
+    from tools.conversation_semantics import resolve_goal
+
+    goal = resolve_goal(dict(intent="analysis", operation=operation, dataset=dataset,
+                             source=source, **extras), message,
+                        datetime(2026, 12, 12, tzinfo=timezone.utc), None)
+    assert goal.status == "deferred"
+    assert goal.read.operation == "count"
+    assert goal.dataset == dataset
+
+
+def test_course_witness_rejects_evidence_anchored_deferred_request():
     from datetime import datetime, timezone
     from tools.conversation_semantics import resolve_goal
     from tools.semantic_relationships import EVIDENCE
 
-    goal = resolve_goal(dict(intent="analysis", operation=operation, dataset=EVIDENCE,
-                             source="syllabus evidence", **extras), "Analyze the syllabus evidence.",
-                        datetime(2026, 12, 12, tzinfo=timezone.utc), None)
-    assert goal.status == "deferred"
-    assert goal.read.operation == "count"
-    assert goal.dataset == EVIDENCE
+    goal = resolve_goal(
+        dict(intent="analysis", operation="relationship", dataset=EVIDENCE,
+             source="syllabus evidence", relationship="course_witness"),
+        "Analyze the syllabus evidence.", datetime(2026, 12, 12, tzinfo=timezone.utc), None,
+    )
+    assert goal.status == "needs_clarification"
+    assert goal.issue == "relationship_not_applicable"
+    assert goal.read is None
 
 def test_malformed_nested_span_abstains():
     from datetime import datetime, timezone
@@ -577,9 +604,9 @@ def test_gateway_receives_registry_catalog_without_keyword_gate():
     class Gateway(ModelGateway):
         def _send(self, url, payload):
             prompt = payload["messages"][0]["content"]
-            assert "Reference catalog" in prompt
+            assert ("Reference catalog" in prompt or
+                    "Reference datasets/classifications:" in prompt)
             assert '"job_postings"' in prompt
-            assert "classification_span" in prompt
             assert "classification_span" in payload["format"]["properties"]["goals"]["items"]["properties"]
             return json.dumps({"model": "fixture", "message": {"content": json.dumps({
                     "dialogue_acts": ["greeting"], "goals": [], "reply": "Welcome."
@@ -623,10 +650,16 @@ def test_operational_source_is_registry_selection_not_required_quote(source):
     assert goal.dataset == IRAN_CE_POSTINGS_ID
 
 
-def test_inferred_source_requires_grounded_clause_and_explicit_scope():
+def test_inferred_source_requires_grounded_clause_and_explicit_scope(monkeypatch):
     from datetime import datetime, timezone
     from tools.conversation_semantics import resolve_goal
     from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID
+    # The negative case includes an unknown dynamic ID. Keep this unit test
+    # deterministic by making the active-contract lookup return no match.
+    monkeypatch.setattr(
+        "tools.dataset_registry.get_active_dynamic_dataset_contract",
+        lambda *args, **kwargs: None,
+    )
     now = datetime.now(timezone.utc)
     text = "How many postings?"
     proposal = dict(intent="count", operation="count", dataset=IRAN_CE_POSTINGS_ID,

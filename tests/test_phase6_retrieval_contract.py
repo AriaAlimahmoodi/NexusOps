@@ -1,6 +1,11 @@
+import json
 import pytest
+from types import SimpleNamespace
 
 from tools.analytics_engine.models import FilterCondition, FilterGroup, FilterLogic, FilterOperator
+from tools.agent.llm_settings import LLMSettings
+from tools.conversation import Conversation
+from tools.conversation_gateway import ModelGateway
 from tools.dataset_registry import resolve_scope
 from tools.retrieval_contract import RetrievalRequest, RetrievalRequestError, prepare_retrieval
 
@@ -40,6 +45,51 @@ def test_structured_lookup_preserves_filters_and_classification():
     assert prepared.text_query is None
 
 
+def test_chat_retrieval_proposal_is_planner_ready_and_keeps_credit_evidence():
+    question = (
+        "Retrieve the national curriculum catalog entry for course CSE-112. "
+        "Report the documented credit value, cite the matching source record, "
+        "and include limitations from the evidence."
+    )
+    proposal = {
+        "dialogue_acts": [],
+        "goals": [{
+            "dataset": CATALOG,
+            "filters": [{"evidence": "course CSE-112", "field": "course_id",
+                         "operator": "eq", "value": "CSE-112"}],
+            "goal_span": "Retrieve the national curriculum catalog entry for course CSE-112",
+            "operation": "retrieve", "scope": "operational",
+            "source": "national curriculum catalog",
+        }],
+        "reply": None,
+    }
+
+    class FixtureAccess:
+        def execute(self, request):
+            assert request.operation == "counts"
+            assert request.dataset == CATALOG
+            return SimpleNamespace(status="success", complete=True,
+                                   data={"counts": {"0": 1}}, trace_id="fixture")
+
+    gateway = ModelGateway(
+        LLMSettings("groq", "https://invalid.local/v1", "qwen/qwen3.8-27b", "dummy", 1),
+        include_dynamic_catalog=False,
+    )
+    turn = Conversation(authorized_gateway=gateway, access=FixtureAccess()).respond_with_proposal(
+        question, json.dumps(proposal, ensure_ascii=False),
+    )
+
+    goal = turn.semantic.resolved_goals[0]
+    assert turn.status == "ready"
+    assert goal.planner_ready
+    assert goal.runtime_capability == "phase6_retrieval"
+    assert goal.retrieval_request.query == "Retrieve the national curriculum catalog entry for course CSE-112"
+    assert goal.retrieval_request.filters[0].field == "course_id"
+    prepared = prepare_retrieval(goal.retrieval_request)
+    assert "credits" in prepared.selection.fields
+    assert prepared.classification == "real"
+
+
 @pytest.mark.parametrize("args, code", [
     ({"query": ""}, "invalid_request"),
     ({"query": "   "}, "invalid_request"),
@@ -65,3 +115,14 @@ def test_rejects_unsupported_or_invalid_requests(args, code):
     with pytest.raises(RetrievalRequestError) as error:
         prepare_retrieval(RetrievalRequest(**({"dataset": CATALOG, "query": "FPGA"} | args)))
     assert error.value.code == code
+
+
+@pytest.mark.parametrize("dataset", ["*", "labor_market"])
+def test_nonoperational_scope_rejected_before_dynamic_registry_lookup(monkeypatch, dataset):
+    def unexpected_registry_lookup(*args, **kwargs):
+        pytest.fail("Out-of-scope dataset must be rejected before registry I/O.")
+
+    monkeypatch.setattr("tools.dataset_registry.get_active_dynamic_dataset_contract", unexpected_registry_lookup)
+    with pytest.raises(RetrievalRequestError) as error:
+        prepare_retrieval(RetrievalRequest(dataset=dataset, query="FPGA"))
+    assert error.value.code == "unauthorized_scope"

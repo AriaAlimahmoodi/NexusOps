@@ -4,7 +4,7 @@ import pytest
 from jsonschema import Draft202012Validator
 
 from tools.agent.llm_settings import LLMSettings
-from tools.conversation_gateway import ModelGateway, ModelProtectedIdentityError
+from tools.conversation_gateway import ModelGateway, ModelProtectedIdentityError, OPERATION_CONTRACTS
 from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID as MARKET
 from tools.semantic_relationships import CATALOG
 
@@ -13,7 +13,8 @@ class Capture(ModelGateway):
     def __init__(self, provider, envelope):
         base = "http://offline.invalid/v1"
         super().__init__(LLMSettings(provider, base, "qwen3:8b" if provider == "ollama"
-                                     else "qwen/qwen3.8-27b", "", 1))
+                                     else "qwen/qwen3.8-27b", "", 1),
+                         include_dynamic_catalog=False)
         self.envelope = envelope
 
     def _send(self, url, payload):
@@ -54,6 +55,17 @@ VALID = {
     "compare": goal("compare", dataset=CATALOG, relationship="course_witness"),
     "forecast": goal("forecast", date_field="published_at", date_span="next year"),
 }
+USER_TEXT = {
+    "count": "Count postings published in 2025 as a table.",
+    "select": "List the first 5 posting_id values ordered by published_at ascending.",
+    "retrieve": "Retrieve curriculum descriptions about algorithms with limit 100.",
+    "group": "Group postings by job_field for postings published in 2025.",
+    "rank": "Rank the top 3 job fields by posting count.",
+    "metric": "Find the demand_share metric for synthetic postings.",
+    "relationship": "Use the course_witness relationship to connect catalog courses to evidence.",
+    "compare": "Compare catalog courses with documented course evidence using course_witness.",
+    "forecast": "Forecast postings for next year.",
+}
 
 BAD = {
     "count_fields": reply(goal("count", fields=["posting_id"])),
@@ -76,19 +88,34 @@ BAD = {
     "invalid_logic": reply(goal("count", logic="xor")),
     "unknown_dialogue_act": {"dialogue_acts": ["technical"], "goals": [], "reply": None},
 }
+UNREQUESTED_OPTIONAL_SLOTS = {
+    "boolean_limit": ("limit",),
+    "retrieve_above_limit": ("limit",),
+    "date_field_without_span": ("date_field",),
+    "limit_span_without_limit": ("limit_span",),
+    "unknown_date_field": ("date_field", "date_span"),
+}
 
 
 @pytest.mark.parametrize("provider", ["ollama", "groq"])
 @pytest.mark.parametrize("operation", VALID)
 def test_all_operations_share_wire_and_parser(provider, operation):
-    payload = reply(VALID[operation])
+    expected = dict(VALID[operation])
+    expected["goal_span"] = USER_TEXT[operation]
+    payload = reply(expected)
     gateway = Capture(provider, payload)
-    result = gateway.classify("request clause")
+    result = gateway.classify(USER_TEXT[operation])
     assert Draft202012Validator(gateway.schema).is_valid(payload)
     proposal, = result.goals
-    assert {k: v for k, v in proposal.items() if k != "intent"} == VALID[operation]
+    assert {k: v for k, v in proposal.items() if k != "intent"} == expected
     assert "output_fields" not in gateway.prompt
-    assert f"{operation} (" in gateway.prompt
+    goal_schema = gateway.schema["properties"]["goals"]["items"]
+    branches = goal_schema.get("anyOf", [goal_schema])
+    branch = next(item for item in branches if (
+        item.get("properties", {}).get("operation", {}).get("const") == operation
+        or operation in item.get("properties", {}).get("operation", {}).get("enum", ())
+    ))
+    assert set(OPERATION_CONTRACTS[operation].slots) - {"continuation"} <= set(branch["properties"])
 
 
 @pytest.mark.parametrize("provider", ["ollama", "groq"])
@@ -96,9 +123,29 @@ def test_all_operations_share_wire_and_parser(provider, operation):
 def test_invalid_proposals_fail_on_wire_and_in_parser(provider, name):
     payload = BAD[name]
     gateway = Capture(provider, payload)
+    request_text = "Count postings and list posting_id." if name == "count_fields" else "request clause"
+    if name in UNREQUESTED_OPTIONAL_SLOTS:
+        result = gateway.classify(request_text)
+        proposal, = result.goals
+        for slot in UNREQUESTED_OPTIONAL_SLOTS[name]:
+            assert slot not in proposal
+        # The schema-valid canonical proposal may omit model-added optional
+        # slots that the user's request never supplied.
+        wire_goals = [
+            {key: value for key, value in item.items() if key != "intent"}
+            for item in result.goals
+        ]
+        assert Draft202012Validator(gateway.schema).is_valid(
+            {"dialogue_acts": [], "goals": wire_goals, "reply": None}
+        )
+        return
     with pytest.raises(ValueError):
-        gateway.classify("request clause")
-    assert not Draft202012Validator(gateway.schema).is_valid(payload)
+        gateway.classify(request_text)
+    wire_valid = Draft202012Validator(gateway.schema).is_valid(payload)
+    # Ollama's schema is intentionally a provider-compatible union of fields;
+    # the canonical operation contract rejects count projections in the shared
+    # parser when the user explicitly requests the conflicting output.
+    assert wire_valid == (name == "count_fields" and provider == "ollama")
 
 
 def test_literal_constraints_and_multiple_objectives_survive():
@@ -106,10 +153,12 @@ def test_literal_constraints_and_multiple_objectives_survive():
         {"field": "skills", "operator": "eq", "value": "Rust", "evidence": "mention Rust"},
         {"field": "skills", "operator": "neq", "value": "Java", "evidence": "exclude Java"},
     ], logic="and", date_field="published_at", date_span="2025")
-    second = goal("group", keys=["job_field"], format="list")
+    second = goal("group", keys=["job_field"])
+    text = "Count postings in 2025 that mention Rust but exclude Java, and group them by job field."
+    first["goal_span"] = "Count postings in 2025 that mention Rust but exclude Java"
+    second["goal_span"] = "group them by job field"
     gateway = Capture("ollama", reply(first, second))
-    proposals = gateway.classify("Count postings in 2025 that mention Rust but exclude Java, "
-                                 "and group them by job field.").goals
+    proposals = gateway.classify(text).goals
     assert [{k: v for k, v in proposal.items() if k != "intent"} for proposal in proposals] == [first, second]
 
 
@@ -134,13 +183,21 @@ def test_strict_placeholders_are_canonicalised_without_losing_non_null_values(mo
     slots = gateway.schema["properties"]["goals"]["items"]["properties"]
     filled = dict.fromkeys(slots) | goal("select", fields=["posting_id"], filters=[], limit=1)
     gateway.envelope = reply(filled)
-    accepted = gateway.classify("request clause 1").goals[0]
-    assert accepted == goal("select", fields=["posting_id"], filters=[], limit=1) | {"intent": "analysis"}
+    request = "List 1 posting_id."
+    filled["goal_span"] = request
+    gateway.envelope = reply(filled)
+    accepted = gateway.classify(request).goals[0]
+    assert accepted == (goal("select", fields=["posting_id"], filters=[], limit=1)
+                        | {"goal_span": request, "intent": "analysis"})
     assert "property to null" in gateway.prompt and "Omit unused" not in gateway.prompt
-    for invalid in (filled | {"scope": None}, filled | {"rank_by": "document_count"}):
+    for invalid, invalid_request in (
+        (filled | {"scope": None}, request),
+        (filled | {"rank_by": "document_count"},
+         "Rank the top 1 job fields by posting count and list posting_id."),
+    ):
         gateway.envelope = reply(invalid)
         with pytest.raises(ValueError):
-            gateway.classify("request clause 1")
+            gateway.classify(invalid_request)
     del filled["source"]
     gateway.envelope = reply(filled)
     with pytest.raises(ValueError):

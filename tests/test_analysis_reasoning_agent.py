@@ -143,6 +143,25 @@ def test_loop_returns_only_after_analyst_and_critic_pass():
     asyncio.run(scenario())
 
 
+def test_rejected_loop_returns_only_safe_stage_diagnostic_codes():
+    async def scenario():
+        async def generate(_messages):
+            return "provider secret: do-not-log"
+
+        async def review(_messages):
+            return json.dumps({"passed": False, "issues": ["private model critique text"]})
+
+        result = await run_analysis_loop("Explain the gap", _evidence(), generate, review=review)
+        assert result["status"] == "rejected"
+        assert set(result["diagnostic_codes"]) == {
+            "analyst_contract_invalid", "critic_rejected",
+        }
+        assert "provider secret" not in json.dumps(result["diagnostic_codes"])
+        assert "private model critique" not in json.dumps(result["diagnostic_codes"])
+
+    asyncio.run(scenario())
+
+
 def test_prompt_injection_in_source_evidence_is_treated_as_untrusted_data():
     async def scenario():
         malicious = _evidence()
@@ -340,8 +359,24 @@ def test_retrieval_schema_limits_citations_to_trusted_turn_ids():
     schema = response_format["json_schema"]["schema"]
     assert schema["properties"]["claims"]["items"]["properties"]["evidence_ids"]["items"]["enum"] == ["E1", "E2"]
     assert "mixed" in schema["properties"]["claims"]["items"]["properties"]["classification"]["enum"]
+    assert schema["properties"]["answer"]["maxLength"] == 1200
+    assert schema["properties"]["claims"]["maxItems"] == 8
+    assert schema["properties"]["limitations"]["maxItems"] == 8
     with pytest.raises(ValueError, match="trusted evidence ID"):
         retrieval_analysis_response_format("groq", "openai/gpt-oss-120b", ["E1", "E1"])
+
+
+def test_retrieval_candidate_enforces_schema_output_budgets_locally():
+    from tools.agent.analysis_reasoning import RETRIEVAL_ANSWER_MAX_CHARS
+    packet, ids = build_evidence_packet(_evidence())
+    candidate = _candidate()
+    candidate["answer"] = "x" * (RETRIEVAL_ANSWER_MAX_CHARS + 1)
+    assert any("bounded response length" in issue
+               for issue in validate_analysis_candidate(candidate, ids, packet, require_classification=True))
+    candidate = _candidate()
+    candidate["claims"] = candidate["claims"] * 9
+    assert any("bounded item count" in issue
+               for issue in validate_analysis_candidate(candidate, ids, packet, require_classification=True))
 
 
 def test_cross_classification_is_allowed_only_as_nonnumeric_uncertainty():

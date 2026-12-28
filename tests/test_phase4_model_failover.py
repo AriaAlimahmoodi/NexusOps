@@ -63,6 +63,209 @@ def test_persisted_cooldown_skips_primary_even_after_restart(tmp_path):
     assert result.provider == "ollama" and not primary.calls
 
 
+def test_v1_fallback_uses_separately_bounded_timeout_without_changing_legacy_default():
+    from tools.agent.llm_settings import load_llm_settings, load_v1_fallback_settings
+    values = {"NEXUSOPS_V1_UNDERSTANDING_PROVIDER": "groq",
+              "NEXUSOPS_V1_UNDERSTANDING_MODEL": "qwen/qwen3.8-27b",
+              "NEXUSOPS_V1_UNDERSTANDING_FALLBACK_MODEL": "qwen3:8b",
+              "GROQ_API_KEY": "test"}
+    assert load_v1_fallback_settings(env=values).timeout_seconds == 180
+    assert load_v1_fallback_settings(env={**values,"NEXUSOPS_V1_OLLAMA_TIMEOUT_SECONDS":"90"}).timeout_seconds == 90
+    assert load_llm_settings({"NEXUSOPS_LLM_PROVIDER":"ollama"}).timeout_seconds == 60
+
+
+def test_transport_failure_records_http_status_without_response_body():
+    primary = Stub("groq", [ModelTransportUnavailable("private body", status_code=403)])
+    fallback = Stub("ollama", [ModelTransportUnavailable("private response", status_code=503)])
+    gateway = HybridModelGateway(primary, fallback)
+    with pytest.raises(ModelTransportUnavailable) as caught:
+        gateway.classify("private question")
+    assert caught.value.status_code == 503
+    assert gateway.last_attempts == (
+        {"provider": "groq", "model": "groq-model", "reason": "primary",
+         "outcome": "transport_unavailable", "http_status": 403},
+        {"provider": "ollama", "model": "ollama-model", "reason": "primary_transport_unavailable",
+         "outcome": "transport_unavailable", "http_status": 503},
+    )
+    assert "private" not in repr(gateway.last_attempts)
+
+
+def test_transport_failure_records_only_fixed_network_diagnostic():
+    primary = Stub("groq", [ModelTransportUnavailable("private detail")])
+    fallback = Stub("ollama", [ModelTransportUnavailable(
+        "private socket text", transport_error_code="provider_timeout")])
+    gateway = HybridModelGateway(primary, fallback)
+    with pytest.raises(ModelTransportUnavailable):
+        gateway.classify("private question")
+    assert gateway.last_attempts == (
+        {"provider": "groq", "model": "groq-model", "reason": "primary",
+         "outcome": "transport_unavailable"},
+        {"provider": "ollama", "model": "ollama-model", "reason": "primary_transport_unavailable",
+         "outcome": "transport_unavailable", "transport_error_code": "provider_timeout"},
+    )
+    assert "private" not in repr(gateway.last_attempts)
+
+
+@pytest.mark.parametrize("reason,expected", [
+    (TimeoutError("secret-like timeout detail"), "provider_timeout"),
+    (ConnectionRefusedError("secret-like endpoint detail"), "provider_connection_refused"),
+    (ConnectionResetError("secret-like reset detail"), "provider_connection_reset"),
+])
+def test_urllib_transport_diagnostics_are_sanitized(reason, expected):
+    from urllib.error import URLError
+    from tools.conversation_gateway import _safe_transport_error_code
+
+    assert _safe_transport_error_code(URLError(reason)) == expected
+    assert "secret-like" not in repr(_safe_transport_error_code(URLError(reason)))
+
+
+def test_provider_http_error_status_is_preserved_without_failover_or_error_text():
+    primary = Stub("groq", [RuntimeError("private provider response")])
+    primary.last_provider_http_status = 401
+    fallback = Stub("ollama")
+    gateway = HybridModelGateway(primary, fallback)
+
+    with pytest.raises(RuntimeError):
+        gateway.classify("private question")
+
+    assert gateway.last_attempts == ({
+        "provider": "groq", "model": "groq-model", "reason": "primary",
+        "outcome": "provider_error", "http_status": 401,
+    },)
+    assert not fallback.calls
+    assert "private" not in repr(gateway.last_attempts)
+
+
+def test_provider_http_error_exposes_only_fixed_provider_error_identifiers():
+    primary = Stub("groq", [RuntimeError("private provider response")])
+    primary.last_provider_http_status = 400
+    primary.last_provider_error_code = "unsupported_value"
+    primary.last_provider_error_type = "invalid_request_error"
+    fallback = Stub("ollama")
+    gateway = HybridModelGateway(primary, fallback)
+
+    with pytest.raises(RuntimeError):
+        gateway.classify("private question")
+
+    assert gateway.last_attempts == ({
+        "provider": "groq", "model": "groq-model", "reason": "primary",
+        "outcome": "provider_error", "http_status": 400,
+        "provider_error_code": "unsupported_value",
+        "provider_error_type": "invalid_request_error",
+    },)
+    assert not fallback.calls
+    assert "private" not in repr(gateway.last_attempts)
+
+
+def test_provider_http_error_identifiers_witharbitrary_values_are_omitted():
+    primary = Stub("groq", [RuntimeError("private provider response")])
+    primary.last_provider_http_status = 400
+    primary.last_provider_error_code = "api-key-secret"
+    primary.last_provider_error_type = "private raw response"
+    gateway = HybridModelGateway(primary, Stub("ollama"))
+    with pytest.raises(RuntimeError):
+        gateway.classify("private question")
+    assert gateway.last_attempts == ({
+        "provider": "groq", "model": "groq-model", "reason": "primary",
+        "outcome": "provider_error", "http_status": 400,
+    },)
+
+
+def test_groq_forbidden_transport_keeps_only_allowlisted_provider_error_identifiers():
+    primary = Stub("groq", [ModelTransportUnavailable("private body", status_code=403)])
+    primary.last_provider_error_code = "model_not_found"
+    primary.last_provider_error_type = "permission_error"
+    gateway = HybridModelGateway(primary, Stub("ollama", [ModelTransportUnavailable("private local error")]))
+
+    with pytest.raises(ModelTransportUnavailable):
+        gateway.classify("private question")
+
+    assert gateway.last_attempts[0] == {
+        "provider": "groq", "model": "groq-model", "reason": "primary",
+        "outcome": "transport_unavailable", "http_status": 403,
+        "provider_error_code": "model_not_found", "provider_error_type": "permission_error",
+    }
+    assert "private" not in repr(gateway.last_attempts)
+
+
+def test_truncated_ollama_generation_preserves_only_bounded_token_counts():
+    import json
+    from tools.conversation_gateway import ModelGateway
+
+    class GroqUnavailable(Stub):
+        def generate_structured(self, *_args):
+            raise ModelTransportUnavailable("private provider text", status_code=403)
+
+    primary = GroqUnavailable("groq")
+    local = ModelGateway(LLMSettings("ollama", "http://ollama:11434/v1", "qwen3:8b", "unused", 60))
+    local._send = lambda *args, **kwargs: json.dumps({
+        "message": {"content": "partial"}, "done_reason": "length",
+        "prompt_eval_count": 321, "eval_count": 1536,
+    })
+    gateway = HybridModelGateway(primary, local)
+
+    with pytest.raises(ValueError):
+        gateway.generate_structured([{"role": "user", "content": "safe"}], {"type": "json_object"})
+
+    assert gateway.last_attempts[-1] == {
+        "provider": "ollama", "model": "qwen3:8b", "reason": "primary_transport_unavailable",
+        "outcome": "invalid_model_response", "response_error_code": "generation_truncated",
+        "input_tokens": 321, "output_tokens": 1536,
+    }
+    assert "partial" not in repr(gateway.last_attempts)
+
+
+def test_provider_rate_limit_code_on_413_uses_shared_cooldown_and_approved_fallback(tmp_path, monkeypatch):
+    import json
+    from io import BytesIO
+    from urllib.error import HTTPError
+    import tools.conversation_gateway as conversation_gateway
+    from tools.agent.model_quota import QuotaSchedule
+    from tools.conversation_gateway import ModelGateway
+
+    now = [1000.0]
+    quota = QuotaSchedule(tmp_path / "quota.json", clock=lambda: now[0], jitter=lambda *_: 0)
+    primary = ModelGateway(
+        LLMSettings("groq", "https://api.groq.com/openai/v1", "qwen/qwen3.8-27b", "test", 60),
+        quota=quota, include_dynamic_catalog=False,
+    )
+    fallback = ModelGateway(
+        LLMSettings("ollama", "http://localhost/v1", "qwen3:8b", "", 60),
+        include_dynamic_catalog=False,
+    )
+    error = HTTPError(
+        "https://api.groq.com/openai/v1/chat/completions", 413, "limited",
+        {"Retry-After": "15", "x-ratelimit-remaining-tokens": "0",
+         "x-ratelimit-reset-tokens": "30s"},
+        BytesIO(json.dumps({"error": {"code": "rate_limit_exceeded",
+                                      "message": "tokens per minute limit"}}).encode()),
+    )
+
+    class LimitedOpener:
+        calls = 0
+
+        def open(self, request, timeout=None):
+            self.calls += 1
+            raise error
+
+    opener = LimitedOpener()
+    monkeypatch.setattr(conversation_gateway, "build_opener", lambda *_: opener)
+    fallback._send = lambda *args, **kwargs: json.dumps({"message": {"content": "{}"}})
+    router = HybridModelGateway(primary, fallback)
+    messages = [{"role": "user", "content": "safe retrieval test"}]
+
+    assert router.generate_structured(messages, {"type": "json_object"}) == "{}"
+    assert router.last_attempts[0]["outcome"] == "rate_limited"
+    assert router.last_attempts[0]["http_status"] == 413
+    assert router.last_attempts[1]["reason"] == "primary_rate_limited"
+    assert router.last_attempts[1]["provider"] == "ollama"
+    assert quota.delay == 30
+
+    assert router.generate_structured(messages, {"type": "json_object"}) == "{}"
+    assert router.last_attempts[0]["reason"] == "primary_cooldown"
+    assert opener.calls == 1
+
+
 @pytest.mark.parametrize("error", [ValueError("invalid semantics"), RuntimeError("HTTP 401")])
 def test_no_provider_shopping_on_invalid_or_unauthorized_primary(error):
     primary, fallback = Stub("groq", [error]), Stub("ollama")
@@ -101,6 +304,21 @@ def test_semantic_rejection_logs_only_sanitized_stage_and_rule(monkeypatch):
     assert private_marker not in event
     assert not fallback.calls
     assert gateway.last_attempts[0]["diagnostic"]["fields"] == ["private-value"]
+
+
+def test_semantic_diagnostic_adds_registered_operation_contract_without_user_values():
+    diagnostic = model_failover._safe_semantic_diagnostic({
+        "stage": "goal_shape", "code": "operation_incompatible_fields", "goal_index": 0,
+        "missing_fields": ["scope", "private-value"],
+        "operation": "select", "fields": ["filters", "private-value"],
+        "allowed_fields": ["fields", "filters", "private-value", "course_id"],
+    })
+
+    assert diagnostic["operation"] == "select"
+    assert diagnostic["fields"] == ["filters"]
+    assert diagnostic["missing_fields"] == ["scope"]
+    assert "filters" in diagnostic["allowed_fields"]
+    assert "private-value" not in repr(diagnostic)
 
 
 def test_protected_identity_rejection_logs_no_field_or_model_text(monkeypatch):
