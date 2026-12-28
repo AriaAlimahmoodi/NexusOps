@@ -5,6 +5,7 @@ import logging
 import os
 import re
 import uuid
+from collections.abc import Iterable
 from datetime import datetime, timezone
 
 
@@ -14,8 +15,10 @@ _REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
 
 def resolve_request_id(headers: object | None = None) -> str:
     """Return a safe correlation ID from an untrusted HTTP header or generate one."""
-    if headers is not None and hasattr(headers, "items"):
-        for key, value in headers.items():
+    items = getattr(headers, "items", None)
+    entries = items() if callable(items) else ()
+    if isinstance(entries, Iterable):
+        for key, value in entries:
             if str(key).lower() == "x-request-id":
                 candidate = str(value).strip()
                 if _REQUEST_ID_RE.fullmatch(candidate):
@@ -76,14 +79,17 @@ def configure_logging() -> None:
     root.setLevel(os.getenv("NEXUSOPS_LOG_LEVEL", "INFO").upper())
 
 
+class _ComponentJsonHandler(logging.StreamHandler):
+    _nexusops_json_handler = True
+
+
 def configure_component_logging(name: str) -> logging.Logger:
     """Configure an idempotent JSON stream handler for one component logger."""
     logger = logging.getLogger(name)
     logger.setLevel(os.getenv("NEXUSOPS_LOG_LEVEL", "INFO").upper())
     logger.propagate = False
     if not any(getattr(handler, "_nexusops_json_handler", False) for handler in logger.handlers):
-        handler = logging.StreamHandler()
+        handler = _ComponentJsonHandler()
         handler.setFormatter(JsonLogFormatter())
-        handler._nexusops_json_handler = True
         logger.addHandler(handler)
     return logger

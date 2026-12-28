@@ -25,7 +25,7 @@ def test_ui_response_and_log_correlate_request_id_with_n8n_trace(monkeypatch, tm
     monkeypatch.setattr(
         ui,
         "ask_n8n",
-        lambda url, question: {
+        lambda url, question, dataset_id, session_id: {
             "answer": "accepted",
             "evidence": {"trace_id": trace_id},
         },

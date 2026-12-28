@@ -1295,7 +1295,14 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
             raise HTTPException(422, "متن سؤال را وارد کنید.")
         if not n8n_url:
             raise HTTPException(503, "مسیر گفت‌وگوی n8n تنظیم نشده است.")
-        return ask_n8n(n8n_url, question, request.dataset_id.strip(), request.session_id.strip())
+        result = ask_n8n(n8n_url, question, request.dataset_id.strip(), request.session_id.strip())
+        evidence = result.get("evidence")
+        trace = result.get("trace_id") or (evidence.get("trace_id") if isinstance(evidence, dict) else None)
+        ui_logger.info("UI chat completed", extra={
+            "request_id": http_request.state.request_id,
+            "trace_id": trace if isinstance(trace, str) and re.fullmatch(r"[A-Za-z0-9._:-]{1,128}", trace) else None,
+        })
+        return result
 
     return app
 
