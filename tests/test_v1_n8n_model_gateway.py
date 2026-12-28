@@ -45,6 +45,7 @@ class Gateway:
         self.result = result or classification()
         self.error = error
         self.calls = []
+        self.last_attempts = ()
 
     def classify(self, question):
         self.calls.append(question)
@@ -160,7 +161,7 @@ def test_existing_model_gateway_exposes_validated_canonical_envelope(monkeypatch
     hybrid = build_v1_model_gateway(settings, fallback_settings=fallback)
     assert hybrid.fallback.include_dynamic_catalog == (catalog_mode == "dynamic")
     gateway = hybrid.primary
-    expected = {"dialogue_acts": ["thanks"], "goals": [{
+    model_proposal = {"dialogue_acts": ["thanks"], "goals": [{
         "operation": "count", "dataset": "job_postings_synthetic_iran_ce",
         "scope": "operational", "goal_span": "Count postings listing Python",
         "filters": [{"field": "skills", "operator": "eq", "value": "Python",
@@ -169,11 +170,12 @@ def test_existing_model_gateway_exposes_validated_canonical_envelope(monkeypatch
 
     def fake_send(_url, _payload, **_kwargs):
         return json.dumps({"model": settings.model, "choices": [{
-            "message": {"content": json.dumps(expected)}, "finish_reason": "stop",
+        "message": {"content": json.dumps(model_proposal)}, "finish_reason": "stop",
         }]}).encode()
 
     monkeypatch.setattr(gateway, "_send", fake_send)
     result = gateway.classify("Count postings listing Python")
+    expected = {**model_proposal, "dialogue_acts": []}
     assert result.proposal == expected
     assert result.goals[0]["intent"] == "count"
     assert any(requests) == (catalog_mode == "dynamic")
@@ -204,6 +206,171 @@ def test_gateway_without_canonical_envelope_fails_closed(caplog, monkeypatch):
     }]
     assert "Count postings listing Python" not in caplog.records[-1].getMessage()
     assert TOKEN not in caplog.records[-1].getMessage()
+
+
+def test_provider_failure_logs_only_safe_attempt_metadata(caplog, monkeypatch):
+    private_marker = "PRIVATE_PROVIDER_RESPONSE"
+    gateway = Gateway(error=RuntimeError(private_marker))
+    gateway.last_attempts = ({
+        "provider": "groq", "model": "qwen/qwen3.8-27b", "reason": "primary",
+        "outcome": "provider_error", "http_status": 401,
+        "exception": private_marker, "prompt": private_marker,
+    },)
+    monkeypatch.setattr(model_gateway.logger, "handlers", [])
+    monkeypatch.setattr(model_gateway.logger, "propagate", True)
+    caplog.set_level("INFO", logger="tools.persian_ui.v1_n8n_model_gateway")
+
+    response = client(gateway).post(
+        CHAT_URL, headers={"Authorization": f"Bearer {TOKEN}"}, json=request_body()
+    )
+
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == "model_unavailable"
+    assert private_marker not in response.text
+    records = [
+        json.loads(record.getMessage()) for record in caplog.records
+        if record.name == "tools.persian_ui.v1_n8n_model_gateway"
+    ]
+    assert records == [{
+        "event": "nexusops_v1_n8n_model_provider_failure",
+        "error_type": "RuntimeError",
+        "gateway_layers": [],
+        "attempts": [{
+            "provider": "groq", "model": "qwen/qwen3.8-27b", "reason": "primary",
+            "outcome": "provider_error", "http_status": 401,
+        }],
+        "task": "understanding",
+    }]
+    assert private_marker not in caplog.records[-1].getMessage()
+    assert TOKEN not in caplog.records[-1].getMessage()
+
+
+def test_transport_diagnostic_retains_only_fixed_provider_error_codes():
+    gateway = Gateway()
+    gateway.last_attempts = ({
+        "provider": "groq", "model": "qwen/qwen3.8-27b", "reason": "primary",
+        "outcome": "provider_error", "http_status": 400,
+        "provider_error_code": "unsupported_value",
+        "provider_error_type": "invalid_request_error",
+        "provider_message": "private prompt and secret",
+        "provider_error_code_untrusted": "private-secret",
+    },)
+    assert model_gateway._safe_transport_attempts(gateway) == [{
+        "provider": "groq", "model": "qwen/qwen3.8-27b", "reason": "primary",
+        "outcome": "provider_error", "http_status": 400,
+        "provider_error_code": "unsupported_value",
+        "provider_error_type": "invalid_request_error",
+    }]
+
+
+def test_pre_provider_failure_logs_safe_type_even_when_no_attempt_metadata_exists(caplog, monkeypatch):
+    private_marker = "PRIVATE_LOCK_FAILURE"
+    gateway = Gateway(error=RuntimeError(private_marker))
+    monkeypatch.setattr(model_gateway.logger, "handlers", [])
+    monkeypatch.setattr(model_gateway.logger, "propagate", True)
+    caplog.set_level("INFO", logger="tools.persian_ui.v1_n8n_model_gateway")
+
+    response = client(gateway).post(
+        CHAT_URL, headers={"Authorization": f"Bearer {TOKEN}"}, json=request_body()
+    )
+
+    events = [json.loads(row.getMessage()) for row in caplog.records
+              if row.name == "tools.persian_ui.v1_n8n_model_gateway"]
+    assert response.status_code == 503
+    assert events == [{
+        "event": "nexusops_v1_n8n_model_provider_failure",
+        "error_type": "RuntimeError",
+        "gateway_layers": [],
+        "attempts": [],
+        "task": "understanding",
+    }]
+    assert private_marker not in caplog.text
+    assert TOKEN not in caplog.text
+
+
+def test_semantic_failure_exposes_only_allowlisted_validation_headers(caplog, monkeypatch):
+    gateway = Gateway(error=ValueError("private raw model text"))
+    gateway.last_attempts = ({
+        "provider": "ollama", "model": "qwen3:8b", "reason": "primary_cooldown",
+        "outcome": "semantic_rejected", "validation_stage": "goal_shape",
+        "diagnostic": {"stage": "goal_shape", "code": "operation_incompatible_fields",
+                       "missing_fields": ["scope", "private raw text"],
+                       "operation": "count", "fields": ["fields", "private raw text"],
+                       "allowed_fields": ["date_field", "date_span", "filters", "format",
+                                          "logic", "private raw text"]},
+    },)
+    monkeypatch.setattr(model_gateway.logger, "handlers", [])
+    monkeypatch.setattr(model_gateway.logger, "propagate", True)
+    caplog.set_level("INFO", logger="tools.persian_ui.v1_n8n_model_gateway")
+    response = client(gateway).post(
+        CHAT_URL, headers={"Authorization": f"Bearer {TOKEN}"}, json=request_body()
+    )
+    assert response.status_code == 502
+    assert response.json() == {"error": {
+        "message": "The V1 model response failed validation.",
+        "type": "nexusops_error", "code": "invalid_model_response",
+    }}
+    assert response.headers["X-NexusOps-Provider"] == "ollama"
+    assert response.headers["X-NexusOps-Model"] == "qwen3:8b"
+    assert response.headers["X-NexusOps-Validation-Stage"] == "goal_shape"
+    assert response.headers["X-NexusOps-Validation-Code"] == "operation_incompatible_fields"
+    assert response.headers["X-NexusOps-Validation-Missing-Fields"] == "scope"
+    assert response.headers["X-NexusOps-Validation-Operation"] == "count"
+    assert response.headers["X-NexusOps-Validation-Slots"] == "fields"
+    assert response.headers["X-NexusOps-Unknown-Slot-Count"] == "1"
+    assert "private raw" not in response.text
+    assert TOKEN not in response.text
+    records = [json.loads(record.getMessage()) for record in caplog.records
+               if record.name == "tools.persian_ui.v1_n8n_model_gateway"]
+    assert records == [{
+        "event": "nexusops_v1_n8n_model_rejected",
+        "stage": "goal_shape",
+        "error_code": "operation_incompatible_fields",
+        "provider": "ollama",
+        "model": "qwen3:8b",
+        "routing_reason": "primary_cooldown",
+        "operation": "count",
+        "slots": "fields",
+        "allowed_slots": "date_field,date_span,filters,format,logic",
+        "unknown_slot_count": "1",
+        "missing_fields": "scope",
+        "task": "understanding",
+    }]
+    assert "private raw" not in caplog.text
+    assert TOKEN not in caplog.text
+
+
+def test_semantic_failure_diagnostics_unwrap_serialized_and_hybrid_gateway_layers():
+    provider_gateway = Gateway(error=ValueError("private raw model text"))
+    provider_gateway.last_attempts = ({
+        "provider": "ollama", "model": "qwen3:8b", "reason": "primary_cooldown",
+        "outcome": "semantic_rejected", "validation_stage": "goal_shape",
+        "diagnostic": {"stage": "goal_shape", "code": "operation_incompatible_fields",
+                       "operation": "count", "fields": ["fields", "private raw text"],
+                       "allowed_fields": ["filters", "private raw text"]},
+    },)
+
+    class SerializedWrapper:
+        def __init__(self, delegate):
+            self.delegate = delegate
+
+        def classify(self, question):
+            return self.delegate.delegate.classify(question)
+
+    wrapper = SerializedWrapper(SimpleNamespace(delegate=provider_gateway))
+    response = client(wrapper).post(
+        CHAT_URL, headers={"Authorization": f"Bearer {TOKEN}"}, json=request_body()
+    )
+
+    assert response.status_code == 502
+    assert response.headers["X-NexusOps-Provider"] == "ollama"
+    assert response.headers["X-NexusOps-Model"] == "qwen3:8b"
+    assert response.headers["X-NexusOps-Routing-Reason"] == "primary_cooldown"
+    assert response.headers["X-NexusOps-Validation-Stage"] == "goal_shape"
+    assert response.headers["X-NexusOps-Validation-Code"] == "operation_incompatible_fields"
+    assert response.headers["X-NexusOps-Validation-Slots"] == "fields"
+    assert "private raw" not in response.text
+    assert TOKEN not in response.text
 
 
 def test_authentication_fails_before_gateway_invocation():
@@ -308,6 +475,32 @@ def test_provider_failure_is_safe_and_does_not_leak_details(error):
     assert response.status_code == 503
     assert response.json()["error"]["code"] == "model_unavailable"
     assert "private" not in response.text
+
+
+def test_transport_failure_logs_only_sanitized_provider_status(caplog, monkeypatch):
+    class Router:
+        last_attempts = ({"provider": "groq", "model": "qwen/qwen3.8-27b",
+                          "reason": "primary_transport_unavailable", "outcome": "transport_unavailable",
+                          "http_status": 403},
+                         {"provider": "ollama", "model": "qwen3:8b",
+                          "reason": "primary_transport_unavailable", "outcome": "transport_unavailable",
+                          "http_status": 503})
+
+    gateway = Gateway(error=ModelTransportUnavailable("SECRET-DETAIL", status_code=503))
+    gateway.delegate = Router()
+    monkeypatch.setattr(model_gateway.logger, "handlers", [])
+    monkeypatch.setattr(model_gateway.logger, "propagate", True)
+    caplog.set_level("INFO", logger="tools.persian_ui.v1_n8n_model_gateway")
+    response = client(gateway).post(
+        CHAT_URL, headers={"Authorization": f"Bearer {TOKEN}"}, json=request_body()
+    )
+    events = [json.loads(row.getMessage()) for row in caplog.records
+              if row.name == "tools.persian_ui.v1_n8n_model_gateway"]
+    assert response.status_code == 503
+    assert events == [{"event": "nexusops_v1_n8n_model_unavailable", "http_status": 503,
+                       "attempts": [dict(item) for item in Router.last_attempts],
+                       "task": "understanding"}]
+    assert "SECRET-DETAIL" not in caplog.text and TOKEN not in caplog.text
 
 
 def test_adapter_token_must_be_dedicated_strong_ascii_secret():

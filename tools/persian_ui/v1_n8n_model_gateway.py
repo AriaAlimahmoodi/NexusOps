@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hmac
 import json
+import re
 import time
 from uuid import uuid4
 
@@ -37,6 +38,131 @@ def _error(status: int, code: str, message: str, *, headers=None) -> JSONRespons
         headers={"Cache-Control": "no-store", **(headers or {})},
         content={"error": {"message": message, "type": "nexusops_error", "code": code}},
     )
+
+
+def _safe_transport_attempts(gateway):
+    """Expose only provider/model/status metadata; never exception text or request data."""
+    router = gateway
+    # ConversationService wraps the shared gateway in SerializedGateway. Walk
+    # that bounded wrapper chain so diagnostics reflect the actual provider
+    # attempt without exposing the wrapped object or arbitrary attributes.
+    for _ in range(4):
+        delegate = getattr(router, "delegate", None)
+        if delegate is None or delegate is router:
+            break
+        router = delegate
+    attempts = getattr(router, "last_attempts", ())
+    safe = []
+    provider_errors = {"invalid_request_error", "invalid_api_key", "model_not_found",
+                       "unsupported_value", "json_validate_failed", "bad_request",
+                       "context_length_exceeded", "rate_limit_exceeded",
+                       "authentication_error", "permission_error", "not_found_error",
+                       "api_error", "rate_limit_error", "server_error"}
+    for attempt in attempts:
+        if not isinstance(attempt, dict):
+            continue
+        item = {key: attempt[key] for key in ("provider", "model", "reason", "outcome", "http_status")
+                if key in attempt and isinstance(attempt[key], (str, int))}
+        for key in ("provider_error_code", "provider_error_type"):
+            value = attempt.get(key)
+            if isinstance(value, str) and value in provider_errors:
+                item[key] = value
+        safe.append(item)
+    return safe
+
+
+def _safe_gateway_layers(gateway):
+    """Expose only known gateway class names to diagnose pre-provider failures."""
+    allowed = {"SerializedGateway", "HybridModelGateway", "ModelGateway"}
+    layers = []
+    router = gateway
+    for _ in range(4):
+        name = type(router).__name__
+        if name in allowed:
+            layers.append(name)
+        delegate = getattr(router, "delegate", None)
+        if delegate is None or delegate is router:
+            break
+        router = delegate
+    return layers
+
+
+def _safe_validation_headers(gateway, *, default_stage="classification", default_code="invalid_model_output"):
+    """Return only allowlisted provider and parser identifiers for diagnosis."""
+    router = gateway
+    for _ in range(4):
+        delegate = getattr(router, "delegate", None)
+        if delegate is None or delegate is router:
+            break
+        router = delegate
+    attempts = getattr(router, "last_attempts", ())
+    if not isinstance(attempts, (list, tuple)) or not attempts:
+        return {"X-NexusOps-Validation-Stage": default_stage,
+                "X-NexusOps-Validation-Code": default_code}
+    attempt = attempts[-1]
+    if not isinstance(attempt, dict) or attempt.get("outcome") not in {
+        "semantic_rejected", "protected_identity_rejected",
+    }:
+        return {"X-NexusOps-Validation-Stage": default_stage,
+                "X-NexusOps-Validation-Code": default_code}
+    headers = {}
+    provider = attempt.get("provider")
+    model = attempt.get("model")
+    routing = attempt.get("reason")
+    if provider in {"groq", "ollama"}:
+        headers["X-NexusOps-Provider"] = provider
+    if model in {"qwen/qwen3.8-27b", "qwen3:8b"}:
+        headers["X-NexusOps-Model"] = model
+    if isinstance(routing, str) and re.fullmatch(r"[a-z][a-z0-9_]{0,47}", routing):
+        headers["X-NexusOps-Routing-Reason"] = routing
+    stage = attempt.get("validation_stage")
+    diagnostic = attempt.get("diagnostic")
+    if not isinstance(diagnostic, dict):
+        diagnostic = {}
+    stage = stage or diagnostic.get("stage")
+    for header, key in (("X-NexusOps-Validation-Stage", "stage"),
+                        ("X-NexusOps-Validation-Code", "code"),
+                        ("X-NexusOps-Validation-Rule", "rule")):
+        value = stage if key == "stage" else diagnostic.get(key)
+        if isinstance(value, str) and re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,47}", value):
+            headers[header] = value
+    from tools.conversation_gateway import OPERATION_CONTRACTS
+    missing_fields = diagnostic.get("missing_fields")
+    if isinstance(missing_fields, list):
+        safe_goal_fields = {"operation", "dataset", "source", "goal_span", "scope",
+                            "classification", "scope_span", "classification_span"}
+        safe_goal_fields.update(slot for contract in OPERATION_CONTRACTS.values()
+                                for slot in contract.slots)
+        allowed_missing = sorted(safe_goal_fields.intersection(
+            field for field in missing_fields if isinstance(field, str)
+        ))
+        if allowed_missing:
+            headers["X-NexusOps-Validation-Missing-Fields"] = ",".join(allowed_missing)
+    operation = diagnostic.get("operation")
+    if isinstance(operation, str) and operation in OPERATION_CONTRACTS:
+        headers["X-NexusOps-Validation-Operation"] = operation
+        allowed = set(OPERATION_CONTRACTS[operation].slots)
+        fields = diagnostic.get("fields")
+        if isinstance(fields, list):
+            known_slots = {slot for contract in OPERATION_CONTRACTS.values()
+                           for slot in contract.slots}
+            string_fields = [field for field in fields if isinstance(field, str)]
+            safe_fields = sorted(known_slots.intersection(string_fields))
+            if safe_fields:
+                headers["X-NexusOps-Validation-Slots"] = ",".join(safe_fields)
+            # Unknown proposal keys can contain arbitrary model text. Expose
+            # only their bounded count; never echo their names or values.
+            unknown_count = min(32, sum(field not in known_slots for field in string_fields))
+            if unknown_count:
+                headers["X-NexusOps-Unknown-Slot-Count"] = str(unknown_count)
+        allowed_fields = diagnostic.get("allowed_fields")
+        if isinstance(allowed_fields, list):
+            safe_allowed = sorted(allowed.intersection(
+                field for field in allowed_fields if isinstance(field, str)
+            ))
+            if safe_allowed:
+                headers["X-NexusOps-Allowed-Slots"] = ",".join(safe_allowed)
+    return headers
 
 
 class _CompletionContractError(ValueError):
@@ -163,12 +289,59 @@ def build_router(gateway, token: str) -> APIRouter:
                 headers["Retry-After"] = str(ceil(exc.retry_after))
             return _error(429, "rate_limited", "The V1 model quota is temporarily unavailable.", headers=headers)
         except ModelProtectedIdentityError:
-            return _error(502, "invalid_model_response", "The V1 model response failed validation.")
+            return _error(502, "invalid_model_response", "The V1 model response failed validation.",
+                          headers=_safe_validation_headers(
+                              gateway, default_stage="protected_identity",
+                              default_code="protected_identity_rejected"))
         except ValueError:
-            return _error(502, "invalid_model_response", "The V1 model response failed validation.")
-        except ModelTransportUnavailable:
+            headers = _safe_validation_headers(gateway)
+            safe_event = {
+                "event": "nexusops_v1_n8n_model_rejected",
+                "stage": headers.get("X-NexusOps-Validation-Stage", "model_validation"),
+                "error_code": headers.get("X-NexusOps-Validation-Code", "validation_rejected"),
+                "task": "understanding",
+            }
+            # These header values are produced by _safe_validation_headers
+            # from fixed contract identifiers only. Never log the proposal,
+            # user question, filter values, or provider response.
+            safe_diagnostic_headers = {
+                "X-NexusOps-Provider": "provider",
+                "X-NexusOps-Model": "model",
+                "X-NexusOps-Routing-Reason": "routing_reason",
+                "X-NexusOps-Validation-Rule": "validation_rule",
+                "X-NexusOps-Validation-Operation": "operation",
+                "X-NexusOps-Validation-Slots": "slots",
+                "X-NexusOps-Allowed-Slots": "allowed_slots",
+                "X-NexusOps-Validation-Missing-Fields": "missing_fields",
+                "X-NexusOps-Unknown-Slot-Count": "unknown_slot_count",
+            }
+            safe_event.update({name: headers[key] for key, name in safe_diagnostic_headers.items()
+                               if key in headers})
+            logger.info("%s", json.dumps({
+                **safe_event,
+            }, ensure_ascii=True, separators=(",", ":")))
+            return _error(502, "invalid_model_response", "The V1 model response failed validation.",
+                          headers=headers)
+        except ModelTransportUnavailable as exc:
+            logger.info("%s", json.dumps({
+                "event": "nexusops_v1_n8n_model_unavailable",
+                "http_status": getattr(exc, "status_code", None),
+                "attempts": _safe_transport_attempts(gateway),
+                "task": "understanding",
+            }, ensure_ascii=True, separators=(",", ":")))
             return _error(503, "model_unavailable", "The V1 model service is unavailable.")
-        except Exception:
+        except Exception as exc:
+            attempts = _safe_transport_attempts(gateway)
+            error_type = type(exc).__name__
+            if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}", error_type):
+                error_type = "Exception"
+            logger.info("%s", json.dumps({
+                "event": "nexusops_v1_n8n_model_provider_failure",
+                "error_type": error_type,
+                "gateway_layers": _safe_gateway_layers(gateway),
+                "attempts": attempts,
+                "task": "understanding",
+            }, ensure_ascii=True, separators=(",", ":")))
             return _error(503, "model_unavailable", "The V1 model service is unavailable.")
 
         try:
@@ -179,7 +352,9 @@ def build_router(gateway, token: str) -> APIRouter:
                 "stage": "chat_completion",
                 "error_code": exc.code,
             }, ensure_ascii=True, separators=(",", ":")))
-            return _error(502, "invalid_model_response", "The V1 model response failed validation.")
+            return _error(502, "invalid_model_response", "The V1 model response failed validation.",
+                          headers={"X-NexusOps-Validation-Stage": "chat_completion",
+                                   "X-NexusOps-Validation-Code": exc.code})
         except (AttributeError, TypeError, ValueError) as exc:
             logger.info("%s", json.dumps({
                 "event": "nexusops_v1_n8n_model_rejected",
@@ -187,7 +362,10 @@ def build_router(gateway, token: str) -> APIRouter:
                 "error_code": "completion_metadata_invalid",
                 "error_type": type(exc).__name__,
             }, ensure_ascii=True, separators=(",", ":")))
-            return _error(502, "invalid_model_response", "The V1 model response failed validation.")
+            return _error(502, "invalid_model_response", "The V1 model response failed validation.",
+                          headers={"X-NexusOps-Validation-Stage": "chat_completion",
+                                   "X-NexusOps-Validation-Code": "completion_metadata_invalid",
+                                   "X-NexusOps-Validation-Rule": type(exc).__name__})
         attribution = {
             "event": "nexusops_v1_n8n_model_completed",
             "trace_id": completion["id"],
