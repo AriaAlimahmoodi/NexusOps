@@ -10,8 +10,8 @@ import pytest
 
 WORKFLOW_PATH = (
     Path(__file__).resolve().parents[1]
-    / "workflows"
-    / "nexusops-agentic-workflow.json"
+    / "tests" / "fixtures" / "workflows"
+    / "agentic-workflow-pre-operational.json"
 )
 NODE = shutil.which("node")
 
@@ -67,7 +67,7 @@ process.stdout.write(JSON.stringify(result));
         [NODE, "-e", runner],
         input=json.dumps(payload, ensure_ascii=False),
         capture_output=True,
-        text=True,
+        encoding="utf-8",
         check=True,
     )
     return json.loads(completed.stdout)

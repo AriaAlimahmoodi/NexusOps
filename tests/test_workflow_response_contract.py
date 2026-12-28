@@ -4,8 +4,8 @@ from pathlib import Path
 
 WORKFLOW_PATH = (
     Path(__file__).resolve().parents[1]
-    / "workflows"
-    / "nexusops-agentic-workflow.json"
+    / "tests" / "fixtures" / "workflows"
+    / "agentic-workflow-pre-operational.json"
 )
 
 

@@ -159,6 +159,11 @@ class PostingItems:
         with self.lock:
             self._remove(key)
 
+    def clear(self):
+        with self.lock:
+            for key in tuple(self.items):
+                self._remove(key)
+
     def _remove(self, key):
         entry = self.items.pop(key, None)
         if entry:
@@ -279,7 +284,19 @@ def create_app(client_factory=elasticsearch_client, *, v1_conversation_service=N
                 or endpoint.username or endpoint.password or endpoint.fragment
                 or not endpoint.path.startswith("/webhook/") or not endpoint.path.endswith("/chat")):
             raise ValueError("NEXUSOPS_N8N_CHAT_URL must be a Production chat URL.")
-    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
+    @asynccontextmanager
+    async def app_lifespan(application):
+        try:
+            if lifespan is None:
+                yield
+            else:
+                async with lifespan(application) as state:
+                    yield state
+        finally:
+            for temporary in (posting_drafts, posting_reviews, gateway_drafts, gateway_reviews):
+                temporary.clear()
+
+    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=app_lifespan)
     app.add_middleware(TrustedHostMiddleware,
                        allowed_hosts=["localhost", "127.0.0.1", "[::1]", "testserver", "ui"])
     if v1_model_gateway is not None and v1_model_adapter_token:

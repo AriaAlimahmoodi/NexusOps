@@ -15,11 +15,18 @@ os.environ["NEXUSOPS_UI_STATE_FILE"] = str(Path(_TEST_STATE_DIR.name) / "state.s
 from fastapi.testclient import TestClient
 
 
-def authenticated_client(app):
-    token = app.state.intake_owners.provision()
-    client = TestClient(app)
-    client.headers.update({"Authorization": f"Bearer {token}"})
-    return client
+@pytest.fixture
+def authenticated_client():
+    from contextlib import ExitStack
+
+    with ExitStack() as stack:
+        def connect(app):
+            token = app.state.intake_owners.provision()
+            client = stack.enter_context(TestClient(app))
+            client.headers.update({"Authorization": f"Bearer {token}"})
+            return client
+
+        yield connect
 
 from tools.dataset_registry import canonical_mapping, get_dataset_index
 from tools.persian_ui import datasets, synthetic_postings as postings
@@ -52,7 +59,7 @@ def test_bad_posting_is_rejected(change):
                                  postings.IRAN_CE_POSTINGS_ID, "Pilot")
 
 
-def test_preview_and_review_keep_postings_and_legacy_compatible(monkeypatch):
+def test_preview_and_review_keep_postings_and_legacy_compatible(monkeypatch, authenticated_client):
     from tools.persian_ui.app import create_app
     from tools.adapters import registry
 
@@ -222,7 +229,7 @@ def test_capacity_rejects_last_row(invalid, error):
         with pytest.raises(ValueError, match=f"Posting row 100000:.*{error}"):
             PostingStage.parse(raw, {})
 
-def test_expired_superseded_and_repeated_reviews_cannot_publish(monkeypatch):
+def test_expired_superseded_and_repeated_reviews_cannot_publish(monkeypatch, authenticated_client):
     from contextlib import nullcontext
     from tools.persian_ui import app as ui
 
@@ -253,7 +260,7 @@ def test_expired_superseded_and_repeated_reviews_cannot_publish(monkeypatch):
     assert len(called) == 1
 
 
-def test_legacy_posting_publication_recovers_after_lost_alias_ack(monkeypatch):
+def test_legacy_posting_publication_recovers_after_lost_alias_ack(monkeypatch, authenticated_client):
     from contextlib import nullcontext
     from tools.persian_ui import app as ui
 
@@ -295,7 +302,7 @@ def test_legacy_posting_publication_recovers_after_lost_alias_ack(monkeypatch):
     assert replay.json() == recovered.json()
 
 
-def test_legacy_dataset_publication_recovers_after_lost_document_ack(monkeypatch):
+def test_legacy_dataset_publication_recovers_after_lost_document_ack(monkeypatch, authenticated_client):
     from contextlib import nullcontext
     from tools.persian_ui import app as ui
 

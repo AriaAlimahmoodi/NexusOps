@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-WORKFLOW_PATH = ROOT / "workflows" / "nexusops-agentic-workflow.json"
+WORKFLOW_PATH = ROOT / "tests" / "fixtures" / "workflows" / "agentic-workflow-pre-operational.json"
 
 
 def _workflow():

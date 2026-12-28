@@ -3,7 +3,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-WORKFLOW = ROOT / "workflows" / "nexusops-agentic-workflow.json"
+WORKFLOW = ROOT / "tests" / "fixtures" / "workflows" / "agentic-workflow-pre-operational.json"
 
 
 def validate_plan_code():

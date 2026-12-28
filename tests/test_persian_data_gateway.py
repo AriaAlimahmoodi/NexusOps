@@ -11,11 +11,18 @@ _TEST_STATE_DIR = tempfile.TemporaryDirectory(prefix="nexusops-ui-test-", dir=Pa
 os.environ["NEXUSOPS_UI_STATE_FILE"] = str(Path(_TEST_STATE_DIR.name) / "state.sqlite3")
 
 
-def authenticated_client(app):
-    token = app.state.intake_owners.provision()
-    client = TestClient(app)
-    client.headers.update({"Authorization": f"Bearer {token}"})
-    return client
+@pytest.fixture
+def authenticated_client():
+    from contextlib import ExitStack
+
+    with ExitStack() as stack:
+        def connect(app):
+            token = app.state.intake_owners.provision()
+            client = stack.enter_context(TestClient(app))
+            client.headers.update({"Authorization": f"Bearer {token}"})
+            return client
+
+        yield connect
 
 
 def test_intake_requires_authentication_and_drafts_are_owner_bound():
@@ -41,7 +48,7 @@ def test_intake_requires_authentication_and_drafts_are_owner_bound():
     assert client_b.post("/api/review", json=body).status_code == 404
 
 
-def test_legacy_api_intake_uses_shared_adapter_and_preserves_receipt(monkeypatch):
+def test_legacy_api_intake_uses_shared_adapter_and_preserves_receipt(monkeypatch, authenticated_client):
     import hashlib
     from io import BytesIO
     from tools.adapters import api_adapter
@@ -108,7 +115,7 @@ def test_expired_sqlite_drafts_are_pruned_on_access(tmp_path, monkeypatch):
         assert connection.execute("SELECT COUNT(*) FROM temporary_items").fetchone()[0] == 0
 
 
-def test_file_intake_caps_concurrent_uploads(monkeypatch):
+def test_file_intake_caps_concurrent_uploads(monkeypatch, authenticated_client):
     from threading import BoundedSemaphore
     from tools.persian_ui import app as ui
     from tools.persian_ui.app import create_app
@@ -302,7 +309,7 @@ def test_publisher_receipt_requires_alias_and_record_readback(monkeypatch):
     assert receipt["verified_record_count"] == 1
 
 
-def test_intake_and_duplicate_approval_are_idempotently_rejected(monkeypatch):
+def test_intake_and_duplicate_approval_are_idempotently_rejected(monkeypatch, authenticated_client):
     from fastapi.testclient import TestClient
     from tools.persian_ui import app as ui
 
@@ -372,7 +379,7 @@ def _tiny_pdf(text):
     ("csv", b"program_id,course_id,term_status,skill_id,source_phrase\np1,c1,not_stated,python,Python\n"),
     ("json", b'[{"program_id":"p1","course_id":"c1","term_status":"not_stated","skill_id":"python","source_phrase":"Python"}]'),
 ])
-def test_gateway_file_adapters_dispatch_and_infer(kind, payload):
+def test_gateway_file_adapters_dispatch_and_infer(kind, payload, authenticated_client):
     from fastapi.testclient import TestClient
     from tools.persian_ui.app import create_app
 
@@ -387,7 +394,7 @@ def test_gateway_file_adapters_dispatch_and_infer(kind, payload):
     assert result["destination_alias"] == gateway.SUPPORTED_DATASETS["course_skill_evidence"]
 
 
-def test_gateway_xlsx_and_pdf_existing_adapters_and_extraction():
+def test_gateway_xlsx_and_pdf_existing_adapters_and_extraction(authenticated_client):
     from io import BytesIO
     from openpyxl import Workbook
     from fastapi.testclient import TestClient
@@ -424,7 +431,7 @@ def test_gateway_xlsx_and_pdf_existing_adapters_and_extraction():
     assert review.json()["publication_blocked"]
 
 
-def test_gateway_exact_shared_byte_limit_and_one_byte_over(monkeypatch):
+def test_gateway_exact_shared_byte_limit_and_one_byte_over(monkeypatch, authenticated_client):
     from fastapi.testclient import TestClient
     from tools.persian_ui import app as ui
 
@@ -442,7 +449,7 @@ def test_gateway_exact_shared_byte_limit_and_one_byte_over(monkeypatch):
         gateway.enforce_byte_budget(524288001)
 
 
-def test_empty_file_is_in_range_but_has_no_publishable_records():
+def test_empty_file_is_in_range_but_has_no_publishable_records(authenticated_client):
     from fastapi.testclient import TestClient
     from tools.persian_ui.app import create_app
 
@@ -452,7 +459,7 @@ def test_empty_file_is_in_range_but_has_no_publishable_records():
     assert "رکورد قابل انتشار ندارد" in response.json()["detail"]
 
 
-def test_gateway_ambiguous_route_keeps_exact_contract_gaps_blocked():
+def test_gateway_ambiguous_route_keeps_exact_contract_gaps_blocked(authenticated_client):
     from fastapi.testclient import TestClient
     from tools.persian_ui.app import create_app
 
@@ -469,7 +476,7 @@ def test_gateway_ambiguous_route_keeps_exact_contract_gaps_blocked():
                for item in review.json()["diagnostics"])
 
 
-def test_student_outcome_gateway_uses_active_academic2_mapping_and_blocks_generic_publish():
+def test_student_outcome_gateway_uses_active_academic2_mapping_and_blocks_generic_publish(authenticated_client):
     from contextlib import AbstractContextManager
     from types import SimpleNamespace
     from fastapi.testclient import TestClient
@@ -505,7 +512,7 @@ def test_student_outcome_gateway_uses_active_academic2_mapping_and_blocks_generi
     assert "review_id" not in review.json()
 
 
-def test_gateway_api_adapter_detects_json_and_enforces_shared_response_budget(monkeypatch, tmp_path):
+def test_gateway_api_adapter_detects_json_and_enforces_shared_response_budget(monkeypatch, tmp_path, authenticated_client):
     from io import BytesIO
     from fastapi.testclient import TestClient
     from tools.adapters import api_adapter
@@ -533,7 +540,7 @@ def test_gateway_api_adapter_detects_json_and_enforces_shared_response_budget(mo
     assert over.status_code == 413
 
 
-def test_gateway_api_envelope_streams_more_than_10000_records(monkeypatch, tmp_path):
+def test_gateway_api_envelope_streams_more_than_10000_records(monkeypatch, tmp_path, authenticated_client):
     import json
     from io import BytesIO
     from fastapi.testclient import TestClient
@@ -559,7 +566,7 @@ def test_gateway_api_envelope_streams_more_than_10000_records(monkeypatch, tmp_p
     assert response.json()["row_count"] == 10_001
 
 
-def test_api_hosts_are_registered_in_ui_and_persist_without_compose_changes(tmp_path, monkeypatch):
+def test_api_hosts_are_registered_in_ui_and_persist_without_compose_changes(tmp_path, monkeypatch, authenticated_client):
     from io import BytesIO
     from fastapi.testclient import TestClient
     from tools.adapters import api_adapter
@@ -603,7 +610,7 @@ def test_api_host_registry_rejects_non_public_or_malformed_hostnames(tmp_path, h
         registry.add(host)
 
 
-def test_gateway_100k_synthetic_market_upload_reviews_and_publishes_to_fake_target(monkeypatch):
+def test_gateway_100k_synthetic_market_upload_reviews_and_publishes_to_fake_target(monkeypatch, authenticated_client):
     import csv
     import io
     from contextlib import AbstractContextManager
@@ -670,7 +677,7 @@ def test_gateway_100k_synthetic_market_upload_reviews_and_publishes_to_fake_targ
     assert receipt.json()["verified_record_count"] == 100_000
 
 
-def test_upload_and_parsed_spool_share_temporary_budget(monkeypatch):
+def test_upload_and_parsed_spool_share_temporary_budget(monkeypatch, authenticated_client):
     import tools.temporary_storage as temporary_storage
     from tools.persian_ui.app import create_app
 
@@ -685,7 +692,7 @@ def test_upload_and_parsed_spool_share_temporary_budget(monkeypatch):
     assert temporary_storage.usage() == before
 
 
-def test_gateway_upload_avoids_duplicate_snapshot_under_scaled_quota(monkeypatch):
+def test_gateway_upload_avoids_duplicate_snapshot_under_scaled_quota(monkeypatch, authenticated_client):
     import tools.temporary_storage as storage
     from tools.adapters import registry
     from tools.persian_ui.app import create_app
@@ -704,7 +711,7 @@ def test_gateway_upload_avoids_duplicate_snapshot_under_scaled_quota(monkeypatch
     assert response.json()["source"]["sha256"] == hashlib.sha256(payload).hexdigest()
 
 
-def test_legacy_upload_avoids_duplicate_snapshot(monkeypatch):
+def test_legacy_upload_avoids_duplicate_snapshot(monkeypatch, authenticated_client):
     from tools.adapters import registry
     from tools.persian_ui.app import create_app
     def unexpected_snapshot(*args):
@@ -717,7 +724,7 @@ def test_legacy_upload_avoids_duplicate_snapshot(monkeypatch):
     assert response.json()["row_count"] == 1
 
 
-def test_gateway_discovers_unseen_nested_schema_without_publication():
+def test_gateway_discovers_unseen_nested_schema_without_publication(authenticated_client):
     from tools.persian_ui.app import create_app
 
     def no_database():
@@ -860,7 +867,7 @@ def test_di5_academic2_raw_metadata_and_scalar_identity(field, raw, alternate):
     assert not result["records"]
 
 
-def test_di5_gateway_rechecks_references_before_publication(monkeypatch):
+def test_di5_gateway_rechecks_references_before_publication(monkeypatch, authenticated_client):
     from tools.persian_ui import app as ui
 
     lookups = []

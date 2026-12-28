@@ -5,7 +5,7 @@ from pathlib import Path
 import unittest
 
 
-WORKFLOW_PATH = Path(__file__).resolve().parents[1] / "workflows" / "nexusops-agentic-workflow.json"
+WORKFLOW_PATH = Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "workflows" / "agentic-workflow-pre-operational.json"
 
 
 class TestWorkflowLanguageAndEvidence(unittest.TestCase):

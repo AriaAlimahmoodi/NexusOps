@@ -9,7 +9,7 @@ import pytest
 from scripts.patch_analysis_review_workflow import INTENT_MARKER, MARKER, ROUTE_MARKER, patch_workflow
 
 ROOT = Path(__file__).resolve().parents[1]
-WORKFLOW = ROOT / "workflows" / "nexusops-agentic-workflow.json"
+WORKFLOW = ROOT / "tests" / "fixtures" / "workflows" / "agentic-workflow-pre-operational.json"
 
 
 def patched():

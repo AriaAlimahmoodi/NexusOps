@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-WORKFLOW_PATH = PROJECT_ROOT / "workflows" / "nexusops-agentic-workflow.json"
+WORKFLOW_PATH = PROJECT_ROOT / "tests" / "fixtures" / "workflows" / "agentic-workflow-pre-operational.json"
 
 
 def test_agent_workflow_accepts_empty_root_filters_but_rejects_empty_nested_groups():

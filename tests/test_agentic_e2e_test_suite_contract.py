@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SUITE_PATH = ROOT / "workflows" / "nexusops-agentic-e2e-test-suite.json"
-AGENT_PATH = ROOT / "workflows" / "nexusops-agentic-workflow.json"
+AGENT_PATH = ROOT / "tests" / "fixtures" / "workflows" / "agentic-workflow-pre-operational.json"
 
 
 def _workflow(path: Path):
@@ -117,7 +117,7 @@ def test_agent_case_builder_and_evaluator_javascript_are_syntax_valid():
                 "new Function(require('fs').readFileSync(0, 'utf8'))",
             ],
             input=code,
-            text=True,
+            encoding="utf-8",
             capture_output=True,
             check=False,
         )
