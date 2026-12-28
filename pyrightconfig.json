@@ -1,0 +1,5 @@
+{
+    "include": ["tools", "scripts", "server.py", "config.py"],
+    "pythonVersion": "3.12",
+    "typeCheckingMode": "basic"
+}
