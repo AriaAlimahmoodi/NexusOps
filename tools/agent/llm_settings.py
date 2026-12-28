@@ -83,4 +83,6 @@ def load_v1_fallback_settings(task="understanding", env=None) -> LLMSettings:
     prefix = "NEXUSOPS_V1_" + task.upper()
     values[prefix + "_PROVIDER"] = "ollama"
     values[prefix + "_MODEL"] = values.get(prefix + "_FALLBACK_MODEL", "qwen3:8b")
+    if "NEXUSOPS_OLLAMA_TIMEOUT_SECONDS" not in values:
+        values["NEXUSOPS_OLLAMA_TIMEOUT_SECONDS"] = values.get("NEXUSOPS_V1_OLLAMA_TIMEOUT_SECONDS", "180")
     return load_v1_settings(task, values)

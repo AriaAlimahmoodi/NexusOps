@@ -5,6 +5,7 @@ from pathlib import Path
 from random import uniform
 from time import time
 import re
+from collections.abc import Callable
 
 QUOTA_HEADERS = frozenset({
     "retry-after", "x-ratelimit-limit-requests", "x-ratelimit-limit-tokens",
@@ -31,8 +32,8 @@ def reset_seconds(value):
 @dataclass
 class QuotaSchedule:
     path: Path
-    clock: object = time
-    jitter: object = field(default=uniform)
+    clock: Callable[[], float] = time
+    jitter: Callable[[float, float], float] = field(default=uniform)
     state: dict = field(init=False)
 
     def __post_init__(self):
