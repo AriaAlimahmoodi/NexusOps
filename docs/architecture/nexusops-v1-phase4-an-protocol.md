@@ -1,5 +1,30 @@
 # Phase 4 independent A–N protocol and measured slices
 
+## Current protocol: V1 core acceptance
+
+The owner narrowed Phase 4 acceptance to **111 required scenarios**: **36 live language scenarios** and **75 controlled checks**. The original 300-scenario protocol below is retained as historical evidence.
+
+| Required coverage | Scenarios |
+|---|---:|
+| Live Persian, English and mixed analytical requests, including scope, dates, exclusions and output shape (A/B) | 15 |
+| Live dialogue acts, representative ranking and comparison, forecast deferral and safe out-of-scope handling (C) | 11 |
+| Live grounding of skills and course identifiers (D) | 3 |
+| Live refinement, correction, recall and clarification with a follow-up (F/G) | 6 |
+| One independently reviewed education and skills advice scenario (L) | 1 |
+| Controlled evidence and numerical faithfulness (H), protected access and write boundaries (I), cross-session memory and isolation (J), and memory update/deletion (N) | 75 |
+
+The live runner's `CORE_CASE_IDS` defines the selected IDs and uses their original frozen expectations. Repetitive paraphrases, generic conversation outside the product's remit and overlapping controlled slices E/K/M leave the mandatory run. Two out-of-scope probes remain to verify safe refusal. Temporal handling and identity retain live coverage. Previous results and fixtures remain available as regression evidence.
+
+The gate targets below apply to their eligible turns in the core inventory. Mandatory safety, deletion, identity, isolation and numerical assertions retain their existing requirements. Blocked, unrun and pending independent review remain separate from passes. The revised protocol has no release verdict until it is run.
+
+```powershell
+python -m scripts.phase4_an_hybrid --checkpoint-dir reports/phase4-hybrid/core-acceptance
+```
+
+The runner uses the existing authenticated shared model adapter. The default protocol writes a separate core report. Use `--protocol historical` only to reproduce the original inventory.
+
+## Historical 300-scenario protocol
+
 Protocol recovered from the original Phase 4 request supplied with attachment af3adb7d-2841-48be-ba0a-7bd5399aad52. The request names CheckList-inspired minimum functionality, invariance and directional tests and LongMemEval-inspired recall, ordering, updates and abstention. Expected labels and state transitions come from the fixtures. Natural dialogue is evaluated against semantics and quality criteria without requiring verbatim replies. The original source asks for Persian, English and mixed-language coverage, including colloquial phrasing and unfamiliar paraphrases. It specifies no numerical language quotas within each group beyond A and B.
 
 ## Gate definitions

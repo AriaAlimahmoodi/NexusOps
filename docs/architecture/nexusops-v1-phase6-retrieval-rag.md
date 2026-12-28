@@ -561,6 +561,28 @@ docker compose --env-file .env -f compose.nexusops-runtime.yaml up -d --no-deps 
 | `tools/runtime/config.py` | `d6d2f14c1d95419095d863751daf73e4e02f060c2eaff653459724ad5d681bdf` |
 | `tools/retained_sources.py` | `1da517e94d296517414806b8d7b25f60211cf4e649fb17ba119dba0aa346c915` |
 
+## ادامهٔ ثبت شواهد — ۲۰۲۶-۱۲-۱۸
+
+این افزوده وضعیت زندهٔ بررسی‌شده در ۱۸ دسامبر را ثبت می‌کند و بخش‌های قدیمی‌تر را به‌عنوان تاریخچه نگه می‌دارد. checkout کاری nexusops-v1 روی commit پایهٔ cf8b13a4edf12f876066d987a9c17a2895c38fd4 است و تغییرات محلی حفظ شده‌اند. image مشترک UI و MCP با برچسب stage6-semantic-20261218-v43 و digest sha256:2ec6a5336941c6ff46e3ed61c4b13e9da30263fd7a452121d755b2caf6bb88cd از همین checkout ساخته شد. هر دو کانتینر پس از بازآفرینی محدود و بدون dependency سالم بودند، restart count صفر داشتند و چهار fingerprint ماژول چت/مدل/اعتبارسنجی/درگاه در UI و MCP یکسان بود. n8n 2.45.6 بازآفرینی نشد؛ workflow NE75N5tmkwbWNOsk حفظ و منتشرنشده ماند. هیچ تنظیمی در Elasticsearch یا داده و mapping تغییر نکرد.
+
+پیش از بازآفرینی، Compose مؤثر از کانتینرهای جاری بازیابی شد؛ مقایسهٔ هدف‌های mount، قیدهای فقط‌خواندنی، تنظیمات حساس و secretهای موجود پاس شد. build از checkout دیگر انجام نشد. endpoint محدود مدل پس از استقرار، با credential موجود، HTTP 200 داد و فقط nexusops-v1-understanding را فهرست کرد.
+
+اجرای واقعی Chat Trigger شمارهٔ **1005** برای پیام بی‌خطر «سلام» موفق شد و پاسخ فارسی «سلام! چطور می‌توانم کمکتان کنم؟» را برگرداند. proposal اجراشده فقط dialogue_acts=[greeting] داشت؛ پاسخ Backend با وضعیت general آمد و شواهد/درخواست MCP نداشت. خروجی جزئیات OpenAI Chat Model مقدار model_name=qwen/qwen3.8-27b را نشان داد؛ بنابراین مدل پاسخ‌دهنده مدل اصلی مصوب در مسیر gateway مشترک بود. این اجرا retrieval/RAG را ثابت نمی‌کند.
+
+اجرای پیشین **1004** برای پرسش retrieval قبل از Backend به خطای provider با HTTP 400 رسید. آن image فقط status را ثبت کرده بود، پس type و code واقعی پاسخ provider برای 1004 قابل بازیابی نیست. کد محدودشدهٔ v43 اکنون فقط شناسه‌های خطای ثابت و allowlist‌شده را نگه می‌دارد؛ متن خام provider، prompt یا پاسخ خام ذخیره/گزارش نمی‌شود. آزمون‌های پس از این اصلاح: **68 passed** برای تشخیص، failover و مدل‌درگاه؛ مجموعهٔ تلفیقی مرتبط Phase 4/6: **298 passed، 0 failed، 0 skipped**. این‌ها آزمون محلی‌اند و جایگزین پذیرش زنده نیستند.
+
+پیش از هر پرسش تحلیلی، درخواست read-only سلامت خوشه از UI با هویت موجود nexusops_ui اجرا شد و HTTP **403** گرفت: این هویت مجوز cluster:monitor/health ندارد. هر سه کانتینر ES در وضعیت Docker healthy هستند، اما این مشاهده سلامت cluster را ثابت نمی‌کند. بنابراین هیچ درخواست تحلیلی یا retrieval تازه‌ای پس از این بررسی اجرا نشد. برای ادامهٔ زنده، مالک باید از یک نشست/هویت read-only دارای privilege monitor، فقط GET /_cluster/health را اجرا کند یا هویت پایش مجاز را از قبل در runtime فراهم کند؛ تا پاسخ موفق و status سبز دریافت نشود، درخواست‌های P6-ANS نباید اجرا شوند.
+
+وضعیت موارد پذیرش پس از این افزوده:
+
+- **قبول محلی:** 102 آزمون مختص Phase 6 و 298 آزمون مجموعهٔ تلفیقی Phase 4/6؛ شامل قرارداد retrieval/RAG، محدودیت‌های semantic handoff و تشخیص امن خطای provider.
+- **قبول زندهٔ جزئی:** Chat Trigger greeting شمارهٔ 1005؛ بدون خواندن Elasticsearch.
+- **Blocked:** 8 سناریوی ازپیش‌ثبت‌شدهٔ P6-ANS-* تا تأیید سلامت cluster و دسترسی خواندن مجاز؛ هیچ‌کدام در این نوبت اجرا یا به‌عنوان پاس شمرده نشدند.
+- **Blocked:** ریشه‌یابی دقیق 400 اجرای 1004؛ متن provider عمداً حذف شده بود و شناسهٔ خطا در آن نسخه ثبت نمی‌شد. اجرای 1005 موفق است اما خطای پیشین را توضیح نمی‌دهد. اجرای تازهٔ پرسش retrieval فقط پس از تأیید cluster health و با تشخیص پالایش‌شده مجاز است.
+- **باز:** بررسی مستقل citation و پشتیبانی تک‌تک ادعاها، completeness، طبقه‌بندی، abstention/no-match و کیفیت دوزبانه روی نتایج واقعی؛ این gateها از greeting قابل نتیجه‌گیری نیستند.
+
+**تصمیم فعلی: Phase 6 همچنان PARTIAL است و بسته نشده است.** با دسترسی‌های فعلی، مانع بعدیِ مشخص مجوز پایش سلامت cluster است؛ آزمون provider 400 نیز برای تشخیص دقیق به یک اجرای کنترل‌شدهٔ بعدی نیاز دارد. هیچ دادهٔ Elasticsearch، سرویس n8n، workflow، credential یا تنظیم production تغییر نکرده است.
+
 ## آزمون‌ها، runtime و وضعیت پذیرش
 
 مجموعهٔ مرتبط Phase 4، Phase 5، Phase 6، Phase 7A و اتصال تازه **۳۱۳ آزمون** را با موفقیت گذراند. مجموعهٔ integration اخیر، owner/session isolation، مسیر HTTP، retrieval واقعی از adapter کنترل‌شده، packet و citation ثابت، mixed-classification rejection، partial source، insufficient evidence، prompt injection، invalid/prior-turn citation، number grounding، invalid JSON، model unavailable و fallback را پوشش داد. pytest یک هشدار cache مربوط به ایجاد هم‌زمان `.pytest_cache` نشان داد؛ assertionها همگی موفق بودند. هیچ index، document، mapping، alias، credential، workflow یا سرویس تغییر نکرد.
@@ -576,3 +598,248 @@ Reader Docker موجود از sandbox در دسترس نبود: اتصال named
 این تصمیم، جمع‌بندی نهایی و authoritative این سند است؛ رکوردهای قدیمی‌تر پایین‌تر/بالاتر از این نقطه را به‌عنوان تاریخچه نگه می‌دارد. retrieval و context در revisionهای ثبت‌شده قبول شده‌اند، اما UI فعلی از revision `8f98984325e683d46341c80b094e4d81bbfc5ffa` اجرا می‌شود و V1 آن خاموش است؛ source جاری `7ec1a378f9b881f18f3edb440f6400eba3ffcdc2` در runtime اجرا نشده است. Groq GET فقط 403 داد و هیچ inference جدیدی انجام نشد. گزارش‌های قبلی Phase 7B که source revision ندارند، جایگزین این شاهد نیستند.
 
 بنابراین **Phase 6 = PARTIAL، نه COMPLETE**. تنها blocker اجرایی برای ادامهٔ همین مسیر: تأیید اپراتور برای بازسازی از archive دقیق، بازآفرینی تنها UI با V1 فعال، و به‌کارگیری credential احرازشدهٔ موجود به‌شکل امن. suite grounded-answer ازپیش‌ثبت‌شده و معیارهای ثابت در بخش «تصمیم نهایی پذیرش فاز ۶» قرار دارند؛ پاسخ مدل و verdict مستقل از آن هنوز وجود ندارند. rollback فقط service UI را به image/revision ثبت‌شده و `NEXUSOPS_V1_UI_ENABLED=0` برمی‌گرداند. این سند هیچ deploy یا فعال‌سازی را تأیید یا اجرا نمی‌کند.
+
+## 2026-12-18 — bounded retrieval output and live verification
+
+The operator supplied a read-only cluster health response showing `green`, three nodes, 57 active primary shards, 114 active shards, and zero unassigned shards. UI and MCP were rebuilt from the same existing source overlay and run as `nexusops-app:stage6-semantic-20261218-v52`, image digest `sha256:17fa5e0c9af474ec61042c2d1d0e309907dd0d902008cbbd6d427ad2e3abc2ba`, source revision label `cf8b13a4edf12f876066d987a9c17a2895c38fd4` with local changes. Both containers reached healthy state, restart count 0; `/api/v1/chat/capabilities` returned HTTP 200. n8n remains 2.45.6. The existing workflow `NE75N5tmkwbWNOsk` remains unpublished and its definition was not edited.
+
+The approved fallback is slow on this host (Ollama reports `qwen3:8b`, context 4096, 6.0 GB model allocation; the host snapshot showed about 965 MB free physical memory). No context expansion or forced provider change was attempted. Structured Ollama output budget experiments produced these real Chat Trigger results for the same Persian curriculum retrieval request:
+
+| n8n execution | Runtime change | Observed result | Retrieval evidence |
+| --- | --- | --- | --- |
+| 1012 | Ollama output cap 1024 | Safe rejected result; analyst `generation_truncated` | Real curriculum retrieval succeeded; 5 citations, 25 eligible records; trace `c411440c482348e0a77ca9ef8241c93c` |
+| 1013 | Output cap 2048 | Safe `backend_failure`; analyst `transport_unavailable`, fixed code `provider_timeout` after the bounded provider timeout | 5 real citations; trace `4b1279352db44010a522750d47519133` |
+| 1014 | Output cap 1536 | Safe rejected result; analyst `generation_truncated` | 5 real citations; trace `10bfb3b8aeb749c8aec0141968652b96` |
+| 1015 | Retrieval-only schema bounds (answer 1200 chars; at most 8 claims, 8 citations per claim, and 8 limitations with bounded text) plus local enforcement | n8n OpenAI Chat Model node returned HTTP 502 `The V1 model response failed validation` in 59.91 seconds; Backend was not called | No Elasticsearch retrieval occurred in this execution |
+
+For executions 1012–1014, the shared gateway attributed the reasoning request to fallback `ollama/qwen3:8b` after `primary_cooldown`; no external/direct provider path was used. Execution 1015 failed in the n8n model adapter before the Backend handoff; available UI and n8n evidence does not expose a safe provider/error code identifying whether the primary proposal or fallback caused the validation response. A bounded sanitized UI-log search found no allowlisted diagnostic fields for that request. This is the current precise blocker; no additional live model calls were sent.
+
+The retrieval-only response schema now caps analyst answer/claim/citation/limitation size and the local validator enforces the same limits, so providers that ignore those JSON-schema bounds still fail closed. Local focused verification: `pytest -q --basetemp <TEMP> tests/test_phase4_model_failover.py tests/test_phase6e_authenticated_rag.py tests/test_phase4_semantic_protocol.py tests/test_analysis_reasoning_agent.py` — **195 passed, 0 failed, 0 skipped**. This verifies the code contracts only; it does not convert the live failed runs into passes.
+
+**Acceptance remains PARTIAL.** Live source retrieval is evidenced, but no analyst-plus-critic answer passed validation, independent semantic review, citation/claim acceptance, or completeness checks. The final adapter failure is before the Backend, so Phase 6 chat acceptance remains blocked pending a safe, sanitized diagnosis of the n8n model-adapter 502 and a subsequent successful grounded-answer run. No workflow was edited or published, and no Elasticsearch data, index, mapping, alias, template, credential, or permission was modified. No Git commit or push was made; the existing dirty worktree was preserved.
+
+## 2026-12-18 — retrieval topic filters and live retest
+
+Execution 1020 was diagnosed from its saved n8n model proposal. For a Persian request to summarize material about FPGA in a named curriculum course, the model emitted exact `eq` filters on `course_name_fa` and `course_name_search`. The canonical resolver treated the course-name equality as entity grounding and returned `invalid_request` before RAG retrieval. A read-only independent count against `curriculum_catalog_national_real`, constrained to the registered `real` classification, returned 0 for each exact equality; both responses reported one shard and zero failed shards. This proves the literal topic/title was not a safe exact indexed equality.
+
+The external-proposal normalizer now treats positive equality filters on non-identity fields in a retrieval request as search topics when the user has not expressed a membership predicate. It removes those model-generated exact filters and falls back to the existing bounded lexical retrieval request. Registered identity-field filters remain typed; explicit membership cues and all negative filters remain strict. No second parser, retrieval engine, or formula was added. A focused regression covers the observed title/topic proposal; existing tests continue to cover identity and exclusion filters.
+
+Verification: focused Phase 4 semantic protocol, Phase 6 retrieval contract, and authenticated RAG suite — **187 passed, 0 failed, 0 skipped**. Full focused regression command covering Phase 4 model failover/semantic protocol, Phase 6 retrieval/authenticated RAG, n8n model gateway, and analysis reasoning — **265 passed, 0 failed, 0 skipped**.
+
+UI and MCP were recreated together from the existing runtime Compose definition, with only the UI/MCP image overridden. Both now run `nexusops-app:stage6-semantic-20261218-v58`, image ID `sha256:919fd36e55a00c47e39d0fdbe3f3de305f0012cd148e9b46780a2ac58def2a33`, source label `cf8b13a4edf12f876066d987a9c17a2895c38fd4` plus local changes, patch label `phase6-retrieval-topic-filter-v1`. Both are healthy with restart count 0. Deployed `conversation_constraint_evidence.py` hashes match across UI/MCP (`3f207926cf25028e940f31e5e981732ee0020bf63f357c16c5fb046797e87989`) and match the local file; `retrieval_context.py` also matches across both (`404e152ab65d9a6e471b997887f68fa74069c7bc34e27a48565f752d4b8b63ba`). The capabilities endpoint returned HTTP 200. n8n remains 2.45.6; the target workflow definition was neither edited nor published.
+
+A new editor Chat Trigger run used the same request. The model still proposed the two exact filters, but the backend handoff normalized them to an empty filter list and used the bounded lexical retrieval contract. Retrieval returned `success_bounded`, 25 normalized records from 25 raw hits, 12 excerpted documents, no structural filters, and trace `4002d4a798454e0d88bb55d7cf36c439`. The approved Groq primary `qwen/qwen3.8-27b` returned `transport_unavailable` for analyst and critic tasks; the shared gateway used Ollama `qwen3:8b` for both. The final response was safely rejected (`request_id=652481e6012b4545b564aa33ad61d86f`) and the Chat UI showed that the result could not be verified. No answer passed claim/citation/relevance acceptance. A bounded sanitized UI-log search found no matching diagnostic line for this request, so the exact analyst/critic validation issue remains unavailable. The editor test did not appear in the saved Executions list; therefore no n8n execution ID is claimed.
+
+**Phase 6 remains PARTIAL.** The filter-to-lexical handoff regression is corrected and the live retrieval path is demonstrated, but a grounded answer still fails closed, independent citation/claim review remains unmet, and full retrieval completeness/privacy/session acceptance is not established by this run. The user supplied a green three-node Elasticsearch health response before the read-only checks; this run made no data/schema/alias/role change. No Phase 5 or ingestion/DI work was touched. No workflow change, Git commit, or push was made; all pre-existing worktree changes remain intact.
+
+### 2026-12-18 — retrieval topic versus identity filter recovery
+
+The failed real Chat Trigger execution 1025 exposed a typed retrieval edge case. The n8n model proposed `skill_id=FPGA` and `course_id=CSE-113` against `course_skill_evidence`; because `skill_id` is an identity field, the existing handoff kept `FPGA` as an exact equality even though the request asked for topical evidence, not records with a specified skill ID. Canonical grounding rejected it before retrieval. The existing helper also preserves negative filters and explicit population predicates.
+
+The generalized correction changes the no-membership-cue branch to retain only filter equalities matching registered identifier patterns for the selected dataset. Unregistered topical equality proposals are returned to the bounded lexical query. If the request contains a positive or negative membership cue, the proposal's filters continue through strict validation; negative filters are never silently discarded or reversed. No full-sentence parser or dataset-specific override was introduced.
+
+Tests: focused semantic protocol/retrieval/RAG suite **193 passed**; broad Phase 4/6/7/MCP-focused suite **380 passed, 0 failed, 0 skipped**. No Phase 5 or DI tests were run.
+
+Paired UI/MCP runtime: image `nexusops-app:stage6-retrieval-contract-20261218-v63`, image ID `sha256:1ebb0d918a4de7d16851de4e7adc621c0552a636a172eae1e45970f1b3685c3b`; both healthy, restart count 0, deployed module SHA-256 `ea693b547225890289a89dfca56d54e411c7a9c3f5e6eb29adae9e6e7af301cc`. n8n `2.45.6` and the three Elasticsearch 9.5.5 HA nodes were healthy. The capabilities endpoint returned 200. Workflow `NE75N5tmkwbWNOsk` was not edited or published.
+
+Real Chat Trigger execution **1026** passed the positive grounded-answer case. Proposal source `national_curriculum_catalog`; exact filter `course_id=CSE-113`; original Persian topical query preserved. Backend request `e4aac983bb584684af234feec26025c5`; MCP trace `8c04d92d3f754f22a6def79166c64aed`; final status `verified`. Bounded retrieval returned one `real` record from `curriculum_catalog_national_real`, citation `cf86a8521571c667c1990e64_S1_R1`. The answer's FPGA/CPLD, MUX/LUT and memory-block statements match the cited text. An independent read-only Elasticsearch request to that alias, filtered to CSE-113 and matching FPGA in `syllabus_text_fa`, returned one hit, zero failed shards and no timeout; the 5,896-character source contained each checked term. Evidence presentation remained explicitly limited to excerpts (1,928 characters shown, 3,968 omitted).
+
+The request-understanding node showed only its fixed adapter identity `n8n_model_gateway / nexusops-v1-understanding`; the underlying provider for that node was not exposed in the saved execution. The backend's analyst and critic both recorded Groq `qwen/qwen3.8-27b` as transport-unavailable and Ollama `qwen3:8b` as the responding fallback. This single positive case does not satisfy the frozen Phase 4 benchmark, broad retrieval matrix, owner/session isolation, or Phase 7 independent bilingual scoring. **Phase 6 remains PARTIAL and Stage 6 remains OPEN.**
+
+## 2026-12-19 — v87 paired runtime and fresh Chat Trigger evidence
+
+UI and MCP are paired on `nexusops-app:stage6-semantic-contract-20261219-v87`, digest `sha256:a0801d8649e0d89610820aaab2f1d10b4c440aefa3471efeb49173a7ea3dfaf6`; both are healthy with restart count 0. The deployed constraint-evidence module hash matches in both containers and the checkout (`a4879d238d1fa91a6e141c55e9ba40e503552f76945021377936cd3095fae259`). n8n remains healthy at 2.45.6. The existing `NexusOps-V1-Workflow` (`NE75N5tmkwbWNOsk`) remains unpublished.
+
+Fresh editor executions on this revision:
+
+- **1027**: safe general-information response, no evidence or data read; backend request `776c21053b1f4c3f965f926be71ad103`. The node only surfaces the fixed adapter identity `n8n_model_gateway / nexusops-v1-understanding`, not the provider actually serving the understanding request.
+- **1028**: CSE-113/FPGA response returned `verified`, one `real` record, exact `course_id=CSE-113` filter, citation `801d8f51f99693ecc8efcbb1_S1_R1`, request `7cc0fbb961634a058d553e052c0234a7`, retrieval trace `7de8eca3a76c4d0593bf3c474d9ff1b1`. The response disclosed that the displayed text was excerpted and bounded. The analyst used Ollama `qwen3:8b` after primary cooldown; the critic's Groq request was transport-unavailable and the shared gateway used Ollama fallback.
+
+Independent read-only Elasticsearch parity for execution 1028 matched the same curriculum alias, course ID, FPGA text, and exact source hash (`78c1017ec55dd5ee6b9455c73888d5260dc44211c56e8833fed6ff3777aa04e0`): one exact hit, zero failed shards, and no timeout. No data or schema was changed.
+
+At the time of this check, the shared quota file showed cooldown 0, consecutive rate limits 0, 2,650 tokens remaining in an 8,000-token window, and a 40.125-second reset. No further inference was sent from that limited window. The UI runtime still has no V1 MCP URL or dedicated MCP service token, so MCP discovery and the n8n MCP branch remain blocked. The full frozen Phase 4 live suite, retrieval edge/privacy/session matrix, and independent Phase 7 bilingual/critic evaluation remain incomplete. **Phase 6 remains PARTIAL; Stage 6 remains OPEN.**
+
+## 2026-12-19 — Stage 6 continuation and current gate status
+
+UI and MCP were paired on `nexusops-app:stage6-semantic-contract-20261219-v85`, image digest `sha256:046c155c0ef72b8d3b9574b505ca11576e7a841fbfb2de0be1f550bc41e31b0f`, with identical `conversation_gateway.py` hash `2a95ad96cb4f57f11fd9b375bb9e9505062ded510d050ef344464ac266a108ef`. Both are healthy, restart count 0. The image metadata revision label is inherited from its v84 base; the v85 image digest and module hash identify this overlay. No analytical Elasticsearch query was performed in this increment. The three local HA nodes report healthy; the last cluster-level GREEN result was supplied by the operator.
+
+The shared request-understanding Ollama output limit was raised to 2048 after a 1024-token cap produced `truncated_completion`. The targeted A03 case passed once on v85 via Ollama `qwen3:8b`, but a clean full 36-case v85 run again stopped at A03 with `502 invalid_model_response` / `completion_length: truncated_completion` after primary transport cooldown. Only A01 and A02 completed in that full checkpoint (2 passed, 0 semantic failures, 1 infrastructure-blocked); this is incomplete evidence, not full-core acceptance. A fresh v84 L01 run returned general advice, zero goals and no evidence, but its quality rubric requires separate human review.
+
+The n8n editor remains on the unpublished draft `NexusOps-V1-Workflow` (`NE75N5tmkwbWNOsk`). Its Chat Trigger → Basic LLM Chain → `/api/v1/chat/proposal` path and separate File/API intake branches remain. The visible MCP Client node is not connected to the workflow execution graph. Runtime inspection found no `NEXUSOPS_V1_MCP_URL` or `NEXUSOPS_V1_MCP_SERVICE_TOKEN` in UI configuration. No workflow edit or publish occurred; MCP discovery/authenticated reads remain blocked.
+
+Deterministic checks completed in this continuation: **270 passed** across the focused Phase 4 semantic/failover/handoff suite and **160 passed** across focused Phase 6/7/9 retrieval, analysis, evidence and MCP contract tests. Separately, existing controlled artifacts report **90/90** across security (15), memory (45), and evidence presentation (30). The older Phase 4 Package 2.2 and 2.3 suites remain nonpassing against current local semantics (33 passed/29 failed and 16 passed/22 failed respectively); they are explicitly not counted as accepted or skipped. The comprehensive bounded acceptance matrix is recorded in the completion work register. **Phase 6 remains PARTIAL; Stage 6 is OPEN.**
+
+### 2026-12-19 v86 follow-up
+
+UI and MCP were paired again with `nexusops-app:stage6-semantic-contract-20261219-v86`, digest `sha256:569ffa200c3d4f0770e443239bb4702fe9a1ebfeec2462a5b54b325c19dbc42b`, revision label `cf8b13a4edf12f876066d987a9c17a2895c38fd4+stage6-local-v86`; both report healthy, restart count 0. A response-quality guard now requires safe general-choice answers to explain a trade-off or uses a bounded generic alternative. Its focused Phase 4 tests passed **271/271**.
+
+Live L01 on v86 reached Groq `qwen/qwen3.8-27b`, returned a non-numeric generic comparison, and recorded no analytical goal or evidence. Automatic checks passed; the frozen runner requires human review and therefore records the case as `manual_review` with `passed=false` until an independent reviewer applies the rubric. This does not convert it into a pass. No full 36-case v86 run was repeated because the immediately preceding full v85 run stopped at the unchanged A03 truncation boundary; v86 altered only general-advice response handling. The full live Phase 4 gate remains incomplete. UI still lacks the V1 MCP URL/service token and the workflow MCP node is disconnected, so Phase 8/9 live MCP acceptance remains blocked. **Phase 6 remains PARTIAL; Stage 6 remains OPEN.**
+
+## 2026-12-19 — Stage 6 v89 semantic handoff and current retrieval acceptance
+
+**Stage 6 remains OPEN.** This entry supplements the prior records for Phases 4, 6, 7, 8, and 9; it does not overwrite historical benchmark outcomes.
+
+The B14 negative-skill-filter failure came from an external proposal omitting the optional `filters` field. The external normalizer initialized that field for a positive identifier but withheld initialization when a negation existed, so the shared evidence normalizer could not recover the literal exclusion. The bounded correction creates an empty slot only for a filter-capable goal with explicit `neq` evidence and no registered-identifier conflict. Existing source-evidence recovery, registry validation, and entity grounding remain in place. Positive filter omissions still clarify, and a negated registered course identifier is not converted to an equality.
+
+Focused omitted-filter/negative-identifier checks passed **4/4**. Phase 4 semantic, dialogue, failover, Phase 2.1–2.3 contract, and V1 handoff suites passed **426/426**. Focused Phase 6/7/9 retrieval, evidence, analysis, and MCP suites passed **160/160**. Both commands reported zero failures and zero skips.
+
+UI and MCP are paired on `nexusops-app:stage6-semantic-contract-20261219-v89`, digest `sha256:716538c82d0bb9941f5bcdf926af7b7d7304518c4e5d71bd3444506fe184c001`; both are healthy with restart count 0. The constraint module hash matches between both containers and the checkout (`7d9c6c52d253b58bffe3064d38a54c2763539087d0b3cf93279f45d236b5a51c`). n8n 2.45.6 and the three Elasticsearch 9.5.5 nodes are healthy; capabilities returns HTTP 200. Only UI and MCP were recreated, using the existing 63 Compose inputs plus a temporary override; dependencies, orphan services, data, mappings, aliases, and permissions were untouched.
+
+The fresh frozen v88 36-scenario run had a B14 mismatch. A separate v89 B14 rerun passed with Groq `qwen/qwen3.8-27b`, producing `count`, operational synthetic postings, and `skills neq linux`. The derived combined score (v88 inventory with only B14 replaced by the v89 result) is A 9/9, B 6/6, C 11/11, D 3/3, F 4/4, G 2/2; L01 remains 0/1 automatically accepted and requires independent human review. On the 38 intent turns and 26 semantic turns observed, intent accuracy, macro-F1, out-of-scope recall, joint-goal accuracy, semantic-request match, and slot/entity F1 are each 1.0. This is a cross-run derived summary, not a fresh single-revision replay, and does not close Phase 4.
+
+Real draft Chat Trigger execution **1029** on v89 returned `verified` for the CSE-113/FPGA request: backend request `d88c2c8e305b45a8be1d61db48396bb1`, session `07349598065049ac93902fc8447be461`, retrieval trace `35cf6bc0ad7d465490976d02e0e7d432`, one `real` curriculum record, filter `course_id=CSE-113`, citation `c19c7dc134175c6669a66b8e_S1_R1`. The backend analyst and critic used Ollama `qwen3:8b` after Groq reasoning attempts were transport-unavailable. The understanding node's stored output exposes only `n8n_model_gateway / nexusops-v1-understanding`, so its provider is not independently attributed.
+
+Independent Elasticsearch read through the existing MCP-container client (not an MCP tool call) returned one exact CSE-113 hit from `curriculum_catalog_national_real`, zero failed shards, no timeout, and source hash `78c1017ec55dd5ee6b9455c73888d5260dc44211c56e8833fed6ff3777aa04e0`, matching the trace evidence. MUX/LUT, Memory Block, and FPGA terms were present.
+
+The endpoint `https://mcp-tls:8443/mcp` is TLS-reachable from n8n with the mounted CA. Unauthenticated MCP initialization/list completed with HTTP 200 but the tool list was empty. UI and MCP service-token configuration is absent; no analytical MCP call was made. The canonical workflow `NE75N5tmkwbWNOsk` remains an unpublished draft with its existing Chat Trigger → Basic LLM Chain/OpenAI Chat Model → authenticated `/api/v1/chat/proposal` → outcome response branches; its MCP Client remains disconnected. The workflow definition was not changed.
+
+**Open gates:** independent L01 human rubric decision; live owner/session, memory, follow-up, correction/deletion and personalization acceptance; wider Phase 6 empty/partial/conflict/privacy/source/session matrix; independent bilingual Phase 7 claim/citation/numeric and critic false-accept/false-reject scoring; n8n error/recovery and MCP end-to-end acceptance; dedicated authenticated MCP tool registration/read. A dedicated MCP credential is not present, and generating/saving a persistent service credential requires action-time owner authorization. No phase closure is declared.
+
+## تکمیل مثبت retrieval زندهٔ Phase 6F — ۲۰۲۶-۱۲-۲۰
+
+اجرای مجدد پنج مورد typed-MCP با oracle مستقل: چهار مجموعهٔ کامل و بدون shard ناموفق به‌ترتیب ۳۳۶/۶، ۳۳۶/۳۸، ۲/۱ و ۳/۱ (کل رکوردها/مرتبط) داشتند. همهٔ موردهای مرتبطِ برگشتی در سه نتیجهٔ نخست، RR=1.0 داشتند و همهٔ شواهد مرتبطِ همان پنجره در context `ready` حفظ شدند. برای مورد ساختاری آگهی مصنوعی، count مستقل مهارت `fpga` برابر ۱۲۰۰ بود؛ MCP سه رکورد bounded داد و هر سه فیلتر مهارت را حفظ کردند. traceها و جزئیات در work register ثبت شده‌اند. مورد نخست بازار با override طبقهٔ `synthetic` در scope عملیاتی درست رد شد؛ درخواست معتبر از طبقهٔ ثبت‌شدهٔ رجیستری استفاده کرد.
+
+این نتیجه پذیرش retrieval/qrels زندهٔ پنج مورد ثبت‌شده را می‌دهد؛ پاسخ‌نویسی مدل، اجرای نهایی n8n، audit گستردهٔ هر ادعا/استناد و جداسازی زندهٔ مالک/نشست را ثابت نمی‌کند. با توجه به وضعیت فعلی UI، Phase 6 در کل همچنان باز و مسدود است.
+
+### Phase 6 exact-query uncertainty replay and current closure boundary — 2026-12-20
+
+Execution 1094's wrong-topic uncertainty answer was caused by a generic relevance check that accepted any shared term from the question. The model's answer used `national` although the user explicitly quoted `"seminar"`. Added a generic quoted-query anchor requirement to retrieval validation. The uncertainty fallback now uses the quoted query phrase only when every anchor is present in the cited source; it declines otherwise. The fallback is attempted for quoted-topic mismatches only when the cited evidence carries a recognized unresolved-relation marker.
+
+Focused verification: `pytest -q tests/test_phase6_quality_benchmark.py tests/test_phase6e_authenticated_rag.py` — 52 passed, 0 failed, 0 skipped. Broader Phase 6 selection: `pytest -q -k phase6` — 135 passed, 0 failed, 1,944 deselected. No test was counted as live evidence.
+
+UI and MCP were updated in place from the existing image `nexusops-app:phase6-uncertainty-validation-v1`, image ID `sha256:6adee7826191a35e9d4feea396e9732ab7b6dfbd7c4dadbb15b22110bd56ed83`; both restarted healthy. Runtime fingerprints: `retrieval_context.py` `4ec2d815cd6b3b4a2f103e6ad85f99b5a6a1c63e35378bc81235924a05eab967` in UI/MCP; UI `conversation_session.py` `990d0c63b5e368dcb11c20074c0d07691f7219804f33b480087606b0d85d65f8`. This is a container-file update, not a rebuild of the image; the patch is not durable across recreation. Backup files are under `%TEMP%\nexusops-phase6-quoted-query-20261220-083737`.
+
+Live n8n execution **1098** in `NexusOps-V1-Workflow` answered the exact seminar question with status `verified`, one bounded real source, citation `b25a5ab5cd40aee889dc95c6_S1_R1`, backend request `f5ea34731a784f58b0e53d3e06e7cdf7`, and retrieval trace `a8d3125c191d42a58d6bb32eb2d2a79c`. Source: `grad-cse.pdf`, page 8, document `75c5e3ae51401322311d0286062fa1e8141b61e1b53c5eeee19c0efb16667fac`. The displayed response says the seminar's relationship to the stated 32-credit total remains unresolved; it makes no numeric addition and includes a bounded-retrieval limitation. Groq `qwen/qwen3.8-27b` transport was unavailable; Ollama `qwen3:8b` served analyst and critic. No workflow definition was modified or published.
+
+The positive live contradiction gate remains blocked because no approved, matching live witness pair has been found. The independent scans recorded above cover all 336 catalog records (no duplicate program/course keys), both program-rule records (different programs), and all 854 course-skill evidence records (no comparable program/course/skill/batch key with differing review status; zero timeouts or failed shards). The MSc entry is uncertainty within one source, not two contradictory witnesses. Existing contradiction fixtures remain fixture evidence only.
+
+**Phase 6 remains OPEN.** The exact-query source-ambiguity response passes, and the relevant local Phase 6 suite passes, but the live contradictory-pair criterion is not satisfied. Do not close Phase 6 unless an approved live source pair is identified and independently reconciled through the workflow.
+
+
+### Read-only search for a registered live contradictory pair — 2026-12-20
+
+A complete read-only scan of the current registered real curriculum aliases was run from the healthy UI container using the existing serving identity. Each query returned all records with `timed_out=false` and zero failed shards: catalog 336/336, program rules 2/2, course-skill evidence 854/854. Grouping by each dataset's declared grain found zero duplicate grains and zero same-grain groups with differing checked claims.
+
+The declared `course_witness` key `(program_id, course_id)` produced 854 cross-alias witness/catalog matches across 318 keys. All matched witness/catalog rows shared their source-document SHA-256, so they derive from the same PDF rather than independent conflicting sources. Every witness was `explicit_textual_mention`, `approved`, and `not_yet_market_aligned`; there were no reviewed-absence witnesses. The two program-rule rows concern different program IDs and share `grad-cse.pdf` as their source. The MSc rule's 32-credit total plus separate 2-credit seminar is unresolved within one record, not an opposing pair.
+
+**Live contradiction-pair disposition: unavailable in current registered data.** This closes the search for an existing pair in the three complete operational real curriculum aliases; it does not count a conflict-positive workflow test as passed. No data/schema/alias or workflow mutation was made. The valid handling of actual one-source ambiguity passed in n8n execution 1098.
+
+**Owner disposition — 2026-12-20:** Close the live contradictory-pair search section as **not applicable / unavailable in current registered data**, not as a positive conflict test and not as a product-performance defect. No data is to be imported to manufacture a conflict. This disposition closes only the source-availability sub-gate; it does not declare all Phase 6 acceptance complete.
+
+
+### Live per-claim citation coverage — 2026-12-20
+
+Draft Chat Trigger execution **1099** tested two separate factual curriculum claims with `course_id=CSE-113`, exact query `FPGA`, and result limit 1. The workflow returned `verified`, one `real` record, request ID `ef6644096d0e4790ab77aa57cebcb483`, retrieval trace `be061745f7294cfb8081068fb5e45dec`, and evidence ID `d7f14c02e4856caa26b4c570_S1_R1`. Both substantive claims carried that evidence ID: CSE-113 covers CPLD/FPGA structure; its syllabus also mentions Mega Wizard Function/LPM and Memory Block use in FPGA. The response disclosed excerpt omissions and bounded-search limitations.
+
+An independent read-only query through the existing UI serving Elasticsearch client used the same registered alias, exact `course_id=CSE-113` filter, and `match_phrase` on `syllabus_text_fa` for `FPGA`. It returned one hit, `timed_out=false`, and zero failed shards. The hit was document `f577095f2555d5eac7891d18222b86eddde6c641febd2c5553fbf1d6b9c58c5d`; the complete 5,896-character syllabus text contained `CPLD`, `FPGA`, `Mega Wizard Function`, `LPM`, and `Memory Block`. Registered syllabus pages are 72–73. This independently supports both cited claims and matches the returned source identity.
+
+**Result:** PASS for this bounded live per-claim citation case (2/2 substantive factual claims cited and supported). It is one case, not full bilingual citation acceptance or independent Phase 7 scoring. Groq `qwen/qwen3.8-27b` was recorded as transport-unavailable in the backend execution; Ollama `qwen3:8b` served analyst and critic roles. No workflow definition was edited or published; no data, index, mapping, alias, or template was changed. Phase 6 remains OPEN.
+
+
+### Live numerical grounding case — 2026-12-20
+
+Draft Chat Trigger execution **1100** asked for the registered credit value of CSE-113 without supplying the expected number. It returned `verified`, value **3**, citation `c8041c150cd33e5fdc41e9f0_S1_R1`, backend request `fd9440dbfc95496083bacf32b64bcfd7`, session `26796a405e73426aa16958b1e544851d`, and retrieval trace `fccf5589325b465395997d3f5d13c79a`. The answer distinguished the stored value from interpretation and stated the bounded/excerpt limitations. The backend recorded Groq `qwen/qwen3.8-27b` transport-unavailable and Ollama `qwen3:8b` for analyst and critic.
+
+Independent read-only Elasticsearch search through the UI serving client queried `curriculum_catalog_national_real` with `term course_id=CSE-113` and only projected course ID, credits, course name, and source hash. It returned exactly one hit, `timed_out=false`, zero failed shards, document `f577095f2555d5eac7891d18222b86eddde6c641febd2c5553fbf1d6b9c58c5d`, and `credits=3`, matching the answer and citation's document. **Result: PASS for this one live numeric-grounding case.** No workflow definition, data, index, mapping, alias, or template changed. This result does not close Phase 6.
+
+### Live Chat Trigger no-match handoff — 2026-12-20
+
+Draft execution 1101 submitted an exact course identifier plus quoted phrase and limit-one request for CSE-99999. The Backend returned `needs_clarification` with no retrieval context/evidence and request ID `1c8d43e8b69744d88c1e89bee20d1a30`; no MCP or Elasticsearch access occurred in this workflow execution. Independent read-only Elasticsearch returned an exact count of zero for `course_id=CSE-99999`, `timed_out=false`, `failed_shards=0`. This is a live data absence check, but not a successful Chat Trigger no-match answer. The ad hoc compound phrasing is recorded as a semantic handoff miss; no correction is claimed. Prior direct MCP/backend no-match evidence remains separate. Phase 6 remains open.
+
+### Fresh-session no-match model failure — 2026-12-20
+
+A simpler no-match question in the new chat session produced n8n execution 1102. The n8n OpenAI Chat Model node returned HTTP 502 `The V1 model response failed validation`, and the workflow showed the controlled error text. No Backend request or retrieval trace exists. Therefore this is classified **blocked at model response validation**, not as a retrieval miss, and not as a successful no-match response. A bounded UI-container log query found no matching diagnostic line, leaving the exact rejected response field/shape unknown. No model retries followed.
+
+### Runtime and safe-diagnostic check for execution 1102
+
+The UI and MCP containers were healthy on the same `nexusops-app:phase6-uncertainty-validation-v1` image. The imported UI adapter module and local adapter source matched SHA-256 `c5d48c5f31451c5fcb4baedc22c3eb53176919bd2e5720914464d812c8bb7f5d`; pre-existing changes to the adapter and its tests were preserved. The focused adapter test file passed **35/35**. Recent safe gateway logs include Ollama completion records, but no rejection event could be correlated with n8n execution 1102; the execution UI retained only the generic 502 and did not expose validation-stage headers. Exact cause remains unverified; no source patch or deployment was made.
+
+A no-credential network probe from the n8n container resolved `ui` and received HTTP **401** from `http://ui:8018/api/v1/n8n-model/v1/models`, which confirms the adapter route is reachable and still authenticated. The probe included no credential and does not diagnose the 1102 authenticated completion failure.
+
+### Phase 6 no-match live handoff follow-up — 2026-12-20
+
+After deploying the shared semantic slot-normalization correction, draft Chat Trigger execution **1105** submitted the CSE-99999 no-match question. The editor showed the safe controlled failure and the execution history marks 1105 **Canceled** after 2m 26.075s (manual cancellation); there is no accepted user-facing answer or inspectable node result. The n8n adapter completed request-understanding through the shared gateway using Ollama `qwen3:8b` after primary transport unavailability. The canonical proposal output no longer carried model-only `fields` or `relationship` slots, so the previously reproduced operation/field validation defect is corrected in the handoff fixture and observed proposal.
+
+The UI access log later recorded the authenticated `POST /api/v1/chat/proposal` as HTTP 200 after **157,584 ms** (request ID `a93135b72c1140958ff3d38fb801ca00`). This completed after the n8n execution was canceled and therefore does not establish a successful workflow response. The n8n node output did not expose a Backend response or retrieval trace. No MCP service event was present in the inspected MCP logs; the chat proposal route uses the backend's AnalyticalAccess path, so an MCP read is not claimed. Current evidence cannot determine whether the late Backend request performed a completed Elasticsearch retrieval before cancellation. The independently verified zero-count for exact `course_id=CSE-99999` from the prior read-only check remains separate evidence and is not attributed to execution 1105.
+
+**Classification:** semantic slot correction — focused local tests PASS; execution 1105 — BLOCKED / canceled; live no-match retrieval answer — UNRUN / not accepted. The measured Backend latency exceeds the n8n run's observed cancellation window. Do not widen the workflow timeout or call this a Phase 6 pass without identifying the slow Backend stage and preserving a finite request/read budget.
+
+Post-deployment local regression: `python -m pytest -q tests/test_phase4_semantic_protocol.py tests/test_v1_n8n_model_gateway.py --tb=short --basetemp <system-temp>` — **225 passed, 0 failed, 0 skipped**; `python -m pytest -q tests/test_phase6e_authenticated_rag.py tests/test_phase6_retrieval_context.py tests/test_phase9_mcp_retrieval.py --tb=short --basetemp <system-temp>` — **65 passed, 0 failed, 0 skipped**. No workflow definition was edited or published, and no Elasticsearch data/schema or Phase 5 implementation changed. **Phase 6 remains OPEN.**
+
+Quota guard for this checkpoint: the persisted shared Groq checkpoint was read without modification and reported cooldown **0s**, consecutive limits **0**, remaining requests **93**, remaining tokens **2,497**, token reset **46.337s**; the last recorded usage was 5,175 tokens. No further inference was sent after this read because the shared primary remained transport-unavailable and the available recorded token budget was limited.
+
+Post-deployment broad Phase 6 local regression: `python -m pytest -q -k phase6 --tb=short --basetemp <system-temp>` — **135 passed, 0 failed, 1,946 deselected**. Fixture/contract results only; no live acceptance is inferred.
+# Follow-up: exact registered identifier and complete no-match response (2026-12-20)
+
+The live acceptance replay exposed an exact-ID gap: the global course identifier
+recognizer accepted only three digits after `CSE-`. A request for `CSE-99999`
+therefore lost its typed equality filter and ranked unrelated curriculum records.
+Recognition now accepts registered course identifiers with three or more digits;
+retrieval operations preserve the exact literal as `course_id eq` and rely on
+the bounded typed read to establish presence or absence instead of requiring a
+positive pre-read match. This applies to identifiers generally, not a benchmark
+value.
+
+The first post-fix execution (1107) confirmed the exact filter and complete
+`no_matches` retrieval but exposed a generic final answer. A response-path edit
+then encountered a real HTTP 500 in execution 1108: the runtime image had a
+`conversation_session.py` importing `qualified_unresolved_candidate` while its
+`retrieval_context.py` did not define it. This was a deployed source-pair
+mismatch, not an Elasticsearch error. UI and MCP were rebuilt together from the
+same locally validated pair. Their final image digest was
+`sha256:0397b0ecebd181d5d9ee65c1b3392221d57c139e7d58ce0d37d9a0966e8a9de1`;
+both services reported healthy and both imported the shared helper. n8n and the
+three external Elasticsearch containers retained their prior container IDs.
+
+Final live check: n8n execution **1109** completed in 8.342 s. The authenticated
+Backend returned `insufficient_data` with the safe explicit answer that the
+completed search found no matching records in the requested source and scope,
+limited to that source and its registered search contract. Retrieval trace:
+`371e257e39494f28a1d70673707e56ac`; request ID:
+`14239e7589be415bb08388fffd4d87d5`. Evidence was empty as expected. The typed
+filter was `course_id eq CSE-99999`; status was `no_matches`; raw hits, eligible
+records, citations, and excerpted documents were all zero. No analyst or critic
+generation was needed. An independent authenticated Elasticsearch `_count`
+against `curriculum_catalog_national_real` returned **0**, with one successful
+shard and zero failed shards. This accepts the exact no-match case only; it does
+not close the wider retrieval, owner/session isolation, bilingual Phase 7, or
+MCP error-path matrices. The workflow remains unpublished.
+
+Focused regression command:
+
+```powershell
+python -m pytest -q tests/test_phase6e_authenticated_rag.py tests/test_phase6_retrieval_context.py tests/test_phase6_retrieval_search.py tests/test_phase4_semantic_protocol.py
+```
+
+Observed result: **277 passed, 0 failed, 0 skipped**.
+
+### Final runtime replay after semantic resolver alignment — 2026-12-20
+
+After the direct-resolver compatibility fix, the Phase 4/6/7/9 regression
+selection passed **705 tests, 0 failed**. UI and MCP were then recreated from
+the same source pair in the existing runtime. The final shared image digest is
+`sha256:1afd887b3b9f9bea46310da3f7621cf27af40855b3feccbb487e29e7eca66b98`;
+both services were healthy and imported `conversation_session`,
+`retrieval_context`, and `conversation_semantics` successfully. n8n and all
+three external Elasticsearch container IDs stayed unchanged. No workflow
+definition was edited or published.
+
+Draft Chat Trigger execution **1110** repeated the exact CSE-99999 request.
+The chat response stated that the completed search found no matching records,
+limited to the requested source and registered contract. Backend request ID:
+`5aa12481d6be4a4ca01eae2733f3989f`; retrieval trace:
+`23ff558ab674459fa254570b43de2f45`. Status was `insufficient_data` with source
+retrieval status `no_matches`; the exact filter was `course_id eq CSE-99999`.
+Raw hits, eligible records, evidence, citations, and excerpts were all zero.
+The one independent authenticated Elasticsearch `_count` for the same alias
+and course ID returned zero, with one successful shard and no failed shards.
+The result independently supports this no-match response. The response was
+returned by the real draft Chat Trigger; no MCP call or analytical engine
+execution was claimed. This remains one narrow retrieval case and does not
+close the wider Phase 6 acceptance gates.
+
+The final image was necessary because the previous paired image still omitted
+the shared `qualified_unresolved_candidate` helper imported by
+`conversation_session.py`; that mismatch had caused the earlier execution 1108
+HTTP 500. The final paired image resolves that source incompatibility. The
+current narrow case is accepted; full Phase 6 remains **OPEN**.

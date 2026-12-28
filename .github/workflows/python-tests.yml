@@ -12,6 +12,7 @@ on:
       - feat/phase16-controlled-publication
       - feat/phase17-persian-ui
       - nexusops-development
+      - nexusops-v1
     paths:
       - "**.py"
       - "workflows/**"
@@ -19,12 +20,16 @@ on:
       - "configs/evidence/**"
       - "tests/**"
       - "requirements*.txt"
+      - "pyrightconfig.json"
+      - "Dockerfile"
+      - "compose*.yaml"
       - ".github/workflows/python-tests.yml"
   pull_request:
     branches:
       - refactor/integration-foundation
       - main
       - nexusops-development
+      - nexusops-v1
   workflow_dispatch:
 
 permissions:

@@ -68,7 +68,8 @@ Environment variables:
 | NEXUSOPS_MCP_TIMEOUT_SECONDS | 60 | Timeout for one complete MCP attempt |
 | NEXUSOPS_MCP_MAX_ATTEMPTS | 2 | Total attempts, including the first |
 | NEXUSOPS_MCP_RETRY_BASE_DELAY_SECONDS | 0.35 | Exponential retry base delay |
-| NEXUSOPS_OLLAMA_TIMEOUT_SECONDS | 60 | Ollama API request timeout |
+| NEXUSOPS_OLLAMA_TIMEOUT_SECONDS | 60 | Ollama API request timeout (bounded to 60 seconds by the V1 model gateway) |
+| NEXUSOPS_V1_OLLAMA_TIMEOUT_SECONDS | 180 | V1 local fallback request timeout; bounded to 180 seconds and independent of the legacy Ollama default |
 | OLLAMA_BASE_URL | http://127.0.0.1:11434/v1 | Local Ollama OpenAI-compatible endpoint |
 | OLLAMA_MODEL | qwen3:4b | Local model |
 | NEXUSOPS_MCP_MAX_CONCURRENT_SYNC_TOOLS | 8 | Maximum concurrent blocking MCP tool operations |
