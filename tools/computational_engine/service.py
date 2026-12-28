@@ -555,7 +555,7 @@ def read_monthly_demand(access, skill, start, end, *, budget=None):
     if not complete:
         return unavailable("monthly_bucket_page_limit_exceeded", calendar_pages=len(page_results),
                            maximum_pages=maximum_pages)
-    if grouped_documents != window_documents:
+    if window_documents is None or grouped_documents != window_documents:
         return unavailable("monthly_bucket_population_mismatch", calendar_pages=len(page_results),
                            grouped_documents=grouped_documents,
                            window_documents=window_documents)
