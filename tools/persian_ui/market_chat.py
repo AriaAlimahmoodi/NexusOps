@@ -145,7 +145,7 @@ def answer_scenario(client, question):
     yearly = bool(re.search(r"هر سال|سالانه|به تفکیک سال|کدام سال", q))
     pair_requested = bool(re.search(r"جفت|هم.{0,3}رخداد|هم.{0,3}وقوع", q))
     top_requested = bool(re.search(r"پرتکرار|پرتقاضا|بیشترین.{0,8}مهارت|(?:پنج|5)\s+مهارت\s+اول", q))
-    conditions = [{"term": {"data_classification": "synthetic"}}]
+    conditions: list[dict] = [{"term": {"data_classification": "synthetic"}}]
     job_field = "امنیت سایبری" if "امنیت سایبری" in q else None
     if job_field:
         conditions.append({"term": {"job_field": job_field}})
@@ -188,10 +188,11 @@ def answer_scenario(client, question):
         evidence.update(metric="skill_frequency_ranking", index=IRAN_CE_POSTINGS_ID,
                         limit=5, top_skills=dict(top))
         lines.append("پنج مهارت پرتکرار: " + "، ".join(f"{skill}: {n:,}" for skill, n in top))
-    if pairs:
-        evidence["top_pair"] = leading_skill_pair(pairs)
-        left, right = evidence["top_pair"]["skills"]
-        n = evidence["top_pair"]["posting_count"]
+    top_pair = leading_skill_pair(pairs)
+    if top_pair is not None:
+        evidence["top_pair"] = top_pair
+        left, right = top_pair["skills"]
+        n = top_pair["posting_count"]
         lines.append(f"پرتکرارترین جفت مهارت: {left} + {right} در {n:,} آگهی.")
     return {"answer": "\n".join(lines), "dataset_id": IRAN_CE_POSTINGS_ID,
             "trace_id": "ui-" + uuid4().hex, "evidence": evidence}

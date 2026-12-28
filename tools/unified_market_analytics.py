@@ -161,8 +161,8 @@ def collect_market_skill_metrics(
     posting_records_by_skill: Counter[str] = Counter()
     display_labels: dict[str, Counter[str]] = defaultdict(Counter)
     lexicon_labels: dict[str, set[str]] = defaultdict(set)
-    legacy_frequency: Counter[str] = Counter()
-    legacy_score_mass: Counter[str] = Counter()
+    legacy_frequency: defaultdict[str, float] = defaultdict(float)
+    legacy_score_mass: defaultdict[str, float] = defaultdict(float)
     legacy_record_count: Counter[str] = Counter()
     source_stats: dict[str, dict[str, Any]] = {}
     total_posting_records = 0
@@ -217,7 +217,10 @@ def collect_market_skill_metrics(
                     continue
                 try:
                     frequency = float(record.get("frequency", 0))
-                    score = float(record.get("demand_score"))
+                    raw_score = record.get("demand_score")
+                    if raw_score is None:
+                        continue
+                    score = float(raw_score)
                 except (TypeError, ValueError, OverflowError):
                     continue
                 if not math.isfinite(frequency) or frequency <= 0:
@@ -284,12 +287,12 @@ def collect_market_skill_metrics(
     all_skills = set(posting_frequency) | set(legacy_frequency)
     results = []
     for skill in all_skills:
-        legacy_weight = legacy_frequency[skill]
+        legacy_weight = legacy_frequency.get(skill, 0)
         denominator = total_posting_records + legacy_weight
-        numerator = 5.0 * posting_frequency[skill] + legacy_score_mass[skill]
+        numerator = 5.0 * posting_frequency[skill] + legacy_score_mass.get(skill, 0)
         score = numerator / denominator if denominator else 0.0
         labels = display_labels.get(skill) or Counter({skill: 1})
-        display = sorted(labels, key=lambda value: (-labels[value], value.casefold()))[0]
+        display, _ = min(labels.items(), key=lambda item: (-item[1], item[0].casefold()))
         results.append({
             "skill": display,
             "average_demand_score": round(score, 2),

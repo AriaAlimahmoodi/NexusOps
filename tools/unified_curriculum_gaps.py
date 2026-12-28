@@ -193,8 +193,11 @@ def calculate_unified_curriculum_skill_gaps(
         source_id = str(row.get("_nexusops_source_id") or "skill_mapping")
         if "review_status" in row and row.get("review_status") != "approved":
             continue
+        raw_coverage = row.get("course_coverage")
+        if not isinstance(raw_coverage, (str, int, float)):
+            continue
         try:
-            coverage = float(row.get("course_coverage"))
+            coverage = float(raw_coverage)
         except (TypeError, ValueError, OverflowError):
             continue
         if not math.isfinite(coverage) or coverage <= 0:
