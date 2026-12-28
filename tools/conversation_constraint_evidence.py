@@ -298,10 +298,9 @@ def _repair_filter_evidence_to_literal(text, goal, filters):
                 or item["field"] not in fields
                 or "filter" not in fields[item["field"]].get("roles", ())
                 or not isinstance(item.get("value"), str)
-                or not isinstance(item.get("evidence"), str)
                 or not _contains(text, item["value"])):
             continue
-        if item["evidence"].casefold() != item["value"].casefold():
+        if not isinstance(item.get("evidence"), str) or item["evidence"].casefold() != item["value"].casefold():
             item["evidence"] = item["value"]
             changed = True
     return changed
@@ -657,6 +656,13 @@ def normalize_external_proposal_evidence(text, proposals, *, previous_goal=None)
     proposals, period_repair = _repair_external_publication_period(text, proposals)
     recovered, evidence = recover_unambiguous_period(text, proposals)
     repairs = ["unambiguous_period_recovered"] if evidence else []
+    if isinstance(recovered, list) and len(recovered) == 1 and isinstance(recovered[0], dict):
+        from copy import deepcopy
+        recovered = deepcopy(recovered)
+        if _recover_explicit_retrieval_scope(text, recovered[0]):
+            repairs.append("explicit_retrieval_scope_recovered")
+        if _recover_explicit_category_rank(text, recovered[0]):
+            repairs.append("explicit_category_rank_recovered")
     if period_repair:
         repairs.append(period_repair)
     for goal in recovered if isinstance(recovered, list) else ():
@@ -746,6 +752,8 @@ def normalize_external_proposal_evidence(text, proposals, *, previous_goal=None)
             repairs.append("registered_identifier_filter_recovered_from_literal")
         if _bind_anaphoric_count_continuation(text, goal, previous_goal):
             repairs.append("anaphoric_count_continuation_bound_to_owner_session")
+        if len(recovered) == 1 and _recover_explicit_category_rank(text, goal):
+            repairs.append("explicit_category_rank_recovered")
     return recovered, repairs
 
 
@@ -1012,6 +1020,86 @@ def _recover_document_frequency_rank(text, goal):
     goal.pop("metric", None)
     goal["keys"] = candidates
     goal["rank_by"] = "document_count"
+    return True
+
+
+def _recover_explicit_category_rank(text, goal):
+    """Recover a bounded category ranking mislabelled as a scalar count.
+
+    Require a literal top-N cue and one registered group field. Keep all
+    population filters and periods for the normal strict validation path.
+    """
+    if goal.get("operation") not in {"count", "group", "rank"}:
+        return False
+    visible = re.sub(r"(?<!\w)'[^'\n]+'(?!\w)", " ", _unquoted(text))
+    cue = re.search(r"\btop\s+([0-9]+)\b|(?:برتر|اول)\s*([۰-۹٠-٩0-9]+)|"
+                    r"([۰-۹٠-٩0-9]+)\s+(?:مهارت|حوزه|درس|دسته)", visible, re.I)
+    if not cue or not (_RANK_CUE.search(visible) or re.search(r"برتر|برترین", visible)) or _METRIC_REQUEST_CUE.search(visible):
+        return False
+    digits = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+    limit = int(next(value for value in cue.groups() if value).translate(digits))
+    keys = _registered_group_key_candidates(visible, goal.get("dataset"))
+    if not keys and re.search(r"(?<!\w)مهارت(?:ها|های)?(?!\w)", visible):
+        from tools.dataset_registry import get_operational_contract
+        try:
+            fields = get_operational_contract(goal.get("dataset"))["fields"]
+            keys = [name for name in ("skills", "skill_id")
+                    if name in fields and "group_by" in fields[name].get("roles", ())]
+        except (KeyError, TypeError, ValueError):
+            return False
+    if not 1 <= limit <= 500 or len(keys) != 1:
+        return False
+    if goal.get("keys") not in (None, [], keys) or goal.get("limit") not in (None, limit):
+        return False
+    if goal.get("metric") or goal.get("relationship") or goal.get("sort"):
+        return False
+    if (goal.get("operation") == "rank" and goal.get("keys") == keys
+            and goal.get("rank_by") == "document_count" and goal.get("limit") == limit):
+        return False
+    goal.update(operation="rank", keys=keys, rank_by="document_count",
+                limit=limit, limit_span=next(value for value in cue.groups() if value))
+    return True
+
+
+def _recover_explicit_retrieval_scope(text, goal):
+    """Normalize a fully specified quoted search and exact identifier scope.
+
+    Only the complete bounded form is accepted. Additional clauses or a
+    conflicting identifier remain subject to normal strict validation.
+    """
+    if goal.get("operation") not in {"retrieve", "select"} or goal.get("scope", "operational") != "operational":
+        return False
+    match = re.fullmatch(
+        r'\s*retrieve\s+evidence\s+for\s+["«]([^"»\n]{1,120})["»]\s+in\s+'
+        r'([A-Za-z][A-Za-z0-9_-]*\d[A-Za-z0-9_-]*)\s*,\s*limit\s+([0-9]{1,3})'
+        r'(?:\s*,\s*and\s+cite\s+the\s+source)?\s*[.!?]?\s*', text, re.I,
+    )
+    if not match:
+        return False
+    query, identifier, number = match.groups()
+    identifiers = _registered_identifier_evidence(text, goal.get("dataset"))
+    if len(identifiers) != 1 or identifiers[0][1].casefold() != identifier.casefold() or not 1 <= int(number) <= 100:
+        return False
+    field, identifier = identifiers[0]
+    for item in goal.get("filters") or []:
+        if not isinstance(item, dict):
+            return False
+        value = item.get("value")
+        if item.get("operator") in {"neq", "not_contains"}:
+            return False
+        if (item.get("field") == field and isinstance(value, str)
+                and re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]*\d[A-Za-z0-9_-]*", value)
+                and value.casefold() != identifier.casefold()):
+            return False
+    replacement = {"operation": "retrieve", "dataset": goal["dataset"], "scope": "operational",
+                   "goal_span": text, "query": query, "limit": int(number), "limit_span": number,
+                   "filters": [{"field": field, "operator": "eq", "value": identifier, "evidence": identifier}]}
+    if "intent" in goal:
+        replacement["intent"] = "analysis"
+    if goal == replacement:
+        return False
+    goal.clear()
+    goal.update(replacement)
     return True
 
 
@@ -1460,6 +1548,8 @@ def normalize_proposal_evidence(text, proposals, *, now=None):
     from tools.conversation_gateway import OPERATION_CONTRACTS
 
     repaired = deepcopy(proposals)
+    retrieval_recovered = (len(repaired) == 1 and _recover_explicit_retrieval_scope(text, repaired[0]))
+    rank_recovered = (len(repaired) == 1 and _recover_explicit_category_rank(text, repaired[0]))
     if len(repaired) > 1:
         if len(repaired) > 4:
             return repaired, []
@@ -1593,7 +1683,9 @@ def normalize_proposal_evidence(text, proposals, *, now=None):
         return unique, list(dict.fromkeys(repairs))
 
     goal = repaired[0]
-    repairs = []
+    repairs = ["explicit_retrieval_scope_recovered"] if retrieval_recovered else []
+    if rank_recovered:
+        repairs.append("explicit_category_rank_recovered")
     repairs.extend(_remove_unrequested_rank_group_slots(text, goal))
     if _recover_exact_group_key(text, goal):
         repairs.append("exact_registered_group_key_recovered")
@@ -1901,7 +1993,7 @@ def normalize_proposal_evidence(text, proposals, *, now=None):
     # fail the provider-neutral envelope. Recover only one explicit bounded
     # result-size number; otherwise retain explicit limit language for resolver
     # rejection and remove only unsupported evidence metadata.
-    if ("limit" in goal or "limit_span" in goal) and not _LIMIT_CUE.search(text):
+    if ("limit" in goal or "limit_span" in goal) and not _LIMIT_CUE.search(text) and not rank_recovered:
         goal.pop("limit", None)
         goal.pop("limit_span", None)
         repairs.append("unsupported_result_limit_removed")
@@ -1957,6 +2049,8 @@ def normalize_proposal_evidence(text, proposals, *, now=None):
             repairs.append("model_month_expansion_removed_in_favor_of_date_range")
             if _recover_bare_posting_skill_filter(text, goal, filters):
                 repairs.append("bare_posting_skill_recovered_from_model_field_error")
+    if len(repaired) == 1 and _recover_explicit_category_rank(text, repaired[0]):
+        repairs.append("explicit_category_rank_recovered")
     return repaired, repairs
 
 
@@ -2223,6 +2317,24 @@ def _recover_literal_registered_identifier(text, goal, filters):
     if len(identifiers) != 1:
         return False
     field, value = identifiers[0]
+    # A quoted retrieval topic is sometimes mislabeled as the identifier.
+    # Only replace that exact topic when the user separately supplied one
+    # registered identifier. Contradictory identifiers remain strict.
+    if goal.get("operation") == "retrieve" and not list(_filter_evidence(text, retrieval_query=True)):
+        quoted = {match[0][1:-1].casefold() for match in _QUOTED.finditer(text)}
+        for item in filters:
+            if (isinstance(item, dict) and item.get("operator") in {"eq", "contains"}
+                    and isinstance(item.get("value"), str) and item["value"].casefold() == value.casefold()
+                    and (item.get("field") != field or item.get("operator") != "eq")
+                    and not any(isinstance(other, dict) and other is not item and other.get("field") == field
+                                for other in filters)):
+                item.update(field=field, operator="eq", value=value, evidence=value)
+                return True
+            if (isinstance(item, dict) and item.get("field") == field and item.get("operator") == "eq"
+                    and isinstance(item.get("value"), str) and item["value"].casefold() in quoted
+                    and item["value"].casefold() != value.casefold()):
+                item.update(value=value, evidence=value)
+                return True
     # A proposed predicate on this same identity field is authoritative for
     # later validation. Never overwrite or reverse it during recovery.
     if any(isinstance(item, dict) and item.get("field") == field for item in filters):
@@ -2286,6 +2398,11 @@ def preserves_material_constraints(text, proposals, goals, now):
     ready = [(proposal, goal) for proposal, goal in zip(proposals, goals) if goal.planner_ready]
     if not ready:
         return True
+    # A scalar count cannot satisfy an explicit category ranking, even when
+    # other model-supplied slots prevent safe normalization.
+    for proposal, goal in ready:
+        if goal.operation == "count" and _recover_explicit_category_rank(text, dict(proposal)):
+            return False
 
     def covered(clause, candidates, *, check_joins=True):
         for period in _date_evidence(clause, now):

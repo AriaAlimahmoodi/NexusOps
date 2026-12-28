@@ -1408,3 +1408,8 @@ The Backend now binds the existing file, API, review and publication form routes
 Local verification passed 57 tests across the versioned gateway and Persian gateway suites. The redeem endpoint now returns the authorized route result to the workflow after executing its callback, so n8n can retain draft/review identifiers and the publication receipt. The mock webhook case exercised authenticated API intake and review and rejected grant replay. Automated publishing also performs a bounded count through the existing MCP access and adds verification status and trace to the receipt. The deployed UI has no intake webhook configured. Draft webhook wiring, deployment, successful publication and MCP verification through the form are still pending, with no new live execution IDs.
 
 During live wiring, the UI was confirmed to have no `NEXUSOPS_INTAKE_N8N_WEBHOOK`. A temporary draft Webhook and HTTP Request pair was created for editor configuration, then removed before leaving the editor because the webhook input/body mapping had not been verified end to end. No workflow definition was published or left with partial wiring. No live form or MCP executions were generated. The next concrete increment is to add and verify the webhook redemption branch, configure the UI to use its test URL, and run each form request while n8n listens for the corresponding test event. Live file and API intake, owner-approved publication, MCP readback and receipt recording remain open.
+
+
+### V1 stabilization follow-up
+
+See [the scoped runtime and live acceptance record](nexusops-v1-stabilization-20261228.md). The published workflow and operational aliases were unchanged.

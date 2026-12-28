@@ -261,6 +261,20 @@ class MCPAnalyticalAccess(AnalyticalAccess):
             if type(requests) is not int or not 0 <= requests <= remaining:
                 raise ValueError("Unverified remote read count.")
             budget.requests += requests
+            if remote["status"] == "success" and local.operation == "group":
+                # JSON transports tuples as arrays. Restore the typed composite
+                # keys expected by ranking and calculation consumers.
+                data = remote.get("data")
+                if not isinstance(data, dict) or not isinstance(data.get("buckets"), list):
+                    raise ValueError("Invalid group response.")
+                buckets = []
+                for bucket in data["buckets"]:
+                    key = bucket.get("key") if isinstance(bucket, dict) else None
+                    if (not isinstance(key, (list, tuple)) or len(key) != len(local.keys)
+                            or any(part is not None and type(part) not in {str, int, float, bool} for part in key)):
+                        raise ValueError("Invalid composite group key.")
+                    buckets.append({**bucket, "key": tuple(key)})
+                remote = {**remote, "data": {**data, "buckets": buckets}}
             return ReadResult(**(remote | {"trace_id": trace, "requests": budget.requests}))
         except Exception:
             # Unknown transport outcomes cannot safely restore the remaining budget.
