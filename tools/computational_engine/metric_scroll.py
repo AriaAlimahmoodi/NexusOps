@@ -1,11 +1,17 @@
 """Budgeted transport for existing aggregate-only scroll readers."""
 from collections import Counter
+import json
 from typing import cast
 
 from elasticsearch import Elasticsearch
 from elasticsearch.helpers import scan
 
 from tools.adapters.elasticsearch_adapter import ElasticsearchAdapter, ElasticsearchAdapterError
+
+
+def _wire_evidence(evidence):
+    """Return plain JSON containers before crossing the dataclass boundary."""
+    return json.loads(json.dumps(evidence))
 
 
 class MetricScroll:
@@ -88,6 +94,33 @@ def read_legacy_metric(access, name, args, *, aliases, budget):
               "employment_rate_pct_among_observed": outcomes._employment}.get(name)
     transport = MetricScroll(access.adapter, budget, aliases)
     try:
+        if name == "documented_content_alignment_ranking":
+            limit, = args
+            if type(limit) is not int or not 1 <= limit <= 50:
+                raise ValueError("Invalid alignment ranking limit.")
+            report = operational_report(transport)
+            budget.check()
+            courses = report.get("courses", [])
+            batches = {r.get("market_batch") for r in courses}
+            if (report.get("market_classification") != "synthetic" or len(batches) != 1
+                    or None in batches or not courses):
+                return {"status": "unavailable", "result": None, "reason": "unresolved_market_batch"}
+            identities = {(r["program_id"], r["course_id"]) for r in courses}
+            if len(identities) != len(courses):
+                return {"status": "unavailable", "result": None, "reason": "duplicate_course_membership"}
+            rows = []
+            for course in courses:
+                score = course["content_alignment"]
+                if score.get("status") != "computed":
+                    continue
+                rows.append({"program_id": course["program_id"], "course_id": course["course_id"],
+                             "course_name": course["course_name"], "percent": score["result"],
+                             "matched_skills": score["numerator"], "documented_skills": score["denominator"]})
+            rows.sort(key=lambda row: (-row["percent"], row["program_id"], row["course_id"]))
+            return {"status": "computed", "result": {"courses": rows[:limit]},
+                    "assessable_courses": len(rows), "unassessable_courses": len(courses) - len(rows),
+                    "market_batch": next(iter(batches)), "classifications": {"curriculum": "real", "market": "synthetic"},
+                    "scope_limitation": "Documented skill overlap in computing courses and the synthetic market scenario; not teaching or employment outcomes."}
         if name == "top_pair":
             pairs = Counter()
             population = 0
@@ -133,7 +166,10 @@ def read_legacy_metric(access, name, args, *, aliases, budget):
             answer = reader(transport, *args)
         budget.check()
         # Only the existing aggregate evidence crosses the execution boundary.
-        evidence = answer["evidence"]
+        # Counter is a dict subclass. Normalize before the dataclass/MCP
+        # boundary, where asdict otherwise reconstructs it from pairs and
+        # changes counts into counts of tuple keys.
+        evidence = _wire_evidence(answer["evidence"])
         value = evidence[name]
         return {"status": "computed" if value is not None else "not_computable",
                 "result": value, "evidence": evidence, "reader_trace_id": answer["trace_id"]}

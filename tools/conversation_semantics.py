@@ -279,12 +279,56 @@ class ValidatedGoal:
 def _literal_limit_value(literal):
     """Interpret an explicitly quoted numeral or Persian number word."""
     words = {"سه": 3, "چهار": 4, "پنج": 5, "شش": 6, "هفت": 7,
-             "هشت": 8, "نه": 9, "ده": 10}
+             "هشت": 8, "نه": 9, "ده": 10, "five": 5, "ten": 10}
     if literal.strip() in words:
         return words[literal.strip()]
     digits = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
     numbers = re.findall(r"(?<!\d)[0-9۰-۹٠-٩]+(?!\d)", literal)
     return int(numbers[0].translate(digits)) if len(numbers) == 1 else None
+
+
+def _verified_limit(proposal, message, goal_clause, explicit_query_matches,
+                    operation, dataset, scope, keys, raw_filters):
+    from tools.conversation_gateway import OPERATION_CONTRACTS, source_span
+    from tools.literal_market_intent import is_all_skill_ranking
+    limit = proposal.get("limit", 25)
+    if explicit_query_matches and isinstance(goal_clause, str):
+        explicit = re.findall(
+            r"(?i)(?:\bat\s+most\s+|\bup\s+to\s+|حداکثر\s+)"
+            r"([0-9۰-۹٠-٩]+)\s*(?:results?\b|نتیجه)", goal_clause)
+        if explicit:
+            digits = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+            if len(explicit) != 1:
+                raise ValueError("unverified_limit")
+            bound = int(explicit[0].translate(digits))
+            maximum = OPERATION_CONTRACTS["retrieve"].max_limit
+            if maximum is None or not 1 <= bound <= maximum or ("limit" in proposal and limit != bound):
+                raise ValueError("unverified_limit")
+            limit = bound
+    if "limit" not in proposal:
+        return limit
+    if type(limit) is not int:
+        raise ValueError("unverified_limit")
+    if (operation == "rank" and dataset == "job_postings_synthetic_iran_ce"
+            and scope == "operational" and keys == ("skills",) and not raw_filters
+            and not proposal.get("date_span") and proposal.get("rank_by") == "document_count"
+            and limit == 500 and not proposal.get("limit_span") and is_all_skill_ranking(message)):
+        return limit
+    literal_span = proposal.get("limit_span")
+    if literal_span:
+        try:
+            literal = source_span(message, literal_span)
+        except ValueError:
+            raise ValueError("unverified_limit") from None
+        if _literal_limit_value(literal) != limit:
+            raise ValueError("unverified_limit")
+    else:
+        clause = source_span(message, proposal.get("goal_span", ""))
+        digits = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+        numbers = re.findall(r"(?<!\d)[0-9۰-۹٠-٩]+(?!\d)", clause)
+        if sum(int(n.translate(digits)) == limit for n in numbers) != 1:
+            raise ValueError("unverified_limit")
+    return limit
 
 
 def resolve_goal(proposal, message, now, access, *, require_goal_span=False, previous_goal=None):
@@ -523,48 +567,8 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False, pre
             else:
                 filters.extend(windows[0])
         stage = "limit"
-        limit = proposal.get("limit", 25)
-        if explicit_query_matches and isinstance(goal_clause, str):
-            explicit_limits = re.findall(
-                r"(?i)(?:\bat\s+most\s+|\bup\s+to\s+|حداکثر\s+)"
-                r"([0-9۰-۹٠-٩]+)\s*(?:results?\b|نتیجه)",
-                goal_clause,
-            )
-            if explicit_limits:
-                digits = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
-                if len(explicit_limits) != 1:
-                    raise ValueError("unverified_limit")
-                bound = int(explicit_limits[0].translate(digits))
-                limit_max = OPERATION_CONTRACTS["retrieve"].max_limit
-                if limit_max is None or not 1 <= bound <= limit_max:
-                    raise ValueError("unverified_limit")
-                if "limit" in proposal and limit != bound:
-                    raise ValueError("unverified_limit")
-                limit = bound
-        if "limit" in proposal:
-            if type(limit) is not int:
-                raise ValueError("unverified_limit")
-            literal_span = proposal.get("limit_span")
-            digits = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
-            number_pattern = r"(?<!\d)[0-9۰-۹٠-٩]+(?!\d)"
-            if literal_span:
-                try:
-                    literal = source_span(message, literal_span)
-                except ValueError:
-                    raise ValueError("unverified_limit") from None
-                if _literal_limit_value(literal) != limit:
-                    raise ValueError("unverified_limit")
-            else:
-                # The integer is the actionable value; its repeated evidence
-                # slot is redundant when one exact numeral in this goal clause
-                # proves the same value. Never infer a number absent from text.
-                goal_clause = source_span(message, proposal.get("goal_span", ""))
-                literals = re.findall(number_pattern, goal_clause)
-                matching = [candidate for candidate in literals
-                            if int(candidate.translate(digits)) == limit]
-                if len(matching) != 1:
-                    raise ValueError("unverified_limit")
-                literal = matching[0]
+        limit = _verified_limit(proposal, message, goal_clause, explicit_query_matches,
+                                operation, dataset, scope, keys, raw_filters)
         if operation == "retrieve":
             stage = "retrieval_contract"
             if scope != "operational" or proposal.get("date_span") or proposal.get("date_field"):
@@ -589,8 +593,19 @@ def resolve_goal(proposal, message, now, access, *, require_goal_span=False, pre
                     if not literal or (proposal.get("query") and retrieval_query != literal):
                         raise ValueError("Conflicting retrieval query.")
                     retrieval_query = literal
+                # This reviewed bilingual term is used only for the registered
+                # program-rule source after the original span was verified.
+                if dataset == "national_curriculum_program_rules" and retrieval_query == "سمینار":
+                    retrieval_query = "seminar"
             except ValueError:
                 raise ValueError("unverified_retrieval_query") from None
+            # A course identifier selects the registered course, not a lexical
+            # search across prose. Keep the exact structured filter as evidence.
+            if (dataset == "course_skill_evidence" and len(filters) == 1
+                    and isinstance(filters[0], FilterCondition) and filters[0].field == "course_id"
+                    and filters[0].operator == Op.EQ and isinstance(retrieval_query, str)
+                    and retrieval_query.casefold() == str(filters[0].value).casefold()):
+                retrieval_query = None
             typed = RetrievalRequest(dataset=dataset, query=retrieval_query, filters=tuple(filters),
                                      scope="operational", limit=limit)
             prepared = prepare_retrieval(typed)

@@ -6,6 +6,7 @@ import errno
 import socket
 import ssl
 from time import monotonic
+from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
@@ -149,7 +150,7 @@ OPERATION_CONTRACTS = {
                                 (*_PERIOD, *_FILTER, *_ORDER, *_LIMIT, "format", "fields")),
     "group": OperationContract("analysis", "group by categories", _GROUP, ("rank",)),
     "rank": OperationContract("rank", "rank requested categories", _GROUP),
-    "metric": OperationContract("analysis", "compute a registered indicator", (*_FILTER, *_PERIOD, "metric"), ("rank",)),
+    "metric": OperationContract("analysis", "compute a registered indicator", (*_FILTER, *_PERIOD, "metric", *_LIMIT), ("rank",), max_limit=50),
     "relationship": OperationContract("analysis", "describe a registered connection", _RELATED, ("compare",)),
     "compare": OperationContract("compare", "compare registered endpoints", (*_RELATED, "metric"), ("analysis",)),
     "forecast": OperationContract("forecast", "future or unobserved values", _PERIOD),
@@ -281,8 +282,31 @@ class ModelProtectedIdentityError(PermissionError):
     """The proposal named a protected schema field."""
 
 
+class _ThreadDiagnostic:
+    """Keep proposal diagnostics local to the request validating them."""
+
+    def __set_name__(self, owner, name):
+        self.name = name
+
+    def __get__(self, instance, owner=None) -> "Any":
+        if instance is None:
+            return self
+        return getattr(instance._diagnostic_state, self.name, None)
+
+    def __set__(self, instance, value):
+        setattr(instance._diagnostic_state, self.name, value)
+
+
 class ModelGateway:
+    last_semantic_error = _ThreadDiagnostic()
+    last_structured_proposal = _ThreadDiagnostic()
+    last_semantic_diagnostics = _ThreadDiagnostic()
+    last_constraint_recovery = _ThreadDiagnostic()
+    last_proposal_repairs = _ThreadDiagnostic()
+
     def __init__(self, settings: LLMSettings, *, quota=None, include_dynamic_catalog=True):
+        from threading import local
+        self._diagnostic_state = local()
         validate_v1_model(settings.model)
         self.settings = settings
         self.quota = quota
@@ -458,6 +482,9 @@ class ModelGateway:
         required_goal_fields = ["operation", "dataset", "scope", "goal_span"]
         goal_fields = {**{key: rule for slots in branches.values() for key, rule in slots.items()},
                        **common_goal_fields, "operation": {"type": "string", "enum": list(operations)}}
+        # The flat wire schema must retain the broad limit. Per-operation
+        # conditions below narrow it without leaking another operation's cap.
+        goal_fields["limit"] = limit_schema
         allowed_fields = {
             op: [*common_goal_fields, "operation", *slots] for op, slots in branches.items()
         }
@@ -581,19 +608,22 @@ class ModelGateway:
                                        if name not in protected_fields and role in spec.get("roles", ())]
                                for short, role in roles.items()},
                 }
-            compact_metrics = {key: {"scope": value["scope"], "formula": value["formula"],
+            compact_metrics: dict[str, object] = {key: {"scope": value["scope"], "formula": value["formula"],
                                      "denominator": value["denominator"]}
                                for key, value in metric_catalog.items()}
+            for ranking, base in (("documented_content_alignment_ranking", "documented_content_alignment"),
+                                  ("documented_market_curriculum_gap_ranking", "documented_market_curriculum_gap")):
+                if ranking in compact_metrics:
+                    compact_metrics[ranking] = base
             compact_relationships = {key: {"anchor": value["anchor"], "keys": value["keys"]}
                                      for key, value in relationship_catalog.items()}
             compact_references = {key: value["classifications"] for key, value in references.items()}
             compact_operations = {key: list(value.slots)
                                  for key, value in OPERATION_CONTRACTS.items()}
             prompt = (
-                "NexusOps V1 JSON. Data requests need goals; missing slots clarify. Goal requires operation,dataset,scope,goal_span. General advice uses general act, goals=[]. Rank uses document_count; forecast/comparison defer. Literal spans/constraints; operational default; reference explicit; match record_types. Count cues: how many/count/تعداد/چند; keep dates, filters, exclusions. Count has no fields/keys/metric/relationship/limit. Dataset count is one count goal, filters optional. One undivided record request uses one best dataset; never add related datasets. eq=include, neq=exclude. Registered dates/IDs only. Limit only explicit; fields=columns; keys=groups. Rank/forecast: no metrics or relationships; join keys are not filters. "
-                "Group/rank keys must be registered dataset keys. Use retrieve for content and select for columns; never count content. Use requested sources only. Default operational; reference needs explicit historical/training wording. Goals => reply=null. Choice/trade-off/pros-cons/learning-path advice is general unless registry data/evidence is explicitly requested: general act, goals=[], brief reply; never map options to datasets. Reply <=2 short sentences, max 600 chars. "
-                "A leading greeting is independent: keep its act and still emit the analytical goal. "
-                "Unsupported external actions have no goal. Follow-ups change only explicit slots; use trusted context.\n"
+                "NexusOps V1 JSON. Data requests need goals; missing slots clarify. Goal requires operation,dataset,scope,goal_span. General advice uses general act, goals=[]. Rank uses document_count; forecast/comparison defer. Literal constraints; operational default; match record_types. Count cues: how many/count/تعداد/چند; keep dates, filters, exclusions. Count has no fields/keys/metric/relationship/limit. Dataset count is one count goal, filters optional. One undivided record request uses one best dataset. eq=include, neq=exclude. Limit only explicit; fields=columns; keys=groups. Rank/forecast: no metrics or relationships; join keys are not filters. "
+                "Group/rank keys must be registered dataset keys. Use retrieve for content and select for columns; never count content. Use requested sources only. Default operational; reference needs explicit historical/training wording. Goals => reply=null. Choice/trade-off/pros-cons/learning-path advice is general unless data/evidence is requested: general act, goals=[], brief reply; never map options to datasets. Reply <=2 short sentences, max 600 chars. "
+                "A leading greeting is independent: keep its act and emit the goal. No external-action goal. Follow-ups change explicit slots.\n"
                 "Datasets: " + json.dumps(compact_datasets, ensure_ascii=False, separators=(",", ":")) + "\n"
                 "Retrieval content fields: " + json.dumps(compact_retrieval, ensure_ascii=False,
                                                            separators=(",", ":")) + "\n"
@@ -752,6 +782,20 @@ class ModelGateway:
                 # Preserve the proposal before deriving application intent.
                 self.last_structured_proposal = json.loads(json.dumps(goals[:4], ensure_ascii=False))
                 if _proposal_input is None:
+                    # A fully matched, single-goal literal form can be grounded
+                    # without trusting model-selected operation slots. Never
+                    # repair a protected-field proposal or a multi-goal turn.
+                    from tools.literal_market_intent import literal_market_goal
+                    literal = literal_market_goal(text) if len(goals) <= 1 else None
+                    protected = any(
+                        name in json.dumps(goals, ensure_ascii=False)
+                        for name in protected_fields
+                    )
+                    if literal is not None and not protected:
+                        goals = [literal]
+                        obj["dialogue_acts"] = []
+                        obj["reply"] = None
+                        self.last_proposal_repairs.append("literal_market_contract_recovered")
                     from tools.conversation_constraint_evidence import normalize_proposal_evidence
                     goals, proposal_repairs = normalize_proposal_evidence(text, goals)
                     self.last_proposal_repairs.extend(proposal_repairs)

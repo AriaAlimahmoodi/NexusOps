@@ -32,6 +32,41 @@ _UNBOUND_COUNT_ANAPHOR = re.compile(
     re.I,
 )
 
+_UNBOUND_NAMED_PLACEHOLDER = re.compile(
+    r"(?:درس|مهارت|گروه|عبارت)\s+مشخصی(?!\w)|"
+    r"(?:درس|مهارت|گروه|عبارت|بازه[ٔ‌\s]*ی?\s*پیگیری)\s+مشخص(?:‌|\s*)شده|"
+    r"بازه[ٔ‌\s]*ی?\s*پیگیری\s+مشخص(?!\w)|"
+    r"(?:درس|مهارت|گروه|عبارت|بازه(?:‌|\s*)ی?\s*پیگیری)\s+مشخص(?!\w)|"
+    r"یک\s+(?:درس|مهارت|گروه|عبارت)(?=\s+(?:در|از|را|چقدر|چند|کدام)\b|[؟?!.,]|$)|"
+    r"درباره(?:‌|\s*)ی?\s+آن\s+(?:درس|مهارت|گروه)(?!\w)", re.I,
+)
+
+
+def _missing_metric_slots(message):
+    """Ask for only the slots explicitly left unspecified by the user."""
+    text = message.normalized
+    if message.language != "fa":
+        return None
+    if re.search(r"دو\s+ماه\s+مشخص", text) and re.search(r"سهم|رشد|تقاضا", text):
+        skill = re.search(r"(?:یک\s+مهارت|مهارت\s+مشخص)", text)
+        return ("نام مهارت و دو ماه موردنظر را مشخص کنید." if skill else
+                "دو ماه موردنظر را با ماه و سال مشخص کنید.")
+    if re.search(r"میانگین.{0,30}امتیاز\s+ماهانه", text) and not re.search(
+            r"\b(?:19|20)[0-9]{2}\b|سال\s+[0-9]{4}", text):
+        return "بازهٔ ماه‌ها و تعریف امتیاز تقاضای موردنظر را مشخص کنید."
+    if re.search(r"عبارت\s+مشخص(?:ی|\s*شده)?", text) and re.search(r"جست|شاهد", text):
+        return "عبارت دقیق جست‌وجو در منابع برنامهٔ درسی را وارد کنید."
+    from tools.literal_academic_intent import literal_gap_ranking
+    if (not literal_gap_ranking(message.original) and re.search(r"شکاف\s+مستند|کدام\s+مهارت", text)
+            and re.search(r"بازار", text) and re.search(r"درسی", text)):
+        return "نام مهارت موردنظر را برای مقایسهٔ فراوانی بازار و پوشش مستند درسی مشخص کنید."
+    has_date = bool(re.search(r"\b(?:19|20)[0-9]{2}(?:-[0-9]{2}-[0-9]{2})?\b", text))
+    if not has_date and re.search(r"(?:افراد|افرادِ)\s+متمایز|دانشجویان\s+بر\s+اساس\s+وضعیت", text):
+        return "برای شمارش افراد و وضعیت آخرین مشاهده، تاریخ مرجع را مشخص کنید."
+    if not has_date and re.search(r"(?:نرخ\s+اشتغال|چند\s+نفر.{0,35}(?:شغل\s+اول|شغل\s+نداشته|اطلاعات\s+پیگیری))", text):
+        return "سال گروه فارغ‌التحصیلی و افق پیگیری موردنظر را مشخص کنید."
+    return None
+
 
 @dataclass(frozen=True)
 class Message:
@@ -295,6 +330,32 @@ class Conversation:
 
     def _respond_with_turn(self, raw: str, *, previous_goal=None, proposal_input=None) -> Turn:
         message = Message.parse(raw)
+        missing = _missing_metric_slots(message)
+        if missing is not None:
+            turn = Turn(self.conversation_id, message, "clarify", "needs_clarification", missing)
+            return replace(turn, semantic=SemanticRequest.from_turn(turn, self.clock()))
+        # A document-count ranking cannot answer a documented alignment score.
+        # The registered metric currently requires a single program and course.
+        from tools.literal_academic_intent import literal_documented_ranking, literal_gap_ranking
+        documented_ranking = literal_documented_ranking(raw)
+        gap_ranking = literal_gap_ranking(raw)
+        if (not documented_ranking and re.search(r"هم[\s‌]*ترازی\s+مستند|documented\s+(?:content\s+)?alignment", raw, re.I)
+                and re.search(r"بیشترین|برتر|رتبه|top|rank", raw, re.I)):
+            turn = Turn(self.conversation_id, message, "clarify", "needs_clarification",
+                        "رتبه‌بندی هم‌ترازی مستند در این مسیر پشتیبانی نمی‌شود. "
+                        "برای محاسبهٔ هم‌ترازی یک درس، شناسهٔ برنامه و درس را مشخص کنید."
+                        if message.language == "fa" else
+                        "Documented alignment ranking is unavailable on this path. "
+                        "Specify a program and course to calculate one alignment.")
+            return replace(turn, semantic=SemanticRequest.from_turn(turn, self.clock()))
+        # A placeholder cannot authorize choosing an arbitrary record. An
+        # explicit identifier or an owner-bound antecedent is required.
+        if (previous_goal is None and _UNBOUND_NAMED_PLACEHOLDER.search(message.normalized)
+                and not re.search(r"[a-z][a-z0-9_+#.-]*[0-9][a-z0-9_+#.-]*", message.original, re.I)):
+            turn = Turn(self.conversation_id, message, "clarify", "needs_clarification",
+                        "لطفاً نام یا شناسه و بازهٔ موردنظر را مشخص کنید." if message.language == "fa" else
+                        "Please specify the intended record or time range.")
+            return replace(turn, semantic=SemanticRequest.from_turn(turn, self.clock()))
         # An anaphoric count without an owner-bound verified antecedent has no
         # safe dataset or population. Ask which population is meant before the
         # model, planner, or analytical reader is invoked.
@@ -325,6 +386,28 @@ class Conversation:
                         {"dialogue_acts": [], "goals": [recovered], "reply": None},
                         ensure_ascii=False, separators=(",", ":"),
                     )
+        literal_local = False
+        if (proposal_input is None and self.gateway is not None
+                and callable(getattr(self.gateway, "classify_proposal", None))):
+            # Fully specified, bounded market requests can use the same canonical
+            # validator without relying on a provider to restate literal slots.
+            from tools.literal_market_intent import (literal_market_goal, literal_skill_comparison,
+                                                     literal_market_course_coverage)
+            comparison = literal_skill_comparison(raw) or literal_market_course_coverage(raw)
+            literal = documented_ranking or gap_ranking or literal_market_goal(raw)
+            if literal is None:
+                from tools.literal_academic_intent import literal_course_goal, literal_coverage_goal
+                literal = literal_course_goal(raw) or literal_coverage_goal(raw)
+            if comparison is not None:
+                proposal_input = json.dumps({"dialogue_acts": [], "goals": comparison, "reply": None},
+                                            ensure_ascii=False, separators=(",", ":"))
+                literal_local = True
+            elif literal is not None:
+                proposal_input = json.dumps(
+                    {"dialogue_acts": [], "goals": [literal], "reply": None},
+                    ensure_ascii=False, separators=(",", ":"),
+                )
+                literal_local = True
         if self.gateway is not None and callable(getattr(self.gateway, "classify_proposal", None)):
             from tools.conversation_constraint_evidence import explicit_posting_skill_rank_proposal
             ranking = explicit_posting_skill_rank_proposal(raw)
@@ -335,6 +418,11 @@ class Conversation:
                 )
         turn = self._respond(raw, context=context, proposal_input=proposal_input,
                              previous_goal=previous_goal)
+        if literal_local and turn.model_call is not None:
+            turn = replace(turn, model_call=replace(
+                turn.model_call, provider="validated_literal_contract", model="none",
+                routing_reason="bounded_literal_contract",
+            ))
         now = self.clock()
         if previous_goal is not None and turn.model_call is not None:
             from tools.conversation_constraint_evidence import recover_explicit_followup_proposal

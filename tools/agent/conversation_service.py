@@ -40,7 +40,9 @@ class SerializedGateway:
         method = getattr(self.delegate, "classify_proposal", None)
         if method is None:
             raise ValueError("Canonical proposal validation is unavailable.")
-        return self._invoke(method, text, proposal, context=context, previous_goal=previous_goal)
+        # Proposal validation uses an isolated gateway copy and performs no
+        # inference. It must not be rejected while another session uses a model.
+        return method(text, proposal, context=context, previous_goal=previous_goal)
 
     def generate_structured(self, messages, response_format):
         method = getattr(self.delegate, "generate_structured", None)

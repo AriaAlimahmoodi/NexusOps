@@ -210,7 +210,7 @@ class MCPAnalyticalAccess(AnalyticalAccess):
             self.verify = ssl.create_default_context(cafile=ca_file)
         self._client = None
 
-    async def call(self, payload, remaining, seconds):
+    async def call(self, payload, remaining, seconds, *, tool_name=TOOL_NAME):
         import httpx2
         from mcp import ClientSession
         from mcp.client.streamable_http import streamable_http_client
@@ -222,11 +222,49 @@ class MCPAnalyticalAccess(AnalyticalAccess):
                 async with streamable_http_client(self.endpoint, http_client=client) as (read, write):
                     async with ClientSession(read, write) as session:
                         await session.initialize()
-                        answer = await session.call_tool(TOOL_NAME, {"payload": payload, "remaining": remaining,
-                                                                    "seconds": seconds})
+                        arguments = {"payload": payload, "remaining": remaining, "seconds": seconds}
+                        answer = await session.call_tool(tool_name, arguments)
                         if answer.is_error or not isinstance(answer.structured_content, dict):
                             raise RuntimeError("MCP returned no verified read.")
                         return answer.structured_content
+
+    def execute_registered_metric(self, key, read, periods, budget):
+        """Run registered metric code at the authenticated MCP controller boundary."""
+        from tools.dataset_registry import get_operational_alias, get_operational_contract
+
+        fallback = ReadResult(status="unavailable", operation="metric", dataset=read.dataset,
+                              source=None, scope=read.scope, classification=None, grain={},
+                              count_unit="documents", data={}, filters=(), complete=False,
+                              provenance={}, duration_ms=0, trace_id=uuid4().hex,
+                              requests=budget.requests, error={"code": "mcp_controller"})
+        remaining = 60 - budget.requests
+        seconds = min(30, budget.deadline - monotonic())
+        if remaining <= 0 or seconds <= 0:
+            return replace(fallback, error={"code": "budget"})
+        try:
+            payload = json.dumps({"operation": "metric", "id": key[0], "version": key[1],
+                "read": asdict(read), "periods": [
+                    [p.start.isoformat() if p.start else None, p.end_exclusive.isoformat() if p.end_exclusive else None]
+                    for p in periods]}, ensure_ascii=False)
+            remote = asyncio.run(self.call(payload, remaining, seconds, tool_name="nexusops_v1_controller"))
+            steps = remote.get("steps")
+            used = remote.get("requests")
+            if (not isinstance(steps, list) or len(steps) != 1 or type(used) is not int
+                    or not 0 <= used <= remaining or not isinstance(steps[0].get("read"), dict)):
+                raise ValueError("Invalid controller response.")
+            value = steps[0]["read"]
+            if ((value.get("operation"), value.get("dataset"), value.get("scope"))
+                    != ("metric", read.dataset, "operational")
+                    or value.get("classification") != get_operational_contract(read.dataset)["classification"]
+                    or value.get("source") != get_operational_alias(read.dataset)
+                    or not isinstance(value.get("data"), dict)
+                    or (value["data"].get("computation_id"), value["data"].get("metric_version")) != key):
+                raise ValueError("Controller provenance mismatch.")
+            budget.requests += used
+            return ReadResult(**(value | {"requests": budget.requests}))
+        except Exception:
+            budget.requests = 60
+            return replace(fallback, requests=budget.requests)
 
     def _execute(self, request, budget, trace):
         started = monotonic()

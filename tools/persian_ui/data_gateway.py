@@ -619,6 +619,7 @@ def review_versioned_records(
 ):
     from tools.atomic_data_publisher import approved_publication_contract
     from tools.datasets.dynamic_contract_store import dynamic_contract_mapping
+    from tools.data_normalization import _normalize_field
 
     dataset_id, version, digest = selection
     contract = approved_publication_contract(client, dataset_id, version, digest)
@@ -635,6 +636,11 @@ def review_versioned_records(
         record = {**row, "collection_batch": collection_batch, "data_classification": classification}
         if record.keys() - properties.keys() or any(record.get(name) in (None, "") for name in required):
             raise ValueError("A required contract field is missing or collection_batch is undeclared.")
+        for field, value in tuple(record.items()):
+            normalized, error = _normalize_field(value, field, properties[field])
+            if error:
+                raise ValueError(error)
+            record[field] = normalized
         identity = [record[name] for name in contract["identity_fields"]]
         if any(type(value) not in (str, int) or not str(value).strip() for value in identity):
             raise ValueError("Invalid contract record identity.")

@@ -53,6 +53,37 @@ def render_outcome(outcome, *, language, style=None):
         prefix = f"{step.goal_position + 1}. {evidence.dataset} [{evidence.scope}; {evidence.classification}]"
         if evidence.status != "success":
             lines.append(prefix + (": خواندن ناموفق." if fa else ": read failed."))
+        elif evidence.operation == "metric":
+            data = evidence.data
+            name, value = data.get("computation_id"), data.get("result")
+            lines.append(prefix + f": {name}")
+            if data.get("status") == "not_computable":
+                lines.append("محاسبه با شواهد موجود ممکن نیست." if fa else "Not computable from the available evidence.")
+            elif isinstance(value, (str, int, float)) and not isinstance(value, bool):
+                lines.append(f"  {value} {data.get('unit') or ''}".rstrip())
+            elif isinstance(value, dict):
+                if name == "documented_content_alignment_ranking" and isinstance(value.get("courses"), list):
+                    for row in value["courses"]:
+                        lines.append(f"  {row['course_name']} ({row['program_id']} / {row['course_id']}) | "
+                                     f"{row['percent']:.4f}% | {row['matched_skills']}/{row['documented_skills']}")
+                elif name == "documented_market_curriculum_gap_ranking" and isinstance(value.get("skills"), list):
+                    for row in value["skills"]:
+                        lines.append(f"  {row['skill_id']} | {row['gap_percentage_points']:.4f} pp | "
+                                     f"{row['market_share_percent']:.4f}% / {row['course_coverage_percent']:.4f}%")
+                elif (isinstance(value.get("skills"), list) and type(value.get("posting_count")) is int):
+                    lines.append("  " + " + ".join(str(skill) for skill in value["skills"][:2])
+                                 + f" | {value['posting_count']}")
+                else:
+                    for key, count in list(value.items())[:100]:
+                        if isinstance(key, str) and type(count) is int:
+                            lines.append(f"  {key} | {count}")
+            if type(data.get("numerator")) in (int, float) and type(data.get("denominator")) in (int, float):
+                label = "صورت / مخرج" if fa else "Numerator / denominator"
+                lines.append(f"  {label}: {data['numerator']} / {data['denominator']}.")
+            if evidence.source:
+                lines.append(("منبع: " if fa else "Source: ") + evidence.source)
+            if data.get("scope_limitation"):
+                lines.append(("محدودیت: " if fa else "Limitation: ") + str(data["scope_limitation"]))
         elif evidence.operation == "count" and type(evidence.data.get("total_documents")) is int:
             lines.append(prefix + f": {evidence.data['total_documents']}" +
                          (" سند." if fa else " documents."))
@@ -60,14 +91,34 @@ def render_outcome(outcome, *, language, style=None):
             buckets = evidence.data["buckets"]
             lines.append(prefix + (f": {len(buckets)} گروه در پاسخ." if fa else
                                    f": {len(buckets)} groups returned."))
-            preview = 10 if style == "detailed" else 3 if style != "concise" else 0
+            # A requested ranking is itself the answer. Preserve its bounded
+            # ordered rows even when the default prose style is brief.
+            preview = len(buckets) if evidence.operation == "rank" else (10 if style == "detailed" else 3 if style != "concise" else 0)
             for bucket in buckets[:preview]:
                 key = ", ".join(str(part) for part in bucket.get("key", ()))
                 if type(bucket.get("documents")) is int:
                     lines.append(f"  {key} | {bucket['documents']}")
         elif evidence.operation == "select" and isinstance(evidence.data.get("records"), list):
-            count = len(evidence.data["records"])
+            records = evidence.data["records"]
+            count = len(records)
             lines.append(prefix + (f": {count} رکورد در پاسخ." if fa else f": {count} records returned."))
+            # Course metadata is public and explicitly projected by the
+            # authorized read. Keep its source alongside each displayed value.
+            if evidence.dataset == "national_curriculum_catalog":
+                labels = {"course_id": "شناسهٔ درس", "program_id": "برنامه",
+                          "course_name_fa": "نام درس", "course_name_en": "نام انگلیسی",
+                          "credits": "تعداد واحد", "source_document": "منبع",
+                          "syllabus_source_pages": "صفحات منبع"}
+                for record in records[:25]:
+                    if not isinstance(record, dict):
+                        continue
+                    parts = []
+                    for field, label in labels.items():
+                        value = record.get(field)
+                        if value is not None and isinstance(value, (str, int, float, list, tuple)):
+                            parts.append(f"{label if fa else field}: {str(value)[:300]}")
+                    if parts:
+                        lines.append("  " + " | ".join(parts))
         elif evidence.relationship and isinstance(evidence.data.get("rows"), list):
             count = len(evidence.data["rows"])
             lines.append(prefix + (f": رابطهٔ {evidence.relationship}، {count} ردیف." if fa else

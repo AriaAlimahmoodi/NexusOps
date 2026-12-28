@@ -1,6 +1,6 @@
 """Versioned contracts for the retained operational calculations."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from types import MappingProxyType
 
 from tools.computational_engine.metric_definition import MetricDefinition
@@ -146,6 +146,14 @@ _METRICS = {
                                                   _OUTCOME + " First-job persistence is assumed by the simulation.",
                                                   _OUTCOMES_CHAT + "._employment"),
 }
+
+# Ranking uses the same approved per-item formulas and source contracts.
+_METRICS["documented_content_alignment_ranking"] = replace(
+    _METRICS["documented_content_alignment"],
+    implementation="tools.computational_engine.metric_scroll.read_legacy_metric")
+_METRICS["documented_market_curriculum_gap_ranking"] = replace(
+    _METRICS["documented_market_curriculum_gap"],
+    implementation="tools.computational_engine.service.read_documented_market_curriculum_gap_ranking")
 
 METRIC_REGISTRY = MappingProxyType({
     (name, contract.definition.version): contract for name, contract in _METRICS.items()

@@ -8,7 +8,7 @@ from typing import Any
 from uuid import uuid4
 
 from tools.agent.semantic_execution import SemanticExecution
-from tools.agent.v1_mcp_access import MAX_PAYLOAD, MAX_RESULT, parse_read_request
+from tools.agent.v1_mcp_access import MAX_PAYLOAD, MAX_RESULT, RemoteBudget, parse_read_request
 from tools.analytical_access import AnalyticalAccess
 from tools.analytics_engine.models import FilterCondition, FilterOperator
 from tools.computational_engine.skill_ids import canonical
@@ -28,6 +28,19 @@ def _wire_value(value):
         return {key: _wire_value(item) for key, item in value.items()}
     if isinstance(value, (tuple, list)):
         return [_wire_value(item) for item in value]
+    return value
+
+
+def _compact_metric_evidence(value):
+    """Keep controller provenance without returning entire intermediate joins."""
+    if isinstance(value, dict):
+        if value.get("operation") == "relationship" and "trace_id" in value:
+            data = value.get("data", {})
+            return {**{key: item for key, item in value.items() if key != "data"},
+                    "data": {key: data[key] for key in ("total_documents", "next") if key in data}}
+        return {key: _compact_metric_evidence(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_compact_metric_evidence(item) for item in value]
     return value
 
 
@@ -114,13 +127,15 @@ def register_v1_controller(server, secret, *, access_factory=AnalyticalAccess):
     from mcp.server.mcpserver.context import Context
 
     @server.tool(name="nexusops_v1_controller", description="Service-only registered V1 metric or public relationship.", structured_output=True)
-    async def controller(payload: str, ctx: Context) -> dict[str, Any]:
+    async def controller(payload: str, ctx: Context, remaining: int = 60, seconds: float = 30) -> dict[str, Any]:
         from starlette.concurrency import run_in_threadpool
 
         request = ctx.request_context.request
         authorization = request.headers.get("authorization", "") if request is not None else ""
         if not hmac.compare_digest(authorization.encode(), ("Bearer " + secret).encode()):
             return {"transport_error": "forbidden"}
+        if not 1 <= remaining <= 60 or not 0 < seconds <= 30:
+            return {"transport_error": "invalid_budget"}
         try:
             semantic = controller_request(payload)
         except (ValueError, KeyError, TypeError, PermissionError, OverflowError):
@@ -128,11 +143,15 @@ def register_v1_controller(server, secret, *, access_factory=AnalyticalAccess):
 
         def execute():
             with access_factory() as access:
+                budget = RemoteBudget(remaining, seconds)
                 if isinstance(semantic, RelationshipRequest):
-                    outcome = RelationshipAccess(access).execute(semantic)
+                    outcome = RelationshipAccess(access).execute(semantic, budget=budget)
                 else:
-                    outcome = SemanticExecution(access).execute(semantic)
-                result = _wire_value(asdict(outcome))
+                    outcome = SemanticExecution(access).execute(semantic, budget=budget)
+                raw = asdict(outcome)
+                if not isinstance(semantic, RelationshipRequest):
+                    raw = _compact_metric_evidence(raw)
+                result = _wire_value(raw)
             if not isinstance(result, dict):
                 return {"transport_error": "invalid_result"}
             if len(json.dumps(result, ensure_ascii=False, default=str).encode()) > MAX_RESULT:

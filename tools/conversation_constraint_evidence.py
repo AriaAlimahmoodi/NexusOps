@@ -41,6 +41,8 @@ _FILTER_CUE = re.compile(
 _LIST = re.compile(r"\s*(,|،)\s*|\s+(and|or|و|یا)\s+", re.IGNORECASE)
 _BOUNDARY = re.compile(
     r"[;؛?!؟]|\.(?:\s|$)|\s+را(?:\s|$)|"
+    r"\s+(?:هستند|هست|بودند|بوده(?:‌|\s*)است|منتشر\s+شده(?:‌|\s*)است|"
+    r"انتشار\s+یافته(?:‌|\s*)است|است|از\s+(?:کل|همه))(?=\s|[؟?!.,،؛;]|$)|"
     r"\s+(?:but|اما|ولی|and separately|و جداگانه)\s+|"
     r",\s*(?:keep(?:ing)?|leav(?:e|ing))\b|"
     r"\s+(?:in|within|under|across|during|در|روی|ضمن)\s+|"
@@ -124,7 +126,7 @@ def _recover_bare_posting_skill_filter(text, goal, filters):
     # recovery; the existing entity resolver still verifies it against data.
     skill_cue = re.search(r"\bwith\b|\bmention(?:s|ed|ing)?\b|\bcontain(?:s|ing)?\b|"
                           r"\blist(?:s|ed|ing)?\b|"
-                          r"با(?:\s+مهارت)?|دارای|مهارت|شامل|حاوی|دار(?:د|ند)", source, re.I)
+                          r"با(?:\s+مهارت)?|دارای|مهارت|شامل|حاوی|دار(?:د|ند)|ذکر", source, re.I)
     matched = []
     for alias in sorted(aliases, key=len, reverse=True):
         pattern = (rf"(?<!\w){re.escape(alias)}(?!\w)" if re.fullmatch(r"[\w -]+", alias)
@@ -421,6 +423,11 @@ def _filter_evidence(text, *, retrieval_query=False):
         if boundary:
             end = boundary.start()
         operand = text[cue.end():end].strip(" \t\r\n.,،:؛?")
+        # A superlative over a measure describes ranking, not a population
+        # predicate such as a skill name.
+        if re.fullmatch(r"(?:بیشترین|کمترین|بالاترین|پایین‌ترین)\s+"
+                        r"(?:فراوانی|تقاضا|تعداد|امتیاز)", operand, re.I):
+            continue
         # Output requirements are not population filters. In particular,
         # "include limitations/citations from the evidence" is a response
         # instruction and must not be interpreted as a requested data value.
@@ -848,8 +855,10 @@ _RELATIVE_TIME_CUE = re.compile(
 )
 _LIMIT_CUE = re.compile(
     r"\b(?:top|first|latest|limit|at most|up to|rank(?:ed)?|list|show|return|select)"
-    r"\s+(?:the\s+)?[0-9۰-۹٠-٩]+|"
-    r"(?:حداکثر|اولین|بالاترین|تا|نمایش|فهرست|لیست)\s*[0-9۰-۹٠-٩]+", re.I,
+    r"\s+(?:the\s+)?(?:[0-9۰-۹٠-٩]+|five|ten)\b|"
+    r"(?:حداکثر|اولین|بالاترین|تا|نمایش|فهرست|لیست)\s*[0-9۰-۹٠-٩]+|"
+    r"(?<!\w)(?:سه|چهار|پنج|شش|هفت|هشت|نه|ده|[0-9۰-۹٠-٩]+)\s+"
+    r"(?:مهارت|حوزه|درس)(?!\w)", re.I,
 )
 _PROJECTION_CUE = re.compile(
     r"\b(?:only|just|select|show|return|list)\b|(?:فقط|تنها|صرفاً|نمایش|انتخاب)", re.I,
@@ -2182,10 +2191,12 @@ _ELLIPTICAL_YEAR_FOLLOWUP = re.compile(
     re.I,
 )
 _PERSIAN_POPULATION_FOLLOWUP = re.compile(
-    r"^\s*(?:و\s+)?(?:از\s+)?(?:همان[‌ ]?ها|آن[‌ ]?ها|این[‌ ]?ها)\s+"
+    r"^\s*(?:و\s+)?(?:از\s+)?(?:همان[‌ ]?ها|آن[‌ ]?ها|این[‌ ]?ها|"
+    r"(?:همان|آن|این)\s+(?:آگهی|سند|رکورد|مورد)(?:[‌ ]?های?)?)\s+"
     r"(?:در|برای|طی)\s+(?:سال\s+)?[0-9۰-۹٠-٩]{4}\s+"
     r"(?:چند(?:\s*تا)?|چه\s+تعداد)\s+(?:آگهی|سند|رکورد|مورد)"
-    r"(?:\s+(?:منتشر\s+شده|انتشار\s+یافته))?(?:\s+(?:است|اند|داریم))?\s*[؟?!.,،]*\s*$",
+    r"(?:\s+(?:منتشر\s+شده|انتشار\s+یافته|وجود\s+دارد|بوده(?:‌|\s*)است|بودند|هستند))?"
+    r"(?:\s+(?:است|اند|داریم))?\s*[؟?!.,،]*\s*$",
     re.I,
 )
 
@@ -2463,6 +2474,15 @@ def preserves_material_constraints(text, proposals, goals, now):
     ready = [(proposal, goal) for proposal, goal in zip(proposals, goals) if goal.planner_ready]
     if not ready:
         return True
+    # A total count cannot answer an explicit breakdown or a documented
+    # course-coverage request. Reject incomplete proposals before any read.
+    if (re.search(r"به\s+تفکیک|بر\s+اساس\s+وضعیت\s+تحصیلی|\bby\s+(?:year|status)\b", text, re.I)
+            and not any(goal.operation in {"group", "rank", "metric"} for _, goal in ready)):
+        return False
+    if (re.search(r"چند\s+درس.{0,60}شاهد\s+مستند", text, re.I)
+            and not any("documented_course_coverage" == proposal.get("metric")
+                        for proposal, _ in ready)):
+        return False
     # A scalar count cannot satisfy an explicit category ranking, even when
     # other model-supplied slots prevent safe normalization.
     for proposal, goal in ready:
@@ -2489,6 +2509,17 @@ def preserves_material_constraints(text, proposals, goals, now):
             for _proposal, goal in candidates
         )
         filter_clause = clause
+        if any(proposal.get("metric") == "documented_content_alignment_ranking" for proposal, _ in candidates):
+            # This names the alignment measure, not a skill membership filter.
+            filter_clause = re.sub(r"با\s+مهارت[‌\s]*های\s+بازار", "", filter_clause)
+        if any(goal.operation == "metric" and ("documented_course_coverage", "1.0.0") in goal.metrics
+               for _, goal in candidates):
+            # Here the phrase names the registered measure, not a population filter.
+            filter_clause = re.sub(r"دارای\s+شاهد\s+مستند", "", filter_clause, flags=re.I)
+        if any(goal.operation == "select" and goal.dataset == "national_curriculum_catalog"
+               and goal.read and "source_document" in goal.read.fields for _, goal in candidates):
+            # A request for the source of a claim is a projection instruction.
+            filter_clause = re.sub(r"منبع\s+ادعای\s+مربوط\s+به\s+", "", filter_clause, flags=re.I)
         if retrieval_query:
             # A separate request to explain whether evidence supports a
             # claim is an answer instruction, not a population predicate.

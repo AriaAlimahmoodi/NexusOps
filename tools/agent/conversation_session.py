@@ -27,6 +27,27 @@ _DEPENDENT_RETRIEVAL = re.compile(
     r"|^همان\s+(?:شواهد|مدارک|نتایج)\s+(?:قبلی|نوبت\s+قبل)"
 )
 
+
+def _conceptual_explanation(key, language):
+    """Explain concepts without claiming that an empirical analysis was run."""
+    if language != "fa":
+        return None
+    if (re.search(r"تسلط\s+واقعی", key) and re.search(r"پوشش\s+مستند", key)
+            and re.search(r"تفاوت|فرق", key)):
+        return ("پوشش مستند نشان می‌دهد یک مهارت در شواهد برنامهٔ درسی ذکر شده است. "
+                "تسلط واقعی دانشجو به سنجش عملکرد یا ارزیابی معتبر نیاز دارد. "
+                "ذکر مهارت به‌تنهایی تسلط را اثبات نمی‌کند.")
+    if (re.search(r"بازار\s+مصنوعی", key) and re.search(r"برنامه[ٔ‌\s]*ی?\s*درسی\s+واقعی", key)
+            and re.search(r"محدودیت", key)):
+        return ("دادهٔ مصنوعی نمایندهٔ قطعی بازار واقعی ایران نیست. شواهد برنامهٔ درسی "
+                "وجود عبارت مستند را نشان می‌دهند و میزان یادگیری یا اشتغال را اندازه نمی‌گیرند. "
+                "واحدها و دامنهٔ دو منبع متفاوت‌اند و مقایسه، رابطهٔ علّی را اثبات نمی‌کند.")
+    if (re.search(r"باعث|علت|علّی|علتی", key) and re.search(r"اشتغال", key)
+            and re.search(r"ثابت|اثبات|نشان", key)):
+        return ("این داده‌ها به‌تنهایی اثر علّی آموزش یک درس بر اشتغال را اثبات نمی‌کنند. "
+                "برای چنین نتیجه‌ای به طراحی پژوهش علّی، گروه مقایسه و کنترل عوامل مخدوش‌کننده نیاز است.")
+    return None
+
 _COUNT_LIMITATION_FOLLOWUP = re.compile(
     r"\b(?:that|this|the\s+previous|the\s+prior|verified)\s+"
     r"(?:count|result|number|figure)\b.{0,100}\b(?:limit|limitation|represent|establish|prove)"
@@ -51,6 +72,19 @@ _COUNT_EXPLANATION_REQUEST = re.compile(
     re.I,
 )
 
+_RANK_ITEM_FOLLOWUP = re.compile(
+    r"^(?:درباره[ٔ‌]?ی?\s+|در\s+مورد\s+|explain\s+(?:the\s+)?)"
+    r"(?:نتیجه[ٔ‌]?ی?\s+)?(?P<ordinal>اول|دوم|سوم|چهارم|پنجم|first|second|third|fourth|fifth)"
+    r"(?:\s+(?:توضیح\s+بده|را\s+توضیح\s+بده))?[؟?!.,،\s]*$", re.I,
+)
+_RANK_SOURCE_FOLLOWUP = re.compile(
+    r"^(?:منبع\s+این\s+نتیجه\s+چیست|what\s+is\s+the\s+source\s+of\s+this\s+result)[؟?!.,،\s]*$", re.I,
+)
+_ORDINALS = {word: i for i, words in enumerate((
+    ("اول", "first"), ("دوم", "second"), ("سوم", "third"),
+    ("چهارم", "fourth"), ("پنجم", "fifth"),
+)) for word in words}
+
 
 def _count_explanation(fa: bool) -> str:
     return (
@@ -70,6 +104,7 @@ class SessionReply:
     retrieval_context: object | None = None
     generation: tuple[dict, ...] = ()
     diagnostics: tuple[str, ...] = ()
+    retrieval_citations: tuple[tuple[str, str], ...] = ()
 
 
 def _safe_retrieval_diagnostic_codes(issues):
@@ -144,7 +179,9 @@ class ConversationSession:
         recorded = self._clock()
         # RAG context is returned only with its current HTTP turn; explicit
         # result recall keeps the rendered reply, never a reusable evidence packet.
-        retained = replace(reply, retrieval_context=None)
+        citations = getattr(reply.retrieval_context, "citations", ())
+        retained = replace(reply, retrieval_context=None,
+                           retrieval_citations=tuple(citations) or reply.retrieval_citations)
         stored_reply = deepcopy(retained)
         self._last_verified = stored_reply
         self._verified_at = recorded
@@ -196,6 +233,52 @@ class ConversationSession:
             return None
         return preference.get("style") if preference else None
 
+    def _rank_followup(self, message, previous):
+        """Explain a literal ranked item using only this session's verified read."""
+        if (previous is None or previous.turn.status != "verified"
+                or not isinstance(previous.execution, ExecutionOutcome)
+                or not previous.execution.complete or previous.execution.status != "success"
+                or len(previous.execution.steps) != 1):
+            return None
+        read = previous.execution.steps[0].read
+        buckets = read.data.get("buckets")
+        if (read.status != "success" or not read.complete or not read.trace_id
+                or read.operation not in {"rank", "group"} or not isinstance(buckets, list)):
+            return None
+        key = message.normalized.strip()
+        item = _RANK_ITEM_FOLLOWUP.fullmatch(key)
+        source = (_RANK_SOURCE_FOLLOWUP.fullmatch(key)
+                  if previous.turn.intent == "explain_rank_result" else None)
+        if not item and not source:
+            return None
+        if item:
+            position = _ORDINALS[item["ordinal"].casefold()]
+            if position >= len(buckets):
+                return None
+            bucket = buckets[position]
+            if (not isinstance(bucket, dict) or not isinstance(bucket.get("key"), (list, tuple))
+                    or not bucket["key"] or type(bucket.get("documents")) is not int):
+                return None
+            label = ", ".join(str(part) for part in bucket["key"])
+            count = bucket["documents"]
+            answer = (f"نتیجهٔ رتبهٔ {position + 1}، {label} با {count} سند است. "
+                      f"منبع: {read.source or read.dataset} [{read.scope}; {read.classification}]."
+                      if message.language == "fa" else
+                      f"Rank {position + 1} is {label} with {count} documents. "
+                      f"Source: {read.source or read.dataset} [{read.scope}; {read.classification}].")
+        else:
+            answer = (f"منبع نتیجهٔ قبلی: {read.source or read.dataset} "
+                      f"[{read.scope}; {read.classification}]، رهگیری {read.trace_id}."
+                      if message.language == "fa" else
+                      f"Previous result source: {read.source or read.dataset} "
+                      f"[{read.scope}; {read.classification}], trace {read.trace_id}.")
+        turn = replace(previous.turn, message=message, intent="explain_rank_result", status="verified",
+                       response=answer, request_id=uuid4().hex)
+        reply = SessionReply(turn, deepcopy(previous.execution), previous.turn.request_id,
+                             diagnostics=("verified_rank_evidence_reused_no_new_read",))
+        self._record_verified(reply)
+        return reply
+
     def respond(self, text: str) -> SessionReply:
         reply = self._respond(text)
         return self._record_turn(reply)
@@ -228,6 +311,42 @@ class ConversationSession:
         if key in _RECALL_PHRASES:
             return self._recall_turn(message)
         previous = self.recall_last_verified()
+        explanation = _conceptual_explanation(key, message.language)
+        if explanation is not None:
+            return SessionReply(Turn(self.conversation.conversation_id, message, "explain_concept",
+                                     "general", explanation, request_id=uuid4().hex))
+        if (previous is not None and previous.turn.semantic
+                and any(goal.operation == "retrieve" for goal in previous.turn.semantic.resolved_goals)
+                and (re.search(r"(?:این\s+نتیجه|نتیجه[ٔ‌\s]*ی?\s+قبلی).{0,35}چه\s+چیزی\s+را\s+"
+                               r"(?:(?:ثابت|نشان|اثبات)\s+)?نمی[‌\s]*کند", key)
+                     or re.fullmatch(r"محدودیت(?:[‌\s]*های?)?\s+شواهد\s+بازیابی[‌\s]*شده[‌\s]+چیست", key))):
+            citations = [identifier for identifier, _ in previous.retrieval_citations]
+            if not citations:
+                citations = re.findall(r"\[([A-Za-z0-9_:-]{8,100})\]", previous.turn.response)
+            if citations:
+                answer = ("این نتیجه به شواهد بازیابی‌شده محدود است و کامل‌بودن همهٔ منابع یا "
+                          "تسلط و پیامد واقعی را اثبات نمی‌کند. استنادها: " +
+                          " ".join(f"[{identifier}]" for identifier in citations[:10]))
+                return SessionReply(Turn(self.conversation.conversation_id, message, "explain_previous_result",
+                                         "verified", answer, request_id=uuid4().hex),
+                                    source_request_id=previous.turn.request_id,
+                                    diagnostics=("verified_retrieval_limits_reused_no_new_read",))
+        # Deictic questions cannot establish a dataset or population on their own.
+        if previous is None and re.search(
+            r"(?:این|آن)\s+داده(?:‌|\s)*ها|درباره[ٔ‌\s]*ی?\s+آن\s+درس|"
+            r"\b(?:this|that|these|those)\s+(?:data|dataset|course|records)\b", key, re.I
+        ):
+            answer = ("لطفاً منبع یا شناسهٔ داده و درس موردنظر را مشخص کنید."
+                      if message.language == "fa" else "Please identify the intended source or course.")
+            return SessionReply(Turn(self.conversation.conversation_id, message, "clarify",
+                                     "needs_clarification", answer, request_id=uuid4().hex))
+        if previous is None and re.search(r"محدودیت.{0,30}شواهد\s+بازیابی", key):
+            return SessionReply(Turn(self.conversation.conversation_id, message, "clarify",
+                                     "needs_clarification", "کدام نتیجهٔ بازیابی را برای بررسی محدودیت‌ها مشخص می‌کنید؟",
+                                     request_id=uuid4().hex))
+        rank_followup = self._rank_followup(message, previous)
+        if rank_followup is not None:
+            return rank_followup
         # A request to explain the limits of an already verified count refers
         # to evidence in this authenticated session. Do not let a fresh model
         # proposal turn that request into a new count for an unrelated dataset.
@@ -351,6 +470,26 @@ class ConversationSession:
         response = (_boundary_response(status, turn.message.language)
                     if status in {"backend_failure", "unauthorized", "invalid_request", "insufficient_data"}
                     else render_outcome(outcome, language=turn.message.language, style=self._stored_style()))
+        # Compare only independently completed counts over the same registered
+        # population, differing in exactly one equality filter.
+        goals = turn.semantic.resolved_goals
+        if (verified and len(goals) == len(outcome.steps) == 2
+                and re.search(r"تفاوت\s+فراوانی|difference\s+(?:in|between)\s+.*(?:counts?|frequenc)", key, re.I)):
+            from tools.analytics_engine.models import FilterCondition, FilterOperator
+            reads = [goal.read for goal in goals]
+            if (all(read and read.operation == "count" and len(read.filters) == 1 for read in reads)
+                    and goals[0].dataset == goals[1].dataset and goals[0].scope == goals[1].scope):
+                conditions = [read.filters[0] for read in reads if read is not None]
+                counts = [step.read.data.get("total_documents") for step in outcome.steps]
+                simple = [c for c in conditions if isinstance(c, FilterCondition) and c.operator == FilterOperator.EQ]
+                valid_counts = [n for n in counts if type(n) is int and n >= 0]
+                if (len(simple) == len(valid_counts) == 2
+                        and simple[0].field == simple[1].field):
+                    a, b = (str(c.value) for c in simple)
+                    x, y = valid_counts
+                    response += (f"\n{a}: {x} سند؛ {b}: {y} سند. اختلاف مطلق: {abs(x-y)} سند."
+                                 if turn.message.language == "fa" else
+                                 f"\n{a}: {x} documents; {b}: {y} documents. Absolute difference: {abs(x-y)}.")
         reply = SessionReply(replace(turn, status=status,
                                     response=response), outcome)
         if (explicit_count_request and _has_verified_document_count(reply)
@@ -423,6 +562,16 @@ class ConversationSession:
                             if turn.message.language == "fa" else
                             "Evidence retrieval was incomplete or unavailable; no result was verified.")
             return SessionReply(replace(turn, status=status, response=response), retrieval_context=context)
+
+        if len(requests) == 1:
+            from tools.retrieval_context import explicit_course_excerpt, unresolved_program_rule_excerpt
+            excerpt = (explicit_course_excerpt(context, requests[0], language=turn.message.language)
+                       or unresolved_program_rule_excerpt(context, requests[0], language=turn.message.language))
+            if excerpt is not None:
+                reply = SessionReply(replace(turn, status="verified", response=excerpt),
+                                     retrieval_context=context, diagnostics=("approved_verbatim_excerpt",))
+                self._record_verified(reply)
+                return reply
 
         gateway = self.analysis_gateway
         settings = getattr(gateway, "settings", None)

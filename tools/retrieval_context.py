@@ -635,3 +635,89 @@ def qualified_unresolved_candidate(candidate, context: RetrievalContext, *, lang
         }
     except (TypeError, ValueError, AttributeError):
         return None
+
+
+def explicit_course_excerpt(context: RetrievalContext, request, *, language):
+    """Return a verbatim approved course quotation for an exact topic lookup."""
+    from tools.analytics_engine.models import FilterCondition, FilterOperator
+    if (context.status != "ready" or request.dataset != "course_skill_evidence"
+            or (request.query is not None and (not isinstance(request.query, str)
+                or not re.fullmatch(r"[A-Za-z][A-Za-z0-9+#.-]{0,39}", request.query)))
+            or len(request.filters) != 1):
+        return None
+    condition = request.filters[0]
+    if (not isinstance(condition, FilterCondition) or condition.field != "course_id"
+            or condition.operator != FilterOperator.EQ or not isinstance(condition.value, str)):
+        return None
+    try:
+        payload = json.loads(context.data_json or "")
+        citations = dict(context.citations)
+        lines = []
+        for sources in payload.get("sources", {}).values():
+            for source in sources:
+                for evidence in source.get("evidence", []):
+                    identifier = evidence.get("evidence_id")
+                    data = evidence.get("source_data", {})
+                    if (identifier not in citations or data.get("review_status") != "approved"
+                            or data.get("course_id") != condition.value
+                            or not isinstance(data.get("source_document"), str)):
+                        continue
+                    phrases = data.get("source_phrase")
+                    phrases = phrases if isinstance(phrases, list) else [phrases]
+                    phrase = next((p for p in phrases if isinstance(p, str) and p.strip()
+                                   and (request.query is None or _contains_anchor(p, request.query))), None)
+                    if not phrase:
+                        continue
+                    match = re.search(re.escape(request.query), phrase, re.I) if request.query else None
+                    start = max(0, (match.start() if match else 0) - 120)
+                    excerpt = phrase[start:start + 380].strip()
+                    document = data["source_document"]
+                    page = data.get("pdf_page_start")
+                    citation = f"{document}" + (f", p. {page}" if type(page) is int else "")
+                    lines.append((f"در {condition.value}، منبع {citation} ثبت کرده است «{excerpt}» [{identifier}]."
+                                  if language == "fa" else
+                                  f"For {condition.value}, {citation} records “{excerpt}” [{identifier}]."))
+                    if len(lines) == 3:
+                        break
+                if len(lines) == 3:
+                    break
+            if len(lines) == 3:
+                break
+        if not lines:
+            return None
+        lines.append("این نقل‌قول به شواهد بازیابی‌شده محدود است." if language == "fa" else
+                     "This quotation is limited to the retrieved evidence.")
+        return "\n".join(lines)
+    except (TypeError, ValueError, AttributeError):
+        return None
+
+
+def unresolved_program_rule_excerpt(context: RetrievalContext, request, *, language):
+    """Preserve an explicit unresolved interpretation in an approved source note."""
+    if (context.status != "ready" or request.dataset != "national_curriculum_program_rules"
+            or request.query != "seminar"):
+        return None
+    try:
+        payload = json.loads(context.data_json or "")
+        citations = dict(context.citations)
+        for sources in payload.get("sources", {}).values():
+            for source in sources:
+                for evidence in source.get("evidence", []):
+                    identifier = evidence.get("evidence_id")
+                    data = evidence.get("source_data", {})
+                    notes = data.get("credits_note")
+                    notes = notes if isinstance(notes, list) else [notes]
+                    note = next((n for n in notes if isinstance(n, str) and "seminar" in n.casefold()
+                                 and _UNRESOLVED_SOURCE.search(n)), None)
+                    if identifier not in citations or not note or not isinstance(data.get("source_document"), str):
+                        continue
+                    document = data["source_document"]
+                    if language == "fa":
+                        return (f"منبع {document} تفسیر رسمی احتساب سمینار را حل‌نشده ثبت کرده است "
+                                f"[{identifier}]. عبارت منبع «{note[:600]}» است. "
+                                "این نتیجه به یادداشت بازیابی‌شده محدود است.")
+                    return (f"{document} leaves the seminar interpretation unresolved [{identifier}]. "
+                            f"Source note: “{note[:600]}” This is limited to the retrieved note.")
+    except (TypeError, ValueError, AttributeError):
+        return None
+    return None

@@ -8,7 +8,7 @@ from tools.computational_engine.metric_scroll import read_legacy_metric
 from tools.computational_engine.reference_metrics import read_reference_metric, resolve_reference_sources
 from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID as MARKET
 from tools.metric_registry import get_metric
-from tools.semantic_relationships import CATALOG, OUTCOMES
+from tools.semantic_relationships import CATALOG, EVIDENCE, OUTCOMES
 
 
 @dataclass(frozen=True)
@@ -28,6 +28,8 @@ _DISPATCH = {
                            ("employment", "cohort"), ("employment_rate_pct_among_observed", "cohort"))},
     ("top_pair", "1.0.0"): (MARKET, "snapshot", read_legacy_metric, "legacy"),
     ("documented_content_alignment", "1.0.0"): (CATALOG, "course", read_legacy_metric, "legacy"),
+    ("documented_content_alignment_ranking", "1.0.0"): (CATALOG, "alignment_ranking", read_legacy_metric, "legacy"),
+    ("documented_market_curriculum_gap_ranking", "1.0.0"): (MARKET, "gap_ranking", service.read_documented_market_curriculum_gap_ranking, "both"),
     **{(name, "1.0.0"): (MARKET, "skill_filters", service.read_skill_metric, "access")
        for name in ("demand_count", "demand_share", "recorded_share")},
     ("publication_years", "1.0.0"): (MARKET, "window", service.read_publication_years, "access"),
@@ -37,7 +39,7 @@ _DISPATCH = {
     **{(name, "2.0.0"): (MARKET, "monthly", service.read_monthly_demand, "access")
        for name in ("demand_score", "average_demand_score")},
     ("market_frequency_share", "1.0.0"): (MARKET, "skill", service.read_market_frequency_share, "access"),
-    ("documented_course_coverage", "1.0.0"): (CATALOG, "witness", service.read_documented_course_coverage, "relationship"),
+    ("documented_course_coverage", "1.0.0"): (EVIDENCE, "witness", service.read_documented_course_coverage, "relationship"),
     ("documented_market_curriculum_gap", "1.0.0"): (MARKET, "skill", service.read_documented_market_curriculum_gap, "both"),
 }
 
@@ -86,7 +88,7 @@ def compile_metric(goal, read):
         return MetricStep(key, read.dataset, (key[0], condition.value, goal.reference_sources))
     if read.scope != "operational" or goal.reference_sources:
         return None
-    if shape == "ranking":
+    if shape in {"ranking", "alignment_ranking", "gap_ranking"}:
         if not 1 <= read.limit <= 50:
             return None
     elif read.limit != 25:
@@ -96,6 +98,13 @@ def compile_metric(goal, read):
         return None
 
     remaining = list(_conjuncts(read.filters))
+    if shape in {"alignment_ranking", "gap_ranking"}:
+        if goal.periods or remaining:
+            return None
+        return MetricStep(key, dataset, (read.limit,))
+    if shape == "window" and not goal.periods and not remaining:
+        # Full-population requests derive bounds from the source at execution.
+        return MetricStep(key, dataset, (key[0],))
     if shape == "course":
         if goal.periods or len(remaining) != 2:
             return None
@@ -194,11 +203,15 @@ def compile_metric(goal, read):
 
 def execute_metric(step, access, relationships, budget):
     _, shape, reader, dependency = _DISPATCH[step.key]
+    if shape == "window" and step.args == (step.key[0],):
+        return service.read_all_publication_years(access, step.key[0], budget=budget)
     inputs = {"access": (access,), "relationship": (relationships,), "both": (access, relationships)}
     options = {"filters": step.filters} if shape == "skill_filters" else {}
     if dependency == "legacy":
         return reader(access, step.key[0], step.args,
                       aliases=get_metric(*step.key).source_aliases, budget=budget)
+    if shape == "gap_ranking":
+        return reader(access, relationships, limit=step.args[0], budget=budget)
     if shape == "ranking":
         options["limit"] = step.args[0]
         return reader(access, budget=budget, **options)

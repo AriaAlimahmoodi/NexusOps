@@ -584,6 +584,39 @@ def read_monthly_demand(access, skill, start, end, *, budget=None):
     }
 
 
+def read_all_publication_years(access, name, *, budget=None):
+    """Derive a bounded calendar window from exact sorted source endpoints."""
+    from tools.analytical_access import ReadBudget, ReadRequest
+    from tools.analytics_engine.models import SortOrder, SortSpec
+    from tools.datasets.job_postings import IRAN_CE_POSTINGS_ID as MARKET
+
+    budget = budget if budget is not None else ReadBudget()
+    endpoints = []
+    for order in (SortOrder.ASC, SortOrder.DESC):
+        result = access.execute(ReadRequest(MARKET, "select", record_type="posting",
+            fields=("published_at",), sort=(SortSpec("published_at", order),), limit=1), budget=budget)
+        if (result.status != "success" or result.dataset != MARKET or result.classification != "synthetic"
+                or not isinstance(result.data.get("records"), list)):
+            return {"status": "unavailable", "result": None, "reason": "unverified_date_bounds"}
+        records = result.data["records"]
+        if not records:
+            return {"status": "not_computable", "result": None, "reason": "empty_population"}
+        try:
+            endpoints.append(date.fromisoformat(str(records[0]["published_at"])[:10]).year)
+        except (KeyError, TypeError, ValueError):
+            return {"status": "unavailable", "result": None, "reason": "missing_date_bound"}
+    first, last = endpoints
+    if not 1 <= first <= last < 9999 or last - first >= 10:
+        return {"status": "unavailable", "result": None, "reason": "date_bounds_exceed_calendar_budget"}
+    start, end = f"{first:04d}-01-01", f"{last + 1:04d}-01-01"
+    result = (read_peak_year(access, start, end, budget=budget) if name == "peak_year"
+              else read_publication_years(access, start, end, budget=budget))
+    if (result.get("status") == "computed"
+            and result.get("window_documents") != result.get("population_documents")):
+        return {**result, "status": "unavailable", "result": None, "reason": "incomplete_date_coverage"}
+    return result
+
+
 def read_peak_year(access, start, end, *, budget=None):
     """Derive the registered peak-year metric from verified publication-year counts."""
     from tools.metric_registry import get_metric
@@ -880,3 +913,43 @@ def read_documented_market_curriculum_gap(access, relations, skill, *, budget=No
             "documented_coverage_percent": curriculum["result"],
             "market_occurrence_denominator": market["denominator"],
             "curriculum_course_denominator": curriculum["denominator"]}
+
+
+def read_documented_market_curriculum_gap_ranking(access, relations, *, limit=25, budget=None):
+    """Rank positive gaps using the same two denominators as the per-skill metric."""
+    from collections import Counter
+    from tools.analytical_access import ReadBudget
+    from tools.metric_registry import get_metric
+
+    if type(limit) is not int or not 1 <= limit <= 50:
+        raise ValueError("Invalid ranking limit.")
+    budget = budget if budget is not None else ReadBudget()
+    contract = get_metric("documented_market_curriculum_gap_ranking", V1)
+    market = read_skill_frequency_ranking(access, limit=1, budget=budget)
+    base = {"computation_id": "documented_market_curriculum_gap_ranking", "metric_version": V1,
+            "formula": contract.definition.formula, "unit": contract.definition.unit,
+            "scope_limitation": contract.limitation, "scope": contract.scope}
+    if market.get("status") != "computed" or not market.get("result"):
+        return {**base, "status": "unavailable", "result": None, "reason": "incomplete_market"}
+    # Reuse the registered coverage reader's provenance and membership checks.
+    course = read_documented_course_coverage(relations, market["result"][0]["skill_id"], budget=budget)
+    if course.get("status") != "computed" or not course.get("denominator"):
+        return {**base, "status": "unavailable", "result": None, "reason": "incomplete_curriculum"}
+    market_read, course_read = market["evidence"], course["relationship"]
+    counts = {b["key"][0]: b["documents"] for b in market_read.data["buckets"] if b["key"][0] is not None}
+    denominator = sum(counts.values())
+    if not denominator:
+        return {**base, "status": "not_computable", "result": None, "reason": "empty_market"}
+    coverage = Counter(skill for row in course_read.data["rows"] for skill in set(row["documented_skills"]))
+    total = course["denominator"]
+    rows = []
+    for skill, count in counts.items():
+        share, covered = 100 * count / denominator, 100 * coverage[skill] / total
+        if share > covered:
+            rows.append({"skill_id": skill, "market_share_percent": share,
+                         "course_coverage_percent": covered, "gap_percentage_points": share - covered})
+    rows.sort(key=lambda row: (-row["gap_percentage_points"], row["skill_id"]))
+    return {**base, "status": "computed", "result": {"skills": rows[:limit]},
+            "market_occurrence_denominator": denominator, "curriculum_course_denominator": total,
+            "sources": {"market": market_read.source, "curriculum": course["sources"]},
+            "trace_ids": [market_read.trace_id, course_read.trace_id]}

@@ -101,6 +101,7 @@ def test_retained_metric_identities_versions_and_scopes():
         "skill_frequency_ranking", "top_pair", "publication_years", "peak_year", "demand_growth",
         "market_frequency_share", "documented_course_coverage", "documented_market_curriculum_gap",
         "documented_content_alignment", "distinct_people", "mean_satisfaction_1_to_5",
+        "documented_content_alignment_ranking", "documented_market_curriculum_gap_ranking",
         "employment", "employment_rate_pct_among_observed",
     }
     assert {key for key, contract in METRIC_REGISTRY.items() if contract.kind == "indicator"} == {

@@ -264,18 +264,24 @@ class SemanticExecution:
         self.access = access
         self.relationships = RelationshipAccess(access)
 
-    def execute(self, semantic: SemanticRequest) -> ExecutionOutcome:
+    def execute(self, semantic: SemanticRequest, *, budget=None) -> ExecutionOutcome:
         plan = compile_semantic_plan(semantic)
         trace_id = uuid4().hex
         base = ExecutionOutcome(plan.request_id, plan.conversation_id, trace_id, plan.status)
         if plan.status != "ready":
             return replace(base, status=plan.status, issues=plan.issues)
-        budget = ReadBudget()
+        budget = budget if budget is not None else ReadBudget()
         outcomes = []
         for step in plan.steps:
             # Each child retains its own trace; the parent trace ties them to one turn.
             if isinstance(step.request, RelationshipRequest):
                 result = self.relationships.execute(step.request, budget=budget)
+            elif (isinstance(step.request, MetricStep)
+                  and get_metric(*step.request.key).scope == "operational"
+                  and callable(getattr(self.access, "execute_registered_metric", None))):
+                goal = semantic.resolved_goals[step.goal_position]
+                controller = getattr(self.access, "execute_registered_metric")
+                result = controller(step.request.key, goal.read, goal.periods, budget)
             elif isinstance(step.request, MetricStep):
                 request = step.request
                 contract = get_metric(*request.key)
@@ -290,7 +296,9 @@ class SemanticExecution:
                 status = data["status"]
                 complete = status in {"computed", "not_computable"}
                 aliases = data.get("reference_aliases", contract.source_aliases)
-                source = aliases[0] if contract.scope == "operational" or len(aliases) == 1 else None
+                from tools.dataset_registry import get_operational_alias
+                source = (get_operational_alias(request.dataset) if contract.scope == "operational"
+                          else aliases[0] if len(aliases) == 1 else None)
                 classification = (get_operational_contract(request.dataset)["classification"]
                                   if contract.scope == "operational" else None)
                 result = ReadResult(

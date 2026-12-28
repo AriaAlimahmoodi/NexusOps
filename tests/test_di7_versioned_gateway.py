@@ -12,8 +12,9 @@ def test_review_binds_approved_version_and_rows(monkeypatch, classification):
         "dataset_id": dataset_id, "contract_version": "1.0.0", "grain": "one row",
         "classification": classification, "identity_fields": ["record_id"],
         "provenance": {"required_fields": ["collection_batch"], "optional_fields": []},
-        "fields": {"record_id": {"type": "keyword", "roles": ["identifier"]}},
-        "operations": ["retrieve", "count"],
+        "fields": {"record_id": {"type": "keyword", "roles": ["identifier"]},
+                   "value": {"type": "long", "roles": ["filter"]}},
+        "operations": ["retrieve", "count", "filter"],
         "storage": {"alias": dataset_id, "physical_index": dataset_id + "__v_1_0_0"},
         "compatibility": {"policy": "additive_optional_fields"}, "relationships": [],
     }
@@ -29,6 +30,12 @@ def test_review_binds_approved_version_and_rows(monkeypatch, classification):
     assert review["records"] == [
         {"record_id": "one", "collection_batch": "batch", "data_classification": classification}
     ]
+    numeric = data_gateway.review_versioned_records(
+        None, [{"record_id": "one", "value": "7"}], *args[2:])
+    assert numeric["records"][0]["value"] == 7
+    with pytest.raises(ValueError, match="integer"):
+        data_gateway.review_versioned_records(
+            None, [{"record_id": "one", "value": "seven"}], *args[2:])
     original = data_gateway.review_artifact_digest(review)
     assert data_gateway.review_artifact_digest({**review, "approved_contract": ("1.0.1", digest)}) != original
     with pytest.raises(ValueError, match="Duplicate"):

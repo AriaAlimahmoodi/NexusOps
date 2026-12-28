@@ -179,15 +179,24 @@ submit("chat-form", async () => {
     if (generation === chatGeneration) addMessage(result.answer, "assistant", result.evidence);
     return;
   }
-  const response = await fetch("/api/v1/chat", {
+  const sendV1 = (sessionId) => fetch("/api/v1/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: "Bearer " + credential },
-    body: JSON.stringify({ question, session_id: v1SessionId }),
+    body: JSON.stringify({ question, session_id: sessionId }),
     cache: "no-store",
   });
-  const result = await response.json();
+  let response = await sendV1(v1SessionId);
+  let result = await response.json();
   if (generation !== chatGeneration) return;
-  if (response.status === 404 && v1SessionId) v1SessionId = "";
+  // The backend rejects an unknown session before executing any read. A
+  // service restart can invalidate it; start one fresh session in that case.
+  if (response.status === 404 && v1SessionId && result.detail === "Conversation unavailable.") {
+    v1SessionId = "";
+    addMessage("نشست قبلی در دسترس نیست؛ پرسش در نشست تازه ارسال می‌شود.", "assistant");
+    response = await sendV1("");
+    result = await response.json();
+    if (generation !== chatGeneration) return;
+  }
   if (response.status === 429 && typeof result.answer === "string") {
     v1SessionId = result.session_id || v1SessionId;
     addMessage(result.answer, "assistant");
