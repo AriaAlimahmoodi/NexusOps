@@ -1325,8 +1325,11 @@ def create_v1_app():
     owners = ConversationOwners(Path(state_setting))
     mcp_endpoint = os.getenv("NEXUSOPS_V1_MCP_URL")
     if mcp_endpoint:
-        from tools.agent.v1_mcp_access import MCPAnalyticalAccess
-        access = MCPAnalyticalAccess(mcp_endpoint, os.getenv("NEXUSOPS_V1_MCP_SERVICE_TOKEN", ""),
+        from tools.agent.v1_mcp_access import MCPAnalyticalAccess, load_v1_mcp_service_token
+        service_token = load_v1_mcp_service_token()
+        if not service_token:
+            raise ValueError("Configure the dedicated V1 MCP service-token secret before enabling MCP access.")
+        access = MCPAnalyticalAccess(mcp_endpoint, service_token,
                                      ca_file=os.getenv("NEXUSOPS_V1_MCP_CA_FILE"))
     else:
         access = AnalyticalAccess()
