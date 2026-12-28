@@ -1,6 +1,7 @@
 """Comparable evidence summaries with explicit units and independent scopes."""
 
 from collections import Counter
+from collections.abc import Callable
 
 from elasticsearch.helpers import scan
 
@@ -102,16 +103,18 @@ def compare_skill(client, skill_id, market_scope="both"):
     sections = {}
     unavailable = {}
     scopes = ("real", "synthetic") if market_scope == "both" else (market_scope,)
-    readers = [(f"market_{scope}", _market, (client, skill, scope)) for scope in scopes]
+    readers: list[tuple[str, Callable[[], dict]]] = [
+        (f"market_{scope}", lambda scope=scope: _market(client, skill, scope)) for scope in scopes
+    ]
     # The reviewed national catalog is real. A synthetic-only request must
     # not mix this curriculum evidence into its scope.
     if market_scope != "synthetic":
-        readers.append(("curriculum_real", _curriculum, (client, skill)))
+        readers.append(("curriculum_real", lambda: _curriculum(client, skill)))
     else:
         unavailable["curriculum_synthetic"] = "No reviewed synthetic catalog is configured for this comparison."
-    for name, read, args in readers:
+    for name, read in readers:
         try:
-            sections[name] = read(*args)
+            sections[name] = read()
         except Exception as exc:
             unavailable[name] = type(exc).__name__
 

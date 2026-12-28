@@ -41,7 +41,9 @@ def skill_for_question(question):
 
 def market_evidence(question):
     skill, snapshot = skill_for_question(question)
-    counts = dict.fromkeys(("structured_skills", "posting_title", "description", "unique_postings"), 0)
+    counts: dict[str, int | None] = {
+        key: 0 for key in ("structured_skills", "posting_title", "description", "unique_postings")
+    }
     counts.update(snapshot["observations"].get(skill, {}))
     source = snapshot["source"]
     if not source["description_columns"]:
