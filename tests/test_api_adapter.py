@@ -57,6 +57,36 @@ def test_api_adapter_reads_json_array_with_bounded_chunks(monkeypatch):
     assert records == [{"id": 1}, {"id": 2}, {"id": 3}]
 
 
+@pytest.mark.parametrize("payload, expected, detected", [
+    (b'{\n  "id": 1,\n  "nested": {"value": 2}\n}',
+     [{"id": 1, "nested": {"value": 2}}], "json_object"),
+    (b'{"id":1}', [{"id": 1}], "json_object"),
+    (b'{"id":1}\n{"id":2}\n', [{"id": 1}, {"id": 2}], "jsonl"),
+    (b'[{"id":1},{"id":2}]', [{"id": 1}, {"id": 2}], "json_array"),
+])
+def test_api_auto_detects_objects_lines_and_arrays(monkeypatch, payload, expected, detected):
+    install_response(monkeypatch, payload)
+    receipt = {}
+    source = SourceSpec("https://example.test/jobs", options={
+        "mode": "auto", "chunk_size": 3, "source_receipt": receipt,
+    })
+    assert list(APISourceAdapter().iter_records(source)) == expected
+    assert receipt["detected_format"] == detected
+    assert receipt["status"] == "completed"
+
+
+@pytest.mark.parametrize("payload", [
+    b'{"id":1}{"id":2}', b'{"id":1}\nnot-json',
+    b'{"id":1,"id":2}', b'{\n"id":',
+])
+def test_api_auto_rejects_invalid_object_stream(monkeypatch, payload):
+    install_response(monkeypatch, payload)
+    with pytest.raises(APISourceError):
+        list(APISourceAdapter().iter_records(SourceSpec(
+            "https://example.test/jobs", options={"mode": "auto", "chunk_size": 3},
+        )))
+
+
 def test_api_adapter_passes_custom_headers_and_timeout(monkeypatch):
     calls = install_response(monkeypatch, b'{"id":1}\n')
 

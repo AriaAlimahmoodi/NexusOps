@@ -493,19 +493,47 @@ class APISourceAdapter:
     ) -> Iterator[dict[str, Any]]:
         with response:
             buffered = io.BufferedReader(_BoundedRawReader(response, budget))
+            object_sequence = False
             if mode == "auto":
                 probe = buffered.peek(8192).lstrip()
                 if probe.startswith(b"\xef\xbb\xbf"):
                     probe = probe[3:].lstrip()
+                object_sequence = probe.startswith(b"{")
                 mode = "array" if probe.startswith(b"[") else "jsonl"
-            detected = "json_array" if mode == "array" else "jsonl"
-            if isinstance(receipt, SourceReceipt):
-                receipt.detected_format = detected
-            else:
-                receipt["detected_format"] = detected
+
+            def set_format(detected: str) -> None:
+                if isinstance(receipt, SourceReceipt):
+                    receipt.detected_format = detected
+                else:
+                    receipt["detected_format"] = detected
+
+            set_format("json_object" if object_sequence else
+                       "json_array" if mode == "array" else "jsonl")
             with io.TextIOWrapper(buffered, encoding=encoding, newline="") as stream:
                 try:
-                    if mode == "jsonl":
+                    if object_sequence:
+                        # A JSON object may span lines. Multiple objects must be
+                        # separated by a newline, as in JSON Lines.
+                        cursor = _JSONCursor(stream, chunk_size)
+                        index = 0
+                        while True:
+                            cursor.whitespace()
+                            if not cursor._peek():
+                                break
+                            if cursor._peek() != "{":
+                                raise APISourceError("API JSON record must be an object.")
+                            record = cursor.decode()
+                            index += 1
+                            if index > 1:
+                                set_format("jsonl")
+                            yield dict(record)
+                            newline = False
+                            while cursor._peek() and cursor._peek().isspace():
+                                newline |= cursor._peek() in "\r\n"
+                                cursor.position += 1
+                            if cursor._peek() and not newline:
+                                raise APISourceError("JSON Lines records must be separated by a newline.")
+                    elif mode == "jsonl":
                         yield from _iter_json_lines(stream)
                     else:
                         yield from _iter_json_array(stream, chunk_size=chunk_size)
