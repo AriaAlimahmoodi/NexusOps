@@ -1413,3 +1413,7 @@ During live wiring, the UI was confirmed to have no `NEXUSOPS_INTAKE_N8N_WEBHOOK
 ### V1 stabilization follow-up
 
 See [the scoped runtime and live acceptance record](nexusops-v1-stabilization-20261228.md). The published workflow and operational aliases were unchanged.
+
+The fixed delivery scope, stop rule and closure conditions are recorded in
+[the V1 delivery contract](../V1_DELIVERY_CONTRACT.md). Final gate evidence is in
+[the stabilization gate](nexusops-v1-final-gate-20261228.md).
