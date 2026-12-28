@@ -101,7 +101,8 @@ def _records(client, manifest, observed_at, batch):
         _require(item.get("disposition") in allowed_dispositions, f"Unsupported disposition at row {number}")
         _require(current_by_key[key] == 0, f"Evidence key already exists: {key}")
         course = by_key.get(key[:2])
-        _require(course is not None, f"Course key is not in the live national catalog: {key[:2]}")
+        if course is None:
+            raise RuntimeError(f"Course key is not in the live national catalog: {key[:2]}")
         source = item.get("source_document")
         _require(source == course.get("source_document")
                  and item.get("source_document_sha256") == course.get("source_document_sha256"),

@@ -229,9 +229,9 @@ def _prepare_jobs(
             "source_row_number": row_number,
             "source_title": title,
             "raw_ad_date": (
-                row.get(config["date_field"]).isoformat(sep=" ")
-                if isinstance(row.get(config["date_field"]), datetime)
-                else row.get(config["date_field"])
+                raw_date.isoformat(sep=" ")
+                if isinstance(raw_date := row.get(config["date_field"]), datetime)
+                else raw_date
             ),
             "title_category": title_decision["category"],
             "title_rule_id": title_decision["rule_id"],
@@ -495,11 +495,11 @@ def _extract_bsc_courses(pdf_path: Path) -> dict[str, Any]:
             header_cells = table.rows[1].cells
             header_values = values[1]
             hour_centers = sorted({
-                round(_cell_center(cell), 2)
+                round(center, 2)
                 for value, cell in zip(header_values, header_cells)
                 if cell is not None
-                and _cell_center(cell) is not None
-                and 210 <= _cell_center(cell) <= 305
+                and (center := _cell_center(cell)) is not None
+                and 210 <= center <= 305
                 and _clean_cell(value)
             })
             if len(hour_centers) != 2:
@@ -537,7 +537,8 @@ def _extract_bsc_courses(pdf_path: Path) -> dict[str, Any]:
                         for index, (value, cell) in enumerate(zip(row_values, cells))
                         if cell is not None and _clean_cell(value)
                         and cell[2] - cell[0] >= 90
-                        and 300 <= _cell_center(cell) <= 475
+                        and (center := _cell_center(cell)) is not None
+                        and 300 <= center <= 475
                     ]
                     title_raw = (
                         _clean_cell(row_values[max(title_cell_candidates)[1]])
@@ -546,7 +547,7 @@ def _extract_bsc_courses(pdf_path: Path) -> dict[str, Any]:
                     units = None
                     if title_cell_candidates:
                         title_cell = cells[max(title_cell_candidates)[1]]
-                        result = _find_numeric_cell(
+                        result = None if title_cell is None else _find_numeric_cell(
                             row_values, cells,
                             x_min=title_cell[0] - 55, x_max=title_cell[0],
                         )

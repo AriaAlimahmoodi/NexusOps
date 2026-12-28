@@ -190,9 +190,10 @@ def iter_raw_api_records(
                 buffered = io.BufferedReader(hashing)
                 raw = io.TextIOWrapper(buffered, encoding="utf-8-sig", newline="")
                 cursor = _JSONCursor(raw)
-                for record in cursor.records(
-                    response.get("records_path"), object_values=key_mode == "object_values"
-                ):
+                records_path = response.get("records_path")
+                if not isinstance(records_path, str) or not records_path:
+                    raise RawSourceIntegrityError("response.records_path is required.")
+                for record in cursor.records(records_path, object_values=key_mode == "object_values"):
                     records_read += 1
                     yield record
                 raw.detach()

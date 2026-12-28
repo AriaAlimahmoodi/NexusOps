@@ -139,13 +139,13 @@ def _observe_column(
     else:
         stats["distinct_values_truncated"] = True
 
-    if inferred_type == "json_object":
+    if inferred_type == "json_object" and isinstance(parsed, dict):
         for key in parsed:
             if not _increment_bounded(
                 stats["json_object_keys"], str(key), max_distinct_values
             ):
                 stats["json_object_keys_truncated"] = True
-    elif inferred_type == "json_array":
+    elif inferred_type == "json_array" and isinstance(parsed, list):
         for item in parsed:
             if not _increment_bounded(
                 stats["json_array_item_types"], type(item).__name__,

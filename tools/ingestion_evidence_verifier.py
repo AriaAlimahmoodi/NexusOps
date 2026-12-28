@@ -12,7 +12,7 @@ import uuid
 from collections.abc import Mapping
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeGuard
 
 
 _REQUIRED_TOP_LEVEL = {
@@ -55,7 +55,7 @@ def _is_nonempty_string(value: Any) -> bool:
     return isinstance(value, str) and bool(value.strip())
 
 
-def _is_nonnegative_int(value: Any) -> bool:
+def _is_nonnegative_int(value: Any) -> TypeGuard[int]:
     return isinstance(value, int) and not isinstance(value, bool) and value >= 0
 
 
@@ -97,13 +97,13 @@ def verify_ingestion_run_evidence(
     source truth, human review, or publication authorization.
     """
     data, load_error = _load_report(report)
-    if load_error is not None:
+    if data is None or load_error is not None:
         return {
             "verification_schema_version": 1,
             "valid": False,
             "decision": "rejected",
             "issue_count": 1,
-            "issues": [_issue("UNREADABLE_REPORT", load_error)],
+            "issues": [_issue("UNREADABLE_REPORT", load_error or "Evidence report is unavailable.")],
             "publication_state": "unknown",
             "elasticsearch_inspected": False,
         }
@@ -247,7 +247,7 @@ def verify_ingestion_run_evidence(
                 if isinstance(error.get("evidence_write_error"), Mapping)
                 else error
             )
-            if write_error.get("stage") != "write_evidence_report":
+            if not isinstance(write_error, Mapping) or write_error.get("stage") != "write_evidence_report":
                 add("INVALID_EVIDENCE_WRITE_STAGE", "Evidence write error has an unexpected stage.")
     else:
         add("INVALID_FINAL_STATUS", "status must be published, failed, or published_evidence_write_failed.")

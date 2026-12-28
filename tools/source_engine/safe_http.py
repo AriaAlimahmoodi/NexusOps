@@ -7,6 +7,7 @@ the connection. Redirects are same-origin only and every hop is revalidated.
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 import http.client
 import ipaddress
 import socket
@@ -107,7 +108,7 @@ class DestinationPolicy:
         if parsed.username is not None or parsed.password is not None or parsed.fragment:
             raise DestinationPolicyError("API destination cannot contain userinfo or a fragment.")
         try:
-            ipaddress.ip_address(parsed.hostname.strip("[]"))
+            ipaddress.ip_address(raw_host.strip("[]"))
         except ValueError:
             pass
         else:
@@ -134,6 +135,8 @@ class DestinationPolicy:
         for answer in answers:
             sockaddr = answer[4]
             address = sockaddr[0]
+            if not isinstance(address, str):
+                raise DestinationPolicyError("API destination returned an invalid network address.")
             try:
                 ipaddress.ip_address(address.split("%", 1)[0])
             except ValueError:
@@ -153,6 +156,10 @@ class DestinationPolicy:
 
 
 class _PinnedHTTPConnection(http.client.HTTPConnection):
+    source_address: tuple[str, int] | None
+    _tunnel_host: str | None
+    _tunnel: Callable[[], None]
+
     def __init__(self, host, destination: PinnedDestination, **kwargs):
         super().__init__(host, **kwargs)
         self._destination = destination
@@ -168,6 +175,11 @@ class _PinnedHTTPConnection(http.client.HTTPConnection):
 
 
 class _PinnedHTTPSConnection(http.client.HTTPSConnection):
+    source_address: tuple[str, int] | None
+    _tunnel_host: str | None
+    _tunnel: Callable[[], None]
+    _context: ssl.SSLContext
+
     def __init__(self, host, destination: PinnedDestination, **kwargs):
         kwargs.setdefault("context", ssl.create_default_context())
         super().__init__(host, **kwargs)
@@ -200,6 +212,8 @@ class _PinnedHTTPHandler(HTTPHandler):
 
 
 class _PinnedHTTPSHandler(HTTPSHandler):
+    _context: ssl.SSLContext
+
     def __init__(self, policy: DestinationPolicy):
         super().__init__(context=ssl.create_default_context())
         self.policy = policy

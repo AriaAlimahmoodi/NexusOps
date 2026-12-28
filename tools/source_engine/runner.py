@@ -265,7 +265,11 @@ def acquire_api_source(config: dict[str,Any], *, output_root="data/raw/api_sourc
             page_payload=response_evidence.get("payload")
             if raw_stream is None and page_payload is None:
                 page_payload=json.dumps(document,separators=(",",":"),ensure_ascii=False).encode("utf-8")
-            page_sha256=response_evidence.get("sha256") or hashlib.sha256(page_payload).hexdigest()
+            page_sha256=response_evidence.get("sha256")
+            if not page_sha256:
+                if page_payload is None:
+                    raise ValueError("Streamed API page has no response digest.")
+                page_sha256=hashlib.sha256(page_payload).hexdigest()
             page_bytes=response_evidence.get("bytes", len(page_payload) if page_payload is not None else 0)
             if raw_stream is not None:
                 key_mode=response.get("record_key_mode", "array")
@@ -318,6 +322,8 @@ def acquire_api_source(config: dict[str,Any], *, output_root="data/raw/api_sourc
                 if raw_stream is not None:
                     write_stream_atomic(page_file,raw_stream)
                 else:
+                    if page_payload is None:
+                        raise ValueError("API page has no response payload.")
                     write_bytes_atomic(page_file,page_payload)
             state["bytes_saved"] += page_bytes
             # The digest covers the exact response bytes, including formatting.
